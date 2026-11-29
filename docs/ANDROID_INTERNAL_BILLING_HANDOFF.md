@@ -26,19 +26,24 @@ any local entitlement grant. This build has no active local purchase simulator.
 
 ## Current source and device state: November 29, 2026
 
-The Pixel 10a has the locally signed access-test APK `1.6.8-access-test` (version
-code 19) installed. The regular source and signed release candidate are version
-1.6.9 (version code 20); the AAB at
-`mobile/android/app/build/outputs/bundle/release/app-release.aab` is 79,348,871
-bytes with SHA-256
-`786ac8d2474943b3cf5845f370deb4f77f0873095f05d33ae70ff4d7a7e77801`. The full
-Android release gate passed on November 29, 2026. This AAB has not been uploaded
-to Play.
+The Pixel 10a now has the locally signed access-test APK `1.6.9-access-test`
+(version code 20) installed over code 19. It preserves the local account data,
+renders the avatar, and shows the formatted access balance. This APK is for
+device review only; upload the regular AAB, never this access-test APK.
+
+The regular source and signed release candidate are version 1.6.9 (version code
+20). The AAB at `mobile/android/app/build/outputs/bundle/release/app-release.aab`
+is 84,466,206 bytes with SHA-256
+`980b058fb580185a6271acca61fef0e859adb5e0bed07c88664bf99a28950968`. The
+Android release gate passed on November 29, 2026. Afterward the locally generated
+avatar runtime assets were added to the bundle; JAR signature verification and
+`bundletool validate` both passed. This AAB has not been uploaded to Play.
 
 The candidate uses a shared access-time formatter: balances at 60 seconds or
-less show seconds; longer balances show minutes, hours, or days. The local test
-allowance of 3,600 seconds now displays as `1 h`. Automated tests cover the unit
-boundaries and this display.
+less show seconds; longer balances show minutes, hours, or days. On the Pixel,
+the 3,600-second allowance displayed as `1 h`; after active listening began,
+the remaining balance displayed in minutes. Automated tests cover the unit
+boundaries, including 60 seconds and 3,600 seconds.
 
 Firebase Remote Config is back to the normal defaults: seven trial days, 60
 minutes per day, and global monetization and quota enforcement disabled. The

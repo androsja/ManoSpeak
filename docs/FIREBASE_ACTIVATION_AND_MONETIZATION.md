@@ -139,14 +139,18 @@ cd mobile/android
 ./gradlew assembleRelease -PvozualAccessPolicyTestBuild=true
 ```
 
-The APK reports version name `1.6.8-access-test` and enables a two-minute
-account timer followed by a 60-second daily allowance. A signed-in account's
-test timer starts the first time that account is seen by this build. The daily
-allowance counts every second that listening is active, including silence; it
-stops immediately when the user taps **DETENER ESCUCHA**. At zero, VOZUAL stops
-listening and playback and blocks another listening session. Settings explains
-the rule and has a reset control that clears only this test account's local
-timer and usage.
+The current local APK reports version name `1.6.9-access-test`. Its test build
+uses a two-minute account timer and a one-minute daily allowance as fallbacks,
+but active Remote Config values override those numbers. The currently published
+configuration supplies 60 daily minutes, so this local build presently shows
+`60 min` after the trial. To verify the one-minute case again, scope
+`free_daily_minutes = 1` to the access-test app version and remove the condition
+after the test. A signed-in account's test timer starts the first time that
+account is seen by this build. The daily allowance counts every second that
+listening is active, including silence; it stops immediately when the user taps
+**DETENER ESCUCHA**. At zero, VOZUAL stops listening and playback and blocks
+another listening session. Settings explains the rule and has a reset control
+that clears only this test account's local timer and usage.
 
 This local build does not modify Firebase values and must not be uploaded to a
 store. The test validates client behavior only; trusted server-side trial and

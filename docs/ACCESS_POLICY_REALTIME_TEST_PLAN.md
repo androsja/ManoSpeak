@@ -14,15 +14,14 @@ from server enforcement and Google Play purchase evidence.
 | Production policy | 7 days for a newly created account | 60 minutes per local day after trial | Currently configured Remote Config values plus mobile client | Copy/config review only until trusted server enforcement is deployed |
 | Google Play license tester | Store sandbox cadence | Store entitlement | Google Play plus deployed billing verification | Purchase, restore, plan changes, pending payment and renewal recovery |
 
-The Android access-test build is `1.6.8-access-test`, version code 19. It is a
-local signed APK, not a Play-delivered build. For the 2026-11-29 Remote Config
-run, Firebase template version 8 supplied `free_trial_minutes = 2` and
-`free_daily_minutes = 1` only to that package ID and version. Production
-defaults stayed at seven trial days and 60 daily minutes; global monetization
-and quota flags stayed disabled. After the run, the app-version condition and
-test-only parameter were removed from the published template. The local app
-still has test-build fallbacks so a future remote test can be prepared again
-without affecting production defaults.
+The currently installed Android access-test build is `1.6.9-access-test`,
+version code 20. It is a local signed APK, not a Play-delivered build. The
+2026-11-29 Remote Config test used template version 8 to supply
+`free_trial_minutes = 2` and `free_daily_minutes = 1` only to the test app
+version. The scoped condition was removed afterward; the current published
+`free_daily_minutes = 60` is therefore shown by the local build as 60 minutes
+per day. Global monetization and quota flags remain disabled. The local build
+still enables its client-side test policy independently.
 
 ## Measurement and expected behavior
 
@@ -128,4 +127,5 @@ local usage file, or a successful UI test as proof of server enforcement.
 | 2026-11-29 | Pixel 10a, rebuilt local APK `1.6.8-access-test` (code 19) | Reinstall; reset two-minute test; wait for expiry; silent active listening; stop/pause; exhaust balance; open quota modal; reset test. | Passed: silent listening reduced 60 s to 50 s without signs; stopping held 42 s stable across two checks; another silent session reached 0 s, stopped listening, and opened the quota modal. Reset restored the local trial to 1:57 and left HABLAR stopped. |
 | 2026-11-29 | Pixel 10a, local APK `1.6.8-access-test` (code 19), Firebase Remote Config template v8 | Fetch app-version-specific 2-minute/1-minute values; reset; wait for expiry; meter silent listening; pause; exhaust quota; open blocked dialog and Plus CTA. | Passed: Settings and the reset button reflected the live Remote Config values. Trial expiry changed to 60 s/day without restarting the app. Silent listening reduced the balance; after stopping, 24 s remained unchanged across two screenshots six seconds apart. At 0 s, listening stopped; the blocked dialog explained the 60-second limit; **VER VOZUAL PLUS** opened the Plus sheet. No purchase was started. The test condition was then removed from Firebase; production defaults remained 7 days/60 minutes, with global monetization and quota enforcement off. |
 | 2026-11-29 | Pixel 10a after Remote Config template v9 restored defaults | Force-stop/reopen, confirm refreshed allowance, stop listening, and reset the local test account. | Passed: the app showed the restored 3,600-second daily allowance. Relaunch started listening automatically; it consumed 38 seconds before **DETENER ESCUCHA** was pressed. The final reset left listening stopped with a fresh 1:58 trial and the 3,600-second daily allowance. |
+| 2026-11-29 | Pixel 10a, local APK `1.6.9-access-test` (code 20) | Update-install over code 19; check the avatar runtime and access-time display. | Passed: existing local account data remained; the avatar rendered and the WebView file error was gone. A full 3,600-second balance showed `1 h`; after active listening began, the remaining balance showed minutes. Current Remote Config is 60 minutes/day, so this run did not exercise the live 60-second allowance. |
 | 2026-11-29 | Mobile source | Typecheck; lint; seven focused listener, usage-meter, access-config, access-policy, test-clock, billing and i18n suites. | Typecheck passed; lint had no errors (75 existing warnings); seven suites and 56 tests passed. Coverage includes silent-session metering, stop/pause, 59/60-second blocking, next-day renewal, Remote Config contract and Settings explanation. |
