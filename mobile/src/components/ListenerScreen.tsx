@@ -61,6 +61,7 @@ import {
   VOZUAL_PRIVACY_POLICY_URL,
 } from '../services/PrivacyPolicyService';
 import {resolveAccessPolicy} from '../services/AccessPolicyService';
+import {formatAccessDuration} from '../services/AccessTimeFormatter';
 import {
   getOrCreateAccessPolicyTestTrialStart,
   resetAccessPolicyTestTrialStart,
@@ -101,12 +102,6 @@ type ListeningMode = 'continuous' | 'phrase';
 const LISTENING_MODES: readonly ListeningMode[] = ['phrase'];
 type KnownWord = string;
 
-function formatAccessTestTime(seconds: number): string {
-  const safeSeconds = Math.max(0, Math.floor(seconds));
-  const minutes = Math.floor(safeSeconds / 60);
-  const remainingSeconds = String(safeSeconds % 60).padStart(2, '0');
-  return `${minutes}:${remainingSeconds}`;
-}
 type SpeechEvent = {
   value?: string[];
   segments?: TimedSpeechSegment[];
@@ -413,7 +408,7 @@ export function ListenerScreen({
   const quotaBlockedMessageRef = useRef('');
   quotaBlockedMessageRef.current = t(accessPolicyTestMode ? 'listener.quotaBlocked.test' : 'listener.quotaBlocked.daily', {
     minutes: effectiveAccessConfig.freeDailyMinutes,
-    dailySeconds: effectiveAccessConfig.freeDailyMinutes * 60,
+    dailyTime: formatAccessDuration(effectiveAccessConfig.freeDailyMinutes * 60, t),
   });
   const quotaBlockedRef = useRef(accessPolicy.quotaBlocked);
   quotaBlockedRef.current = accessPolicy.quotaBlocked;
@@ -450,12 +445,13 @@ export function ListenerScreen({
     && !activeTestTrial;
   const testDailyAllowanceSeconds = effectiveAccessConfig.freeDailyMinutes * 60;
   const remainingDailySeconds = Math.max(0, testDailyAllowanceSeconds - usagePeriod.consumedSeconds);
+  const dailyAllowanceTime = formatAccessDuration(testDailyAllowanceSeconds, t);
+  const remainingDailyTime = formatAccessDuration(remainingDailySeconds, t);
+  const consumedListeningTime = formatAccessDuration(usagePeriod.consumedSeconds, t);
   const accessTimeValue = hasDailyUsageLimit
-    ? accessPolicyTestMode
-      ? t('listener.accessTime.remainingTestSeconds', {count: remainingDailySeconds})
-      : t('listener.accessTime.remaining', {count: accessPolicy.remainingMinutes})
+    ? remainingDailyTime
     : activeTestTrial
-      ? t('listener.accessTime.testTrial', {remaining: formatAccessTestTime(accessTestTrialRemainingSeconds)})
+      ? t('listener.accessTime.testTrial', {remaining: formatAccessDuration(accessTestTrialRemainingSeconds, t)})
     : hasActivePlus
       ? billingSandboxEnabled && billingSandboxEntitlement.active && !hasPlusEntitlement
         ? t('listener.accessTime.unlimitedTestPlus')
@@ -520,7 +516,7 @@ export function ListenerScreen({
     if (!accessPolicyTestMode || account?.uid) return false;
     setErrorMessage(t('settings.accessTestSignIn', {
       trialMinutes: accessConfig.freeTrialMinutes,
-      dailySeconds: accessConfig.freeDailyMinutes * 60,
+      dailyTime: formatAccessDuration(accessConfig.freeDailyMinutes * 60, t),
     }));
     setSettingsActiveTab('plus');
     setSettingsVisible(true);
@@ -536,11 +532,9 @@ export function ListenerScreen({
     onPlusActivationFlowOpened?.();
   }, [account, onPlusActivationFlowOpened, openPlusAfterAccount]);
   const compactAccessTime = hasDailyUsageLimit
-    ? accessPolicyTestMode
-      ? t('listener.accessTime.shortTestSeconds', {count: remainingDailySeconds})
-      : t('listener.accessTime.shortRemaining', {count: accessPolicy.remainingMinutes})
+    ? t('listener.accessTime.shortRemaining', {time: remainingDailyTime})
     : activeTestTrial
-      ? t('listener.accessTime.testTrialShort', {remaining: formatAccessTestTime(accessTestTrialRemainingSeconds)})
+      ? t('listener.accessTime.testTrialShort', {remaining: formatAccessDuration(accessTestTrialRemainingSeconds, t)})
     : t(hasActivePlus ? 'listener.accessTime.shortPlus' : 'listener.accessTime.shortFree');
 
   useEffect(() => {
@@ -2134,7 +2128,7 @@ export function ListenerScreen({
             testID="listener-access-time-button"
             accessibilityRole="button"
             accessibilityLabel={canPreviewPlus && !accessPolicyTestMode
-              ? t('listener.accessTime.label', {count: accessPolicy.remainingMinutes})
+              ? t('listener.accessTime.label', {time: remainingDailyTime})
               : t('listener.accessTime.detailsLabel', {time: accessTimeValue})}
             onPress={() => canPreviewPlus ? openBillingSandbox() : openSettings()}
             hitSlop={6}
@@ -2580,21 +2574,21 @@ export function ListenerScreen({
                         ? !account
                           ? t('settings.accessTestSignIn', {
                             trialMinutes: accessConfig.freeTrialMinutes,
-                            dailySeconds: testDailyAllowanceSeconds,
+                            dailyTime: dailyAllowanceTime,
                           })
                           : activeTestTrial
                             ? t('settings.accessTestTrial', {
-                              remaining: formatAccessTestTime(accessTestTrialRemainingSeconds),
-                              dailySeconds: testDailyAllowanceSeconds,
+                              remaining: formatAccessDuration(accessTestTrialRemainingSeconds, t),
+                              dailyTime: dailyAllowanceTime,
                             })
-                            : t('settings.accessTestDailySeconds', {
-                              remaining: remainingDailySeconds,
-                              dailySeconds: testDailyAllowanceSeconds,
+                            : t('settings.accessTestDailyTime', {
+                              remaining: remainingDailyTime,
+                              dailyTime: dailyAllowanceTime,
                             })
                       : hasDailyUsageLimit
-                        ? t('settings.remainingMinutes', {
-                          count: accessPolicy.remainingMinutes,
-                          dailyMinutes: accessConfig.freeDailyMinutes,
+                        ? t('settings.remainingTime', {
+                          remaining: remainingDailyTime,
+                          dailyTime: formatAccessDuration(accessConfig.freeDailyMinutes * 60, t),
                         })
                         : t('settings.freeAccountPolicy', {
                           trialDays: accessConfig.freeTrialDays,
@@ -2603,11 +2597,11 @@ export function ListenerScreen({
                   </Text>
                   {!hasActivePlus && hasDailyUsageLimit && (
                     <Text style={styles.settingsPlusUsage}>
-                      {accessPolicyTestMode
-                        ? t('settings.accessTestConsumedSeconds', {count: usagePeriod.consumedSeconds})
-                        : accessPolicy.consumedMinutes === 0
-                          ? t('settings.noConsumedMinutes')
-                          : t('settings.consumedMinutes', {count: accessPolicy.consumedMinutes})}
+                      {usagePeriod.consumedSeconds === 0
+                        ? t('settings.noConsumedMinutes')
+                        : t(accessPolicyTestMode ? 'settings.accessTestConsumedTime' : 'settings.consumedTime', {
+                          time: consumedListeningTime,
+                        })}
                     </Text>
                   )}
                   {!hasActivePlus && hasDailyUsageLimit && (
@@ -2635,7 +2629,7 @@ export function ListenerScreen({
                       >
                         <Text style={styles.settingsPolicyLink}>{t('settings.accessTestReset', {
                           trialMinutes: accessConfig.freeTrialMinutes,
-                          dailySeconds: testDailyAllowanceSeconds,
+                          dailyTime: dailyAllowanceTime,
                         })}</Text>
                       </Pressable>
                     )}

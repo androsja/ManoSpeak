@@ -19,6 +19,7 @@ import {
   messageForActivationError,
 } from '../services/ActivationErrorMessage';
 import {VOZUAL_PRIVACY_POLICY_URL} from '../services/PrivacyPolicyService';
+import {formatAccessDuration} from '../services/AccessTimeFormatter';
 import {useI18n} from '../i18n/I18n';
 
 type AccountActivationScreenProps = {
@@ -82,7 +83,7 @@ export function AccountActivationScreen({
             trialDays: config.freeTrialDays,
             trialMinutes: config.freeTrialMinutes,
             dailyMinutes: config.freeDailyMinutes,
-            dailySeconds: config.freeDailyMinutes * 60,
+            dailyTime: formatAccessDuration(config.freeDailyMinutes * 60, t),
           })}
         </Text>
 

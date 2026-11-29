@@ -70,8 +70,10 @@ jest.mock('../../i18n/I18n', () => ({
   useI18n: () => ({
     locale: 'es-CO',
     setLocale: jest.fn(),
-    t: (key: string, values?: {words?: string; count?: number}) => (
-      values?.words ?? (values?.count === undefined ? key : `${key}:${values.count}`)
+    t: (key: string, values?: Record<string, string | number>) => (
+      values?.words !== undefined
+        ? String(values.words)
+        : values === undefined ? key : `${key}:${Object.values(values).join(':')}`
     ),
   }),
 }));
@@ -176,9 +178,9 @@ describe('iOS recognized speech playback queue', () => {
     });
     const remaining = () => screen.root.findByProps({testID: 'listener-access-time-button'}).props.accessibilityLabel;
     await act(async () => { DeviceEventEmitter.emit('appState', 'active'); });
-    expect(remaining()).toBe('listener.accessTime.label:0');
+    expect(remaining()).toBe('listener.accessTime.label:listener.accessTime.unitSeconds:0');
     await act(async () => { jest.advanceTimersByTime(1100); });
-    expect(remaining()).toBe('listener.accessTime.label:60');
+    expect(remaining()).toBe('listener.accessTime.label:listener.accessTime.unitHours:1');
   });
 
   it('expires a two-minute account trial and grants its one-minute daily allowance', async () => {
@@ -208,11 +210,11 @@ describe('iOS recognized speech playback queue', () => {
     });
 
     const compactTime = () => screen.root.findByProps({testID: 'listener-access-time'}).props.children[0];
-    expect(compactTime()).toBe('listener.accessTime.testTrialShort');
+    expect(compactTime()).toBe('listener.accessTime.testTrialShort:listener.accessTime.unitMinutes:2');
     await act(async () => { jest.advanceTimersByTime(119_000); });
-    expect(compactTime()).toBe('listener.accessTime.testTrialShort');
+    expect(compactTime()).toBe('listener.accessTime.testTrialShort:listener.accessTime.unitSeconds:1');
     await act(async () => { jest.advanceTimersByTime(1_000); });
-    expect(compactTime()).toBe('listener.accessTime.shortTestSeconds:60');
+    expect(compactTime()).toBe('listener.accessTime.shortRemaining:listener.accessTime.unitSeconds:60');
     expect(screen.root.findByProps({testID: 'listener-speech-button'}).props.disabled).toBe(false);
   });
 
@@ -241,27 +243,54 @@ describe('iOS recognized speech playback queue', () => {
       await DeviceEventEmitter.emit('appState', 'active');
     });
     const remaining = () => screen.root.findByProps({testID: 'listener-access-time'}).props.children[0];
-    expect(remaining()).toBe('listener.accessTime.shortTestSeconds:60');
+    expect(remaining()).toBe('listener.accessTime.shortRemaining:listener.accessTime.unitSeconds:60');
     await act(async () => { await jest.advanceTimersByTimeAsync(5_000); });
-    expect(remaining()).toBe('listener.accessTime.shortTestSeconds:55');
+    expect(remaining()).toBe('listener.accessTime.shortRemaining:listener.accessTime.unitSeconds:55');
     const usage = JSON.parse(mockUsageFiles.get('/tmp/vozual-usage.json') ?? '{}');
     expect(usage[`access-policy-test:${uid}`].consumedSeconds).toBe(5);
 
     await act(async () => { screen.root.findByProps({testID: 'listener-speech-button'}).props.onPress(); });
     await act(async () => { await jest.advanceTimersByTimeAsync(6_000); });
-    expect(remaining()).toBe('listener.accessTime.shortTestSeconds:55');
+    expect(remaining()).toBe('listener.accessTime.shortRemaining:listener.accessTime.unitSeconds:55');
 
     await act(async () => { screen.root.findByProps({testID: 'listener-speech-button'}).props.onPress(); });
     await act(async () => { await jest.advanceTimersByTimeAsync(54_000); });
-    expect(remaining()).toBe('listener.accessTime.shortTestSeconds:1');
+    expect(remaining()).toBe('listener.accessTime.shortRemaining:listener.accessTime.unitSeconds:1');
     const usageAtThreshold = JSON.parse(mockUsageFiles.get('/tmp/vozual-usage.json') ?? '{}');
     expect(usageAtThreshold[`access-policy-test:${uid}`].consumedSeconds).toBe(59);
 
     await act(async () => { await jest.advanceTimersByTimeAsync(1_000); });
-    expect(remaining()).toBe('listener.accessTime.shortTestSeconds:0');
+    expect(remaining()).toBe('listener.accessTime.shortRemaining:listener.accessTime.unitSeconds:0');
     expect(screen.root.findByProps({testID: 'listener-speech-button'}).props.disabled).toBe(false);
     await act(async () => { screen.root.findByProps({testID: 'listener-speech-button'}).props.onPress(); });
     expect(screen.root.findByProps({testID: 'quota-blocked-modal'})).toBeTruthy();
+  });
+
+
+  it('formats a one-hour test allowance as hours instead of raw seconds', async () => {
+    const uid = 'hourly-quota-test-account';
+    mockUsageFiles.set('/tmp/vozual-access-policy-test.json', JSON.stringify({
+      [uid]: Date.now() - 180_000,
+    }));
+    await act(async () => {
+      screen.update(<ListenerScreen
+        account={{uid, email: null, displayName: null, photoURL: null, createdAt: null, providerIds: []}}
+        accessConfig={{
+          ...accessConfig,
+          monetizationEnabled: true,
+          quotaEnforcementEnabled: true,
+          accessPolicyTestMode: true,
+          freeTrialMinutes: 2,
+          freeDailyMinutes: 60,
+        }}
+        installedSigns={installedSigns}
+      />);
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    expect(screen.root.findByProps({testID: 'listener-access-time'}).props.children[0]).toBe(
+      'listener.accessTime.shortRemaining:listener.accessTime.unitHours:1',
+    );
   });
 
   it('explains active-listening usage in Settings', async () => {
@@ -301,10 +330,10 @@ describe('iOS recognized speech playback queue', () => {
     }));
     const remaining = () => screen.root.findByProps({testID: 'listener-access-time-button'}).props.accessibilityLabel;
     await act(async () => { DeviceEventEmitter.emit('appState', 'active'); });
-    expect(remaining()).toBe('listener.accessTime.label:10');
+    expect(remaining()).toBe('listener.accessTime.label:listener.accessTime.unitMinutes:10');
     jest.setSystemTime(new Date(2026, 7, 26, 12));
     await act(async () => { DeviceEventEmitter.emit('appState', 'active'); });
-    expect(remaining()).toBe('listener.accessTime.label:60');
+    expect(remaining()).toBe('listener.accessTime.label:listener.accessTime.unitHours:1');
   });
 
   it('renews an exhausted test account the next day without restarting its expired trial', async () => {
@@ -340,11 +369,11 @@ describe('iOS recognized speech playback queue', () => {
     });
     const remaining = () => screen.root.findByProps({testID: 'listener-access-time'}).props.children[0];
     await act(async () => { DeviceEventEmitter.emit('appState', 'active'); });
-    expect(remaining()).toBe('listener.accessTime.shortTestSeconds:0');
+    expect(remaining()).toBe('listener.accessTime.shortRemaining:listener.accessTime.unitSeconds:0');
 
     jest.setSystemTime(new Date(2026, 7, 26, 0, 0, 1));
     await act(async () => { DeviceEventEmitter.emit('appState', 'active'); });
-    expect(remaining()).toBe('listener.accessTime.shortTestSeconds:60');
+    expect(remaining()).toBe('listener.accessTime.shortRemaining:listener.accessTime.unitSeconds:60');
   });
 
   it('does not offer a floating window even with Plus and an older enabled rollout value', async () => {
@@ -429,7 +458,7 @@ describe('iOS recognized speech playback queue', () => {
       await act(async () => {
         screen = create(<ListenerScreen accessConfig={{...accessConfig, monetizationEnabled: true, quotaEnforcementEnabled: true}} installedSigns={installedSigns} />);
       });
-      expect(screen.root.findByProps({testID: 'listener-access-time'}).props.children).toEqual(['listener.accessTime.shortRemaining:60', ' ›']);
+      expect(screen.root.findByProps({testID: 'listener-access-time'}).props.children).toEqual(['listener.accessTime.shortRemaining:listener.accessTime.unitHours:1', ' ›']);
       expect(screen.root.findAllByType(BillingSandboxSheet)).toHaveLength(0);
       expect(screen.root.findAllByProps({accessibilityLabel: 'settings.sandboxOpen'})).toHaveLength(0);
     } finally {

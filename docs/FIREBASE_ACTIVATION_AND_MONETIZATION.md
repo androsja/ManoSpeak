@@ -41,6 +41,12 @@ queued signs when listening stops. Settings must explain that silent listening
 counts, that **DETENER ESCUCHA** pauses consumption, and when the balance renews
 whenever a daily allowance is active.
 
+Displayed access durations use seconds only at 60 seconds or less. Longer
+balances use minutes, hours, and days, showing up to two units for longer spans.
+Apply the same formatter to the active trial countdown, remaining daily balance,
+consumed time, settings, activation copy, and quota messages. Never display a
+multi-minute balance as a raw number of seconds.
+
 `free_trial_days` defaults to 7 and is loaded by the shared Android/iOS Remote
 Config client. Account activation, Settings, and the Plus sheet read this value
 for their free-account policy copy. The current app does not yet grant or expire

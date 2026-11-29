@@ -7,6 +7,7 @@ import {
   type PlayAccess, type PlayPlan,
 } from '../services/PlayBillingService';
 import {VOZUAL_PRIVACY_POLICY_URL} from '../services/PrivacyPolicyService';
+import {formatAccessDuration} from '../services/AccessTimeFormatter';
 
 type Props = {
   visible: boolean;
@@ -107,7 +108,7 @@ export function PlayBillingSheet({visible, uid, active, freeTrialMinutes = 0, fr
               trialDays: freeTrialDays,
               trialMinutes: freeTrialMinutes,
               minutes: freeDailyMinutes,
-              dailySeconds: freeDailyMinutes * 60,
+              dailyTime: formatAccessDuration(freeDailyMinutes * 60, t),
             })}
           </Text>
           {paymentActionRequired && (

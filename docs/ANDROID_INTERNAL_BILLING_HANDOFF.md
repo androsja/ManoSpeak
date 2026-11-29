@@ -28,11 +28,17 @@ any local entitlement grant. This build has no active local purchase simulator.
 
 The Pixel 10a has the locally signed access-test APK `1.6.8-access-test` (version
 code 19) installed. The regular source and signed release candidate are version
-1.6.8 (version code 19); the AAB at
-`mobile/android/app/build/outputs/bundle/release/app-release.aab` is 107,048,533
+1.6.9 (version code 20); the AAB at
+`mobile/android/app/build/outputs/bundle/release/app-release.aab` is 79,348,871
 bytes with SHA-256
-`b7c518ef6149c3d1a56522b0059539c7f71ed256adc21c4773f1bee07179aff6`. The full
-Android release gate passed. This AAB has not been uploaded to Play.
+`786ac8d2474943b3cf5845f370deb4f77f0873095f05d33ae70ff4d7a7e77801`. The full
+Android release gate passed on November 29, 2026. This AAB has not been uploaded
+to Play.
+
+The candidate uses a shared access-time formatter: balances at 60 seconds or
+less show seconds; longer balances show minutes, hours, or days. The local test
+allowance of 3,600 seconds now displays as `1 h`. Automated tests cover the unit
+boundaries and this display.
 
 Firebase Remote Config is back to the normal defaults: seven trial days, 60
 minutes per day, and global monetization and quota enforcement disabled. The
