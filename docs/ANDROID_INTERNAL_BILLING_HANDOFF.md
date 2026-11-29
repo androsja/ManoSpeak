@@ -245,15 +245,21 @@ service intentionally returns only `active` and `pending`, and the corrected
 test asserts that contract. Validation used Node 24 because the Homebrew Node 25
 binary on this machine fails to load its linked `libsimdjson.29.dylib`.
 
-Remaining real-store work: upload and verify the current version 19 candidate,
-then test the signed-out Plus-to-account-to-plan flow, restore after reinstall
-or on another device, pending payment for a new purchase, account mismatch, and
-grace-period end/account hold. Cancellation and subscription expiration are
-recorded below. Recheck which VOZUAL account is signed in before restoring: the
-Play subscription remains with the Google test account, while server
-verification requires a VOZUAL account. The original annual checkout flow was
-not captured, but the active annual Play test subscription, both plan changes,
-restore, rejected renewal and recovery are verified from earlier device runs.
+Remaining real-store work: upload and verify the version 20 AAB, then test the
+signed-out Plus-to-account-to-plan flow, restore after reinstall or on another
+device, pending payment for a new purchase, account mismatch, and grace-period
+end/account hold. The Play Console retention message and any associated offer
+are also not configured or tested. Add them to the monthly and annual
+subscriptions, then verify the cancellation flow for an eligible and an
+ineligible license tester. If a tester accepts an offer, verify Plus remains
+active and the renewal uses the displayed offer terms; the backend currently
+re-verifies subscription notifications generically, but this offer path has not
+been sandbox-tested. Cancellation and subscription expiration are recorded
+below. Recheck which VOZUAL account is signed in before restoring: the Play
+subscription remains with the Google test account, while server verification
+requires a VOZUAL account. The original annual checkout flow was not captured,
+but the active annual Play test subscription, both plan changes, restore,
+rejected renewal and recovery are verified from earlier device runs.
 
 ## Subscription cancellation and expiry on November 29, 2026
 

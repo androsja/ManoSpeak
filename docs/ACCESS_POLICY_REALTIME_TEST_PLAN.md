@@ -104,7 +104,10 @@ Use only the configured Play license tester. Do not use real checkout for this
 access-policy exercise. Test opening plan choices from the quota dialog, localized
 monthly and annual prices, cancellation, restore, pending payment, account
 mismatch, grace-period access, payment recovery, grace-period end/account hold,
-and expiration. Record whether each checkout is Play-delivered and server
+expiration, and the Play Console retention message. For the retention flow,
+check both an eligible and ineligible tester; accept the offer once and verify
+that Plus remains active, the discounted renewal is reflected, and RTDN type 21
+is processed. Record whether each checkout is Play-delivered and server
 verified. Existing results and remaining cases are tracked in
 `ANDROID_INTERNAL_BILLING_HANDOFF.md` and `VOZUAL_PLUS_SANDBOX_VALIDATION.md`.
 
