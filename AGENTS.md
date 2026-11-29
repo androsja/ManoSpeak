@@ -14,6 +14,9 @@ Welcome to the **Vozual** repository. This file serves as the main entry point a
 | [SECURITY.md](file:///Users/jflorezgaleano/Documents/JulianFlorez/TraductorSeñas/docs/SECURITY.md) | Local-first, on-device data isolation, and user privacy boundaries. |
 | [PERFORMANCE.md](file:///Users/jflorezgaleano/Documents/JulianFlorez/TraductorSeñas/docs/PERFORMANCE.md) | Mobile execution metrics (30+ FPS, <15MB model footprint, <100ms latency). |
 | [DESIGN.md](file:///Users/jflorezgaleano/Documents/JulianFlorez/TraductorSeñas/docs/DESIGN.md) | Vocal synthesis modulation (TTS) and UI translation presentation. |
+| [FIREBASE_ACTIVATION_AND_MONETIZATION.md](docs/FIREBASE_ACTIVATION_AND_MONETIZATION.md) | Accounts, access policy, Google Play billing, rollout and monetization boundaries. |
+| [ANDROID_INTERNAL_BILLING_HANDOFF.md](docs/ANDROID_INTERNAL_BILLING_HANDOFF.md) | Latest Google Play internal billing status, device evidence and remaining sandbox cases. |
+| [VOZUAL_PLUS_SANDBOX_VALIDATION.md](docs/VOZUAL_PLUS_SANDBOX_VALIDATION.md) | Earlier development simulator scenarios; not evidence of real store billing. |
 | [AI_AGENT_ONBOARDING.md](file:///Users/jflorezgaleano/Documents/JulianFlorez/TraductorSeñas/docs/docs/AI_AGENT_ONBOARDING.md) | Quickstart guide for setting up environments and making first commits. |
 | [AI_AGENT_COLLAB.md](file:///Users/jflorezgaleano/Documents/JulianFlorez/TraductorSeñas/docs/docs/AI_AGENT_COLLAB.md) | Rules on concurrency, handoffs, and avoiding conflicts. |
 
@@ -53,6 +56,7 @@ TraductorSeñas/ (Vozual root)
 - A local JSON file, including a generated number-motion draft, is not available to users until it has passed the approved-sign workflow and is included in an explicitly published JSON release. A release must include the intended playable signs and their reviewed speech aliases.
 - Voice playback is limited to signs in the user's installed library. When a recognized word does not animate, check the active Firebase JSON release manifest and the device's installed-sign list before diagnosing speech recognition.
 - `motionFormat: "legacy-json-v2"` names the JSON document schema accepted by the runtime; it does not mean that the sign was fetched through the legacy Firebase publication route.
+- After owner approval has been recorded and the reviewed motion promoted, use `npm --prefix mobile run publish:sign -- "GLOSS"`. This is the standard JSON publication command. Reuse it instead of writing temporary auth, version-selection, chunk-upload, or hash-verification scripts.
 
 ## 5. Quick Commands
 
@@ -64,6 +68,8 @@ TraductorSeñas/ (Vozual root)
 | Run Tests | `npm test` | Executed using Jest |
 | Run Linter | `npm run lint` | ESLint checks |
 | Run Typecheck | `npm run typecheck` | `tsc --noEmit` |
+| Publish Approved JSON Sign | `npm run publish:sign -- "ENERO"` | Runs validation, preserves live signs/phrases, publishes and verifies |
+| Verify Active JSON Release | `npm run publish:sign -- --verify-only` | Reads the JSON release and pointer; no publication |
 
 ### Machine Learning Module (`ml/`)
 | Purpose | Command | Notes |
@@ -99,17 +105,32 @@ Follow this end-to-end workflow whenever creating, refining, or publishing a Col
 4. **Promote the Approved Sign and Validate Locally:**
    - Write the approved motion to `mobile/assets/motions/<gloss_lowercase>.motion.json` with `publicationReview.status = "approved"`.
    - Update `mobile/assets/data/lsc_linguistic_catalog.json` (`review.status = "approved"`, `ownerApproval`, `synonyms`, `forms`), `mobile/assets/motions/published_signs.json`, `mobile/assets/motions/avatar_profile_overrides.json` (if runtime profile overrides are needed), and `mobile/assets/data/lsc_recommended_phrases.json` (when adding reviewed phrases).
-   - Run the validation suite from `mobile/`:
+   - The publication command in step 5 runs the full validation suite automatically. For local validation without publication, the equivalent gate is:
      ```bash
      npm run build:published-signs && npm run audit:avatar-signs && npm run verify:release-assets && npm test -- --runInBand && npm run typecheck && npm run lint
      ```
 
 5. **Publish an Immutable Firebase JSON Release (`signJsonReleases`):**
-   - Always include the full set of live published glosses (not only the new sign) so existing signs stay available to users.
-   - Dry-run first, then publish with `--publish` using `mobile/tools/publish-json-motion-release.cjs`:
+   - Reuse the standard command after explicit owner approval and publication authorization:
      ```bash
-     cd mobile
-     node tools/publish-json-motion-release.cjs --release-id lsc-co-json-v<N> --version <N> --gloss HOLA --gloss GRACIAS ...
-     node tools/publish-json-motion-release.cjs --publish --release-id lsc-co-json-v<N> --version <N> --gloss HOLA --gloss GRACIAS ...
+     npm --prefix mobile run publish:sign -- "ENERO"
      ```
-   - Verify the live release and pointer with `npm run verify:published-signs` and `npm run status:published-signs`.
+   - `mobile/tools/publish-approved-json-sign.cjs` rejects missing approval, builds and validates the local assets, retains the full active set of JSON signs and existing phrases, selects the next unused immutable release version, records a dry-run manifest, uploads through the existing JSON publisher, verifies every uploaded JSON and fallback chunk before activation, conditionally updates the pointer, and verifies the active release again. Unrequested local motion changes are not published. Existing phrases are preserved; new local phrases using a requested sign can be added.
+   - Pass several quoted glosses to publish them together. Repeating the command for unchanged signs verifies the active release without creating another version.
+   - For an optional rehearsal, add `--dry-run` (no Firebase writes). For read-only verification, run `npm --prefix mobile run publish:sign -- --verify-only "ENERO"`, or omit the gloss to verify the full active release.
+   - Logs, staged JSON, manifests and verification results are written under ignored `mobile/build/json-publications/run-*/`. Read the final result or the failing gate's log instead of reproducing the workflow manually. Node 24 LTS and authorized `gcloud` credentials are required for publication.
+   - The older `verify:published-signs` / `status:published-signs` commands query the legacy `signs` collection and must not be used to assess a JSON release. The low-level `publish-json-motion-release.cjs` remains available for deliberate release-wide maintenance; routine approved-sign publication uses `publish:sign`.
+
+## 7. Persistent Brand Assets
+
+- Reuse saved app and subscription branding from `mobile/assets/images/vozual/`.
+- The VOZUAL Plus icon and its preserved master are indexed in `mobile/assets/images/vozual/plus/README.md`.
+- Do not regenerate or overwrite an existing branding version unless the owner explicitly requests a design change. Store requested revisions as new versions and preserve previous files.
+
+## 8. VOZUAL Plus Billing Test Status
+
+- `CLAUDE.md` is a symlink to this `AGENTS.md`; update this file when shared agent context changes.
+- Billing status and evidence live in `docs/ANDROID_INTERNAL_BILLING_HANDOFF.md`. Keep store-verified results separate from local simulator and automated test results.
+- Android offers two Google Play subscription products: `vozual_plus` base plan `monthly` (`P1M`) and `annual` (`P1Y`). The app must display localized Play prices and let Google Play explain the timing and price of a plan change before the tester confirms it.
+- The connected Pixel 10a has the local signed access-test APK `1.6.8-access-test` (version code 19) installed; it is not Play-delivered. The regular source and signed AAB candidate are version 1.6.8 (version code 19). The full Android release gate passed: `mobile/android/app/build/outputs/bundle/release/app-release.aab` (107,048,533 bytes, SHA-256 `b7c518ef6149c3d1a56522b0059539c7f71ed256adc21c4773f1bee07179aff6`). It has not been uploaded. Firebase Remote Config is restored to 7 trial days and 60 daily minutes, with global monetization and quota enforcement disabled. The access-test build enables its local test policy independently. Keep store-verified results separate from this local build. Payment-recovery source remains unverified in a Play-delivered build; see the handoff for deployment and upload status.
+- Continue the sandbox matrix from the handoff before any production rollout: pending payment for a new purchase, restore after reinstall/on another device, account mismatch, and grace-period end/account hold. Cancellation-through-expiry and automatic entitlement removal have now been validated with the license tester.

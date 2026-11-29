@@ -103,28 +103,32 @@ export function advanceIncrementalSpeechMatches<T extends string>(
 }
 
 /**
- * Handles Apple's partial transcripts, which can revise or replace earlier
- * words instead of always growing from the beginning like Android segments.
+ * Caches every sign occurrence queued from one Apple recognition session.
+ * Partial transcripts can shrink or revise earlier words. Compare occurrence
+ * counts rather than overlapping text so revisions cannot consume a later
+ * repetition or replay signs that were already queued.
  */
 export function advanceRevisableSpeechMatches<T extends string>(
   emitted: readonly T[],
   current: readonly T[],
   isFinal: boolean,
 ): IncrementalSpeechMatchUpdate<T> {
-  const maximumOverlap = Math.min(emitted.length, current.length);
-  let overlap = maximumOverlap;
-  while (overlap > 0) {
-    const matchesPriorSuffix = current
-      .slice(0, overlap)
-      .every((word, index) => word === emitted[emitted.length - overlap + index]);
-    if (matchesPriorSuffix) break;
-    overlap -= 1;
+  const remaining = new Map<T, number>();
+  for (const word of emitted) {
+    remaining.set(word, (remaining.get(word) ?? 0) + 1);
   }
-
-  const newWords = current.slice(overlap);
+  const newWords: T[] = [];
+  for (const word of current) {
+    const queuedOccurrences = remaining.get(word) ?? 0;
+    if (queuedOccurrences > 0) {
+      remaining.set(word, queuedOccurrences - 1);
+    } else {
+      newWords.push(word);
+    }
+  }
   return {
     newWords,
-    nextRecognizedWords: isFinal || current.length === 0
+    nextRecognizedWords: isFinal
       ? []
       : [...emitted, ...newWords],
   };
@@ -140,36 +144,68 @@ export function speechContainsWord(text: string, word: string): boolean {
 type SpeechCandidate = {
   canonical: string;
   tokens: string[];
+  playable: boolean;
 };
 
 function speechCandidates(knownWords: SpeechVocabulary): SpeechCandidate[] {
-  return knownWords.flatMap((entry) => {
+  const candidates = knownWords.flatMap((entry) => {
     const canonical = typeof entry === 'string' ? entry : entry.gloss;
     const phrases = typeof entry === 'string' ? [entry] : [entry.gloss, ...(entry.aliases ?? [])];
     return phrases.map((phrase) => ({
       canonical,
       tokens: normalizeSpeech(phrase).split(' ').filter(Boolean),
+      playable: true,
     }));
   }).filter((candidate) => candidate.tokens.length > 0).sort(
     (first, second) => second.tokens.length - first.tokens.length,
   );
+  // An unavailable greeting must never fall back to the homophonous verb.
+  // This expression is documented in INSOR, printed page 488 / PDF page 540.
+  if (!candidates.some(candidate => candidate.tokens.join(' ') === 'como estas')) {
+    candidates.push({canonical: '¿CÓMO ESTÁS?', tokens: ['como', 'estas'], playable: false});
+  }
+  return candidates.sort((first, second) => second.tokens.length - first.tokens.length);
+}
+
+/** Keeps only an ambiguous trailing prefix pending while the next words arrive. */
+export function splitContextualSpeech(text: string, knownWords: SpeechVocabulary): {
+  ready: string; pending: string;
+} {
+  const tokens = normalizeSpeech(text).split(' ').filter(Boolean);
+  const candidates = speechCandidates(knownWords);
+  for (let start = 0; start < tokens.length; start += 1) {
+    const suffix = tokens.slice(start);
+    if (suffix.join(' ') === 'como' && tokens[start - 1] === 'yo') continue;
+    if (candidates.some(candidate => candidate.tokens.length > suffix.length
+      && suffix.every((token, index) => candidate.tokens[index] === token))) {
+      return {ready: tokens.slice(0, start).join(' '), pending: suffix.join(' ')};
+    }
+  }
+  return {ready: text, pending: ''};
 }
 
 function speechMatchTokenCount(text: string, candidates: readonly SpeechCandidate[]): number {
   const spokenTokens = normalizeSpeech(text).split(' ').filter(Boolean);
   let tokenCount = 0;
   for (let index = 0; index < spokenTokens.length;) {
-    const match = candidates.find((candidate) => candidate.tokens.every(
-      (token, offset) => spokenTokens[index + offset] === token,
-    ));
+    const match = candidates.find(candidate => matchesSpeechCandidate(spokenTokens, index, candidate));
     if (!match) {
       index += 1;
       continue;
     }
-    tokenCount += match.tokens.length;
+    if (match.playable) tokenCount += match.tokens.length;
     index += match.tokens.length;
   }
   return tokenCount;
+}
+
+function matchesSpeechCandidate(
+  tokens: readonly string[],
+  index: number,
+  candidate: SpeechCandidate,
+): boolean {
+  if (candidate.tokens.join(' ') === 'como estas' && tokens[index - 1] === 'yo') return false;
+  return candidate.tokens.every((token, offset) => tokens[index + offset] === token);
 }
 
 export function extractKnownSpeechWords(
@@ -181,14 +217,58 @@ export function extractKnownSpeechWords(
   const matches: string[] = [];
 
   for (let index = 0; index < spokenTokens.length;) {
-    const match = candidates.find((candidate) => candidate.tokens.every(
-      (token, offset) => spokenTokens[index + offset] === token,
-    ));
+    const match = candidates.find(candidate => matchesSpeechCandidate(spokenTokens, index, candidate));
     if (!match) {
       index += 1;
       continue;
     }
-    matches.push(match.canonical);
+    if (match.playable) matches.push(match.canonical);
+    index += match.tokens.length;
+  }
+  return matches;
+}
+
+export type TimedSpeechSegment = {
+  text: string;
+  timestamp: number;
+  duration: number;
+};
+
+export type TimedSpeechMatch = {
+  word: string;
+  timestamp: number;
+  duration: number;
+};
+
+/** Maps installed signs to their original positions in Apple's audio stream. */
+export function extractTimedSpeechMatches(
+  segments: readonly TimedSpeechSegment[] | undefined,
+  knownWords: SpeechVocabulary,
+): TimedSpeechMatch[] | undefined {
+  if (!segments?.length || segments.some(segment =>
+    !Number.isFinite(segment.timestamp) || segment.timestamp < 0
+    || !Number.isFinite(segment.duration) || segment.duration < 0,
+  )) return undefined;
+  // Apple can publish provisional words before it supplies audio timing.
+  if (segments.every(segment => segment.timestamp === 0 && segment.duration === 0)) return undefined;
+  const tokens = segments.flatMap(segment => normalizeSpeech(segment.text)
+    .split(' ').filter(Boolean).map(token => ({token, segment})));
+  const candidates = speechCandidates(knownWords);
+  const matches: TimedSpeechMatch[] = [];
+  const spokenTokens = tokens.map(token => token.token);
+  for (let index = 0; index < tokens.length;) {
+    const match = candidates.find(candidate => matchesSpeechCandidate(spokenTokens, index, candidate));
+    if (!match) {
+      index += 1;
+      continue;
+    }
+    const first = tokens[index].segment;
+    const last = tokens[index + match.tokens.length - 1].segment;
+    if (match.playable) matches.push({
+      word: match.canonical,
+      timestamp: first.timestamp,
+      duration: Math.max(0, last.timestamp + last.duration - first.timestamp),
+    });
     index += match.tokens.length;
   }
   return matches;

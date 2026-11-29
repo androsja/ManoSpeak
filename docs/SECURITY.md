@@ -4,6 +4,8 @@
 
 VOZUAL's core speech-to-LSC playback path is local-first. After the user has installed the required on-device Spanish speech pack and downloaded the selected sign-language package, speech recognition, transcript matching, motion playback and camera landmark processing do not require VOZUAL servers.
 
+On supported Android devices, contextual sign selection may use Gemini Nano through ML Kit Prompt API and Android AICore. The recognized transcript and the matching candidates from the installed sign library are sent to the on-device model only; VOZUAL does not send them to a cloud inference service. When AICore is unavailable, still downloading, or inference fails, playback falls back to the existing on-device alias matcher. AICore may download its managed model after the user starts voice input; this downloads model data, not speech or transcripts.
+
 - Microphone audio and recognized phrases are processed in memory and are not uploaded or retained by VOZUAL.
 - Camera frames and extracted landmarks are processed in volatile memory and are not written to storage or sent to Firebase.
 - The local usage preview records only account-scoped playback duration in the app's private document directory. It does not contain audio, transcripts or sign content.
@@ -19,13 +21,14 @@ The app has deliberate network features and must not claim to be entirely networ
 | Firebase Authentication | User ID and provider account fields needed to persist an optional account. |
 | Cloud Firestore | Account profile and published sign-language catalogue/resources. Authenticated Firestore requests include the Firebase user ID. |
 | Firebase Remote Config | A Firebase installation ID used to deliver non-secret rollout configuration. |
+| Google Play Billing and the purchase-verification function | Play purchase tokens, product/base-plan identifiers, subscription state and expiry, and an obfuscated VOZUAL account hash. Google processes payment details; VOZUAL never receives card numbers. |
 | Firebase Hosting | Public privacy and account-deletion pages; the hosting provider processes request IP addresses for delivery and abuse prevention. |
 
 The app does not include Firebase Analytics, Crashlytics, advertising SDKs or cross-app tracking. Remote Config must never contain secrets, paid entitlements, raw receipts, audio, transcripts or per-user balances.
 
 ## 3. Optional account data
 
-Account creation is optional while `activation_required` remains false. A signed-in profile can contain the Firebase user ID, email, display name, identity providers, country, selected sign language, profile timestamps and the provider's photo URL in Firebase Authentication. Server-owned access and usage documents are reserved for future verified store entitlement work.
+Account creation is optional for free use while `activation_required` remains false. A signed-in profile can contain the Firebase user ID, email, display name, identity providers, country, selected sign language, profile timestamps and the provider's photo URL in Firebase Authentication. Google Play purchases require a signed-in VOZUAL account. Server-owned `access/{uid}` records contain verified entitlement state and expiry. Server-only `playPurchases/{sha256Token}` records retain purchase tokens and account bindings for restoration and renewal validation while the account exists. Client Firestore rules deny access to these receipts and the server checkout rollout switch. Authoritative server usage tracking remains separate and is not implemented by purchase verification.
 
 Firestore rules allow users to read their own account records but not grant themselves access or entitlements. Users may delete their own profile, access and usage records only as part of the deletion flow. Public sign resources are read-only and must satisfy publication state checks.
 
@@ -39,6 +42,12 @@ The in-app deletion path is **Settings → Account → Delete account and data**
 4. Wait until Firestore confirms pending writes.
 5. Delete account-scoped usage from private local storage.
 6. Revoke the provider grant where supported and delete the Firebase Authentication user.
+
+The server profile-deletion trigger also removes Play receipt bindings. Purchase
+transactions require the profile to exist, preventing in-flight verification
+from recreating deleted access. Deleting a VOZUAL account does not cancel a
+Google Play subscription: the app links to Google's subscription center, and
+the deletion notice must make this explicit.
 
 If server deletion cannot be confirmed, Authentication remains active and the UI provides the external request route. The public routes are:
 

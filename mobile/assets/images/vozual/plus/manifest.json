@@ -1,0 +1,29 @@
+{
+  "assetId": "vozual-plus-branding",
+  "version": 1,
+  "status": "generated-for-owner-review",
+  "generationTool": "built-in image_gen",
+  "sourceReference": "../vozual-app-icon.png",
+  "prompt": "GENERATION_PROMPT.txt",
+  "reusePolicy": "Reuse these saved files. Do not regenerate or overwrite them without an explicit owner request. Keep revisions in new versioned files.",
+  "files": [
+    {
+      "file": "vozual-plus-branding-v1-master.png",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 1234374,
+      "bitDepth": 8,
+      "pngColorType": 2,
+      "sha256": "6dcc7cfb6d6a0c890cf218acdb89bdf924872782c6fcc1cf253b6ebd371e8dd7"
+    },
+    {
+      "file": "vozual-plus-branding-v1-512.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 303798,
+      "bitDepth": 8,
+      "pngColorType": 6,
+      "sha256": "fe9c6f91862904a73ab0788d4302384aec71b65fb47df02dd601aa22f94eabdc"
+    }
+  ]
+}

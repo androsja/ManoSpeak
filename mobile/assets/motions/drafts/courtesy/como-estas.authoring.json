@@ -1,0 +1,187 @@
+{
+  "gloss": "¿CÓMO ESTÁS?",
+  "status": "draft",
+  "language": "lsc-CO",
+  "reference": "docs/references/lsc-manuals/diccionario-basico-lsc-insor-mineducacion.pdf",
+  "referencePage": 488,
+  "referencePdfPage": 540,
+  "description": "Procedural draft of the INSOR courtesy expression: both open '5' hands start naturally relaxed in front of the lower chest/abdomen with fingers pointing downward-forward and palms toward the body, then rotate smoothly outward to palms up and fingers forward with raised shoulders and brows, ending in that final question pose.",
+  "fps": 30,
+  "durationMs": 1667,
+  "coordinateSpace": "normalized-body-x-right-y-down-z-away",
+  "keyframes": [
+    {
+      "ms": 0,
+      "label": "initial-pose-start",
+      "rightWrist": [0.36, 0.92, -0.28],
+      "leftWrist": [0.64, 0.92, -0.28],
+      "rightElbow": [0.22, 0.87, -0.06],
+      "leftElbow": [0.78, 0.87, -0.06],
+      "rightDirection": [0.04, 0.93, -0.36],
+      "leftDirection": [-0.04, 0.93, -0.36],
+      "rightAcross": [0.989, -0.086, -0.113],
+      "leftAcross": [0.989, 0.086, 0.113],
+      "headPitch": 0,
+      "shoulderLift": 0,
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 400,
+      "label": "initial-pose-hold",
+      "rightWrist": [0.36, 0.92, -0.28],
+      "leftWrist": [0.64, 0.92, -0.28],
+      "rightElbow": [0.22, 0.87, -0.06],
+      "leftElbow": [0.78, 0.87, -0.06],
+      "rightDirection": [0.04, 0.93, -0.36],
+      "leftDirection": [-0.04, 0.93, -0.36],
+      "rightAcross": [0.989, -0.086, -0.113],
+      "leftAcross": [0.989, 0.086, 0.113],
+      "headPitch": 0,
+      "shoulderLift": 0,
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 625,
+      "label": "supinate-25-rise",
+      "rightWrist": [0.34, 0.78, -0.34],
+      "leftWrist": [0.66, 0.78, -0.34],
+      "rightElbow": [0.228, 0.83, -0.11],
+      "leftElbow": [0.772, 0.83, -0.11],
+      "rightDirection": [0.08, 0.30, -0.95],
+      "leftDirection": [-0.08, 0.30, -0.95],
+      "rightAcross": [0.64, -0.73, -0.239],
+      "leftAcross": [0.64, 0.73, 0.239],
+      "headPitch": -0.013,
+      "shoulderLift": 0.016,
+      "tangentMode": "smooth"
+    },
+    {
+      "ms": 850,
+      "label": "supinate-50-apex",
+      "rightWrist": [0.325, 0.66, -0.38],
+      "leftWrist": [0.675, 0.66, -0.38],
+      "rightElbow": [0.235, 0.79, -0.155],
+      "leftElbow": [0.765, 0.79, -0.155],
+      "rightDirection": [-0.02, 0.0, -1.0],
+      "leftDirection": [0.02, 0.0, -1.0],
+      "rightAcross": [-0.14, -0.99, 0.003],
+      "leftAcross": [-0.14, 0.99, -0.003],
+      "headPitch": -0.025,
+      "shoulderLift": 0.032,
+      "tangentMode": "smooth"
+    },
+    {
+      "ms": 1075,
+      "label": "supinate-75-settle",
+      "rightWrist": [0.312, 0.79, -0.335],
+      "leftWrist": [0.688, 0.79, -0.335],
+      "rightElbow": [0.24, 0.82, -0.13],
+      "leftElbow": [0.76, 0.82, -0.13],
+      "rightDirection": [-0.05, 0.05, -0.997],
+      "leftDirection": [0.05, 0.05, -0.997],
+      "rightAcross": [-0.75, -0.66, 0.005],
+      "leftAcross": [-0.75, 0.66, -0.005],
+      "headPitch": -0.034,
+      "shoulderLift": 0.031,
+      "tangentMode": "smooth"
+    },
+    {
+      "ms": 1300,
+      "label": "question-end-start",
+      "rightWrist": [0.32, 0.94, -0.29],
+      "leftWrist": [0.68, 0.94, -0.29],
+      "rightElbow": [0.25, 0.85, -0.12],
+      "leftElbow": [0.75, 0.85, -0.12],
+      "rightDirection": [-0.08, 0.04, -0.996],
+      "leftDirection": [0.08, 0.04, -0.996],
+      "rightAcross": [-0.996, 0.0, 0.08],
+      "leftAcross": [-0.996, 0.0, -0.08],
+      "headPitch": -0.04,
+      "shoulderLift": 0.03,
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 1667,
+      "label": "question-end-hold",
+      "rightWrist": [0.32, 0.94, -0.29],
+      "leftWrist": [0.68, 0.94, -0.29],
+      "rightElbow": [0.25, 0.85, -0.12],
+      "leftElbow": [0.75, 0.85, -0.12],
+      "rightDirection": [-0.08, 0.04, -0.996],
+      "leftDirection": [0.08, 0.04, -0.996],
+      "rightAcross": [-0.996, 0.0, 0.08],
+      "leftAcross": [-0.996, 0.0, -0.08],
+      "headPitch": -0.04,
+      "shoulderLift": 0.03,
+      "tangentMode": "zero"
+    }
+  ],
+  "handKeyframes": [
+    {
+      "frame": 0,
+      "transitionFrames": 1,
+      "browRaise": 0,
+      "smile": 0.36,
+      "eyeWidening": 0,
+      "bend": 0.22,
+      "thumbBend": 0.16,
+      "forearmAxialRollDegrees": 0
+    },
+    {
+      "frame": 12,
+      "transitionFrames": 4,
+      "browRaise": 0,
+      "smile": 0.36,
+      "eyeWidening": 0,
+      "bend": 0.22,
+      "thumbBend": 0.16,
+      "forearmAxialRollDegrees": 0
+    },
+    {
+      "frame": 25,
+      "transitionFrames": 13,
+      "browRaise": 0.55,
+      "smile": 0.68,
+      "eyeWidening": 0.12,
+      "bend": 0.14,
+      "thumbBend": 0.10,
+      "forearmAxialRollDegrees": 0
+    },
+    {
+      "frame": 39,
+      "transitionFrames": 14,
+      "browRaise": 0.72,
+      "smile": 0.76,
+      "eyeWidening": 0.14,
+      "bend": 0.1,
+      "thumbBend": 0.08,
+      "forearmAxialRollDegrees": 0
+    },
+    {
+      "frame": 50,
+      "transitionFrames": 4,
+      "browRaise": 0.72,
+      "smile": 0.76,
+      "eyeWidening": 0.14,
+      "bend": 0.1,
+      "thumbBend": 0.08,
+      "forearmAxialRollDegrees": 0
+    }
+  ],
+  "releaseMetadata": {
+    "languageId": "lsc-co",
+    "gloss": "¿CÓMO ESTÁS?",
+    "speechAliases": [
+      "cómo estás",
+      "como estas"
+    ],
+    "categories": [
+      "saludos_cortesia"
+    ],
+    "lexicalClass": "fixed_expression",
+    "verbType": "none",
+    "requiresSubjectMarker": false,
+    "motionFormat": "legacy-json-v2",
+    "reviewStatus": "draft"
+  }
+}

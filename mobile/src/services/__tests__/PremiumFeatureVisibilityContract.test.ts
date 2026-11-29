@@ -10,7 +10,9 @@ describe('premium feature visibility contract', () => {
 
     expect(listenerSource).toContain("LISTENING_MODES.filter(mode => (");
     expect(listenerSource).toContain('accessPolicy.canUseContinuousMode');
-    expect(listenerSource).toContain('{accessPolicy.canUsePictureInPicture && <Pressable');
+    expect(listenerSource).not.toContain("t('listener.openFloating')");
+    expect(listenerSource).not.toContain('enterFloatingMode');
+    expect(listenerSource).not.toContain('pictureInPicture.enter()');
     expect(listenerSource).not.toContain("t('listener.floatingUnavailable')");
   });
 });

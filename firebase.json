@@ -1,4 +1,10 @@
 {
+  "functions": [{
+    "source": "functions",
+    "codebase": "billing",
+    "ignore": ["node_modules", "test", "integration", "*.log"],
+    "predeploy": ["npm --prefix \"$RESOURCE_DIR\" run check"]
+  }],
   "firestore": {
     "rules": "firestore.rules",
     "indexes": "firestore.indexes.json"

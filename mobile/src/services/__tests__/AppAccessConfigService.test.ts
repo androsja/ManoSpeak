@@ -1,9 +1,30 @@
+import {readFileSync} from 'node:fs';
+import {join} from 'node:path';
 import {
   DEFAULT_APP_ACCESS_CONFIG,
+  loadAppAccessConfig,
   parseUsageWarningMinutes,
 } from '../AppAccessConfigService';
 
-jest.mock('@react-native-firebase/remote-config', () => ({}));
+const mockRemoteConfig = {defaultConfig: {} as Record<string, unknown>, settings: {}};
+const mockRemoteNumbers: Record<string, number> = {
+  free_daily_minutes: 1,
+  free_trial_days: 7,
+  free_trial_minutes: 2,
+};
+const mockGetNumber = jest.fn((_: unknown, key: string) => mockRemoteNumbers[key] ?? 0);
+
+jest.mock('react-native', () => ({
+  NativeModules: {VozualBuildConfig: {accessPolicyTestBuild: true}},
+}));
+
+jest.mock('@react-native-firebase/remote-config', () => ({
+  getRemoteConfig: () => mockRemoteConfig,
+  fetchAndActivate: jest.fn().mockResolvedValue(true),
+  getBoolean: jest.fn(() => false),
+  getNumber: (...args: [unknown, string]) => mockGetNumber(...args),
+  getString: jest.fn(() => ''),
+}));
 
 describe('AppAccessConfigService', () => {
   it('normalizes warning thresholds from Remote Config', () => {
@@ -21,10 +42,40 @@ describe('AppAccessConfigService', () => {
     );
   });
 
-  it('rolls out premium translation surfaces with Plus required by default', () => {
+  it('keeps floating windows disabled and requires Plus for continuous mode', () => {
     expect(DEFAULT_APP_ACCESS_CONFIG.continuousModeEnabled).toBe(true);
     expect(DEFAULT_APP_ACCESS_CONFIG.continuousModeRequiresPlus).toBe(true);
-    expect(DEFAULT_APP_ACCESS_CONFIG.pictureInPictureEnabled).toBe(true);
+    expect(DEFAULT_APP_ACCESS_CONFIG.pictureInPictureEnabled).toBe(false);
     expect(DEFAULT_APP_ACCESS_CONFIG.pipRequiresPlus).toBe(true);
+  });
+
+  it('provides 60 daily minutes by default', () => {
+    expect(DEFAULT_APP_ACCESS_CONFIG.freeDailyMinutes).toBe(60);
+    expect(DEFAULT_APP_ACCESS_CONFIG.freeUsageMeasurement).toBe('active_listening_seconds');
+  });
+
+  it('reads the short trial and daily allowance from Remote Config in the local test build', async () => {
+    const config = await loadAppAccessConfig();
+    expect(config.accessPolicyTestMode).toBe(true);
+    expect(config.freeTrialMinutes).toBe(2);
+    expect(config.freeDailyMinutes).toBe(1);
+    expect(config.freeTrialDays).toBe(7);
+    expect(config.freeUsageMeasurement).toBe('active_listening_seconds');
+    expect(config.pictureInPictureEnabled).toBe(false);
+    expect(mockRemoteConfig.defaultConfig.free_daily_minutes).toBe(1);
+    expect(mockRemoteConfig.defaultConfig.free_trial_minutes).toBe(2);
+    expect(mockGetNumber).toHaveBeenCalledWith(mockRemoteConfig, 'free_daily_minutes');
+    expect(mockGetNumber).toHaveBeenCalledWith(mockRemoteConfig, 'free_trial_minutes');
+    expect(mockGetNumber).not.toHaveBeenCalledWith(mockRemoteConfig, 'free_monthly_minutes');
+  });
+
+  it('keeps the repository Remote Config template consistent with the daily allowance and disabled floating window', () => {
+    const template = JSON.parse(readFileSync(join(__dirname, '../../../../remoteconfig.template.json'), 'utf8'));
+    expect(template.parameters.free_daily_minutes.defaultValue.value).toBe('60');
+    expect(template.conditions).toEqual([]);
+    expect(template.parameters.free_trial_minutes).toBeUndefined();
+    expect(template.parameters.free_usage_measurement.defaultValue.value).toBe('active_listening_seconds');
+    expect(template.parameters.picture_in_picture_enabled.defaultValue.value).toBe('false');
+    expect(template.parameters.free_monthly_minutes).toBeDefined();
   });
 });

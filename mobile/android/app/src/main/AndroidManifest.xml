@@ -1,6 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- Keep Android 7.x support; LocalContextAiModule guards every GenAI call on API 26+. -->
+    <uses-sdk tools:overrideLibrary="com.google.mlkit.genai.common,com.google.mlkit.genai.prompt" />
+
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />

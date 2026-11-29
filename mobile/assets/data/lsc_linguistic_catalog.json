@@ -78,8 +78,13 @@
       ],
       "lexicalClass": "fixed_expression",
       "spanish": {
-        "lemmas": [],
-        "synonyms": [],
+        "lemmas": [
+          "cómo estás"
+        ],
+        "synonyms": [
+          "como estas",
+          "¿cómo estás?"
+        ],
         "forms": [
           {
             "text": "¿cómo estás?"
@@ -107,10 +112,11 @@
         "ownerApproval": {
           "status": "approved",
           "approvedBy": "project_owner",
-          "approvedAt": "2026-09-05T04:12:52+00:00",
-          "reviewFingerprint": "5b584a20dd7e27ecb42cfa82b04d07d36d681dabb17dfd377703250accdcf724",
-          "reviewedAt": "2026-09-13T02:30:12+00:00"
-        }
+          "approvedAt": "2026-11-28T15:18:39.914Z",
+          "reviewFingerprint": "1e21a64bdb529d640e3a04fc3cbf30a0f02a724c529382ef83e03c7315391cdf",
+          "reviewedAt": "2026-11-28T15:18:39.914Z"
+        },
+        "reviewScope": "Owner visual approval of the authored JSON preview based on INSOR printed page 488 (PDF page 540)."
       }
     },
     {
@@ -1397,7 +1403,9 @@
         "lemmas": [
           "él"
         ],
-        "synonyms": [],
+        "synonyms": [
+          "ella"
+        ],
         "forms": [
           {
             "text": "él"
@@ -1412,12 +1420,17 @@
         "requiresSubjectMarker": false
       },
       "motion": {
-        "clip": "EL",
-        "published": false
+        "clip": "ÉL",
+        "published": true
       },
       "review": {
-        "status": "pending",
-        "regionalVariants": []
+        "status": "approved",
+        "regionalVariants": [],
+        "ownerApproval": {
+          "status": "approved",
+          "approvedBy": "project_owner",
+          "approvedAt": "2026-11-28T05:25:21.882835+00:00"
+        }
       }
     },
     {
@@ -2653,8 +2666,14 @@
         "published": true
       },
       "review": {
-        "status": "legacy_approved",
-        "regionalVariants": []
+        "status": "approved",
+        "regionalVariants": [],
+        "ownerApproval": {
+          "status": "approved",
+          "approvedBy": "project_owner",
+          "approvedAt": "2026-11-28T04:58:10.121725+00:00",
+          "reviewedAt": "2026-11-28T04:58:10.121725+00:00"
+        }
       }
     },
     {
@@ -3464,8 +3483,13 @@
         "published": true
       },
       "review": {
-        "status": "legacy_approved",
-        "regionalVariants": []
+        "status": "approved",
+        "regionalVariants": [],
+        "ownerApproval": {
+          "status": "approved",
+          "approvedBy": "project_owner",
+          "approvedAt": "2026-11-28T13:54:25.059986+00:00"
+        }
       }
     },
     {
@@ -5381,11 +5405,18 @@
       },
       "motion": {
         "clip": "TÚ",
-        "published": false
+        "published": true
       },
       "review": {
-        "status": "pending",
-        "regionalVariants": []
+        "status": "approved",
+        "regionalVariants": [],
+        "ownerApproval": {
+          "status": "approved",
+          "approvedBy": "project_owner",
+          "approvedAt": "2026-11-28T05:29:34.679Z"
+        },
+        "publicationStatus": "owner-approved-prototype",
+        "reviewScope": "Owner visual approval of the authored JSON preview based on INSOR page 13 / PDF page 65: extended index visible during lift, progressively turning and approaching the listener before pointing (55 frames at 30 FPS)."
       }
     },
     {
@@ -5717,11 +5748,19 @@
       },
       "motion": {
         "clip": "YO",
-        "published": false
+        "published": true
       },
       "review": {
-        "status": "pending",
-        "regionalVariants": []
+        "status": "approved",
+        "regionalVariants": [],
+        "ownerApproval": {
+          "status": "approved",
+          "approvedBy": "project_owner",
+          "approvedAt": "2026-11-28T04:39:52.238Z",
+          "reviewFingerprint": "d5884604ae4b5fc89e61501c2e86e029f8383e3dc31d5ad2531d55b20b3a5ed0",
+          "reviewedAt": "2026-11-28T04:39:52.238Z"
+        },
+        "reviewScope": "Owner visual approval of the authored JSON preview based on INSOR page 15 / PDF page 67 (extended index turning inward to touch center chest)."
       }
     },
     {
@@ -5842,6 +5881,192 @@
         },
         "publicationStatus": "owner-approved-prototype",
         "reviewScope": "Project owner authorized publication of this avatar prototype from the cited dictionary description. It has not been professionally validated by Deaf LSC or regional reviewers."
+      }
+    },
+    {
+      "id": "aprender",
+      "gloss": "APRENDER",
+      "categories": [
+        "verbos_acciones",
+        "educacion"
+      ],
+      "lexicalClass": "verb",
+      "spanish": {
+        "lemmas": [
+          "aprender"
+        ],
+        "synonyms": [],
+        "forms": [
+          {
+            "text": "aprendo"
+          },
+          {
+            "text": "aprendes"
+          },
+          {
+            "text": "aprende"
+          },
+          {
+            "text": "aprendemos"
+          },
+          {
+            "text": "aprendéis"
+          },
+          {
+            "text": "aprenden"
+          },
+          {
+            "text": "aprendiendo"
+          },
+          {
+            "text": "aprendido"
+          },
+          {
+            "text": "aprendida"
+          },
+          {
+            "text": "aprendí"
+          },
+          {
+            "text": "aprendiste"
+          },
+          {
+            "text": "aprendió"
+          },
+          {
+            "text": "aprendimos"
+          },
+          {
+            "text": "aprendisteis"
+          },
+          {
+            "text": "aprendieron"
+          },
+          {
+            "text": "aprendía"
+          },
+          {
+            "text": "aprendías"
+          },
+          {
+            "text": "aprendíamos"
+          },
+          {
+            "text": "aprendíais"
+          },
+          {
+            "text": "aprendían"
+          },
+          {
+            "text": "aprenderé"
+          },
+          {
+            "text": "aprenderás"
+          },
+          {
+            "text": "aprenderá"
+          },
+          {
+            "text": "aprenderemos"
+          },
+          {
+            "text": "aprenderéis"
+          },
+          {
+            "text": "aprenderán"
+          },
+          {
+            "text": "aprendería"
+          },
+          {
+            "text": "aprenderías"
+          },
+          {
+            "text": "aprenderíamos"
+          },
+          {
+            "text": "aprenderíais"
+          },
+          {
+            "text": "aprenderían"
+          },
+          {
+            "text": "aprenda"
+          },
+          {
+            "text": "aprendas"
+          },
+          {
+            "text": "aprendamos"
+          },
+          {
+            "text": "aprendáis"
+          },
+          {
+            "text": "aprendan"
+          }
+        ]
+      },
+      "lsc": {
+        "verbType": "plain",
+        "requiresSubjectMarker": true
+      },
+      "motion": {
+        "clip": "APRENDER",
+        "published": true
+      },
+      "review": {
+        "status": "approved",
+        "regionalVariants": [],
+        "ownerApproval": {
+          "status": "approved",
+          "approvedBy": "project_owner",
+          "approvedAt": "2026-11-28T23:43:14.922Z",
+          "reviewedAt": "2026-11-28T23:43:14.922Z",
+          "reviewFingerprint": "1eeec9c57daa3f86246eead44dab088f821f5d3ef5d5105cde4761c8d4bd2e55"
+        },
+        "publicationStatus": "owner-approved-prototype",
+        "reviewScope": "Project owner visually approved the corrected APRENDER avatar preview and requested Firebase publication in the current conversation. Based on INSOR printed page 115 / PDF page 167 and Q configuration on printed page LI / PDF page 51. Approval covers the compact beak with planar finger flexion and opposing thumb, the existing opening and 43-frame timeline; it is owner visual approval, not professional linguistic certification."
+      }
+    },
+    {
+      "id": "enero",
+      "gloss": "ENERO",
+      "categories": [
+        "tiempo_lugares"
+      ],
+      "lexicalClass": "noun",
+      "spanish": {
+        "lemmas": [
+          "enero"
+        ],
+        "synonyms": [],
+        "forms": [
+          {
+            "text": "enero"
+          }
+        ]
+      },
+      "lsc": {
+        "verbType": "none",
+        "requiresSubjectMarker": false
+      },
+      "motion": {
+        "clip": "ENERO",
+        "published": true
+      },
+      "review": {
+        "status": "approved",
+        "regionalVariants": [],
+        "ownerApproval": {
+          "status": "approved",
+          "approvedBy": "project_owner",
+          "approvedAt": "2026-11-29T19:29:16.284Z",
+          "reviewedAt": "2026-11-29T19:29:16.284Z",
+          "reviewFingerprint": "beaebe27b02cbb5bcd56af7d86f3d25b0dc0ec54b25e1e7dd57a0db2b420328a"
+        },
+        "publicationStatus": "owner-approved-prototype",
+        "reviewScope": "The project owner visually approved the final ENERO avatar preview (\"quedó perfecto\") and explicitly requested Firebase publication in this conversation. Approval covers the E handshape, visible thumbnail, native hand scale, aligned wrist, placement beside the lower face, resting left arm, initial hold, wrist yaw and forearm rotation. References: INSOR printed page 135 / PDF page 187, E configuration on printed page 573 / PDF page 625, and owner-provided photographs. This is owner visual approval, not professional linguistic certification."
       }
     }
   ]

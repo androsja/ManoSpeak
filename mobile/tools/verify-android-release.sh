@@ -48,6 +48,10 @@ grep -q 'android:compileSdkVersion="36"' <<<"$manifest" \
   || die "release compile SDK is not 36"
 grep -q 'android:targetSdkVersion="36"' <<<"$manifest" \
   || die "release target SDK is not 36"
+grep -q 'com.android.vending.BILLING' <<<"$manifest" \
+  || die "Google Play Billing permission is absent"
+grep -q 'com.google.android.play.billingclient.version' <<<"$manifest" \
+  || die "Google Play Billing library metadata is absent"
 if grep -q 'android:debuggable="true"' <<<"$manifest"; then
   die "release manifest is debuggable"
 fi

@@ -495,9 +495,26 @@ RCT_REMAP_METHOD(isListening,
           NSString *segmentedText = [tokens componentsJoinedByString:@" "];
           NSArray *alternatives = segmentedText.length && ![text isEqualToString:segmentedText]
             ? @[text, segmentedText] : @[text];
-          NSDictionary *payload = confidence == nil
-            ? @{@"value": alternatives}
-            : @{@"value": alternatives, @"confidence": @[confidence]};
+          NSMutableArray *timedSegments = [NSMutableArray arrayWithCapacity:segments.count];
+          for (SFTranscriptionSegment *segment in segments) {
+            [timedSegments addObject:@{
+              @"text": segment.substring,
+              @"timestamp": @(segment.timestamp),
+              @"duration": @(segment.duration),
+            }];
+          }
+          NSMutableDictionary *payload = [@{
+            @"value": alternatives,
+            @"segments": timedSegments,
+          } mutableCopy];
+          if (confidence != nil) payload[@"confidence"] = @[confidence];
+          if (segments.count > 0) {
+            SFTranscriptionSegment *first = segments.firstObject;
+            SFTranscriptionSegment *last = segments.lastObject;
+            NSLog(@"[VOZUAL_IOS_ASR] session %ld result segments=%lu start=%.3f end=%.3f final=%d",
+                  (long)sessionGeneration, (unsigned long)segments.count,
+                  first.timestamp, last.timestamp + last.duration, result.isFinal);
+          }
           if (text.length > 0) {
             if (!self.sessionReceivedTranscript) {
               NSLog(@"[VOZUAL_IOS_ASR] session %ld first transcript len=%lu",

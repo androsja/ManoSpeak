@@ -1,0 +1,202 @@
+{
+  "gloss": "PAPA",
+  "status": "draft",
+  "language": "lsc-CO",
+  "reference": "docs/references/lsc-manuals/diccionario-basico-lsc-insor-mineducacion.pdf",
+  "referencePage": 213,
+  "description": "The right hand stays beside the cheek in the owner-provided reference pose while only the index finger flexes repeatedly in a short scratching motion. The arm and wrist remain stationary. INSOR, printed page 213 (PDF page 265); owner visual review pending.",
+  "fps": 30,
+  "durationMs": 2000,
+  "coordinateSpace": "normalized-body-x-right-y-down-z-away",
+  "keyframes": [
+    {
+      "ms": 0,
+      "label": "held-at-cheek-start",
+      "rightWrist": [
+        0.27,
+        0.43,
+        -0.4
+      ],
+      "rightElbow": [
+        0.23,
+        0.86,
+        -0.12
+      ],
+      "leftWrist": [
+        0.79,
+        1.36,
+        -0.14
+      ],
+      "leftElbow": [
+        0.75,
+        1.04,
+        -0.06
+      ],
+      "rightDirection": [
+        0.92,
+        -0.28,
+        -0.25
+      ],
+      "rightAcross": [
+        0.08,
+        0.2,
+        0.97
+      ],
+      "leftDirection": [
+        0.12,
+        0.96,
+        -0.24
+      ],
+      "leftAcross": [
+        0,
+        -0.24,
+        0.97
+      ],
+      "headPitch": 0,
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 2000,
+      "label": "held-at-cheek-end",
+      "rightWrist": [
+        0.27,
+        0.43,
+        -0.4
+      ],
+      "rightElbow": [
+        0.23,
+        0.86,
+        -0.12
+      ],
+      "leftWrist": [
+        0.79,
+        1.36,
+        -0.14
+      ],
+      "leftElbow": [
+        0.75,
+        1.04,
+        -0.06
+      ],
+      "rightDirection": [
+        0.92,
+        -0.28,
+        -0.25
+      ],
+      "rightAcross": [
+        0.08,
+        0.2,
+        0.97
+      ],
+      "leftDirection": [
+        0.12,
+        0.96,
+        -0.24
+      ],
+      "leftAcross": [
+        0,
+        -0.24,
+        0.97
+      ],
+      "headPitch": 0,
+      "tangentMode": "zero"
+    }
+  ],
+  "handKeyframes": [
+    {
+      "frame": 0,
+      "transitionFrames": 0,
+      "smile": 0.08,
+      "mouthPucker": 0,
+      "mouthOpening": 0,
+      "eyeWidening": 0,
+      "indexBend": 0.12,
+      "fistBend": 1,
+      "thumbBend": 1
+    },
+    {
+      "frame": 12,
+      "transitionFrames": 8,
+      "smile": 0.08,
+      "mouthPucker": 0,
+      "mouthOpening": 0,
+      "eyeWidening": 0,
+      "indexBend": 0.32,
+      "fistBend": 1,
+      "thumbBend": 1
+    },
+    {
+      "frame": 24,
+      "transitionFrames": 8,
+      "smile": 0.08,
+      "mouthPucker": 0,
+      "mouthOpening": 0,
+      "eyeWidening": 0,
+      "indexBend": 0.12,
+      "fistBend": 1,
+      "thumbBend": 1
+    },
+    {
+      "frame": 36,
+      "transitionFrames": 8,
+      "smile": 0.08,
+      "mouthPucker": 0,
+      "mouthOpening": 0,
+      "eyeWidening": 0,
+      "indexBend": 0.32,
+      "fistBend": 1,
+      "thumbBend": 1
+    },
+    {
+      "frame": 48,
+      "transitionFrames": 8,
+      "smile": 0.08,
+      "mouthPucker": 0,
+      "mouthOpening": 0,
+      "eyeWidening": 0,
+      "indexBend": 0.12,
+      "fistBend": 1,
+      "thumbBend": 1
+    },
+    {
+      "frame": 60,
+      "transitionFrames": 8,
+      "smile": 0.08,
+      "mouthPucker": 0,
+      "mouthOpening": 0,
+      "eyeWidening": 0,
+      "indexBend": 0.32,
+      "fistBend": 1,
+      "thumbBend": 1
+    }
+  ],
+  "releaseMetadata": {
+    "languageId": "lsc-co",
+    "gloss": "PAPA",
+    "speechAliases": [
+      "papá",
+      "papa",
+      "padre"
+    ],
+    "categories": [
+      "personas_familia"
+    ],
+    "lexicalClass": "noun",
+    "verbType": "none",
+    "requiresSubjectMarker": false,
+    "motionFormat": "legacy-json-v2",
+    "jsonCompression": "gzip",
+    "reviewStatus": "draft"
+  },
+  "referencePdfPage": 265,
+  "handReference": {
+    "rightThumbExtension": 1,
+    "verticalOffset": -0.24,
+    "wristPitch": 0,
+    "wristYaw": 0,
+    "wristRoll": 0,
+    "elbowRotation": 0,
+    "forearmAxialRollDegrees": 0,
+    "palmAxialRollDegrees": 0
+  }
+}

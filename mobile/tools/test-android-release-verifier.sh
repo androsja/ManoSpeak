@@ -45,6 +45,12 @@ run_verifier >/dev/null
 export MOCK_TARGET_SDK=35
 expect_failure 'wrong target SDK' 'release target SDK is not 36' run_verifier
 unset MOCK_TARGET_SDK
+export MOCK_BILLING_PERMISSION=0
+expect_failure 'missing billing permission' 'Google Play Billing permission is absent' run_verifier
+unset MOCK_BILLING_PERMISSION
+export MOCK_BILLING_METADATA=0
+expect_failure 'missing billing library' 'Google Play Billing library metadata is absent' run_verifier
+unset MOCK_BILLING_METADATA
 export MOCK_CERT_CN='Android Debug'
 expect_failure 'debug signing' 'Android debug certificate' run_verifier
 unset MOCK_CERT_CN
@@ -52,4 +58,4 @@ export MOCK_ELF_ALIGNMENT=0x1000
 expect_failure 'incompatible ELF alignment' 'ELF segment below 16 KB alignment' run_verifier
 unset MOCK_ELF_ALIGNMENT
 
-printf 'Android release verifier self-test passed: valid fixture accepted; target 35, debug signing, and 4 KB ELF fixtures rejected.\n'
+printf 'Android release verifier self-test passed: valid fixture accepted; invalid SDK, missing Billing, debug signing, and 4 KB ELF fixtures rejected.\n'

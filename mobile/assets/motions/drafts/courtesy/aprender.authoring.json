@@ -1,0 +1,831 @@
+{
+  "gloss": "APRENDER",
+  "status": "draft",
+  "language": "lsc-CO",
+  "reference": "https://www.colombiaaprende.edu.co/sites/default/files/files_public/2022-04/Diccionario-lengua-de-senas.pdf#page=167",
+  "referencePage": 115,
+  "references": [
+    {
+      "title": "Diccionario básico de la lengua de señas colombiana, Instituto Caro y Cuervo / INSOR / Ministerio de Educación Nacional (2006)",
+      "localPath": "docs/references/lsc-manuals/diccionario-basico-lsc-insor-mineducacion.pdf",
+      "printedPage": "115",
+      "pdfPage": 167,
+      "purpose": "APRENDER description and two-stage photograph"
+    },
+    {
+      "title": "Table of manual configurations in the same dictionary",
+      "printedPage": "LI",
+      "pdfPage": 51,
+      "purpose": "Q configuration with all fingertips grouped at the thumb"
+    },
+    {
+      "title": "Owner-provided APRENDER reference image shared in conversation (2026-11-28)",
+      "purpose": "Initial right-hand pose with open fingers resting on the supporting palm"
+    }
+  ],
+  "description": "The right hand begins with open fingers resting on the open supporting left palm. The fingers remain open and fan apart through frame 6 (200 ms), with the hand positioned 10% higher. They gather side by side into a compact beak over the palm by frame 13 (433 ms). The hand moves to the head while the thumb opposes the fingertip pads into the Q configuration, held at frame 42 (1400 ms). Finger joints flex in a consistent plane, and fingertip targets retain physical spacing instead of intersecting at a single point.",
+  "fps": 30,
+  "durationMs": 1400,
+  "coordinateSpace": "normalized-body-x-right-y-down-z-away",
+  "keyframes": [
+    {
+      "ms": 0,
+      "label": "ready-open-fingers-over-palm",
+      "rightWrist": [
+        0.48248,
+        0.90235,
+        -0.275
+      ],
+      "rightElbow": [
+        0.1071,
+        0.9271,
+        -0.1929
+      ],
+      "leftWrist": [
+        0.635,
+        1.02,
+        -0.34
+      ],
+      "leftElbow": [
+        0.75,
+        1.06,
+        -0.13
+      ],
+      "rightDirection": [
+        0.15977,
+        0.6191,
+        -0.76889
+      ],
+      "rightAcross": [
+        0.98674,
+        -0.12276,
+        0.10619
+      ],
+      "leftDirection": [
+        -0.98,
+        -0.05,
+        -0.18
+      ],
+      "leftAcross": [
+        0,
+        0,
+        -1
+      ],
+      "headPitch": 0,
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 200,
+      "label": "open-fanned-fingers-over-palm",
+      "rightWrist": [
+        0.48248,
+        0.90235,
+        -0.275
+      ],
+      "rightElbow": [
+        0.1071,
+        0.9271,
+        -0.1929
+      ],
+      "leftWrist": [
+        0.635,
+        1.02,
+        -0.34
+      ],
+      "leftElbow": [
+        0.75,
+        1.06,
+        -0.13
+      ],
+      "rightDirection": [
+        0.15977,
+        0.6191,
+        -0.76889
+      ],
+      "rightAcross": [
+        0.98674,
+        -0.12276,
+        0.10619
+      ],
+      "leftDirection": [
+        -0.98,
+        -0.05,
+        -0.18
+      ],
+      "leftAcross": [
+        0,
+        0,
+        -1
+      ],
+      "headPitch": 0,
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 433,
+      "label": "grasp-fingertips-on-palm",
+      "rightWrist": [
+        0.48248,
+        0.90235,
+        -0.275
+      ],
+      "rightElbow": [
+        0.1071,
+        0.9271,
+        -0.1929
+      ],
+      "leftWrist": [
+        0.635,
+        1.02,
+        -0.34
+      ],
+      "leftElbow": [
+        0.75,
+        1.06,
+        -0.13
+      ],
+      "rightDirection": [
+        0.15977,
+        0.6191,
+        -0.76889
+      ],
+      "rightAcross": [
+        0.98674,
+        -0.12276,
+        0.10619
+      ],
+      "leftDirection": [
+        -0.98,
+        -0.05,
+        -0.18
+      ],
+      "leftAcross": [
+        0,
+        0,
+        -1
+      ],
+      "headPitch": 0,
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 633,
+      "label": "lift-while-gathering-q",
+      "rightWrist": [
+        0.47,
+        0.8,
+        -0.3
+      ],
+      "rightElbow": [
+        0.16,
+        0.94,
+        -0.15
+      ],
+      "leftWrist": [
+        0.635,
+        1.02,
+        -0.34
+      ],
+      "leftElbow": [
+        0.75,
+        1.06,
+        -0.13
+      ],
+      "rightDirection": [
+        0.72,
+        0.25,
+        -0.65
+      ],
+      "rightAcross": [
+        0.66,
+        -0.05,
+        0.75
+      ],
+      "leftDirection": [
+        -0.98,
+        -0.05,
+        -0.18
+      ],
+      "leftAcross": [
+        0,
+        0,
+        -1
+      ],
+      "headPitch": 0,
+      "tangentMode": "smooth"
+    },
+    {
+      "ms": 967,
+      "label": "carry-duckbill-to-head",
+      "rightWrist": [
+        0.45,
+        0.61,
+        -0.39
+      ],
+      "rightElbow": [
+        0.2,
+        0.88,
+        -0.15
+      ],
+      "leftWrist": [
+        0.635,
+        1.02,
+        -0.34
+      ],
+      "leftElbow": [
+        0.75,
+        1.06,
+        -0.13
+      ],
+      "rightDirection": [
+        0.9,
+        -0.15,
+        0.41
+      ],
+      "rightAcross": [
+        0,
+        0.98,
+        0.2
+      ],
+      "leftDirection": [
+        -0.98,
+        -0.05,
+        -0.18
+      ],
+      "leftAcross": [
+        0,
+        0,
+        -1
+      ],
+      "headPitch": 0,
+      "tangentMode": "smooth"
+    },
+    {
+      "ms": 1300,
+      "label": "q-fingertips-at-forehead",
+      "rightWrist": [
+        0.3188,
+        0.3369,
+        -0.2441
+      ],
+      "rightElbow": [
+        0.18,
+        0.69,
+        -0.14
+      ],
+      "leftWrist": [
+        0.635,
+        1.02,
+        -0.34
+      ],
+      "leftElbow": [
+        0.75,
+        1.06,
+        -0.13
+      ],
+      "rightDirection": [
+        0.9,
+        -0.05,
+        0.44
+      ],
+      "rightAcross": [
+        0,
+        1,
+        0
+      ],
+      "leftDirection": [
+        -0.98,
+        -0.05,
+        -0.18
+      ],
+      "leftAcross": [
+        0,
+        0,
+        -1
+      ],
+      "headPitch": 0,
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 1400,
+      "label": "forehead-contact-hold",
+      "rightWrist": [
+        0.3188,
+        0.3369,
+        -0.2441
+      ],
+      "rightElbow": [
+        0.18,
+        0.69,
+        -0.14
+      ],
+      "leftWrist": [
+        0.635,
+        1.02,
+        -0.34
+      ],
+      "leftElbow": [
+        0.75,
+        1.06,
+        -0.13
+      ],
+      "rightDirection": [
+        0.9,
+        -0.05,
+        0.44
+      ],
+      "rightAcross": [
+        0,
+        1,
+        0
+      ],
+      "leftDirection": [
+        -0.98,
+        -0.05,
+        -0.18
+      ],
+      "leftAcross": [
+        0,
+        0,
+        -1
+      ],
+      "headPitch": 0,
+      "tangentMode": "zero"
+    }
+  ],
+  "handKeyframes": [
+    {
+      "frame": 0,
+      "transitionFrames": 1,
+      "left": {
+        "curl": 0,
+        "pinch": 0
+      },
+      "right": {
+        "curl": 0.2,
+        "pinch": 0,
+        "gather": 0
+      },
+      "rightRig": {
+        "fingers": {
+          "thumb": -1,
+          "index": -0.8,
+          "middle": -0.8,
+          "ring": -0.8,
+          "pinky": -0.8
+        },
+        "thumbExtension": 1,
+        "fingerSplayDegrees": 15.5,
+        "fingerFanAll": true,
+        "wristPitch": 0,
+        "wristYaw": 0,
+        "wristRoll": 0,
+        "horizontalOffset": 0,
+        "elbowRotation": 0,
+        "elbowHorizontalOffset": 0,
+        "elbowVerticalOffset": 0,
+        "elbowDepthOffset": 0,
+        "verticalOffset": 0,
+        "forearmAxialRollDegrees": 0
+      }
+    },
+    {
+      "frame": 6,
+      "transitionFrames": 6,
+      "left": {
+        "curl": 0,
+        "pinch": 0
+      },
+      "right": {
+        "curl": 0.2,
+        "pinch": 0,
+        "gather": 0
+      },
+      "rightRig": {
+        "fingers": {
+          "thumb": -1,
+          "index": -0.8,
+          "middle": -0.8,
+          "ring": -0.8,
+          "pinky": -0.8
+        },
+        "thumbExtension": 1,
+        "fingerSplayDegrees": 15.5,
+        "fingerFanAll": true,
+        "wristPitch": 0,
+        "wristYaw": 0,
+        "wristRoll": 0,
+        "horizontalOffset": 0,
+        "elbowRotation": 0,
+        "elbowHorizontalOffset": 0,
+        "elbowVerticalOffset": 0,
+        "elbowDepthOffset": 0,
+        "verticalOffset": 0.1,
+        "forearmAxialRollDegrees": 0
+      }
+    },
+    {
+      "frame": 13,
+      "transitionFrames": 7,
+      "left": {
+        "curl": 0,
+        "pinch": 0
+      },
+      "right": {
+        "curl": 0.85,
+        "pinch": 0,
+        "gather": 1
+      },
+      "rightRig": {
+        "thumbExtension": 1,
+        "fingerSplayDegrees": 0,
+        "fingerFanAll": false,
+        "verticalOffset": 0.1
+      }
+    },
+    {
+      "frame": 19,
+      "transitionFrames": 6,
+      "left": {
+        "curl": 0,
+        "pinch": 0
+      },
+      "right": {
+        "curl": 0.8,
+        "pinch": 0.45,
+        "gather": 1
+      },
+      "rightRig": {
+        "wristPitch": -5,
+        "wristYaw": 17,
+        "wristRoll": 1,
+        "elbowRotation": 3,
+        "elbowDepthOffset": -0.02,
+        "forearmAxialRollDegrees": -2,
+        "thumbExtension": 1
+      }
+    },
+    {
+      "frame": 29,
+      "transitionFrames": 10,
+      "left": {
+        "curl": 0,
+        "pinch": 0
+      },
+      "right": {
+        "curl": 0.8,
+        "pinch": 0.85,
+        "gather": 1
+      },
+      "rightRig": {
+        "wristPitch": -14,
+        "wristYaw": 46,
+        "wristRoll": 2,
+        "elbowRotation": 9,
+        "elbowDepthOffset": -0.06,
+        "forearmAxialRollDegrees": -4,
+        "thumbExtension": 1
+      }
+    },
+    {
+      "frame": 39,
+      "transitionFrames": 10,
+      "left": {
+        "curl": 0,
+        "pinch": 0
+      },
+      "right": {
+        "curl": 0.8,
+        "pinch": 1,
+        "gather": 1
+      },
+      "rightRig": {
+        "wristPitch": -22,
+        "wristYaw": 74,
+        "wristRoll": 4,
+        "elbowRotation": 14,
+        "elbowDepthOffset": -0.09,
+        "forearmAxialRollDegrees": -7,
+        "thumbExtension": 1
+      }
+    },
+    {
+      "frame": 42,
+      "transitionFrames": 1,
+      "left": {
+        "curl": 0,
+        "pinch": 0
+      },
+      "right": {
+        "curl": 0.8,
+        "pinch": 1,
+        "gather": 1
+      },
+      "rightRig": {
+        "wristPitch": -22,
+        "wristYaw": 74,
+        "wristRoll": 4,
+        "elbowRotation": 14,
+        "elbowDepthOffset": -0.09,
+        "forearmAxialRollDegrees": -7,
+        "thumbExtension": 1
+      }
+    }
+  ],
+  "contactReferences": {
+    "palmFrames": [
+      0,
+      6,
+      13
+    ],
+    "foreheadFrames": [
+      39,
+      42
+    ],
+    "authoredForeheadPoint": [
+      0.4687,
+      0.3297,
+      -0.2209
+    ],
+    "note": "The initial hand shape follows the owner-provided image: at frame 6 (200 ms), thumb extension is 100%, the four long fingers are -80%, and the fan is 129% (15.5 degrees between neighboring fingers). The fingers remain open through frame 6 and gather side by side over the supporting palm by frame 13. Closure uses separate pad targets and coupled PIP/DIP flexion, preserving measured phalanx lengths without lateral or reversed knuckles. The authored thumb closes through its landmark trajectory; runtime thumbExtension remains 1 to prevent an additional fold away from the fingertip pads. The 10% hand lift at frame 6, timing, normalized coordinates, pad spacing and forehead placement are authored staging choices. Face landmarks remain zero. Owner visual approval is required.",
+    "graspCompleteFrame": 39,
+    "carryStartFrame": 14,
+    "readyFrames": [
+      0,
+      6
+    ],
+    "foreheadRigReference": {
+      "bone": "DEF-forehead.R",
+      "worldPoint": [
+        -0.09710004298032023,
+        0.7450723503446666,
+        0.6776497151934118
+      ],
+      "source": "Avatar GLB hierarchy aligned to the authored shoulder landmarks; verified against rendered fingertip endpoints."
+    },
+    "pinchGeometry": {
+      "tipOrder": [
+        "thumb",
+        "index",
+        "middle",
+        "ring",
+        "pinky"
+      ],
+      "offsetSpace": "hand-local-across-forward-palm-normal",
+      "pipLimitDegrees": 110,
+      "dipToPipRatio": 0.65,
+      "purpose": "Preserve finger volume and a consistent flexion plane; the thumb opposes the index pad rather than sharing a single bone endpoint with every finger."
+    }
+  },
+  "releaseMetadata": {
+    "languageId": "lsc-co",
+    "gloss": "APRENDER",
+    "speechAliases": [
+      "APRENDER",
+      "aprender",
+      "aprendo",
+      "aprendes",
+      "aprende",
+      "aprendemos",
+      "aprendéis",
+      "aprenden",
+      "aprendiendo",
+      "aprendido",
+      "aprendida",
+      "aprendí",
+      "aprendiste",
+      "aprendió",
+      "aprendimos",
+      "aprendisteis",
+      "aprendieron",
+      "aprendía",
+      "aprendías",
+      "aprendíamos",
+      "aprendíais",
+      "aprendían",
+      "aprenderé",
+      "aprenderás",
+      "aprenderá",
+      "aprenderemos",
+      "aprenderéis",
+      "aprenderán",
+      "aprendería",
+      "aprenderías",
+      "aprenderíamos",
+      "aprenderíais",
+      "aprenderían",
+      "aprenda",
+      "aprendas",
+      "aprendamos",
+      "aprendáis",
+      "aprendan"
+    ],
+    "categories": [
+      "verbos_acciones",
+      "educacion"
+    ],
+    "lexicalClass": "verb",
+    "verbType": "plain",
+    "requiresSubjectMarker": true,
+    "motionFormat": "legacy-json-v2",
+    "jsonCompression": "gzip",
+    "reviewStatus": "draft"
+  },
+  "pinchTarget": [
+    0,
+    0.15,
+    0.05
+  ],
+  "rightFingerSpatialOffsets": {
+    "thumb": {
+      "lateral": 0,
+      "forward": 0
+    }
+  },
+  "rightPalmAxialRollDegrees": 0,
+  "ownerFeedback": {
+    "date": "2026-11-28",
+    "request": "At frame 6 (200 ms), show the initial open right-hand pose over the supporting palm: fist 0%, thumb 100%, index/middle/ring/pinky -80%, fan 129% (15.5 degrees between neighboring fingers), thumb spatial offset lateral 0 and forward 0, wrist X/Y/Z 0°, elbow rotation and offsets 0, hand position horizontal 0% and vertical 10%, forearm and palm roll 0°. Keep the fingers open through frame 6, then gather them into a pointed beak over the palm by frame 13 (433 ms). Close at the forehead around frame 42 (1400 ms) with wrist X -22°, Y 74°, Z 4°, elbow 14°, elbow depth -9%, forearm roll -7°, and stop there.",
+    "status": "approved",
+    "reference": {
+      "kind": "owner-provided-pose-reference-angles-and-timing",
+      "startFrame": 6,
+      "startVerticalOffsetPercent": 10,
+      "startBeakOnPalm": false,
+      "startPose": {
+        "fistPercent": 0,
+        "thumbExtensionPercent": 100,
+        "longFingerCurlPercent": -80,
+        "fanPercent": 129,
+        "degreesBetweenNeighboringFingers": 15.5,
+        "thumbSpatialLateral": 0,
+        "thumbSpatialForward": 0,
+        "wristDegrees": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "elbowRotationDegrees": 0,
+        "elbowOffsetPercent": {
+          "horizontal": 0,
+          "vertical": 0,
+          "depth": 0
+        },
+        "handPositionPercent": {
+          "horizontal": 0,
+          "vertical": 10
+        },
+        "forearmRollDegrees": 0,
+        "palmRollDegrees": 0
+      },
+      "endFrame": 42,
+      "endTargetMs": 1400,
+      "endRig": {
+        "wristPitch": -22,
+        "wristYaw": 74,
+        "wristRoll": 4,
+        "elbowRotation": 14,
+        "elbowDepthOffset": -0.09,
+        "forearmAxialRollDegrees": -7
+      }
+    },
+    "initialPoseReference": {
+      "kind": "owner-provided-image",
+      "date": "2026-11-28",
+      "rightHand": "open, fanned fingers resting on the supporting left palm; frame 6 at 200 ms uses thumb extension 100%, long fingers -80%, 15.5 degrees between neighboring fingers (129% fan control), and 10% vertical hand position"
+    },
+    "beakCorrection": {
+      "date": "2026-11-28",
+      "request": "The owner rejected the unnatural beak in the forehead screenshot. Preserve the opening pose and timing; keep the fingers side by side with natural joint bends and the thumb opposing the fingertip pads.",
+      "status": "approved"
+    }
+  },
+  "rightHandRigCalibration": {
+    "source": "Rendered avatar bone geometry at fixed palm scale 0.88; normalized by runtime scale 3.1.",
+    "model": "vozual_woman_avatar_hands_v4_mobile.glb",
+    "chains": [
+      {
+        "root": [
+          0.023930155013997322,
+          0.025175252668533522,
+          0.010540231386547855
+        ],
+        "lengths": [
+          0.0657001275781693,
+          0.031677189408534055,
+          0.03169078622125901
+        ]
+      },
+      {
+        "root": [
+          0.029497661267263046,
+          0.10632314751375027,
+          0.0025411304424373797
+        ],
+        "lengths": [
+          0.04446656895266913,
+          0.03000253197778554,
+          0.03000834084536102
+        ]
+      },
+      {
+        "root": [
+          0.00864745096080953,
+          0.10467475737101681,
+          -0.002541130442437415
+        ],
+        "lengths": [
+          0.04978503216509456,
+          0.03255991036147271,
+          0.03253727550989267
+        ]
+      },
+      {
+        "root": [
+          -0.009817030847389665,
+          0.10099239380430144,
+          -0.0004795173568390351
+        ],
+        "lengths": [
+          0.04669746766102133,
+          0.02854596308280142,
+          0.028598279712202954
+        ]
+      },
+      {
+        "root": [
+          -0.02832808138068295,
+          0.09961363740498357,
+          0.00047951735683902165
+        ],
+        "lengths": [
+          0.033636515760521395,
+          0.018013926858797043,
+          0.018031565570406673
+        ]
+      }
+    ],
+    "concaveThumbTip": [
+      0.044,
+      0.062,
+      0.104
+    ],
+    "concaveFingertips": [
+      [
+        0.036,
+        0.114,
+        0.0612
+      ],
+      [
+        0.012,
+        0.116,
+        0.0558
+      ],
+      [
+        -0.012,
+        0.11,
+        0.0568
+      ],
+      [
+        -0.036,
+        0.1,
+        0.061
+      ]
+    ],
+    "modelSha256": "f51d54dfe0149ec45155b9bddbfcccbb28f6bc1b52c04c0a4e7ec0371f2b2fdd"
+  },
+  "pinchTipOffsets": [
+    [
+      0.014,
+      0,
+      0.005
+    ],
+    [
+      0.014,
+      0,
+      0
+    ],
+    [
+      0.004,
+      0.006,
+      0
+    ],
+    [
+      -0.006,
+      0.002,
+      0
+    ],
+    [
+      -0.016,
+      -0.006,
+      -0.006
+    ]
+  ],
+  "ownerApproval": {
+    "status": "approved",
+    "approvedBy": "project_owner",
+    "approvedAt": "2026-11-28T23:43:14.922Z",
+    "reviewedAt": "2026-11-28T23:43:14.922Z",
+    "reviewFingerprint": "1eeec9c57daa3f86246eead44dab088f821f5d3ef5d5105cde4761c8d4bd2e55",
+    "approvedMotion": "../../aprender.motion.json",
+    "jsonReleaseId": "lsc-co-json-v53"
+  }
+}

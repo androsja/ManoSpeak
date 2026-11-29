@@ -24,12 +24,14 @@ import {useI18n} from '../i18n/I18n';
 type AccountActivationScreenProps = {
   config: AppAccessConfig;
   canClose: boolean;
-  onClose: () => void;
+  forPlus?: boolean;
+  onClose: (activated?: boolean) => void;
 };
 
 export function AccountActivationScreen({
   config,
   canClose,
+  forPlus = false,
   onClose,
 }: AccountActivationScreenProps) {
   const {t} = useI18n();
@@ -47,7 +49,7 @@ export function AccountActivationScreen({
       } else {
         await activateWithApple();
       }
-      onClose();
+      onClose(true);
     } catch (error) {
       const details = activationErrorDetails(error);
       console.warn('[VOZUAL activation]', {
@@ -72,9 +74,16 @@ export function AccountActivationScreen({
         <View style={styles.iconCircle}>
           <Text style={styles.icon}>✓</Text>
         </View>
-        <Text style={styles.title}>{t('activation.title')}</Text>
+        <Text style={styles.title}>{t(forPlus ? 'activation.plusTitle' : 'activation.title')}</Text>
         <Text style={styles.description}>
-          {t('activation.description')}
+          {t(config.accessPolicyTestMode
+            ? 'activation.accessTestDescription'
+            : forPlus ? 'activation.plusDescription' : 'activation.description', {
+            trialDays: config.freeTrialDays,
+            trialMinutes: config.freeTrialMinutes,
+            dailyMinutes: config.freeDailyMinutes,
+            dailySeconds: config.freeDailyMinutes * 60,
+          })}
         </Text>
 
         {config.googleAuthEnabled && (
@@ -121,7 +130,7 @@ export function AccountActivationScreen({
             accessibilityRole="button"
             accessibilityLabel={t('activation.useWithoutAccountLabel')}
             disabled={workingProvider !== null}
-            onPress={onClose}
+            onPress={() => onClose(false)}
             style={styles.closeButton}
           >
             <Text style={styles.closeButtonText}>{t('activation.useWithoutAccount')}</Text>

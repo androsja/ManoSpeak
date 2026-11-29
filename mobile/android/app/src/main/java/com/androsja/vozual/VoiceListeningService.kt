@@ -12,6 +12,7 @@ import android.media.AudioRecord
 import android.media.MediaRecorder
 import android.os.Build
 import android.os.IBinder
+import android.os.SystemClock
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
@@ -185,13 +186,27 @@ class VoiceListeningService : Service() {
       Log.i(TAG, "Sherpa-ONNX local CTC recognizer started")
 
       val pcm = ShortArray(1024)
+      var activeSpeechSamples = 0L
       while (!destroyed && !stopRequested.get()) {
         decodeFailure.get()?.let { throw it }
         val count = recorder.read(pcm, 0, pcm.size, AudioRecord.READ_BLOCKING)
         if (count < 0) throw IllegalStateException("No se pudo leer el micrófono ($count).")
         if (count > 0) {
           val samples = FloatArray(count) { index -> pcm[index] / 32768.0f }
-          vad?.acceptWaveform(samples)
+          val activeVad = vad
+          activeVad?.acceptWaveform(samples)
+          if (activeVad?.isSpeechDetected() == true) {
+            activeSpeechSamples += count
+            // Sherpa's maxSpeechDuration only adjusts VAD thresholds; it is
+            // not a hard limit. Bound continuous audio explicitly so speech
+            // or background voices cannot postpone every result indefinitely.
+            if (activeSpeechSamples >= MAX_SEGMENT_SAMPLES) {
+              activeVad.flush()
+              activeSpeechSamples = 0L
+            }
+          } else {
+            activeSpeechSamples = 0L
+          }
           submitAvailableSegments(decoder, decodeFailure)
         }
         if (finishRequested) {
@@ -235,11 +250,13 @@ class VoiceListeningService : Service() {
       val samples = activeVad.front().samples
       activeVad.pop()
       if (samples.isEmpty()) continue
+      val queuedAt = SystemClock.elapsedRealtime()
+      Log.i(TAG, "Speech segment ready audioMs=${samples.size * 1000L / SAMPLE_RATE} pending=${decoder.queue.size}")
       try {
         decoder.execute {
           if (!destroyed && failure.get() == null) {
             try {
-              decodeSegment(samples)
+              decodeSegment(samples, queuedAt)
             } catch (error: Exception) {
               failure.compareAndSet(null, error)
             }
@@ -251,13 +268,15 @@ class VoiceListeningService : Service() {
     }
   }
 
-  private fun decodeSegment(samples: FloatArray) {
+  private fun decodeSegment(samples: FloatArray, queuedAt: Long) {
+    val startedAt = SystemClock.elapsedRealtime()
     val activeRecognizer = recognizer ?: return
     val stream = activeRecognizer.createStream()
     try {
       stream.acceptWaveform(samples, SAMPLE_RATE)
       activeRecognizer.decode(stream)
       val text = activeRecognizer.getResult(stream).text.trim()
+      Log.i(TAG, "Speech segment decoded audioMs=${samples.size * 1000L / SAMPLE_RATE} waitMs=${startedAt - queuedAt} decodeMs=${SystemClock.elapsedRealtime() - startedAt} hasText=${text.isNotEmpty()}")
       if (destroyed || text.isEmpty()) return
       if (listeningMode == MODE_CONTINUOUS) {
         sendSpeechEvent(EVENT_RESULTS, arrayListOf(text))
@@ -313,9 +332,10 @@ class VoiceListeningService : Service() {
     private const val SAMPLE_RATE = 16000
     private const val MODEL_THREADS = 4
     private const val VAD_THRESHOLD = 0.5f
-    private const val VAD_MIN_SILENCE_SECONDS = 0.35f
+    private const val VAD_MIN_SILENCE_SECONDS = 0.25f
     private const val VAD_MIN_SPEECH_SECONDS = 0.15f
-    private const val VAD_MAX_SPEECH_SECONDS = 5.0f
+    private const val VAD_MAX_SPEECH_SECONDS = 2.0f
+    private const val MAX_SEGMENT_SAMPLES = SAMPLE_RATE * 2L
     private const val MODE_CONTINUOUS = "continuous"
     private const val CHANNEL_ID = "vozual_voice_listening"
     private const val NOTIFICATION_ID = 2701

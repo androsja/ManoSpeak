@@ -1,0 +1,440 @@
+{
+  "gloss": "MAMA",
+  "status": "draft",
+  "language": "lsc-CO",
+  "reference": "docs/references/lsc-manuals/diccionario-basico-lsc-insor-mineducacion.pdf",
+  "referencePage": 210,
+  "referencePdfPage": 262,
+  "description": "The right hand is open with fingers together and thumb apart, angled across the upper chest. The elbow and wrist remain fixed during repeated small hand rotations toward the opposite side of the chest. The lips press and separate. Contact and orientation require visual review. The hands start at rest below the chest; only the right hand rises. The local hand reference uses thumb extension 66%, wrist roll 13 degrees, elbow rotation -2 degrees, forearm roll 20 degrees and palm roll 25 degrees.",
+  "fps": 30,
+  "durationMs": 1700,
+  "coordinateSpace": "normalized-body-x-right-y-down-z-away",
+  "keyframes": [
+    {
+      "ms": 0,
+      "rightWrist": [
+        0.2,
+        1.22,
+        -0.12
+      ],
+      "rightElbow": [
+        0.22,
+        0.95,
+        -0.06
+      ],
+      "leftWrist": [
+        0.8,
+        1.22,
+        -0.12
+      ],
+      "leftElbow": [
+        0.78,
+        0.95,
+        -0.06
+      ],
+      "rightDirection": [
+        0,
+        1,
+        0
+      ],
+      "leftDirection": [
+        0,
+        1,
+        0
+      ],
+      "rightAcross": [
+        1,
+        0,
+        0
+      ],
+      "leftAcross": [
+        1,
+        0,
+        0
+      ],
+      "headPitch": 0,
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 350,
+      "rightWrist": [
+        0.48,
+        0.82,
+        -0.52
+      ],
+      "rightElbow": [
+        0.27,
+        1.0,
+        -0.25
+      ],
+      "leftWrist": [
+        0.8,
+        1.22,
+        -0.12
+      ],
+      "leftElbow": [
+        0.78,
+        0.95,
+        -0.06
+      ],
+      "rightDirection": [
+        0.92,
+        -0.39,
+        -0.2
+      ],
+      "leftDirection": [
+        0,
+        1,
+        0
+      ],
+      "rightAcross": [
+        0,
+        0,
+        1
+      ],
+      "leftAcross": [
+        1,
+        0,
+        0
+      ],
+      "headPitch": 0,
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 500,
+      "rightWrist": [
+        0.48,
+        0.82,
+        -0.52
+      ],
+      "rightElbow": [
+        0.27,
+        1.0,
+        -0.25
+      ],
+      "leftWrist": [
+        0.8,
+        1.22,
+        -0.12
+      ],
+      "leftElbow": [
+        0.78,
+        0.95,
+        -0.06
+      ],
+      "rightDirection": [
+        0.92,
+        -0.39,
+        0.2
+      ],
+      "leftDirection": [
+        0,
+        1,
+        0
+      ],
+      "rightAcross": [
+        0,
+        0,
+        1
+      ],
+      "leftAcross": [
+        1,
+        0,
+        0
+      ],
+      "headPitch": 0,
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 700,
+      "rightWrist": [
+        0.48,
+        0.82,
+        -0.52
+      ],
+      "rightElbow": [
+        0.27,
+        1.0,
+        -0.25
+      ],
+      "leftWrist": [
+        0.8,
+        1.22,
+        -0.12
+      ],
+      "leftElbow": [
+        0.78,
+        0.95,
+        -0.06
+      ],
+      "rightDirection": [
+        0.92,
+        -0.39,
+        -0.2
+      ],
+      "leftDirection": [
+        0,
+        1,
+        0
+      ],
+      "rightAcross": [
+        0,
+        0,
+        1
+      ],
+      "leftAcross": [
+        1,
+        0,
+        0
+      ],
+      "headPitch": 0,
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 900,
+      "rightWrist": [
+        0.48,
+        0.82,
+        -0.52
+      ],
+      "rightElbow": [
+        0.27,
+        1.0,
+        -0.25
+      ],
+      "leftWrist": [
+        0.8,
+        1.22,
+        -0.12
+      ],
+      "leftElbow": [
+        0.78,
+        0.95,
+        -0.06
+      ],
+      "rightDirection": [
+        0.92,
+        -0.39,
+        0.2
+      ],
+      "leftDirection": [
+        0,
+        1,
+        0
+      ],
+      "rightAcross": [
+        0,
+        0,
+        1
+      ],
+      "leftAcross": [
+        1,
+        0,
+        0
+      ],
+      "headPitch": 0,
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 1100,
+      "rightWrist": [
+        0.48,
+        0.82,
+        -0.52
+      ],
+      "rightElbow": [
+        0.27,
+        1.0,
+        -0.25
+      ],
+      "leftWrist": [
+        0.8,
+        1.22,
+        -0.12
+      ],
+      "leftElbow": [
+        0.78,
+        0.95,
+        -0.06
+      ],
+      "rightDirection": [
+        0.92,
+        -0.39,
+        -0.2
+      ],
+      "leftDirection": [
+        0,
+        1,
+        0
+      ],
+      "rightAcross": [
+        0,
+        0,
+        1
+      ],
+      "leftAcross": [
+        1,
+        0,
+        0
+      ],
+      "headPitch": 0,
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 1300,
+      "rightWrist": [
+        0.48,
+        0.82,
+        -0.52
+      ],
+      "rightElbow": [
+        0.27,
+        1.0,
+        -0.25
+      ],
+      "leftWrist": [
+        0.8,
+        1.22,
+        -0.12
+      ],
+      "leftElbow": [
+        0.78,
+        0.95,
+        -0.06
+      ],
+      "rightDirection": [
+        0.92,
+        -0.39,
+        0.2
+      ],
+      "leftDirection": [
+        0,
+        1,
+        0
+      ],
+      "rightAcross": [
+        0,
+        0,
+        1
+      ],
+      "leftAcross": [
+        1,
+        0,
+        0
+      ],
+      "headPitch": 0,
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 1700,
+      "rightWrist": [
+        0.2,
+        1.22,
+        -0.12
+      ],
+      "rightElbow": [
+        0.22,
+        0.95,
+        -0.06
+      ],
+      "leftWrist": [
+        0.8,
+        1.22,
+        -0.12
+      ],
+      "leftElbow": [
+        0.78,
+        0.95,
+        -0.06
+      ],
+      "rightDirection": [
+        0,
+        1,
+        0
+      ],
+      "leftDirection": [
+        0,
+        1,
+        0
+      ],
+      "rightAcross": [
+        1,
+        0,
+        0
+      ],
+      "leftAcross": [
+        1,
+        0,
+        0
+      ],
+      "headPitch": 0,
+      "tangentMode": "zero"
+    }
+  ],
+  "handKeyframes": [
+    {
+      "frame": 0,
+      "transitionFrames": 0,
+      "smile": 0.08,
+      "mouthOpening": 0,
+      "bend": 0,
+      "thumbBend": 0
+    },
+    {
+      "frame": 12,
+      "transitionFrames": 6,
+      "smile": 0.18,
+      "mouthOpening": 0.18,
+      "bend": 0,
+      "thumbBend": 0
+    },
+    {
+      "frame": 20,
+      "transitionFrames": 4,
+      "smile": 0.18,
+      "mouthOpening": 0.05,
+      "bend": 0,
+      "thumbBend": 0
+    },
+    {
+      "frame": 27,
+      "transitionFrames": 4,
+      "smile": 0.18,
+      "mouthOpening": 0.18,
+      "bend": 0,
+      "thumbBend": 0
+    },
+    {
+      "frame": 35,
+      "transitionFrames": 4,
+      "smile": 0.18,
+      "mouthOpening": 0.05,
+      "bend": 0,
+      "thumbBend": 0
+    },
+    {
+      "frame": 40,
+      "transitionFrames": 4,
+      "smile": 0.18,
+      "mouthOpening": 0.18,
+      "bend": 0,
+      "thumbBend": 0
+    },
+    {
+      "frame": 50,
+      "transitionFrames": 7,
+      "smile": 0.08,
+      "mouthOpening": 0,
+      "bend": 0,
+      "thumbBend": 0
+    }
+  ],
+  "handReference": {
+    "thumbExtension": 0.66,
+    "forearmRollDegrees": 20,
+    "palmRollDegrees": 25,
+    "wristRollDegrees": 13,
+    "elbowRotationDegrees": -2,
+    "referenceFrame": 38
+  }
+}

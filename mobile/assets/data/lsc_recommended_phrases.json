@@ -243,6 +243,105 @@
       "sourceGloss": "MAL",
       "template": "donde",
       "editorGenerated": true
+    },
+    {
+      "id": "hola-mama",
+      "spanish": "Hola, mamá.",
+      "glossSequence": [
+        "HOLA",
+        "MAMA"
+      ]
+    },
+    {
+      "id": "buenos-dias-mama",
+      "spanish": "Buenos días, mamá.",
+      "glossSequence": [
+        "BUENOS DÍAS",
+        "MAMA"
+      ]
+    },
+    {
+      "id": "buenas-tardes-mama",
+      "spanish": "Buenas tardes, mamá.",
+      "glossSequence": [
+        "BUENAS TARDES",
+        "MAMA"
+      ]
+    },
+    {
+      "id": "buenas-noches-mama",
+      "spanish": "Buenas noches, mamá.",
+      "glossSequence": [
+        "BUENAS NOCHES",
+        "MAMA"
+      ]
+    },
+    {
+      "id": "gracias-mama",
+      "spanish": "Gracias, mamá.",
+      "glossSequence": [
+        "GRACIAS",
+        "MAMA"
+      ]
+    },
+    {
+      "id": "perdon-mama",
+      "spanish": "Perdón, mamá.",
+      "glossSequence": [
+        "PERDÓN",
+        "MAMA"
+      ]
+    },
+    {
+      "id": "yo-quiero-aprender",
+      "spanish": "Yo quiero aprender.",
+      "glossSequence": [
+        "YO",
+        "QUERER",
+        "APRENDER"
+      ]
+    },
+    {
+      "id": "tu-quieres-aprender",
+      "spanish": "Tú quieres aprender.",
+      "glossSequence": [
+        "TÚ",
+        "QUERER",
+        "APRENDER"
+      ]
+    },
+    {
+      "id": "el-quiere-aprender",
+      "spanish": "Él quiere aprender.",
+      "glossSequence": [
+        "ÉL",
+        "QUERER",
+        "APRENDER"
+      ]
+    },
+    {
+      "id": "yo-aprendo",
+      "spanish": "Yo aprendo.",
+      "glossSequence": [
+        "YO",
+        "APRENDER"
+      ]
+    },
+    {
+      "id": "tu-aprendes",
+      "spanish": "Tú aprendes.",
+      "glossSequence": [
+        "TÚ",
+        "APRENDER"
+      ]
+    },
+    {
+      "id": "el-aprende",
+      "spanish": "Él aprende.",
+      "glossSequence": [
+        "ÉL",
+        "APRENDER"
+      ]
     }
   ]
 }

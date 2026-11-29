@@ -1,3 +1,4 @@
+/* eslint-env node, es2022 */
 'use strict';
 
 const crypto = require('crypto');
@@ -253,14 +254,19 @@ async function publish(releaseId, version, glosses, dryRun, inputs = {}) {
     process.stdout.write(`${JSON.stringify(summary, null, 2)}\n`);
     return;
   }
-  const token = accessToken();
+  const token = (inputs.accessTokenProvider ?? accessToken)();
   if (await documentExists(token, releasePath)) {
     throw new Error(`Immutable release ${releaseId} already exists; choose a new release ID.`);
   }
+  let currentPointer;
   if (await documentExists(token, pointerPath)) {
-    const currentPointer = await firestoreRequest(token, 'GET', pointerPath);
+    currentPointer = await firestoreRequest(token, 'GET', pointerPath);
     const currentVersion = Number(currentPointer.fields?.version?.integerValue ?? 0);
     if (version <= currentVersion) throw new Error('New release version must be greater than the active version.');
+  }
+  if (inputs.expectedPointerUpdateTime !== undefined
+      && (currentPointer?.updateTime ?? null) !== inputs.expectedPointerUpdateTime) {
+    throw new Error('The active JSON pointer changed during preparation; run publication again.');
   }
   await firestoreRequest(token, 'POST', `signJsonReleases?documentId=${encodeURIComponent(releaseId)}`, firestoreDocument(manifest));
   for (const {metadata, chunks, compressedChunks} of signs) {
@@ -289,6 +295,9 @@ async function publish(releaseId, version, glosses, dryRun, inputs = {}) {
       }));
     }
   }
+  // The convenience command reads every uploaded JSON back before activation.
+  // A failed integrity check leaves the previous active release in place.
+  if (inputs.beforeActivate) await inputs.beforeActivate({manifest, signs, phrases});
   const pointer = {
     schema: 'vozual.sign-json-release-pointer',
     languageId: LANGUAGE_ID,
@@ -298,12 +307,15 @@ async function publish(releaseId, version, glosses, dryRun, inputs = {}) {
     updatedAt: new Date().toISOString(),
   };
   const pointerBody = firestoreDocument(pointer);
-  if (await documentExists(token, pointerPath)) {
-    await firestoreRequest(token, 'PATCH', pointerPath, pointerBody);
+  if (currentPointer) {
+    await firestoreRequest(token, 'PATCH', `${pointerPath}?currentDocument.updateTime=${encodeURIComponent(currentPointer.updateTime)}`, pointerBody);
   } else {
     await firestoreRequest(token, 'POST', `signJsonReleasePointers?documentId=${LANGUAGE_ID}`, pointerBody);
   }
-  process.stdout.write(`${JSON.stringify({...summary, published: true}, null, 2)}\n`);
+  const result = {...summary, published: true};
+  if (inputs.onPublished) inputs.onPublished(result);
+  else process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
+  return result;
 }
 
 function parseArguments(argv) {
@@ -353,4 +365,4 @@ if (require.main === module) {
     });
 }
 
-module.exports = {buildRelease, parseArguments, publish, releaseInputs};
+module.exports = {PROJECT_ID, accessToken, buildRelease, parseArguments, publish, releaseInputs};

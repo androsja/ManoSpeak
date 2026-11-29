@@ -1,0 +1,353 @@
+{
+  "gloss": "ÉL",
+  "status": "draft",
+  "language": "lsc-CO",
+  "reference": "docs/references/lsc-manuals/diccionario-basico-lsc-insor-mineducacion.pdf",
+  "referencePage": 7,
+  "description": "The right hand rises with the index extended, crosses in front of the torso and points clearly sideways toward a person, following the owner-provided visual reference and INSOR page 7. The motion remains a draft pending visual review.",
+  "fps": 30,
+  "durationMs": 1700,
+  "coordinateSpace": "normalized-body-x-right-y-down-z-away",
+  "keyframes": [
+    {
+      "ms": 0,
+      "label": "rest",
+      "rightWrist": [
+        0.21,
+        1.36,
+        -0.14
+      ],
+      "rightElbow": [
+        0.25,
+        1.04,
+        -0.06
+      ],
+      "leftWrist": [
+        0.79,
+        1.36,
+        -0.14
+      ],
+      "leftElbow": [
+        0.75,
+        1.04,
+        -0.06
+      ],
+      "rightDirection": [
+        -0.12,
+        0.96,
+        -0.24
+      ],
+      "rightAcross": [
+        0,
+        0.24,
+        -0.97
+      ],
+      "leftDirection": [
+        0.12,
+        0.96,
+        -0.24
+      ],
+      "leftAcross": [
+        0,
+        -0.24,
+        0.97
+      ],
+      "headPitch": 0,
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 300,
+      "label": "lift-approach",
+      "rightWrist": [
+        0.35,
+        0.84,
+        -0.34
+      ],
+      "rightElbow": [
+        0.2,
+        1.0,
+        -0.12
+      ],
+      "leftWrist": [
+        0.79,
+        1.36,
+        -0.14
+      ],
+      "leftElbow": [
+        0.75,
+        1.04,
+        -0.06
+      ],
+      "rightDirection": [
+        0.8,
+        -0.55,
+        -0.2
+      ],
+      "rightAcross": [
+        0.1,
+        -0.2,
+        0.97
+      ],
+      "leftDirection": [
+        0.12,
+        0.96,
+        -0.24
+      ],
+      "leftAcross": [
+        0,
+        -0.24,
+        0.97
+      ],
+      "headPitch": 0,
+      "tangentMode": "smooth"
+    },
+    {
+      "ms": 600,
+      "label": "point-forward-start",
+      "rightWrist": [
+        0.47,
+        0.79,
+        -0.36
+      ],
+      "rightElbow": [
+        0.22,
+        0.98,
+        -0.12
+      ],
+      "leftWrist": [
+        0.79,
+        1.36,
+        -0.14
+      ],
+      "leftElbow": [
+        0.75,
+        1.04,
+        -0.06
+      ],
+      "rightDirection": [
+        0.95,
+        -0.26,
+        -0.16
+      ],
+      "rightAcross": [
+        0.1,
+        -0.2,
+        0.97
+      ],
+      "leftDirection": [
+        0.12,
+        0.96,
+        -0.24
+      ],
+      "leftAcross": [
+        0,
+        -0.24,
+        0.97
+      ],
+      "headPitch": 0,
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 1100,
+      "label": "point-forward-hold",
+      "rightWrist": [
+        0.52,
+        0.79,
+        -0.36
+      ],
+      "rightElbow": [
+        0.24,
+        0.98,
+        -0.12
+      ],
+      "leftWrist": [
+        0.79,
+        1.36,
+        -0.14
+      ],
+      "leftElbow": [
+        0.75,
+        1.04,
+        -0.06
+      ],
+      "rightDirection": [
+        1,
+        0,
+        -0.08
+      ],
+      "rightAcross": [
+        0,
+        -0.1,
+        1
+      ],
+      "leftDirection": [
+        0.12,
+        0.96,
+        -0.24
+      ],
+      "leftAcross": [
+        0,
+        -0.24,
+        0.97
+      ],
+      "headPitch": 0,
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 1450,
+      "label": "lower-return",
+      "rightWrist": [
+        0.34,
+        1.03,
+        -0.28
+      ],
+      "rightElbow": [
+        0.2,
+        1.0,
+        -0.09
+      ],
+      "leftWrist": [
+        0.79,
+        1.36,
+        -0.14
+      ],
+      "leftElbow": [
+        0.75,
+        1.04,
+        -0.06
+      ],
+      "rightDirection": [
+        0.8,
+        -0.4,
+        -0.3
+      ],
+      "rightAcross": [
+        0.1,
+        -0.2,
+        0.97
+      ],
+      "leftDirection": [
+        0.12,
+        0.96,
+        -0.24
+      ],
+      "leftAcross": [
+        0,
+        -0.24,
+        0.97
+      ],
+      "headPitch": 0,
+      "tangentMode": "smooth"
+    },
+    {
+      "ms": 1700,
+      "label": "return-rest",
+      "rightWrist": [
+        0.21,
+        1.36,
+        -0.14
+      ],
+      "rightElbow": [
+        0.25,
+        1.04,
+        -0.06
+      ],
+      "leftWrist": [
+        0.79,
+        1.36,
+        -0.14
+      ],
+      "leftElbow": [
+        0.75,
+        1.04,
+        -0.06
+      ],
+      "rightDirection": [
+        -0.12,
+        0.96,
+        -0.24
+      ],
+      "rightAcross": [
+        0,
+        0.24,
+        -0.97
+      ],
+      "leftDirection": [
+        0.12,
+        0.96,
+        -0.24
+      ],
+      "leftAcross": [
+        0,
+        -0.24,
+        0.97
+      ],
+      "headPitch": 0,
+      "tangentMode": "zero"
+    }
+  ],
+  "handKeyframes": [
+    {
+      "frame": 0,
+      "transitionFrames": 1,
+      "smile": 0.08,
+      "mouthPucker": 0,
+      "mouthOpening": 0,
+      "eyeWidening": 0,
+      "indexBend": 0,
+      "fistBend": 0.12,
+      "thumbBend": 0.15
+    },
+    {
+      "frame": 9,
+      "transitionFrames": 8,
+      "smile": 0.08,
+      "mouthPucker": 0.28,
+      "mouthOpening": 0.08,
+      "eyeWidening": 0.04,
+      "indexBend": 0,
+      "fistBend": 1,
+      "thumbBend": 1
+    },
+    {
+      "frame": 33,
+      "transitionFrames": 8,
+      "smile": 0.08,
+      "mouthPucker": 0.28,
+      "mouthOpening": 0.08,
+      "eyeWidening": 0.04,
+      "indexBend": 0,
+      "fistBend": 1,
+      "thumbBend": 1
+    },
+    {
+      "frame": 51,
+      "transitionFrames": 11,
+      "smile": 0.08,
+      "mouthPucker": 0,
+      "mouthOpening": 0,
+      "eyeWidening": 0,
+      "indexBend": 0,
+      "fistBend": 0.12,
+      "thumbBend": 0.15
+    }
+  ],
+  "releaseMetadata": {
+    "languageId": "lsc-co",
+    "gloss": "ÉL",
+    "speechAliases": [
+      "él",
+      "el"
+    ],
+    "categories": [
+      "personas_pronombres"
+    ],
+    "lexicalClass": "pronoun",
+    "verbType": "none",
+    "requiresSubjectMarker": false,
+    "motionFormat": "legacy-json-v2",
+    "jsonCompression": "gzip",
+    "reviewStatus": "draft"
+  },
+  "referencePdfPage": 59
+}

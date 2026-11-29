@@ -164,6 +164,8 @@ type AvatarProfile = {
   rigRightFingerStates?: RiggedHandFingerStates;
   rigLeftThumbExtension?: number;
   rigRightThumbExtension?: number;
+  rigLeftThumbExtensionPreviewOverride?: boolean;
+  rigRightThumbExtensionPreviewOverride?: boolean;
   rigLeftFingerSpatialOffsets?: Partial<Record<RiggedFingerName, {lateral: number; forward: number}>>;
   rigRightFingerSpatialOffsets?: Partial<Record<RiggedFingerName, {lateral: number; forward: number}>>;
   rigHandKeyframes?: RiggedHandEditKeyframe[];
@@ -205,6 +207,10 @@ type AvatarProfile = {
   /** Fans configured extended fingers apart by this angle per neighbor. */
   rigLeftFingerSplayDegrees?: number;
   rigRightFingerSplayDegrees?: number;
+  rigLeftFingerFanAll?: boolean;
+  rigRightFingerFanAll?: boolean;
+  rigLeftFingerFanPreviewOverride?: boolean;
+  rigRightFingerFanPreviewOverride?: boolean;
   rigLeftForearmMinimumScreenLength?: number;
   rigRightForearmMinimumScreenLength?: number;
   rigLeftHandTrackingRepair?: RiggedHandTrackingRepair;
@@ -258,7 +264,10 @@ declare global {
       smile: number;
       face: RiggedFacialEdit;
       pose: {left: RiggedHandEditPose; right: RiggedHandEditPose};
+      thumbExtension: Record<'left' | 'right', number>;
       indexMiddleSpread: Record<'left' | 'right', number>;
+      fingerSplayDegrees: Record<'left' | 'right', number>;
+      fingerFanAll: Record<'left' | 'right', boolean>;
       forearmAxialRollDegrees: Record<'left' | 'right', number>;
     } | undefined;
     setVozualRigHandKeyframes: (
@@ -269,6 +278,11 @@ declare global {
       clip: string,
       side: 'left' | 'right',
       spread: number,
+    ) => boolean;
+    setVozualRigFingerFan: (
+      clip: string,
+      side: 'left' | 'right',
+      spreadDegrees: number,
     ) => boolean;
     setVozualForearmAxialRoll: (
       clip: string,
@@ -2804,13 +2818,28 @@ function applyRiggedFingerSplay(side: 'L' | 'R') {
   riggedAvatar?.updateMatrixWorld(true);
 }
 
-function applyRiggedConfiguredFingerFan(side: 'L' | 'R') {
-  const spreadDegrees = side === 'L'
+function applyRiggedConfiguredFingerFan(side: 'L' | 'R', pose: RiggedHandEditPose) {
+  const previewOverride = side === 'L'
+    ? activeProfile?.rigLeftFingerFanPreviewOverride
+    : activeProfile?.rigRightFingerFanPreviewOverride;
+  const profileSpread = side === 'L'
     ? activeProfile?.rigLeftFingerSplayDegrees
     : activeProfile?.rigRightFingerSplayDegrees;
+  const spreadDegrees = previewOverride
+    ? profileSpread
+    : pose.fingerSplayDegrees || profileSpread;
   if (typeof spreadDegrees !== 'number' || !Number.isFinite(spreadDegrees) || spreadDegrees <= 0) return;
+  const profileFanAll = side === 'L'
+    ? activeProfile?.rigLeftFingerFanAll
+    : activeProfile?.rigRightFingerFanAll;
+  const fanAll = previewOverride
+    ? profileFanAll
+    : pose.fingerFanAll || profileFanAll;
+  const fingerStates = fanAll
+    ? {index: 'extended', middle: 'extended', ring: 'extended', pinky: 'extended'} as const
+    : activeRiggedFingerStates[side] ?? {};
   const angles = riggedFingerFanAngles(
-    activeRiggedFingerStates[side] ?? {},
+    fingerStates,
     spreadDegrees,
     side === 'L' ? 'left' : 'right',
   );
@@ -2824,7 +2853,9 @@ function applyRiggedConfiguredFingerFan(side: 'L' | 'R') {
       THREE.MathUtils.degToRad(degrees),
       'XYZ',
     ));
-    bone.quaternion.copy(rest.localQuaternion).multiply(rotation).normalize();
+    // Add the lateral fan to the captured or edited MCP pose. Resetting to
+    // rest here discards the MCP curl and tears the skinned webbing.
+    bone.quaternion.multiply(rotation).normalize();
     bone.updateMatrix();
     bone.updateWorldMatrix(false, true);
   });
@@ -2903,7 +2934,10 @@ function applyRiggedHandEditPose(
             : finger === 'thumb'
               ? 0
               : THREE.MathUtils.clamp(fistAmount, 0, 1);
-        if (Math.abs(signedAmount) <= 0.0001) return;
+        const editedAmount = finger !== 'thumb' && pose.fingerBeak > 0
+          ? Math.min(signedAmount, -pose.fingerBeak)
+          : signedAmount;
+        if (Math.abs(editedAmount) <= 0.0001) return;
         const bone = riggedBone(`DEF-${bonePrefix}.0${jointIndex + 1}.${side}`);
         const rest = bone ? riggedBoneRests.get(bone.name) : undefined;
         if (!bone || !rest) return;
@@ -2916,14 +2950,14 @@ function applyRiggedHandEditPose(
           'XYZ',
         ));
         const closed = rest.localQuaternion.clone().multiply(closedRotation).normalize();
-        const target = signedAmount < 0 ? rest.localQuaternion : closed;
-        bone.quaternion.slerp(target, Math.abs(signedAmount)).normalize();
+        const target = editedAmount < 0 ? rest.localQuaternion : closed;
+        bone.quaternion.slerp(target, Math.abs(editedAmount)).normalize();
         bone.updateMatrix();
         bone.updateWorldMatrix(false, true);
       });
     });
 
-  if (pose.pinch > 0.0001) {
+  if (pose.pinch > 0.0001 && pose.fingerBeak <= 0.0001) {
     applyRiggedPinchedHand(side, pose.pinch);
   }
 
@@ -3107,11 +3141,30 @@ function driveRiggedPalmAndFingers(
     activeProfile?.rigHandKeyframes,
     Math.max(0, activeFrameIndex),
   );
-  applyRiggedHandEditPose(side, side === 'L' ? editorPose.left : editorPose.right);
+  const handPose = side === 'L' ? editorPose.left : editorPose.right;
+  const renderedPose = handPose.fingerBeak > 0.0001
+    ? {
+      ...handPose,
+      fist: 0,
+      pinch: 0,
+      fingerBeak: 0,
+      fingers: {...handPose.fingers, index: 0, middle: 0, ring: 0, pinky: 0},
+      fingerJoints: {
+        ...handPose.fingerJoints,
+        index: [0, 0, 0] as [number, number, number],
+        middle: [0, 0, 0] as [number, number, number],
+        ring: [0, 0, 0] as [number, number, number],
+        pinky: [0, 0, 0] as [number, number, number],
+      },
+    }
+    : handPose;
+  applyRiggedHandEditPose(side, renderedPose);
   // Apply the authored splay last: captured retargeting and per-frame curl
   // edits both rotate the MCP bones and would otherwise flatten the gap.
-  applyRiggedFingerSplay(side);
-  applyRiggedConfiguredFingerFan(side);
+  if (handPose.fingerBeak <= 0.0001) {
+    applyRiggedFingerSplay(side);
+    applyRiggedConfiguredFingerFan(side, handPose);
+  }
 }
 
 function presentThumbExtension(hand: Point[], amount: number): Point[] {
@@ -3167,6 +3220,116 @@ function presentFingerSpatialOffsets(
   return result;
 }
 
+function presentFingerBeak(
+  hand: Point[],
+  supportingHand: Point[] | undefined,
+  amount: number,
+): Point[] {
+  if (hand.length < 21 || amount <= 0) return hand;
+  const strength = THREE.MathUtils.clamp(amount, 0, 1);
+  if (strength <= 0.0001) return hand;
+  if (![0, ...Array.from({length: 16}, (_, index) => index + 5)].every(index => valid(hand[index]))) return hand;
+
+  const palmNormal = (palm: Point[]) => {
+    if (![0, 5, 9, 13, 17].every(index => valid(palm[index]))) return undefined;
+    return new THREE.Vector3()
+      .subVectors(new THREE.Vector3(...palm[5]), new THREE.Vector3(...palm[0]))
+      .cross(new THREE.Vector3(...palm[17]).sub(new THREE.Vector3(...palm[0])));
+  };
+  let outward: THREE.Vector3 | undefined;
+  if (supportingHand && supportingHand.length >= 21 && valid(hand[0])) {
+    outward = palmNormal(supportingHand);
+    if (outward && outward.lengthSq() > 0.000001) {
+      const supportCenter = [0, 5, 9, 13, 17].reduce((sum, index) => (
+        sum.add(new THREE.Vector3(...supportingHand[index]))
+      ), new THREE.Vector3()).multiplyScalar(1 / 5);
+      const towardActiveHand = new THREE.Vector3(...hand[0]).sub(supportCenter);
+      if (outward.dot(towardActiveHand) < 0) outward.negate();
+      outward.normalize();
+    } else {
+      outward = undefined;
+    }
+  }
+  if (!outward) {
+    outward = palmNormal(hand);
+    if (!outward || outward.lengthSq() < 0.000001) return hand;
+    const fingerDirection = [8, 12, 16, 20].reduce((sum, tipIndex) => {
+      const rootIndex = tipIndex - 3;
+      return sum.add(new THREE.Vector3(...hand[tipIndex]).sub(new THREE.Vector3(...hand[rootIndex])));
+    }, new THREE.Vector3());
+    if (outward.dot(fingerDirection) < 0) outward.negate();
+    outward.normalize();
+  }
+
+  const result = hand.map(point => valid(point) ? [...point] as Point : point);
+  const chains = [5, 9, 13, 17] as const;
+  const tips = [8, 12, 16, 20] as const;
+  const lengths = chains.map(root => [0, 1, 2].map(joint => (
+    new THREE.Vector3(...hand[root + joint]).distanceTo(new THREE.Vector3(...hand[root + joint + 1]))
+  )));
+  const minimumReach = Math.min(...lengths.map(chain => chain.reduce((sum, length) => sum + length, 0)));
+  const tipCenter = tips.reduce((center, index) => (
+    center.add(new THREE.Vector3(...hand[index]))
+  ), new THREE.Vector3()).multiplyScalar(1 / tips.length);
+  let projection = Math.min(0.16, minimumReach * 0.9);
+  const rootPoints = chains.map(root => new THREE.Vector3(...hand[root]));
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const candidate = tipCenter.clone().addScaledVector(outward, projection);
+    const reachable = rootPoints.every((root, index) => (
+      root.distanceTo(candidate) < lengths[index].reduce((sum, length) => sum + length, 0) * 0.98
+    ));
+    if (reachable) break;
+    projection *= 0.75;
+  }
+  const apex = tipCenter.addScaledVector(outward, projection);
+
+  const solveChain = (seed: Point[], segmentLengths: number[], target: THREE.Vector3): Point[] => {
+    const root = seed[0];
+    const points = seed.map(point => [...point] as Point);
+    const reach = segmentLengths.reduce((sum, length) => sum + length, 0);
+    const rootPoint = new THREE.Vector3(...root);
+    if (rootPoint.distanceTo(target) >= reach) {
+      const direction = target.clone().sub(rootPoint).normalize();
+      segmentLengths.forEach((length, index) => {
+        const next = new THREE.Vector3(...points[index]).addScaledVector(direction, length);
+        points[index + 1] = [next.x, next.y, next.z];
+      });
+      return points;
+    }
+    for (let iteration = 0; iteration < 32; iteration++) {
+      points[3] = [target.x, target.y, target.z];
+      for (let index = 2; index >= 0; index--) {
+        const direction = new THREE.Vector3(...points[index]).sub(new THREE.Vector3(...points[index + 1]));
+        if (direction.lengthSq() < 0.000001) direction.set(0, -1, 0);
+        direction.normalize();
+        const next = new THREE.Vector3(...points[index + 1]).addScaledVector(direction, segmentLengths[index]);
+        points[index] = [next.x, next.y, next.z];
+      }
+      points[0] = [...root];
+      for (let index = 0; index < 3; index++) {
+        const direction = new THREE.Vector3(...points[index + 1]).sub(new THREE.Vector3(...points[index]));
+        if (direction.lengthSq() < 0.000001) direction.set(0, -1, 0);
+        direction.normalize();
+        const next = new THREE.Vector3(...points[index]).addScaledVector(direction, segmentLengths[index]);
+        points[index + 1] = [next.x, next.y, next.z];
+      }
+      if (new THREE.Vector3(...points[3]).distanceTo(target) < 0.0001) break;
+    }
+    return points;
+  };
+
+  chains.forEach((root, fingerIndex) => {
+    const source = [root, root + 1, root + 2, root + 3].map(index => hand[index]);
+    const solved = solveChain(source, lengths[fingerIndex], apex);
+    source.forEach((point, jointIndex) => {
+      result[root + jointIndex] = point.map((value, axis) => (
+        value + (solved[jointIndex][axis] - value) * strength
+      )) as Point;
+    });
+  });
+  return result;
+}
+
 function driveRiggedHand(
   side: 'L' | 'R',
   frame: MotionFrame,
@@ -3180,12 +3343,28 @@ function driveRiggedHand(
   const capturedHand = binding.handStart === undefined
     ? []
     : frame.bodyHands.slice(binding.handStart, binding.handStart + 21);
-  const thumbExtension = side === 'L'
+  const editorPose = riggedHandsEditPoseAtFrame(
+    activeProfile?.rigHandKeyframes,
+    Math.max(0, activeFrameIndex),
+  );
+  const handEditorPose = side === 'L' ? editorPose.left : editorPose.right;
+  const supportingBinding = activeArmBindings?.[side === 'L' ? 1 : 0];
+  const supportingHand = supportingBinding?.handStart === undefined
+    ? undefined
+    : frame.bodyHands.slice(supportingBinding.handStart, supportingBinding.handStart + 21);
+  const beakHand = presentFingerBeak(capturedHand, supportingHand, handEditorPose.fingerBeak);
+  const profileThumbExtension = side === 'L'
     ? activeProfile?.rigLeftThumbExtension
     : activeProfile?.rigRightThumbExtension;
+  const thumbExtensionPreviewOverride = side === 'L'
+    ? activeProfile?.rigLeftThumbExtensionPreviewOverride
+    : activeProfile?.rigRightThumbExtensionPreviewOverride;
+  const thumbExtension = thumbExtensionPreviewOverride
+    ? profileThumbExtension
+    : handEditorPose.thumbExtension ?? profileThumbExtension;
   const extendedHand = typeof thumbExtension === 'number'
-    ? presentThumbExtension(capturedHand, thumbExtension)
-    : capturedHand;
+    ? presentThumbExtension(beakHand, thumbExtension)
+    : beakHand;
   const fingerSpatialOffsets = side === 'L'
     ? activeProfile?.rigLeftFingerSpatialOffsets
     : activeProfile?.rigRightFingerSpatialOffsets;
@@ -3201,11 +3380,6 @@ function driveRiggedHand(
     frame,
     riggedTargetPoint(capturedWrist),
   );
-  const editorPose = riggedHandsEditPoseAtFrame(
-    activeProfile?.rigHandKeyframes,
-    Math.max(0, activeFrameIndex),
-  );
-  const handEditorPose = side === 'L' ? editorPose.left : editorPose.right;
   const capturedElbowScreenTarget = riggedTargetPoint(elbow);
   const elbowPivotTarget = riggedElbowPivotTarget(
     [
@@ -3256,6 +3430,9 @@ function driveRiggedHand(
     minimumForearmScreenLength ?? 0,
   );
   const elbowScreenTarget = new THREE.Vector3(...adjustedElbow);
+  elbowScreenTarget.x += handEditorPose.elbowHorizontalOffset * 0.35;
+  elbowScreenTarget.y += handEditorPose.elbowVerticalOffset * 0.35;
+  elbowScreenTarget.z += handEditorPose.elbowDepthOffset * 0.35;
   const upperBone = riggedBone(`DEF-upper_arm.${side}`);
   if (!upperBone) return;
   const actualShoulder = upperBone.getWorldPosition(new THREE.Vector3());
@@ -3263,7 +3440,7 @@ function driveRiggedHand(
     // These authored points use one depth origin for the entire arm. Solve
     // at the model's own bone lengths; the elbow landmark sets the bend plane.
     wristScreenTarget.z = actualShoulder.z - (capturedWrist[2] - shoulder[2]) * CAPTURE_TO_WORLD_SCALE;
-    elbowScreenTarget.z = actualShoulder.z - (elbow[2] - shoulder[2]) * CAPTURE_TO_WORLD_SCALE;
+    elbowScreenTarget.z = actualShoulder.z - (elbow[2] - shoulder[2]) * CAPTURE_TO_WORLD_SCALE + handEditorPose.elbowDepthOffset * 0.35;
     setRiggedLongitudinalScale(`DEF-forearm.${side}`, 1);
     const handBone = riggedBone(`DEF-hand.${side}`);
     const positionArm = () => {
@@ -4764,7 +4941,7 @@ function ensureMotion(clip: string): Promise<Motion> {
 
 async function loadKinematicPlan(clip: string): Promise<KinematicRuntimePlan> {
   const normalizedClip = clip.trim().toUpperCase();
-  const response = await fetch(`./motions/${normalizedClip.toLowerCase()}.runtime-plan.json`);
+  const response = await fetch(`./motions/${encodeURIComponent(normalizedClip.toLowerCase())}.runtime-plan.json`);
   if (!response.ok) throw new Error(`No se pudo cargar el plan cinemático ${normalizedClip}.`);
   const plan = await response.json() as KinematicRuntimePlan;
   if (
@@ -5183,6 +5360,8 @@ window.getVozualRigHandEditorState = (clip: string) => {
   const keyframes = normalizeRiggedHandEditKeyframes(
     avatarProfiles.get(normalizedClip)?.rigHandKeyframes,
   );
+  const profile = avatarProfiles.get(normalizedClip);
+  const pose = riggedHandsEditPoseAtFrame(keyframes, currentFrame);
   return {
     fps: motion.fps,
     frameCount: motion.frames.length,
@@ -5190,10 +5369,34 @@ window.getVozualRigHandEditorState = (clip: string) => {
     keyframes,
     smile: riggedSmileEditAtFrame(keyframes, currentFrame),
     face: riggedFacialEditAtFrame(keyframes, currentFrame),
-    pose: riggedHandsEditPoseAtFrame(keyframes, currentFrame),
+    pose,
+    thumbExtension: {
+      left: profile?.rigLeftThumbExtensionPreviewOverride
+        ? profile.rigLeftThumbExtension ?? 1
+        : pose.left.thumbExtension ?? profile?.rigLeftThumbExtension ?? 1,
+      right: profile?.rigRightThumbExtensionPreviewOverride
+        ? profile.rigRightThumbExtension ?? 1
+        : pose.right.thumbExtension ?? profile?.rigRightThumbExtension ?? 1,
+    },
     indexMiddleSpread: {
       left: Number(avatarProfiles.get(normalizedClip)?.rigLeftIndexMiddleSpread ?? 0),
       right: Number(avatarProfiles.get(normalizedClip)?.rigRightIndexMiddleSpread ?? 0),
+    },
+    fingerSplayDegrees: {
+      left: profile?.rigLeftFingerFanPreviewOverride
+        ? Number(profile.rigLeftFingerSplayDegrees ?? 0)
+        : pose.left.fingerSplayDegrees ?? profile?.rigLeftFingerSplayDegrees ?? 0,
+      right: profile?.rigRightFingerFanPreviewOverride
+        ? Number(profile.rigRightFingerSplayDegrees ?? 0)
+        : pose.right.fingerSplayDegrees ?? profile?.rigRightFingerSplayDegrees ?? 0,
+    },
+    fingerFanAll: {
+      left: profile?.rigLeftFingerFanPreviewOverride
+        ? Boolean(profile.rigLeftFingerFanAll)
+        : pose.left.fingerFanAll || Boolean(profile?.rigLeftFingerFanAll),
+      right: profile?.rigRightFingerFanPreviewOverride
+        ? Boolean(profile.rigRightFingerFanAll)
+        : pose.right.fingerFanAll || Boolean(profile?.rigRightFingerFanAll),
     },
     forearmAxialRollDegrees: {
       left: Number(avatarProfiles.get(normalizedClip)?.rigLeftForearmAxialRollDegrees ?? 0),
@@ -5239,6 +5442,33 @@ window.setVozualRigFingerSpread = (
     ? 'rigRightIndexMiddleSpread'
     : 'rigLeftIndexMiddleSpread';
   nextProfile[profileKey] = THREE.MathUtils.clamp(Number(spread) || 0, 0, 0.08);
+  avatarProfiles.set(normalizedClip, nextProfile);
+  if (activeProfile === previousProfile) {
+    activeProfile = nextProfile;
+    if (displayedFrame) setFrame(displayedFrame);
+  }
+  return true;
+};
+
+window.setVozualRigFingerFan = (
+  clip: string,
+  side: 'left' | 'right',
+  spreadDegrees: number,
+) => {
+  const normalizedClip = clip.trim().toUpperCase();
+  const previousProfile = avatarProfiles.get(normalizedClip);
+  if (!previousProfile) return false;
+  const nextProfile: AvatarProfile = {...previousProfile};
+  const spread = THREE.MathUtils.clamp(Number(spreadDegrees) || 0, 0, 18);
+  if (side === 'right') {
+    nextProfile.rigRightFingerSplayDegrees = spread;
+    nextProfile.rigRightFingerFanAll = spread > 0;
+    nextProfile.rigRightFingerFanPreviewOverride = true;
+  } else {
+    nextProfile.rigLeftFingerSplayDegrees = spread;
+    nextProfile.rigLeftFingerFanAll = spread > 0;
+    nextProfile.rigLeftFingerFanPreviewOverride = true;
+  }
   avatarProfiles.set(normalizedClip, nextProfile);
   if (activeProfile === previousProfile) {
     activeProfile = nextProfile;
@@ -5299,6 +5529,8 @@ window.setVozualThumbExtension = (
     ? 'rigRightThumbExtension'
     : 'rigLeftThumbExtension';
   nextProfile[profileKey] = THREE.MathUtils.clamp(Number(amount) || 0, 0, 1);
+  if (side === 'right') nextProfile.rigRightThumbExtensionPreviewOverride = true;
+  else nextProfile.rigLeftThumbExtensionPreviewOverride = true;
   avatarProfiles.set(normalizedClip, nextProfile);
   if (activeProfile === previousProfile) {
     activeProfile = nextProfile;

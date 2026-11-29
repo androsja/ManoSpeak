@@ -53,4 +53,21 @@ describe('BillingSandboxService', () => {
     await clearBillingSandboxEntitlement('user-a');
     expect((await loadBillingSandboxEntitlement('user-a')).active).toBe(false);
   });
+
+  it('cannot restore, grant, or clear simulated access in production', async () => {
+    const entitlement = await activateBillingSandboxEntitlement('user-a', 'annual');
+    const before = new Map(mockFiles);
+    const runtime = globalThis as typeof globalThis & {__DEV__: boolean};
+    const originalDev = runtime.__DEV__;
+    try {
+      runtime.__DEV__ = false;
+      expect((await loadBillingSandboxEntitlement('user-a')).active).toBe(false);
+      expect((await activateBillingSandboxEntitlement('user-b', 'monthly')).active).toBe(false);
+      expect((await clearBillingSandboxEntitlement('user-a')).active).toBe(false);
+      expect(mockFiles).toEqual(before);
+    } finally {
+      runtime.__DEV__ = originalDev;
+    }
+    expect(await loadBillingSandboxEntitlement('user-a')).toEqual(entitlement);
+  });
 });

@@ -14,6 +14,7 @@
     "pose:reference": "VOZUAL_CREATOR_PORT=4175 node tools/vozual-json-creator.cjs --hand-pose-reference",
     "status:published-signs": "node tools/firebase-sign-status.js",
     "publish:approved-signs": "node tools/publish-approved-signs.js",
+    "publish:sign": "node tools/publish-approved-json-sign.cjs",
     "verify:published-signs": "node tools/verify-published-signs.js",
     "verify:release-assets": "node tools/check-release-assets.js",
     "verify:release:android": "bash tools/verify-android-release.sh",

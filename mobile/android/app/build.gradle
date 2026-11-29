@@ -20,6 +20,7 @@ def uploadCredentialValues = [
 ]
 def hasAnyUploadCredential = uploadCredentialValues.any { it != null && !it.isBlank() }
 def hasCompleteUploadCredentials = uploadCredentialValues.every { it != null && !it.isBlank() }
+def accessPolicyTestBuild = (project.findProperty("vozualAccessPolicyTestBuild") ?: "false").toBoolean()
 def requestedReleaseArtifact = gradle.startParameter.taskNames.any { taskName ->
     def normalized = taskName.toLowerCase()
     normalized.endsWith("bundlerelease") ||
@@ -142,8 +143,10 @@ android {
         applicationId "com.androsja.vozual"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 11
-        versionName "1.6.0"
+        versionCode 19
+        versionName "1.6.8"
+        versionNameSuffix accessPolicyTestBuild ? "-access-test" : ""
+        buildConfigField "boolean", "ACCESS_POLICY_TEST_BUILD", accessPolicyTestBuild.toString()
     }
 
     // Keep the regular universal APK for local development. Production can pass
@@ -279,6 +282,10 @@ tasks.configureEach { task ->
 dependencies {
     // The version of react-native is set by the React Native Gradle Plugin
     implementation("com.facebook.react:react-android")
+    // Native checkout uses server-verified, account-bound Play subscriptions.
+    implementation("com.android.billingclient:billing:9.1.0")
+    implementation("com.google.mlkit:genai-prompt:1.0.0-beta4")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
     implementation("androidx.core:core-ktx:1.17.0")
 
     if (hermesEnabled.toBoolean()) {

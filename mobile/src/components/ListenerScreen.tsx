@@ -4,6 +4,7 @@ import {
   Alert,
   AppState,
   DeviceEventEmitter,
+  Image,
   Linking,
   Modal,
   NativeEventEmitter,
@@ -20,18 +21,28 @@ import {
 import RNFS from 'react-native-fs';
 import {ensureAndroidSpeechModel} from '../services/AndroidSpeechModelService';
 import {
+  getAndroidLocalContextAiStatus,
+  prepareAndroidLocalContextAi,
+  selectAndroidLocalSignGlosses,
+  type AndroidLocalContextAiStatus,
+} from '../services/AndroidLocalContextAiService';
+import {
   advanceIncrementalSpeechMatches,
-  advanceRevisableSpeechMatches,
   androidDirectSignVocabulary,
   classifyIosSpeechError,
   extractKnownSpeechWords,
+  extractTimedSpeechMatches,
   mergeSpeechSegments,
   resolvePictureInPictureTransition,
   selectKnownSpeechAlternative,
+  splitContextualSpeech,
   standaloneSpeechMatches,
   shouldDeferSpeechMatch,
   normalizeSpeech,
+  type TimedSpeechMatch,
+  type TimedSpeechSegment,
 } from '../services/VoiceCommandService';
+import {IosSpeechMatchCache} from '../services/IosSpeechMatchCache';
 import type {InstalledPhrase, InstalledSign} from '../services/SignLanguageService';
 import {resolveRuntimeLscPlayback} from '../services/LscRuntimePlaybackService';
 import {
@@ -41,6 +52,7 @@ import {
 import {PHRASE_CONTINUATION_GRACE_MS} from '../services/SignPhraseContinuity';
 import { AvatarClip, AvatarRenderMode, SkeletalAvatar } from './SkeletalAvatar';
 import {PipSkeletalAvatar} from './PipSkeletalAvatar';
+import {SpeechPlaybackProgress, type SpeechPlaybackPosition} from './SpeechPlaybackProgress';
 import type {ActivationAccount} from '../services/ActivationService';
 import {messageForAccountDeletionError} from '../services/ActivationErrorMessage';
 import type {AppAccessConfig} from '../services/AppAccessConfigService';
@@ -50,12 +62,20 @@ import {
 } from '../services/PrivacyPolicyService';
 import {resolveAccessPolicy} from '../services/AccessPolicyService';
 import {
+  getOrCreateAccessPolicyTestTrialStart,
+  resetAccessPolicyTestTrialStart,
+} from '../services/AccessPolicyTestService';
+import {
+  clearLocalUsage,
   emptyUsagePeriod,
   loadLocalUsage,
-  recordActiveTranslationSeconds,
+  millisecondsUntilNextUsageDay,
+  recordActiveListeningSeconds,
   type UsagePeriod,
 } from '../services/UsageMeterService';
 import {BillingSandboxSheet} from './BillingSandboxSheet';
+import {PlayBillingSheet} from './PlayBillingSheet';
+import {isPlayBillingSupported} from '../services/PlayBillingService';
 import {
   activateBillingSandboxEntitlement,
   clearBillingSandboxEntitlement,
@@ -74,16 +94,22 @@ const AVATAR_ZOOM_MAX = 1.3;
 const AVATAR_ZOOM_STEP = 0.05;
 const DEFAULT_AVATAR_ZOOM = 1;
 const CONTINUOUS_PREFIX_WAIT_MS = 1200;
-const IOS_SIGN_BATCH_MS = 300;
 const MIN_FINAL_SPEECH_CONFIDENCE = 0.55;
 type ListeningMode = 'continuous' | 'phrase';
 // Reviewed LSC playback requires a person to confirm the transcript first.
 // Continuous mode remains unavailable until it can preserve that boundary.
 const LISTENING_MODES: readonly ListeningMode[] = ['phrase'];
-const AVATAR_RENDER_MODES: readonly AvatarRenderMode[] = ['points', 'rigged'];
 type KnownWord = string;
+
+function formatAccessTestTime(seconds: number): string {
+  const safeSeconds = Math.max(0, Math.floor(seconds));
+  const minutes = Math.floor(safeSeconds / 60);
+  const remainingSeconds = String(safeSeconds % 60).padStart(2, '0');
+  return `${minutes}:${remainingSeconds}`;
+}
 type SpeechEvent = {
   value?: string[];
+  segments?: TimedSpeechSegment[];
   confidence?: number[];
   error?: string | {code?: string | number; message?: string};
 };
@@ -161,10 +187,12 @@ type ListenerScreenProps = {
   account?: ActivationAccount | null;
   accessConfig: AppAccessConfig;
   hasPlusEntitlement?: boolean;
+  openPlusAfterAccount?: boolean;
   installedSigns?: readonly InstalledSign[];
   installedPhrases?: readonly InstalledPhrase[];
   availableSignChangeCount?: number;
-  onManageAccount?: () => void;
+  onManageAccount?: (forPlus?: boolean) => void;
+  onPlusActivationFlowOpened?: () => void;
   onManageSignLanguages?: () => void;
   onSignOut?: () => Promise<void>;
   onDeleteAccount?: () => Promise<void>;
@@ -174,10 +202,12 @@ export function ListenerScreen({
   account,
   accessConfig,
   hasPlusEntitlement = false,
+  openPlusAfterAccount = false,
   installedSigns = [],
   installedPhrases: _installedPhrases = [],
   availableSignChangeCount = 0,
   onManageAccount,
+  onPlusActivationFlowOpened,
   onManageSignLanguages,
   onSignOut,
   onDeleteAccount,
@@ -187,20 +217,25 @@ export function ListenerScreen({
   const phraseFinalizeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const deferredSpeechTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const deferredSpeechPrefix = useRef('');
-  const iosPartialSignTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const iosPendingSignMatches = useRef<KnownWord[] | undefined>(undefined);
+  const directSpeechContextTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const androidSpeechContextPrefix = useRef('');
+  const speechResultsHandler = useRef<(event: SpeechEvent, isFinal?: boolean, contextSettled?: boolean) => void>(() => undefined);
   const iosRecognitionRestartTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const iosStartRetryCount = useRef(0);
   const iosPermissionRequestInFlight = useRef(false);
   const startActivityRecognitionRef = useRef<() => Promise<void>>(async () => undefined);
   const iosLastSpeechEvent = useRef<SpeechEvent | undefined>(undefined);
   const iosFinalResultHandled = useRef(false);
+  const iosSpeechMatchCache = useRef(new IosSpeechMatchCache());
+  const androidLocalAiQueue = useRef<Promise<void>>(Promise.resolve());
   const recognitionGeneration = useRef(0);
   const recognitionReadyRef = useRef(false);
   const lastRecognitionActivity = useRef(0);
   const nativeStartInFlight = useRef(false);
   const listeningStartInFlight = useRef(false);
   const autoListeningAttempted = useRef(false);
+  const autoListeningRetryTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const autoListeningRetryCount = useRef(0);
   const listeningRef = useRef(false);
   const listeningModeRef = useRef<ListeningMode>('phrase');
   const phrasePartialTextRef = useRef('');
@@ -214,6 +249,8 @@ export function ListenerScreen({
   // and PiP. React Native only renders state and forwards recognized text.
   const nativePipSpeechActiveRef = useRef(false);
   const signQueue = useRef<KnownWord[]>([]);
+  const playbackHistory = useRef<KnownWord[]>([]);
+  const [speechPlaybackPosition, setSpeechPlaybackPosition] = useState<SpeechPlaybackPosition>({words: [], activeIndex: null});
   const recognizedWords = useRef<KnownWord[]>([]);
   const [listening, setListening] = useState(false);
   const [listeningMode, setListeningMode] = useState<ListeningMode>('phrase');
@@ -221,6 +258,9 @@ export function ListenerScreen({
   const [recognitionReady, setRecognitionReady] = useState(false);
   const [starting, setStarting] = useState(false);
   const [speechModelDownloadProgress, setSpeechModelDownloadProgress] = useState<number | null>(null);
+  const [localContextAiStatus, setLocalContextAiStatus] = useState<AndroidLocalContextAiStatus>(
+    Platform.OS === 'android' ? 'checking' : 'unsupported',
+  );
   const [transcript, setTranscript] = useState('');
   const [transcriptDraft, setTranscriptDraft] = useState('');
   const [transcriptConfirmationVisible, setTranscriptConfirmationVisible] = useState(false);
@@ -234,7 +274,7 @@ export function ListenerScreen({
   const [playbackPaused, setPlaybackPaused] = useState(false);
   const [playbackSpeed, setPlaybackSpeed] = useState<(typeof PLAYBACK_SPEEDS)[number]>(2);
   const [avatarZoom, setAvatarZoom] = useState(DEFAULT_AVATAR_ZOOM);
-  const [avatarRenderMode, setAvatarRenderMode] = useState<AvatarRenderMode>('rigged');
+  const avatarRenderMode: AvatarRenderMode = 'rigged';
   const [activeClip, setActiveClip] = useState<AvatarClip>('IDLE');
   const [playbackId, setPlaybackId] = useState(0);
   const [continuePhrase, setContinuePhrase] = useState(false);
@@ -242,6 +282,9 @@ export function ListenerScreen({
   const [microphonePermissionBlocked, setMicrophonePermissionBlocked] = useState(false);
   const [notificationPermissionBlocked, setNotificationPermissionBlocked] = useState(false);
   const [settingsVisible, setSettingsVisible] = useState(false);
+  const [quotaBlockedModalVisible, setQuotaBlockedModalVisible] = useState(false);
+  const [settingsActiveTab, setSettingsActiveTab] = useState<'plus' | 'preferences'>('plus');
+  const [settingsAccountPage, setSettingsAccountPage] = useState(false);
   const [licensesVisible, setLicensesVisible] = useState(false);
   const [accountActionPending, setAccountActionPending] = useState(false);
   const [accountActionError, setAccountActionError] = useState('');
@@ -261,11 +304,20 @@ export function ListenerScreen({
   // surface dimensions during the first layout pass when returning from PiP.
   const [avatarLayoutEpoch, setAvatarLayoutEpoch] = useState(0);
   const [usagePeriod, setUsagePeriod] = useState<UsagePeriod>(() => emptyUsagePeriod());
+  const [accessTestTrialStartedAt, setAccessTestTrialStartedAt] = useState<number | null>(null);
+  const [accessTestTrialAccountUid, setAccessTestTrialAccountUid] = useState<string | null>(null);
+  const [accessTestClockNow, setAccessTestClockNow] = useState(() => Date.now());
   const [billingSandboxVisible, setBillingSandboxVisible] = useState(false);
+  const [playBillingVisible, setPlayBillingVisible] = useState(false);
   const [billingSandboxFeedback, setBillingSandboxFeedback] = useState('');
   const [billingSandboxEntitlement, setBillingSandboxEntitlement] = useState<BillingSandboxEntitlement>(
     () => emptyBillingSandboxEntitlement(),
   );
+  const updateLocalContextAiStatus = useCallback((status: AndroidLocalContextAiStatus) => {
+    setLocalContextAiStatus(status);
+  }, []);
+  const accessTestLoadErrorRef = useRef('');
+  accessTestLoadErrorRef.current = t('settings.accessTestLoadError');
   const compactMode = pictureInPictureMode;
   const microphonePreparing = listening && !recognitionReady;
   // Android may report a terminal recognition error while the asynchronous
@@ -274,9 +326,6 @@ export function ListenerScreen({
   // still active.
   const iosPermissionsReady = Platform.OS !== 'ios' || iosPermissionsStatus === 'granted';
   const speechActionBusy = starting || (listening && phraseFinalizing);
-  const speechButtonDisabled = speechActionBusy
-    || !iosPermissionsReady
-    || (!listening && (!avatarReady || playingSign));
   const listenerFlowState = useMemo(() => deriveListenerFlowState({
     listening,
     starting,
@@ -322,11 +371,33 @@ export function ListenerScreen({
   }, [installedSigns]);
   const directSignListeningAvailable = androidAutoSignsAvailable || iosDirectSignsAvailable;
   const installedSignCount = installedSigns.length;
+  const accessPolicyTestMode = accessConfig.accessPolicyTestMode;
+  const accessTestUsageUid = account?.uid ? `access-policy-test:${account.uid}` : undefined;
+  const testTrialDurationMillis = accessConfig.freeTrialMinutes * 60 * 1000;
+  const currentAccountTrialStart = accessTestTrialAccountUid === account?.uid
+    ? accessTestTrialStartedAt
+    : null;
+  const testTrialEndsAt = currentAccountTrialStart === null
+    ? null
+    : currentAccountTrialStart + testTrialDurationMillis;
+  const activeTestTrial = accessPolicyTestMode
+    && Boolean(account?.uid)
+    && testTrialEndsAt !== null
+    && accessTestClockNow < testTrialEndsAt;
+  const accessTestTrialRemainingSeconds = activeTestTrial && testTrialEndsAt !== null
+    ? Math.ceil((testTrialEndsAt - accessTestClockNow) / 1000)
+    : 0;
   // Development builds exercise the complete Plus flow without contacting a
   // store or charging a real payment method. Release builds always use the
   // remotely configured production policy and verified store entitlements.
   const billingSandboxEnabled = __DEV__;
-  const effectiveAccessConfig = billingSandboxEnabled
+  const effectiveAccessConfig = accessPolicyTestMode
+    ? {
+      ...accessConfig,
+      monetizationEnabled: Boolean(account?.uid),
+      quotaEnforcementEnabled: Boolean(account?.uid),
+    }
+    : billingSandboxEnabled
     ? {
       ...accessConfig,
       monetizationEnabled: true,
@@ -337,7 +408,18 @@ export function ListenerScreen({
     effectiveAccessConfig,
     usagePeriod,
     hasPlusEntitlement || (billingSandboxEnabled && billingSandboxEntitlement.active),
+    activeTestTrial,
   );
+  const quotaBlockedMessageRef = useRef('');
+  quotaBlockedMessageRef.current = t(accessPolicyTestMode ? 'listener.quotaBlocked.test' : 'listener.quotaBlocked.daily', {
+    minutes: effectiveAccessConfig.freeDailyMinutes,
+    dailySeconds: effectiveAccessConfig.freeDailyMinutes * 60,
+  });
+  const quotaBlockedRef = useRef(accessPolicy.quotaBlocked);
+  quotaBlockedRef.current = accessPolicy.quotaBlocked;
+  const speechButtonDisabled = speechActionBusy
+    || !iosPermissionsReady
+    || (!listening && !accessPolicy.quotaBlocked && (!avatarReady || playingSign));
   const availableListeningModes = useMemo(
     () => LISTENING_MODES.filter(mode => (
       mode === 'continuous'
@@ -358,15 +440,108 @@ export function ListenerScreen({
   const visibleAccountDetail = account?.providerIds.includes('apple.com')
     ? t('settings.privateAppleEmail')
     : accountEmail || t('settings.protectedAccount');
-  const launchAccessCopy = accessPolicy.canUseContinuousMode
-    ? t('settings.launchAccessAllModes')
-    : t('settings.launchAccessPhrase');
   const hasActivePlus = hasPlusEntitlement || (billingSandboxEnabled && billingSandboxEntitlement.active);
   const accessTitle = hasActivePlus
     ? t('settings.plusAccess')
-    : effectiveAccessConfig.monetizationEnabled
-      ? t('settings.freePlan')
-      : t('settings.freeLaunchAccess');
+    : t('settings.freeAccount');
+  const hasDailyUsageLimit = !hasActivePlus
+    && effectiveAccessConfig.monetizationEnabled
+    && effectiveAccessConfig.quotaEnforcementEnabled
+    && !activeTestTrial;
+  const testDailyAllowanceSeconds = effectiveAccessConfig.freeDailyMinutes * 60;
+  const remainingDailySeconds = Math.max(0, testDailyAllowanceSeconds - usagePeriod.consumedSeconds);
+  const accessTimeValue = hasDailyUsageLimit
+    ? accessPolicyTestMode
+      ? t('listener.accessTime.remainingTestSeconds', {count: remainingDailySeconds})
+      : t('listener.accessTime.remaining', {count: accessPolicy.remainingMinutes})
+    : activeTestTrial
+      ? t('listener.accessTime.testTrial', {remaining: formatAccessTestTime(accessTestTrialRemainingSeconds)})
+    : hasActivePlus
+      ? billingSandboxEnabled && billingSandboxEntitlement.active && !hasPlusEntitlement
+        ? t('listener.accessTime.unlimitedTestPlus')
+        : t('listener.accessTime.unlimitedPlus')
+      : t('listener.accessTime.free');
+  const canPreviewPlus = billingSandboxEnabled && hasDailyUsageLimit;
+  const openPlayBilling = useCallback(() => {
+    setSettingsVisible(false);
+    setPlayBillingVisible(true);
+  }, []);
+  const openSettings = useCallback(() => {
+    setSettingsActiveTab('plus');
+    setSettingsAccountPage(false);
+    setSettingsVisible(true);
+  }, []);
+  const showQuotaBlockedModal = useCallback(() => {
+    setQuotaBlockedModalVisible(true);
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    if (!accessPolicyTestMode || !account?.uid) return () => { active = false; };
+    getOrCreateAccessPolicyTestTrialStart(account.uid)
+      .then(startedAt => {
+        if (!active) return;
+        usageRemainderMillisRef.current = 0;
+        setAccessTestTrialAccountUid(account.uid);
+        setAccessTestTrialStartedAt(startedAt);
+        setAccessTestClockNow(Date.now());
+      })
+      .catch(() => {
+        if (active) setErrorMessage(accessTestLoadErrorRef.current);
+      });
+    return () => { active = false; };
+  }, [accessPolicyTestMode, account?.uid]);
+
+  useEffect(() => {
+    if (!accessPolicyTestMode || accessTestTrialStartedAt === null) return undefined;
+    const clock = setInterval(() => setAccessTestClockNow(Date.now()), 250);
+    return () => clearInterval(clock);
+  }, [accessPolicyTestMode, accessTestTrialStartedAt]);
+
+  const resetAccessPolicyTest = useCallback(async () => {
+    if (!accessPolicyTestMode || !account?.uid || !accessTestUsageUid) return;
+    const now = Date.now();
+    try {
+      const startedAt = await resetAccessPolicyTestTrialStart(account.uid, now);
+      await clearLocalUsage(accessTestUsageUid);
+      usageRemainderMillisRef.current = 0;
+      quotaBlockedRef.current = false;
+      setUsagePeriod(emptyUsagePeriod());
+      setAccessTestTrialAccountUid(account.uid);
+      setAccessTestTrialStartedAt(startedAt);
+      setAccessTestClockNow(now);
+      setErrorMessage('');
+    } catch {
+      setErrorMessage(t('settings.accessTestResetError'));
+    }
+  }, [accessPolicyTestMode, accessTestUsageUid, account?.uid, t]);
+
+  const requireAccessTestAccount = useCallback(() => {
+    if (!accessPolicyTestMode || account?.uid) return false;
+    setErrorMessage(t('settings.accessTestSignIn', {
+      trialMinutes: accessConfig.freeTrialMinutes,
+      dailySeconds: accessConfig.freeDailyMinutes * 60,
+    }));
+    setSettingsActiveTab('plus');
+    setSettingsVisible(true);
+    return true;
+  }, [accessConfig.freeDailyMinutes, accessConfig.freeTrialMinutes, accessPolicyTestMode, account?.uid, t]);
+
+  useEffect(() => {
+    if (!openPlusAfterAccount || !account) return;
+    setSettingsActiveTab('plus');
+    setSettingsAccountPage(false);
+    setSettingsVisible(false);
+    setPlayBillingVisible(true);
+    onPlusActivationFlowOpened?.();
+  }, [account, onPlusActivationFlowOpened, openPlusAfterAccount]);
+  const compactAccessTime = hasDailyUsageLimit
+    ? accessPolicyTestMode
+      ? t('listener.accessTime.shortTestSeconds', {count: remainingDailySeconds})
+      : t('listener.accessTime.shortRemaining', {count: accessPolicy.remainingMinutes})
+    : activeTestTrial
+      ? t('listener.accessTime.testTrialShort', {remaining: formatAccessTestTime(accessTestTrialRemainingSeconds)})
+    : t(hasActivePlus ? 'listener.accessTime.shortPlus' : 'listener.accessTime.shortFree');
 
   useEffect(() => {
     if (availableListeningModes.includes(listeningMode)) return;
@@ -376,14 +551,45 @@ export function ListenerScreen({
   }, [availableListeningModes, listeningMode]);
 
   useEffect(() => {
+    if (Platform.OS !== 'android') return undefined;
     let active = true;
-    loadLocalUsage(account?.uid).then(period => {
-      if (active) setUsagePeriod(period);
+    getAndroidLocalContextAiStatus().then(status => {
+      if (active) updateLocalContextAiStatus(status);
     });
     return () => { active = false; };
-  }, [account?.uid]);
+  }, [updateLocalContextAiStatus]);
 
   useEffect(() => {
+    if (Platform.OS !== 'android' || localContextAiStatus !== 'downloading') return undefined;
+    const statusTimer = setInterval(() => {
+      getAndroidLocalContextAiStatus().then(updateLocalContextAiStatus);
+    }, 2500);
+    return () => clearInterval(statusTimer);
+  }, [localContextAiStatus, updateLocalContextAiStatus]);
+
+  useEffect(() => {
+    let active = true;
+    let dayTimer: ReturnType<typeof setTimeout>;
+    const refreshUsage = () => {
+      clearTimeout(dayTimer);
+      loadLocalUsage(accessTestUsageUid ?? account?.uid).then(period => {
+        if (active) setUsagePeriod(period);
+      });
+      dayTimer = setTimeout(refreshUsage, millisecondsUntilNextUsageDay() + 50);
+    };
+    refreshUsage();
+    const subscription = AppState.addEventListener('change', state => {
+      if (state === 'active') refreshUsage();
+    });
+    return () => {
+      active = false;
+      clearTimeout(dayTimer);
+      subscription.remove();
+    };
+  }, [accessTestUsageUid, account?.uid]);
+
+  useEffect(() => {
+    if (!__DEV__) return undefined;
     let active = true;
     loadBillingSandboxEntitlement(account?.uid)
       .then(entitlement => {
@@ -394,12 +600,14 @@ export function ListenerScreen({
   }, [account?.uid]);
 
   const openBillingSandbox = useCallback((message = '') => {
+    if (!__DEV__) return;
     setSettingsVisible(false);
     setBillingSandboxFeedback(message);
     setBillingSandboxVisible(true);
   }, []);
 
   const simulateBillingPurchase = useCallback((plan: BillingPlan) => {
+    if (!__DEV__) return;
     Alert.alert(
       'Simular compra de VOZUAL Plus',
       'Esta operación es solo una prueba local. No se usará una tarjeta ni habrá ningún cobro.',
@@ -430,6 +638,7 @@ export function ListenerScreen({
   }, [account?.uid]);
 
   const restoreBillingSandbox = useCallback(() => {
+    if (!__DEV__) return;
     loadBillingSandboxEntitlement(account?.uid)
       .then(entitlement => {
         setBillingSandboxEntitlement(entitlement);
@@ -441,6 +650,7 @@ export function ListenerScreen({
   }, [account?.uid]);
 
   const resetBillingSandbox = useCallback(() => {
+    if (!__DEV__) return;
     clearBillingSandboxEntitlement(account?.uid)
       .then(entitlement => {
         setBillingSandboxEntitlement(entitlement);
@@ -459,7 +669,7 @@ export function ListenerScreen({
     if (!account || !onDeleteAccount || accountActionPending) return;
     Alert.alert(
       'Eliminar cuenta y datos',
-      'Esta acción elimina tu cuenta de VOZUAL, el perfil y el uso asociados. Google puede pedirte confirmar tu identidad. No elimina tu cuenta de Google.',
+      'Esta acción elimina tu cuenta de VOZUAL, el perfil, el uso y la vinculación de compras asociados. Google puede pedirte confirmar tu identidad. No elimina tu cuenta de Google ni cancela una suscripción de Google Play: cancélala primero en Google Play si no deseas futuras renovaciones.',
       [
         {text: 'Cancelar', style: 'cancel'},
         {
@@ -483,18 +693,38 @@ export function ListenerScreen({
   }, [account, accountActionPending, onDeleteAccount]);
 
   useEffect(() => {
-    if (!playingSign || activeClip === 'IDLE' || activeClip === 'PHRASE_WAIT') return;
-    const startedAt = Date.now();
-    return () => {
-      const totalMillis = usageRemainderMillisRef.current + (Date.now() - startedAt);
+    // The free allowance measures the active listening session, including silence.
+    if (!listening || !hasDailyUsageLimit) return undefined;
+    let lastSampleAt = Date.now();
+    const flushUsage = () => {
+      const now = Date.now();
+      const totalMillis = usageRemainderMillisRef.current + (now - lastSampleAt);
       const seconds = Math.floor(totalMillis / 1000);
       usageRemainderMillisRef.current = totalMillis - seconds * 1000;
+      lastSampleAt = now;
       if (seconds <= 0) return;
-      recordActiveTranslationSeconds(account?.uid, seconds)
-        .then(setUsagePeriod)
+      recordActiveListeningSeconds(accessTestUsageUid ?? account?.uid, seconds)
+        .then(period => {
+          setUsagePeriod(period);
+          if (
+            hasDailyUsageLimit
+            && period.consumedSeconds >= effectiveAccessConfig.freeDailyMinutes * 60
+          ) quotaBlockedRef.current = true;
+        })
         .catch(() => undefined);
     };
-  }, [account?.uid, activeClip, playingSign]);
+    const timer = setInterval(flushUsage, 250);
+    return () => {
+      clearInterval(timer);
+      flushUsage();
+    };
+  }, [
+    accessTestUsageUid,
+    account?.uid,
+    effectiveAccessConfig.freeDailyMinutes,
+    hasDailyUsageLimit,
+    listening,
+  ]);
 
   useEffect(() => {
     let active = true;
@@ -613,8 +843,23 @@ export function ListenerScreen({
     phraseContinuationTimer.current = undefined;
   }, []);
 
+  const refreshSpeechPlaybackPosition = useCallback(() => {
+    setSpeechPlaybackPosition({
+      words: [...playbackHistory.current, ...signQueue.current],
+      activeIndex: playingRef.current ? playbackHistory.current.length - 1 : null,
+    });
+  }, []);
+
+  const resetSpeechPlaybackPosition = useCallback(() => {
+    playbackHistory.current = [];
+    setSpeechPlaybackPosition({words: [], activeIndex: null});
+  }, []);
+
   const startSign = useCallback((word: KnownWord, continuation: boolean) => {
+    if (quotaBlockedRef.current) return;
     clearPhraseContinuationTimer();
+    if (!phraseInProgressRef.current) playbackHistory.current = [];
+    playbackHistory.current.push(word);
     speechDebug('avatar-sign-requested', word);
     lastStartedSignRef.current = word;
     playingRef.current = true;
@@ -625,22 +870,25 @@ export function ListenerScreen({
     setActiveClip(word.toUpperCase() as AvatarClip);
     setPlaybackId((value) => value + 1);
     setPlayingSign(true);
-  }, [clearPhraseContinuationTimer]);
+    refreshSpeechPlaybackPosition();
+  }, [clearPhraseContinuationTimer, refreshSpeechPlaybackPosition]);
 
   const finishPhrase = useCallback(() => {
     clearPhraseContinuationTimer();
     phraseInProgressRef.current = false;
     lastStartedSignRef.current = undefined;
     playingRef.current = false;
+    refreshSpeechPlaybackPosition();
     setContinuePhrase(false);
     setPlaybackPaused(false);
     setPlayingSign(false);
     setActiveClip('IDLE');
     setPlaybackId((value) => value + 1);
     pictureInPicture?.reportPlaybackEvent('play-sign', 'IDLE');
-  }, [clearPhraseContinuationTimer]);
+  }, [clearPhraseContinuationTimer, refreshSpeechPlaybackPosition]);
 
   const playNextSign = useCallback(() => {
+    if (quotaBlockedRef.current) return;
     if (playingRef.current) return;
     const word = signQueue.current.shift();
     if (!word) {
@@ -655,13 +903,10 @@ export function ListenerScreen({
     recognizedSigns: readonly KnownWord[],
     isFinal: boolean,
     hasTranscript = false,
+    timedMatches?: readonly TimedSpeechMatch[],
   ) => {
-    const {newWords, nextRecognizedWords} = advanceRevisableSpeechMatches(
-      recognizedWords.current,
-      recognizedSigns,
-      isFinal,
-    );
-    recognizedWords.current = nextRecognizedWords;
+    if (quotaBlockedRef.current) return;
+    const newWords = iosSpeechMatchCache.current.advance(recognizedSigns, timedMatches);
     speechDebug('ios-direct-sign-match-check', {
       final: isFinal,
       matchedOccurrences: recognizedSigns.length,
@@ -669,6 +914,7 @@ export function ListenerScreen({
     });
     if (newWords.length > 0) {
       signQueue.current.push(...newWords.map(word => word.toUpperCase()));
+      refreshSpeechPlaybackPosition();
       playNextSign();
       setErrorMessage('');
     } else if (recognizedSigns.length > 0) {
@@ -677,9 +923,10 @@ export function ListenerScreen({
       setErrorMessage('No hay una seña descargada que coincida con esa palabra.');
     }
     if (isFinal) recognizedWords.current = [];
-  }, [playNextSign]);
+  }, [playNextSign, refreshSpeechPlaybackPosition]);
 
   const handleText = useCallback((text: string, isFinal = false, selectedEntryId?: string) => {
+    if (quotaBlockedRef.current) return;
     setTranscript(text);
     const resolution = resolveRuntimeLscPlayback(text, installedSigns, undefined, selectedEntryId);
     const words = resolution.glosses as KnownWord[];
@@ -710,10 +957,11 @@ export function ListenerScreen({
         setPlayingSign(true);
       } else {
         signQueue.current.push(...newWords);
+        refreshSpeechPlaybackPosition();
         playNextSign();
       }
     }
-  }, [installedSigns, playNextSign]);
+  }, [installedSigns, playNextSign, refreshSpeechPlaybackPosition]);
 
   const requestTranscriptConfirmation = useCallback((text: string) => {
     const draft = text.trim();
@@ -754,13 +1002,64 @@ export function ListenerScreen({
   }, []);
 
   const clearDeferredSpeech = useCallback(() => {
+    if (directSpeechContextTimer.current) clearTimeout(directSpeechContextTimer.current);
+    directSpeechContextTimer.current = undefined;
+    androidSpeechContextPrefix.current = '';
     if (deferredSpeechTimer.current) clearTimeout(deferredSpeechTimer.current);
     deferredSpeechTimer.current = undefined;
     deferredSpeechPrefix.current = '';
   }, []);
 
-  const onSpeechResults = useCallback((event: SpeechEvent, isFinal = false) => {
-    const currentText = selectKnownSpeechAlternative(event.value, knownWords);
+  const enqueueAndroidFinalSpeech = useCallback((text: string) => {
+    const generation = recognitionGeneration.current;
+    const resolveAndQueue = async () => {
+      if (quotaBlockedRef.current || generation !== recognitionGeneration.current) return;
+      let selectedGlosses = extractKnownSpeechWords(text, knownWords);
+      let selectedByAi = false;
+      const status = await getAndroidLocalContextAiStatus();
+      updateLocalContextAiStatus(status);
+      if (status === 'available') {
+        const contextualGlosses = await selectAndroidLocalSignGlosses(text, installedSigns);
+        if (contextualGlosses !== null) {
+          selectedGlosses = contextualGlosses;
+          selectedByAi = true;
+        }
+      }
+      if (quotaBlockedRef.current || generation !== recognitionGeneration.current) return;
+
+      const {newWords} = standaloneSpeechMatches(selectedGlosses, true);
+      speechDebug('android-context-resolution', {
+        selectedByAi,
+        matchedOccurrences: newWords.length,
+        aiAvailable: status === 'available',
+      });
+      if (newWords.length === 0) {
+        setPlannedLsc('');
+        setErrorMessage(text ? '' : 'No entendí la frase. Toca HABLAR para intentarlo nuevamente.');
+        return;
+      }
+
+      setPlannedLsc(newWords.join(' · '));
+      if (pictureInPictureModeRef.current) {
+        pictureInPicture?.enqueueSigns(newWords);
+        setPlayingSign(true);
+      } else {
+        signQueue.current.push(...newWords);
+        refreshSpeechPlaybackPosition();
+        playNextSign();
+      }
+      setErrorMessage('');
+    };
+
+    androidLocalAiQueue.current = androidLocalAiQueue.current
+      .then(resolveAndQueue, resolveAndQueue);
+  }, [installedSigns, knownWords, playNextSign, refreshSpeechPlaybackPosition, updateLocalContextAiStatus]);
+
+  const onSpeechResults = useCallback((event: SpeechEvent, isFinal = false, contextSettled = false) => {
+    const selectedText = selectKnownSpeechAlternative(event.value, knownWords);
+    const currentText = Platform.OS === 'android' && androidSpeechContextPrefix.current && !contextSettled
+      ? `${androidSpeechContextPrefix.current} ${selectedText}`.trim()
+      : selectedText;
     const combinedText = listeningModeRef.current === 'continuous' && deferredSpeechPrefix.current
       ? mergeSpeechSegments(deferredSpeechPrefix.current, currentText)
       : currentText;
@@ -779,57 +1078,42 @@ export function ListenerScreen({
       lowConfidenceFinal,
     });
     if (bestText) setTranscript(bestText);
-    if (Platform.OS === 'android') {
-      const recognizedSigns = bestText ? extractKnownSpeechWords(bestText, knownWords) : [];
-      // Sherpa continuous mode emits each VAD segment as its own final result.
-      // It does not send cumulative final results, so deduplicating against
-      // the preceding segment incorrectly drops different following signs.
-      const {newWords} = standaloneSpeechMatches(
-        recognizedSigns,
-        isFinal,
-      );
-      speechDebug('android-direct-sign-match-check', {
-        final: isFinal,
-        matchedOccurrences: recognizedSigns.length,
-        newlyMatchedOccurrences: newWords.length,
-        lowConfidenceFinal,
-      });
-      // Queue matches from the complete installed sign vocabulary.
-      // Repeated partial callbacks do not replay a word, while repeated words
-      // in one utterance remain separate sign requests.
-      if (!androidAutoSignsAvailable) return;
-      if (newWords.length === 0) {
-        if (isFinal && bestText) setErrorMessage('No hay una seña descargada que coincida con esa palabra.');
-        return;
+    let directText = bestText;
+    if ((androidAutoSignsAvailable && isFinal) || iosDirectSignsAvailable) {
+      if (directSpeechContextTimer.current) clearTimeout(directSpeechContextTimer.current);
+      directSpeechContextTimer.current = undefined;
+      androidSpeechContextPrefix.current = '';
+      if (!contextSettled && !(Platform.OS === 'ios' && isFinal)) {
+        const contextual = splitContextualSpeech(bestText, knownWords);
+        directText = contextual.ready;
+        if (contextual.pending) {
+          if (Platform.OS === 'android') androidSpeechContextPrefix.current = contextual.pending;
+          const settledEvent = {...event, value: [Platform.OS === 'android' ? contextual.pending : bestText]};
+          directSpeechContextTimer.current = setTimeout(() => {
+            directSpeechContextTimer.current = undefined;
+            androidSpeechContextPrefix.current = '';
+            if (listeningRef.current) speechResultsHandler.current(settledEvent, true, true);
+          }, Platform.OS === 'android' ? 2600 : 1000);
+        }
       }
-      recognizedWords.current = [];
-      signQueue.current.push(...newWords.map(word => word.toUpperCase()));
-      playNextSign();
-      setErrorMessage('');
+    }
+    if (Platform.OS === 'android') {
+      if (!androidAutoSignsAvailable) return;
+      if (isFinal && directText) {
+        recognizedWords.current = [];
+        enqueueAndroidFinalSpeech(directText);
+      }
       return;
     }
     if (iosDirectSignsAvailable) {
-      const recognizedSigns = bestText ? extractKnownSpeechWords(bestText, knownWords) : [];
+      const recognizedSigns = directText ? extractKnownSpeechWords(directText, knownWords) : [];
       setPlannedLsc(recognizedSigns.join(' · '));
-      if (isFinal) {
-        if (iosPartialSignTimer.current) clearTimeout(iosPartialSignTimer.current);
-        iosPartialSignTimer.current = undefined;
-        iosPendingSignMatches.current = undefined;
-        queueIosSpeechMatches(recognizedSigns, true, Boolean(bestText));
-      } else {
-        // Flush on a fixed deadline. Revisions update the pending batch
-        // without postponing playback while speech continues.
-        iosPendingSignMatches.current = recognizedSigns;
-        if (iosPartialSignTimer.current !== undefined) return;
-        iosPartialSignTimer.current = setTimeout(() => {
-          iosPartialSignTimer.current = undefined;
-          const pendingMatches = iosPendingSignMatches.current;
-          iosPendingSignMatches.current = undefined;
-          if (pendingMatches && listeningRef.current) {
-            queueIosSpeechMatches(pendingMatches, false);
-          }
-        }, IOS_SIGN_BATCH_MS);
-      }
+      // Cache each occurrence as soon as it is displayed. A later revision
+      // or native session restart must never erase an unplayed batch.
+      queueIosSpeechMatches(
+        recognizedSigns, isFinal, Boolean(bestText),
+        extractTimedSpeechMatches(event.segments, knownWords),
+      );
       return;
     }
     if (listeningModeRef.current === 'phrase' && !isFinal) {
@@ -908,7 +1192,8 @@ export function ListenerScreen({
       setPhraseFinalizing(false);
       void pictureInPicture?.stopListeningService();
     }
-  }, [androidAutoSignsAvailable, clearDeferredSpeech, handleText, installedSigns, iosDirectSignsAvailable, knownWords, playNextSign, queueIosSpeechMatches, requestTranscriptConfirmation]);
+  }, [androidAutoSignsAvailable, clearDeferredSpeech, enqueueAndroidFinalSpeech, handleText, installedSigns, iosDirectSignsAvailable, knownWords, queueIosSpeechMatches, requestTranscriptConfirmation]);
+  speechResultsHandler.current = onSpeechResults;
 
   const markRecognitionUnavailable = useCallback(() => {
     recognitionReadyRef.current = false;
@@ -1074,6 +1359,11 @@ export function ListenerScreen({
 
   const startListening = useCallback(async () => {
     if (listeningRef.current || listeningStartInFlight.current) return;
+    if (requireAccessTestAccount()) return;
+    if (quotaBlockedRef.current) {
+      setErrorMessage(quotaBlockedMessageRef.current);
+      return;
+    }
     if (iosDirectSignsAvailable) listeningModeRef.current = 'continuous';
     listeningStartInFlight.current = true;
     nativePipSpeechActiveRef.current = false;
@@ -1087,6 +1377,7 @@ export function ListenerScreen({
     setMicrophonePermissionBlocked(false);
     try {
       if (Platform.OS === 'android') {
+        prepareAndroidLocalContextAi().then(updateLocalContextAiStatus);
         await ensureAndroidSpeechModel(setSpeechModelDownloadProgress);
         setSpeechModelDownloadProgress(null);
         const permission = await PermissionsAndroid.request(
@@ -1139,13 +1430,23 @@ export function ListenerScreen({
       setStarting(false);
       setSpeechModelDownloadProgress(null);
     }
-  }, [iosDirectSignsAvailable, markRecognitionUnavailable, startActivityRecognition]);
+  }, [
+    iosDirectSignsAvailable,
+    markRecognitionUnavailable,
+    requireAccessTestAccount,
+    startActivityRecognition,
+    updateLocalContextAiStatus,
+  ]);
 
   const startPhraseListening = useCallback(async () => {
     if (listeningRef.current || playingRef.current) return;
-    if (iosPartialSignTimer.current) clearTimeout(iosPartialSignTimer.current);
-    iosPartialSignTimer.current = undefined;
-    iosPendingSignMatches.current = undefined;
+    if (requireAccessTestAccount()) return;
+    if (quotaBlockedRef.current) {
+      setErrorMessage(quotaBlockedMessageRef.current);
+      return;
+    }
+    resetSpeechPlaybackPosition();
+    iosSpeechMatchCache.current.reset();
     iosStartRetryCount.current = 0;
     if (phraseFinalizeTimer.current) clearTimeout(phraseFinalizeTimer.current);
     phraseFinalizeTimer.current = undefined;
@@ -1158,7 +1459,11 @@ export function ListenerScreen({
     setErrorMessage('');
     if (pictureInPictureModeRef.current) pictureInPicture?.resetPlayback();
     await startListening();
-  }, [startListening]);
+  }, [
+    requireAccessTestAccount,
+    resetSpeechPlaybackPosition,
+    startListening,
+  ]);
 
   useEffect(() => {
     if (Platform.OS !== 'ios' || !avatarReady || !iosSpeechRecognizer?.getPermissionsStatus) {
@@ -1217,11 +1522,46 @@ export function ListenerScreen({
       ? androidAutoSignsAvailable
       : iosPermissionsStatus === 'granted';
     if (!canAutoStart || !avatarReady || autoListeningAttempted.current) return;
-    autoListeningAttempted.current = true;
-    speechDebug('listener-auto-start', {platform: Platform.OS, state: 'listener-ready'});
-    startPhraseListening().catch(error => {
-      speechDebug('listener-auto-start-failed', {platform: Platform.OS, error});
-    });
+    let mounted = true;
+    const attemptAutoStart = async () => {
+      if (!mounted || autoListeningAttempted.current) return;
+      if (listeningRef.current && recognitionReadyRef.current) {
+        autoListeningAttempted.current = true;
+        return;
+      }
+      speechDebug('listener-auto-start', {
+        platform: Platform.OS,
+        state: 'listener-ready',
+        attempt: autoListeningRetryCount.current + 1,
+      });
+      try {
+        await startPhraseListening();
+      } catch (error) {
+        speechDebug('listener-auto-start-failed', {platform: Platform.OS, error});
+      }
+      if (!mounted || autoListeningAttempted.current) return;
+      if (listeningRef.current && recognitionReadyRef.current) {
+        autoListeningAttempted.current = true;
+        autoListeningRetryCount.current = 0;
+        return;
+      }
+      if (autoListeningRetryCount.current >= 4) {
+        speechDebug('listener-auto-start-exhausted', {platform: Platform.OS});
+        setErrorMessage(previous => previous || 'La escucha no se activó. Toca HABLAR para intentarlo.');
+        return;
+      }
+      autoListeningRetryCount.current += 1;
+      autoListeningRetryTimer.current = setTimeout(() => {
+        autoListeningRetryTimer.current = undefined;
+        void attemptAutoStart();
+      }, 700);
+    };
+    void attemptAutoStart();
+    return () => {
+      mounted = false;
+      if (autoListeningRetryTimer.current) clearTimeout(autoListeningRetryTimer.current);
+      autoListeningRetryTimer.current = undefined;
+    };
   }, [androidAutoSignsAvailable, avatarReady, iosPermissionsStatus, startPhraseListening]);
 
   const finishPhraseListening = useCallback(async () => {
@@ -1256,93 +1596,6 @@ export function ListenerScreen({
       void pictureInPicture?.stopListeningService();
     }, 3000);
   }, [handleText, phraseFinalizing]);
-
-  const enterFloatingMode = useCallback(async () => {
-    if (!accessPolicy.canUsePictureInPicture) {
-      openBillingSandbox('La ventana flotante es una función de VOZUAL Plus. Puedes simular su compra aquí.');
-      return;
-    }
-    if (!avatarReady) {
-      setErrorMessage('Espera a que termine de cargar el avatar.');
-      return;
-    }
-    if (!pictureInPicture) {
-      setErrorMessage('La ventana flotante no está disponible en este dispositivo.');
-      return;
-    }
-    pictureInPicture.setAvatarPresentation(avatarRenderMode, avatarZoom, playbackSpeed);
-    if (Platform.OS === 'ios') {
-      if (!listeningRef.current) {
-        if (listeningModeRef.current === 'phrase') await startPhraseListening();
-        else await startListening();
-      }
-      if (!listeningRef.current) return;
-      try {
-        const entered = await pictureInPicture.enter();
-        if (!entered) {
-          setErrorMessage('iOS no pudo iniciar la ventana flotante. Intenta nuevamente.');
-        }
-      } catch {
-        setErrorMessage('iOS no pudo iniciar la ventana flotante. Intenta nuevamente.');
-      }
-      return;
-    }
-    pictureInPicture.resetPlayback();
-    // The same Android microphone service continues seamlessly into PiP.
-    if (!listeningRef.current) {
-      if (listeningModeRef.current === 'phrase') await startPhraseListening();
-      else await startListening();
-    }
-    if (!listeningRef.current) return;
-    nativePipSpeechActiveRef.current = true;
-    recognitionGeneration.current += 1;
-    markRecognitionUnavailable();
-    // PiP mounts a different avatar renderer. Do not carry an in-flight Home
-    // animation into it: keeping playingRef true makes PiP enqueue recognised
-    // words forever without ever calling playNextSign for them.
-    signQueue.current = [];
-    recognizedWords.current = [];
-    clearPhraseContinuationTimer();
-    phraseInProgressRef.current = false;
-    lastStartedSignRef.current = undefined;
-    playingRef.current = false;
-    setContinuePhrase(false);
-    setPlayingSign(false);
-    setActiveClip('IDLE');
-    setPlaybackId((value) => value + 1);
-    // Switch away from the WebGL WebView before Android takes the PiP
-    // snapshot. Some devices deliver onPictureInPictureModeChanged after
-    // the snapshot, which otherwise captures a black WebView surface.
-    applyPictureInPictureState(true);
-    try {
-      await new Promise<void>((resolve) => setTimeout(resolve, 220));
-      const entered = await pictureInPicture.enter();
-      if (!entered) {
-        nativePipSpeechActiveRef.current = false;
-        applyPictureInPictureState(false);
-        setErrorMessage('No se pudo abrir la ventana flotante.');
-        await startActivityRecognition();
-      }
-    } catch {
-      nativePipSpeechActiveRef.current = false;
-      applyPictureInPictureState(false);
-      setErrorMessage('No se pudo abrir la ventana flotante.');
-      await startActivityRecognition();
-    }
-  }, [
-    accessPolicy.canUsePictureInPicture,
-    applyPictureInPictureState,
-    avatarRenderMode,
-    avatarReady,
-    avatarZoom,
-    markRecognitionUnavailable,
-    playbackSpeed,
-    openBillingSandbox,
-    startActivityRecognition,
-    startListening,
-    startPhraseListening,
-    clearPhraseContinuationTimer,
-  ]);
 
   const finishPictureInPictureSession = useCallback(async (reason: string) => {
     pictureInPicture?.reportPlaybackEvent('speech-fallback', reason);
@@ -1452,15 +1705,14 @@ export function ListenerScreen({
     // Disable the session before calling the native module: stop/cancel emit
     // end and error events, and those events must not resurrect recognition.
     listeningRef.current = false;
+    iosSpeechMatchCache.current.reset();
     listeningStartInFlight.current = false;
     nativePipSpeechActiveRef.current = false;
     recognitionGeneration.current += 1;
     markRecognitionUnavailable();
     recognizedWords.current = [];
     signQueue.current = [];
-    if (iosPartialSignTimer.current) clearTimeout(iosPartialSignTimer.current);
-    iosPartialSignTimer.current = undefined;
-    iosPendingSignMatches.current = undefined;
+    resetSpeechPlaybackPosition();
     phrasePartialTextRef.current = '';
     clearDeferredSpeech();
     if (iosRecognitionRestartTimer.current) clearTimeout(iosRecognitionRestartTimer.current);
@@ -1491,7 +1743,25 @@ export function ListenerScreen({
     } finally {
       // UI and lifecycle state were already cleared synchronously above.
     }
-  }, [clearDeferredSpeech, clearPhraseContinuationTimer, markRecognitionUnavailable]);
+  }, [clearDeferredSpeech, clearPhraseContinuationTimer, markRecognitionUnavailable, resetSpeechPlaybackPosition]);
+
+  useEffect(() => {
+    if (!accessPolicy.quotaBlocked) return undefined;
+    let active = true;
+    const blockExhaustedAccount = async () => {
+      await stopListening();
+      if (!active) return;
+      signQueue.current = [];
+      playingRef.current = false;
+      phraseInProgressRef.current = false;
+      setPlayingSign(false);
+      setActiveClip('IDLE');
+      setPlaybackId(value => value + 1);
+      setErrorMessage(quotaBlockedMessageRef.current);
+    };
+    void blockExhaustedAccount();
+    return () => { active = false; };
+  }, [accessPolicy.quotaBlocked, stopListening]);
 
   useEffect(() => {
     const subscription = DeviceEventEmitter.addListener('onVozualPipPrimaryAction', () => {
@@ -1518,6 +1788,10 @@ export function ListenerScreen({
         const emitter = new NativeEventEmitter(iosSpeechRecognizer);
         const startSubscription = emitter.addListener('onVozualIosSpeechStart', () => {
           speechDebug('ios-start');
+          // Close a preceding task even if iOS restarted without a final
+          // callback. The playback queue survives recognition task changes.
+          if (listeningRef.current) finalizeIosSpeechResult();
+          iosSpeechMatchCache.current.reset();
           nativeStartInFlight.current = false;
           recognitionReadyRef.current = true;
           iosLastSpeechEvent.current = undefined;
@@ -1530,7 +1804,7 @@ export function ListenerScreen({
         const partialSubscription = emitter.addListener(
           'onVozualIosSpeechPartialResults',
           (event: SpeechEvent) => {
-            if (!listeningRef.current) return;
+            if (!listeningRef.current || iosFinalResultHandled.current) return;
             lastRecognitionActivity.current = Date.now();
             if (event.value?.length) iosLastSpeechEvent.current = event;
             onSpeechResults(event, false);
@@ -1539,7 +1813,7 @@ export function ListenerScreen({
         const resultsSubscription = emitter.addListener(
           'onVozualIosSpeechResults',
           (event: SpeechEvent) => {
-            if (!listeningRef.current) return;
+            if (!listeningRef.current || iosFinalResultHandled.current) return;
             lastRecognitionActivity.current = Date.now();
             if (event.value?.length) iosLastSpeechEvent.current = event;
             iosFinalResultHandled.current = true;
@@ -1583,7 +1857,7 @@ export function ListenerScreen({
               finalizeIosSpeechResult();
               return;
             }
-            if (iosPendingSignMatches.current && listeningRef.current) {
+            if (listeningRef.current) {
               finalizeIosSpeechResult();
             }
             if (!event.willRestart) markRecognitionUnavailable();
@@ -1592,9 +1866,6 @@ export function ListenerScreen({
         return () => {
           listeningRef.current = false;
           recognitionGeneration.current += 1;
-          if (iosPartialSignTimer.current) clearTimeout(iosPartialSignTimer.current);
-          iosPartialSignTimer.current = undefined;
-          iosPendingSignMatches.current = undefined;
           startSubscription.remove();
           partialSubscription.remove();
           resultsSubscription.remove();
@@ -1602,6 +1873,7 @@ export function ListenerScreen({
           endSubscription.remove();
           void iosSpeechRecognizer.stop();
           if (phraseFinalizeTimer.current) clearTimeout(phraseFinalizeTimer.current);
+          clearDeferredSpeech();
           clearPhraseContinuationTimer();
         };
       }
@@ -1783,6 +2055,11 @@ export function ListenerScreen({
   }, [clearDeferredSpeech, clearPhraseContinuationTimer]);
 
   const onSignEnd = useCallback(() => {
+    if (quotaBlockedRef.current) {
+      signQueue.current = [];
+      finishPhrase();
+      return;
+    }
     const nextWord = signQueue.current.shift();
     if (nextWord) {
       const continuation = normalizeSpeech(nextWord)
@@ -1795,6 +2072,7 @@ export function ListenerScreen({
       finishPhrase();
       return;
     }
+    refreshSpeechPlaybackPosition();
 
     // SpeechRecognizer can deliver one fast sentence in several partial
     // results. Keep the hands coasting through a partial return while waiting
@@ -1814,7 +2092,7 @@ export function ListenerScreen({
       }
       finishPhrase();
     }, PHRASE_CONTINUATION_GRACE_MS);
-  }, [clearPhraseContinuationTimer, finishPhrase, startSign]);
+  }, [clearPhraseContinuationTimer, finishPhrase, refreshSpeechPlaybackPosition, startSign]);
 
   return (
     <View style={styles.safeArea}>
@@ -1842,25 +2120,31 @@ export function ListenerScreen({
       </View>}
 
       <View style={[styles.avatarCard, compactMode && styles.avatarCardCompact]}>
-        {!compactMode && <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={account ? t('listener.openSettings') : t('listener.activateFree')}
-          onPress={() => {
-            if (account) {
-              setSettingsVisible(true);
-            } else {
-              onManageAccount?.();
-            }
-          }}
-          style={[styles.avatarSettingsButton, !account && styles.avatarAccountButton]}
-        >
-          <Text style={[styles.avatarSettingsIcon, !account && styles.avatarAccountButtonText]}>
-            {account ? '⚙' : '●'}
-          </Text>
-          <Text style={[styles.avatarSettingsText, !account && styles.avatarAccountButtonText]}>
-            {account ? t('listener.settings') : t('listener.activateFree')}
-          </Text>
-        </Pressable>}
+        {!compactMode && <View pointerEvents="box-none" style={styles.avatarToolbar}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('listener.openSettings')}
+            onPress={openSettings}
+            style={styles.avatarSettingsButton}
+          >
+            <Text style={styles.avatarSettingsIcon}>⚙</Text>
+            <Text style={styles.avatarSettingsText}>{t('listener.settings')}</Text>
+          </Pressable>
+          <Pressable
+            testID="listener-access-time-button"
+            accessibilityRole="button"
+            accessibilityLabel={canPreviewPlus && !accessPolicyTestMode
+              ? t('listener.accessTime.label', {count: accessPolicy.remainingMinutes})
+              : t('listener.accessTime.detailsLabel', {time: accessTimeValue})}
+            onPress={() => canPreviewPlus ? openBillingSandbox() : openSettings()}
+            hitSlop={6}
+            style={styles.avatarTimeButton}
+          >
+            <Text testID="listener-access-time" numberOfLines={1} style={styles.avatarTimeText}>
+              {compactAccessTime} ›
+            </Text>
+          </Pressable>
+        </View>}
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('listener.downloadedSigns', {count: installedSignCount})}
@@ -1958,17 +2242,31 @@ export function ListenerScreen({
               </Pressable>
             </View>
             <Text style={styles.tutorialText}>{t('listener.tutorial.instructions')}</Text>
-            <Text style={styles.tutorialPointer}>{t('listener.tutorial.pointer')}</Text>
           </View>
         )}
         {(Platform.OS !== 'android' || androidAutoSignsAvailable) && <Pressable
+          testID="listener-speech-button"
           accessibilityRole="button"
           style={[styles.button, listening && styles.buttonActive, speechButtonDisabled && styles.buttonDisabled]}
-          onPress={directSignListeningAvailable
-            ? (listening ? stopListening : startPhraseListening)
-            : listeningMode === 'phrase'
-              ? (listening ? finishPhraseListening : startPhraseListening)
-              : (listening ? stopListening : startListening)}
+          accessibilityHint={accessPolicy.quotaBlocked ? t('listener.quotaBlocked.hint') : undefined}
+          onPress={() => {
+            if (accessPolicy.quotaBlocked) {
+              showQuotaBlockedModal();
+              return;
+            }
+            if (directSignListeningAvailable) {
+              if (listening) void stopListening();
+              else void startPhraseListening();
+              return;
+            }
+            if (listeningMode === 'phrase') {
+              if (listening) void finishPhraseListening();
+              else void startPhraseListening();
+              return;
+            }
+            if (listening) void stopListening();
+            else void startListening();
+          }}
           disabled={speechButtonDisabled}
         >
           {speechActionBusy
@@ -1980,23 +2278,6 @@ export function ListenerScreen({
         {Platform.OS === 'android' && speechModelDownloadProgress !== null && (
           <Text style={styles.status}>Descargando voz sin conexión: {speechModelDownloadProgress}%</Text>
         )}
-        {accessPolicy.canUsePictureInPicture && <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('listener.openFloating')}
-          disabled={!avatarReady || !iosPermissionsReady || starting || phraseFinalizing}
-          onPress={() => { enterFloatingMode().catch(() => undefined); }}
-          style={[
-            styles.floatingButton,
-            (!avatarReady || !iosPermissionsReady || starting || phraseFinalizing) && styles.floatingButtonDisabled,
-          ]}
-        >
-          <Text style={[
-            styles.floatingButtonText,
-            (!avatarReady || !iosPermissionsReady || starting || phraseFinalizing) && styles.floatingButtonTextDisabled,
-          ]}>
-            {t('listener.openFloatingAction')}
-          </Text>
-        </Pressable>}
         {Platform.OS === 'ios' && (iosPermissionsStatus === 'checking' || iosPermissionsStatus === 'undetermined') ? (
           <View style={styles.microphoneProgress} accessibilityLabel="Autorizando micrófono y voz">
             <ActivityIndicator size="small" color="#16D9D1" />
@@ -2044,7 +2325,17 @@ export function ListenerScreen({
             >
               {t('listener.detectedWords', {words: transcript || '—'})}
             </Text>
+            <SpeechPlaybackProgress {...speechPlaybackPosition} />
           </View>
+        )}
+        {directSignListeningAvailable && !compactMode && (
+          <Text style={styles.localAiMode} accessibilityLiveRegion="polite">
+            {localContextAiStatus === 'available'
+              ? t('listener.localAi.status.available')
+              : localContextAiStatus === 'downloadable' || localContextAiStatus === 'downloading'
+                ? t('listener.localAi.status.pending')
+                : t('listener.localAi.status.basic')}
+          </Text>
         )}
         {!!errorMessage && (
           <Text style={styles.error}>
@@ -2158,6 +2449,54 @@ export function ListenerScreen({
         )}
       </View>}
 
+      <Modal
+        animationType="fade"
+        transparent
+        visible={quotaBlockedModalVisible}
+        onRequestClose={() => setQuotaBlockedModalVisible(false)}
+      >
+        <View style={styles.quotaModalOverlay}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('listener.quotaBlocked.dismiss')}
+            onPress={() => setQuotaBlockedModalVisible(false)}
+            style={StyleSheet.absoluteFill}
+          />
+          <View testID="quota-blocked-modal" accessibilityRole="alert" style={styles.quotaModalCard}>
+            <View style={styles.quotaModalAccent} />
+            <Text style={styles.quotaModalTitle}>{t('listener.quotaBlocked.title')}</Text>
+            <Text style={styles.quotaModalMessage}>{quotaBlockedMessageRef.current}</Text>
+            <View style={styles.quotaModalPlusCard}>
+              <Text style={styles.quotaModalPlusTitle}>VOZUAL PLUS</Text>
+              <Text style={styles.quotaModalPlusMessage}>{t('listener.quotaBlocked.plus')}</Text>
+            </View>
+            <Pressable
+              testID="quota-blocked-plus"
+              accessibilityRole="button"
+              onPress={() => {
+                setQuotaBlockedModalVisible(false);
+                // Android native Modals need one frame to finish dismissing
+                // before another Modal can be presented over the same screen.
+                setTimeout(() => {
+                  if (isPlayBillingSupported) openPlayBilling();
+                  else openSettings();
+                }, Platform.OS === 'android' ? 300 : 0);
+              }}
+              style={styles.quotaModalPrimaryButton}
+            >
+              <Text style={styles.quotaModalPrimaryText}>{t('listener.quotaBlocked.openPlus')}</Text>
+            </Pressable>
+            <Pressable
+              testID="quota-blocked-close"
+              accessibilityRole="button"
+              onPress={() => setQuotaBlockedModalVisible(false)}
+              style={styles.quotaModalSecondaryButton}
+            >
+              <Text style={styles.quotaModalSecondaryText}>{t('listener.quotaBlocked.dismiss')}</Text>
+            </Pressable>
+          </View>
+        </View>
+      </Modal>
       {!compactMode && <Modal
         animationType="fade"
         transparent
@@ -2171,11 +2510,15 @@ export function ListenerScreen({
             onPress={() => setSettingsVisible(false)}
             style={StyleSheet.absoluteFill}
           />
-          <View style={styles.settingsSheet}>
+          <View testID="settings-sheet" style={styles.settingsSheet}>
             <View style={styles.settingsHeader}>
               <View>
-                <Text style={styles.settingsTitle}>{t('settings.title')}</Text>
-                <Text style={styles.settingsSubtitle}>{t('settings.subtitle')}</Text>
+                <Text style={styles.settingsTitle}>
+                  {settingsAccountPage ? t('settings.accountPrivacy') : t('settings.title')}
+                </Text>
+                <Text style={styles.settingsSubtitle}>
+                  {settingsAccountPage ? t('settings.accountPrivacySubtitle') : t('settings.subtitle')}
+                </Text>
               </View>
               <Pressable
                 accessibilityRole="button"
@@ -2187,202 +2530,399 @@ export function ListenerScreen({
               </Pressable>
             </View>
 
-            <Text style={styles.settingsLabel}>{t('settings.interfaceLanguage')}</Text>
-            <View style={styles.settingsRenderModes}>
-              {SUPPORTED_APP_LOCALES.map(candidate => (
+            <View accessibilityRole="tablist" style={styles.settingsTabs}>
+              {([
+                ['plus', 'settings.tabPlus'],
+                ['preferences', 'settings.preferences'],
+              ] as const).map(([tab, label]) => (
                 <Pressable
-                  key={candidate}
-                  accessibilityRole="button"
-                  accessibilityState={{selected: locale === candidate}}
-                  onPress={() => { setLocale(candidate).catch(() => undefined); }}
-                  style={[styles.settingsRenderMode, locale === candidate && styles.settingsRenderModeActive]}
+                  key={tab}
+                  testID={`settings-tab-${tab}`}
+                  accessibilityRole="tab"
+                  accessibilityState={{selected: settingsActiveTab === tab}}
+                  onPress={() => {
+                    setSettingsAccountPage(false);
+                    setSettingsActiveTab(tab);
+                  }}
+                  style={[styles.settingsTab, settingsActiveTab === tab && styles.settingsTabActive]}
                 >
-                  <Text style={[styles.settingsRenderModeText, locale === candidate && styles.settingsRenderModeTextActive]}>
-                    {t(`language.name.${candidate}`)}
+                  <Text style={[styles.settingsTabText, settingsActiveTab === tab && styles.settingsTabTextActive]}>
+                    {t(label)}
                   </Text>
                 </Pressable>
               ))}
             </View>
-            <Text style={styles.settingsLanguageDetail}>{t('language.interface.detail')}</Text>
-
-            <Text style={styles.settingsLabel}>{t('settings.representation')}</Text>
-            <View style={styles.settingsRenderModes}>
-              {AVATAR_RENDER_MODES.map(mode => (
-                <Pressable
-                  key={mode}
-                  accessibilityRole="button"
-                  accessibilityState={{selected: avatarRenderMode === mode}}
-                  onPress={() => setAvatarRenderMode(mode)}
-                  style={[styles.settingsRenderMode, avatarRenderMode === mode && styles.settingsRenderModeActive]}
-                >
-                  <Text style={[styles.settingsRenderModeText, avatarRenderMode === mode && styles.settingsRenderModeTextActive]}>
-                    {t(mode === 'points' ? 'settings.avatar.points' : 'settings.avatar.character')}
+            <View style={styles.settingsTabContent}>
+              {settingsActiveTab === 'plus' && (
+                <View style={styles.settingsPanel}>
+              <View testID="settings-plus-card" style={styles.settingsPlusCard}>
+                <View style={styles.settingsPlusIdentity}>
+                  <Image
+                    accessibilityElementsHidden
+                    importantForAccessibility="no"
+                    source={require('../../assets/images/vozual/plus/vozual-plus-branding-v1-512.png')}
+                    style={styles.settingsPlusIcon}
+                    resizeMode="cover"
+                  />
+                  <View style={styles.settingsPlusIdentityCopy}>
+                    <Text style={styles.settingsPlusName}>VOZUAL Plus</Text>
+                    <Text style={styles.settingsPlusBenefit}>{t('plus.unlimitedBenefit')}</Text>
+                  </View>
+                </View>
+                <View style={styles.settingsPlusStatusCard}>
+                  <Text accessibilityLiveRegion="polite" style={styles.settingsPlusStatus}>
+                    {hasActivePlus ? t('playBilling.active') : accessTitle}
                   </Text>
-                </Pressable>
-              ))}
-            </View>
-
-            <Text style={styles.settingsLabel}>{t('settings.avatarSize')}</Text>
-            <View style={styles.settingsZoomControl}>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={t('settings.zoomOut')}
-                onPress={() => chooseAvatarZoom(-1)}
-                disabled={avatarZoom <= AVATAR_ZOOM_MIN}
-                style={[styles.settingsZoomButton, avatarZoom <= AVATAR_ZOOM_MIN && styles.avatarZoomButtonDisabled]}
-              >
-                <Text style={styles.settingsZoomButtonText}>−</Text>
-              </Pressable>
-              <Text style={styles.settingsZoomValue}>{Math.round(avatarZoom * 100)}%</Text>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={t('settings.zoomIn')}
-                onPress={() => chooseAvatarZoom(1)}
-                disabled={avatarZoom >= AVATAR_ZOOM_MAX}
-                style={[styles.settingsZoomButton, avatarZoom >= AVATAR_ZOOM_MAX && styles.avatarZoomButtonDisabled]}
-              >
-                <Text style={styles.settingsZoomButtonText}>+</Text>
-              </Pressable>
-            </View>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t('settings.signLanguagesLabel')}
-              onPress={() => {
-                setSettingsVisible(false);
-                onManageSignLanguages?.();
-              }}
-            >
-              <Text style={styles.settingsLibraryCount}>
-                {t('settings.signLanguages', {count: installedSignCount})}
-              </Text>
-            </Pressable>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t('settings.userGuideLabel')}
-              onPress={() => {
-                setSettingsVisible(false);
-                setTutorialVisible(true);
-              }}
-              style={styles.settingsTutorialButton}
-            >
-              <Text style={styles.settingsTutorialButtonText}>{t('settings.userGuide')}</Text>
-            </Pressable>
-
-            <View style={styles.settingsDivider} />
-            <Text style={styles.settingsLabel}>{t('settings.access')}</Text>
-            <View style={styles.settingsAccessCard}>
-              <Text style={styles.settingsAccessTitle}>{accessTitle}</Text>
-              <Text style={styles.settingsAccessDetail}>
-                {accessPolicy.consumedMinutes === 0
-                  ? t('settings.noConsumedMinutes')
-                  : t('settings.consumedMinutes', {count: accessPolicy.consumedMinutes})}
-              </Text>
-              <Text style={styles.settingsAccessExplanation}>
-                {t('settings.minuteExplanation')}
-              </Text>
-              <Text style={styles.settingsAccessStatus}>
-                {effectiveAccessConfig.monetizationEnabled
-                  ? t('settings.remainingMinutes', {count: accessPolicy.remainingMinutes})
-                  : launchAccessCopy}
-              </Text>
-              {billingSandboxEnabled && (
-                <>
-                  <Text style={styles.settingsSandboxLabel}>{t('settings.sandbox')}</Text>
+                  <Text style={styles.settingsPlusStatusDetail}>
+                    {hasActivePlus
+                      ? t('settings.unlimitedMinutes')
+                      : accessPolicyTestMode
+                        ? !account
+                          ? t('settings.accessTestSignIn', {
+                            trialMinutes: accessConfig.freeTrialMinutes,
+                            dailySeconds: testDailyAllowanceSeconds,
+                          })
+                          : activeTestTrial
+                            ? t('settings.accessTestTrial', {
+                              remaining: formatAccessTestTime(accessTestTrialRemainingSeconds),
+                              dailySeconds: testDailyAllowanceSeconds,
+                            })
+                            : t('settings.accessTestDailySeconds', {
+                              remaining: remainingDailySeconds,
+                              dailySeconds: testDailyAllowanceSeconds,
+                            })
+                      : hasDailyUsageLimit
+                        ? t('settings.remainingMinutes', {
+                          count: accessPolicy.remainingMinutes,
+                          dailyMinutes: accessConfig.freeDailyMinutes,
+                        })
+                        : t('settings.freeAccountPolicy', {
+                          trialDays: accessConfig.freeTrialDays,
+                          dailyMinutes: accessConfig.freeDailyMinutes,
+                        })}
+                  </Text>
+                  {!hasActivePlus && hasDailyUsageLimit && (
+                    <Text style={styles.settingsPlusUsage}>
+                      {accessPolicyTestMode
+                        ? t('settings.accessTestConsumedSeconds', {count: usagePeriod.consumedSeconds})
+                        : accessPolicy.consumedMinutes === 0
+                          ? t('settings.noConsumedMinutes')
+                          : t('settings.consumedMinutes', {count: accessPolicy.consumedMinutes})}
+                    </Text>
+                  )}
+                  {!hasActivePlus && hasDailyUsageLimit && (
+                    <Text testID="settings-minute-explanation" style={styles.settingsPlusUsage}>
+                      {t('settings.minuteExplanation')}
+                    </Text>
+                  )}
+                </View>
+                {accessPolicyTestMode && (
+                  <View testID="settings-access-test-card" style={styles.settingsPlusAccountNotice}>
+                    <Text style={styles.settingsPlusAccountNoticeText}>{t('settings.accessTestBadge')}</Text>
+                    {!account ? (
+                      <Pressable
+                        accessibilityRole="button"
+                        testID="settings-access-test-sign-in"
+                        onPress={() => onManageAccount?.()}
+                      >
+                        <Text style={styles.settingsPolicyLink}>{t('settings.accessTestSignInAction')}</Text>
+                      </Pressable>
+                    ) : (
+                      <Pressable
+                        accessibilityRole="button"
+                        testID="settings-access-test-reset"
+                        onPress={() => { void resetAccessPolicyTest(); }}
+                      >
+                        <Text style={styles.settingsPolicyLink}>{t('settings.accessTestReset', {
+                          trialMinutes: accessConfig.freeTrialMinutes,
+                          dailySeconds: testDailyAllowanceSeconds,
+                        })}</Text>
+                      </Pressable>
+                    )}
+                  </View>
+                )}
+                {isPlayBillingSupported && !accessPolicyTestMode && (
+                  <View style={styles.settingsPlusAccountNotice}>
+                    <Text style={styles.settingsPlusAccountNoticeText}>
+                      {t(account
+                        ? 'settings.plus.accountLinked'
+                        : accessPolicyTestMode
+                          ? 'settings.accessTestAccountRequired'
+                          : hasDailyUsageLimit
+                            ? 'settings.plus.accountRequiredWithLimit'
+                            : 'settings.plus.accountRequired', {
+                          minutes: accessConfig.freeDailyMinutes,
+                          dailyMinutes: accessConfig.freeDailyMinutes,
+                          trialDays: accessConfig.freeTrialDays,
+                        })}
+                    </Text>
+                  </View>
+                )}
+                {isPlayBillingSupported && !(accessPolicyTestMode && !account) ? (
                   <Pressable
+                    testID="settings-plus-action"
                     accessibilityRole="button"
-                    accessibilityLabel={t('settings.sandboxOpen')}
-                    onPress={() => openBillingSandbox()}
-                    style={styles.settingsPlusButton}
+                    onPress={() => {
+                      if (account) {
+                        openPlayBilling();
+                      } else {
+                        setSettingsVisible(false);
+                        onManageAccount?.(true);
+                      }
+                    }}
+                    style={styles.settingsPlusPrimaryButton}
                   >
-                    <Text style={styles.settingsPlusButtonText}>
-                      {billingSandboxEntitlement.active ? t('settings.sandboxManage') : t('settings.sandboxTry')}
+                    <Text style={styles.settingsPlusPrimaryButtonText}>
+                      {hasPlusEntitlement
+                        ? t('playBilling.manage')
+                        : account
+                          ? t('playBilling.viewPlans')
+                          : t(accessPolicyTestMode
+                            ? 'settings.accessTestSignInAction'
+                            : 'settings.plus.continueWithAccount')}
                     </Text>
                   </Pressable>
-                </>
+                ) : !billingSandboxEnabled && !accessPolicyTestMode ? (
+                  <Text style={styles.settingsPlusUnavailable}>
+                    {hasPlusEntitlement
+                      ? t('settings.plus.manageOnAndroid')
+                      : t('settings.plus.storeUnavailable')}
+                  </Text>
+                ) : null}
+                {billingSandboxEnabled && (
+                  <View style={styles.settingsSandboxArea}>
+                    <Text style={styles.settingsSandboxLabel}>{t('settings.sandbox')}</Text>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={t('settings.sandboxOpen')}
+                      onPress={() => openBillingSandbox()}
+                      style={styles.settingsPlusSecondaryButton}
+                    >
+                      <Text style={styles.settingsPlusSecondaryButtonText}>
+                        {billingSandboxEntitlement.active ? t('settings.sandboxManage') : t('settings.sandboxTry')}
+                      </Text>
+                    </Pressable>
+                  </View>
+                )}
+              </View>
+                </View>
+              )}
+
+              {settingsActiveTab === 'preferences' && !settingsAccountPage && (
+                <View testID="settings-preferences-content" style={styles.settingsPreferencesPanel}>
+                  <Text style={styles.settingsLabel}>{t('settings.interfaceLanguage')}</Text>
+                  <View style={styles.settingsRenderModes}>
+                    {SUPPORTED_APP_LOCALES.map(candidate => (
+                      <Pressable
+                        key={candidate}
+                        accessibilityRole="button"
+                        accessibilityState={{selected: locale === candidate}}
+                        onPress={() => { setLocale(candidate).catch(() => undefined); }}
+                        style={[styles.settingsRenderMode, locale === candidate && styles.settingsRenderModeActive]}
+                      >
+                        <Text style={[styles.settingsRenderModeText, locale === candidate && styles.settingsRenderModeTextActive]}>
+                          {t(`language.name.${candidate}`)}
+                        </Text>
+                      </Pressable>
+                    ))}
+                  </View>
+                  <Text style={styles.settingsLanguageDetail}>{t('language.interface.detail')}</Text>
+
+                  <View style={styles.settingsZoomControl}>
+                    <Text style={styles.settingsZoomLabel}>{t('settings.avatarSize')}</Text>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={t('settings.zoomOut')}
+                      onPress={() => chooseAvatarZoom(-1)}
+                      disabled={avatarZoom <= AVATAR_ZOOM_MIN}
+                      style={[styles.settingsZoomButton, avatarZoom <= AVATAR_ZOOM_MIN && styles.avatarZoomButtonDisabled]}
+                    >
+                      <Text style={styles.settingsZoomButtonText}>−</Text>
+                    </Pressable>
+                    <Text style={styles.settingsZoomValue}>{Math.round(avatarZoom * 100)}%</Text>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={t('settings.zoomIn')}
+                      onPress={() => chooseAvatarZoom(1)}
+                      disabled={avatarZoom >= AVATAR_ZOOM_MAX}
+                      style={[styles.settingsZoomButton, avatarZoom >= AVATAR_ZOOM_MAX && styles.avatarZoomButtonDisabled]}
+                    >
+                      <Text style={styles.settingsZoomButtonText}>+</Text>
+                    </Pressable>
+                  </View>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={t('settings.signLanguagesLabel')}
+                    onPress={() => {
+                      setSettingsVisible(false);
+                      onManageSignLanguages?.();
+                    }}
+                    style={styles.settingsLibraryRow}
+                  >
+                    <View style={styles.settingsLibraryCopy}>
+                      <Text style={styles.settingsLibraryCount}>
+                        {t('settings.signLanguages', {count: installedSignCount})}
+                      </Text>
+                      <Text style={styles.settingsLibraryAction}>{t('settings.manageLanguages')}</Text>
+                    </View>
+                    <Text style={styles.settingsActionChevron}>›</Text>
+                  </Pressable>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={t('settings.userGuideLabel')}
+                    onPress={() => {
+                      setSettingsVisible(false);
+                      setTutorialVisible(true);
+                    }}
+                    style={styles.settingsTutorialRow}
+                  >
+                    <Text style={styles.settingsTutorialButtonText}>{t('settings.userGuide')}</Text>
+                    <Text style={styles.settingsActionChevron}>›</Text>
+                  </Pressable>
+
+                  <View style={styles.settingsLocalAiCard}>
+                    <Text style={styles.settingsLocalAiTitle}>{t('settings.localAi.title')}</Text>
+                    <Text style={styles.settingsLocalAiDetail}>
+                      {t(`settings.localAi.${localContextAiStatus === 'available'
+                        ? 'available'
+                        : localContextAiStatus === 'downloadable'
+                          ? 'downloadable'
+                          : localContextAiStatus === 'downloading'
+                            ? 'downloading'
+                            : localContextAiStatus === 'checking'
+                              ? 'checking'
+                              : 'basic'}`)}
+                    </Text>
+                    {localContextAiStatus !== 'available' && (
+                      <Pressable
+                        accessibilityRole="link"
+                        accessibilityLabel={t('settings.localAi.models')}
+                        onPress={() => Linking.openURL('https://developers.google.com/ml-kit/genai').catch(() => undefined)}
+                        style={styles.settingsLocalAiLinkButton}
+                      >
+                        <Text style={styles.settingsLocalAiLink}>{t('settings.localAi.models')}</Text>
+                      </Pressable>
+                    )}
+                  </View>
+                  <Pressable
+                    testID="settings-account-entry"
+                    accessibilityRole="button"
+                    accessibilityLabel={t('settings.accountPrivacy')}
+                    onPress={() => setSettingsAccountPage(true)}
+                    style={styles.settingsAccountEntry}
+                  >
+                    <View style={styles.settingsAccountEntryCopy}>
+                      <Text style={styles.settingsAccountEntryTitle}>{t('settings.accountPrivacy')}</Text>
+                      <Text style={styles.settingsAccountEntryDetail} numberOfLines={1}>
+                        {account ? visibleAccountName : t('settings.accountPrompt', {
+                          trialDays: accessConfig.freeTrialDays,
+                          dailyMinutes: accessConfig.freeDailyMinutes,
+                        })}
+                      </Text>
+                    </View>
+                    <Text style={styles.settingsActionChevron}>›</Text>
+                  </Pressable>
+                </View>
+              )}
+
+              {settingsActiveTab === 'preferences' && settingsAccountPage && (
+                <View testID="settings-account-content" style={styles.settingsAccountPanel}>
+                  <Pressable
+                    testID="settings-account-back"
+                    accessibilityRole="button"
+                    accessibilityLabel={t('settings.backToSettings')}
+                    onPress={() => setSettingsAccountPage(false)}
+                    style={styles.settingsAccountBack}
+                  >
+                    <Text style={styles.settingsActionChevron}>‹</Text>
+                    <Text style={styles.settingsAccountBackText}>{t('settings.preferences')}</Text>
+                  </Pressable>
+                  <View style={styles.settingsAccountRow}>
+                    <View style={styles.settingsAccountCopy}>
+                      <Text style={styles.settingsAccountTitle} numberOfLines={1}>
+                        {visibleAccountName}
+                      </Text>
+                      <Text style={styles.settingsAccountDetail} numberOfLines={1}>
+                        {account ? visibleAccountDetail : t('settings.accountPrompt', {
+                          trialDays: accessConfig.freeTrialDays,
+                          dailyMinutes: accessConfig.freeDailyMinutes,
+                        })}
+                      </Text>
+                    </View>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={account ? t('settings.signOut') : t('settings.activateAccount')}
+                      disabled={accountActionPending}
+                      onPress={() => {
+                        if (account) {
+                          onSignOut?.().catch(() => undefined);
+                        } else {
+                          setSettingsVisible(false);
+                          onManageAccount?.(false);
+                        }
+                      }}
+                      style={styles.settingsAccountButton}
+                    >
+                      <Text style={styles.settingsAccountButtonText}>
+                        {account ? t('settings.signOutAction') : t('settings.activateAction')}
+                      </Text>
+                    </Pressable>
+                  </View>
+                  {account && (
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={t('settings.deleteAccount')}
+                      disabled={accountActionPending}
+                      onPress={confirmAccountDeletion}
+                      style={styles.settingsDeleteAccountButton}
+                    >
+                      {accountActionPending
+                        ? <ActivityIndicator color="#F06275" />
+                        : <Text style={styles.settingsDeleteAccountText}>{t('settings.deleteAccountAction')}</Text>}
+                    </Pressable>
+                  )}
+                  {!!accountActionError && (
+                    <Text style={styles.settingsAccountError}>{accountActionError}</Text>
+                  )}
+                  {!!accountActionError && account && (
+                    <Pressable
+                      accessibilityRole="link"
+                      accessibilityLabel={t('settings.webDeletion')}
+                      onPress={() => openAccountResource(VOZUAL_ACCOUNT_DELETION_URL)}
+                      style={styles.settingsAccountLinkButton}
+                    >
+                      <Text style={styles.settingsAccountLink}>{t('settings.webDeletionAction')}</Text>
+                    </Pressable>
+                  )}
+                  <View style={styles.settingsPolicyLinks}>
+                    <Pressable
+                      accessibilityRole="link"
+                      accessibilityLabel={t('activation.openPrivacyLabel')}
+                      onPress={() => openAccountResource(VOZUAL_PRIVACY_POLICY_URL)}
+                      style={styles.settingsPolicyLinkButton}
+                    >
+                      <Text style={styles.settingsPolicyLink}>{t('settings.privacy')}</Text>
+                    </Pressable>
+                    <Pressable
+                      accessibilityRole="link"
+                      accessibilityLabel={t('settings.webDeletion')}
+                      onPress={() => openAccountResource(VOZUAL_ACCOUNT_DELETION_URL)}
+                      style={styles.settingsPolicyLinkButton}
+                    >
+                      <Text style={styles.settingsPolicyLink}>{t('settings.deleteData')}</Text>
+                    </Pressable>
+                  </View>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={t('settings.openSourceLicenses')}
+                    onPress={() => setLicensesVisible(true)}
+                    style={styles.settingsLicensesButton}
+                  >
+                    <Text style={styles.settingsPolicyLink}>{t('settings.openSourceLicenses')}</Text>
+                  </Pressable>
+                </View>
               )}
             </View>
-
-            <View style={styles.settingsDivider} />
-            <Text style={styles.settingsLabel}>{t('settings.account')}</Text>
-            <View style={styles.settingsAccountRow}>
-              <View style={styles.settingsAccountCopy}>
-                <Text style={styles.settingsAccountTitle} numberOfLines={1}>
-                  {visibleAccountName}
-                </Text>
-                <Text style={styles.settingsAccountDetail} numberOfLines={1}>
-                  {account
-                    ? visibleAccountDetail
-                    : t('settings.accountPrompt')}
-                </Text>
-              </View>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={account ? t('settings.signOut') : t('settings.activateAccount')}
-                disabled={accountActionPending}
-                onPress={() => {
-                  if (account) {
-                    onSignOut?.().catch(() => undefined);
-                  } else {
-                    setSettingsVisible(false);
-                    onManageAccount?.();
-                  }
-                }}
-                style={styles.settingsAccountButton}
-              >
-                <Text style={styles.settingsAccountButtonText}>
-                  {account ? t('settings.signOutAction') : t('settings.activateAction')}
-                </Text>
-              </Pressable>
-            </View>
-            {account && (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={t('settings.deleteAccount')}
-                disabled={accountActionPending}
-                onPress={confirmAccountDeletion}
-                style={styles.settingsDeleteAccountButton}
-              >
-                {accountActionPending
-                  ? <ActivityIndicator color="#F06275" />
-                  : <Text style={styles.settingsDeleteAccountText}>{t('settings.deleteAccountAction')}</Text>}
-              </Pressable>
-            )}
-            {!!accountActionError && (
-              <Text style={styles.settingsAccountError}>{accountActionError}</Text>
-            )}
-            {!!accountActionError && account && (
-              <Pressable
-                accessibilityRole="link"
-                accessibilityLabel={t('settings.webDeletion')}
-                onPress={() => openAccountResource(VOZUAL_ACCOUNT_DELETION_URL)}
-              >
-                <Text style={styles.settingsAccountLink}>{t('settings.webDeletionAction')}</Text>
-              </Pressable>
-            )}
-            <View style={styles.settingsPolicyLinks}>
-              <Pressable
-                accessibilityRole="link"
-                accessibilityLabel={t('activation.openPrivacyLabel')}
-                onPress={() => openAccountResource(VOZUAL_PRIVACY_POLICY_URL)}
-              >
-                <Text style={styles.settingsPolicyLink}>{t('settings.privacy')}</Text>
-              </Pressable>
-              <Pressable
-                accessibilityRole="link"
-                accessibilityLabel={t('settings.webDeletion')}
-                onPress={() => openAccountResource(VOZUAL_ACCOUNT_DELETION_URL)}
-              >
-                <Text style={styles.settingsPolicyLink}>{t('settings.deleteData')}</Text>
-              </Pressable>
-            </View>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t('settings.openSourceLicenses')}
-              onPress={() => setLicensesVisible(true)}
-              style={styles.settingsLicensesButton}
-            >
-              <Text style={styles.settingsPolicyLink}>{t('settings.openSourceLicenses')}</Text>
-            </Pressable>
           </View>
         </View>
       </Modal>}
@@ -2435,6 +2975,19 @@ export function ListenerScreen({
           </View>
         </View>
       </Modal>
+      {isPlayBillingSupported && (
+        <PlayBillingSheet
+          visible={playBillingVisible}
+          uid={account?.uid}
+          active={hasPlusEntitlement}
+          freeTrialMinutes={accessConfig.freeTrialMinutes}
+          freeTrialDays={accessConfig.freeTrialDays}
+          freeDailyMinutes={accessConfig.freeDailyMinutes}
+          accessPolicyTestMode={accessPolicyTestMode}
+          onClose={() => setPlayBillingVisible(false)}
+          onSignIn={() => onManageAccount?.(true)}
+        />
+      )}
       {billingSandboxEnabled && (
         <BillingSandboxSheet
           visible={billingSandboxVisible}
@@ -2460,7 +3013,10 @@ const styles = StyleSheet.create({
   subtitle: { color: '#16D9D1', fontSize: 10, fontWeight: '700', letterSpacing: 1, marginTop: 5 },
   avatarCard: { flex: 1, margin: 16, borderRadius: 24, overflow: 'hidden', backgroundColor: '#202A38', alignItems: 'center', justifyContent: 'center', position: 'relative' },
   avatarCardCompact: { margin: 0, borderRadius: 0 },
-  avatarSettingsButton: { position: 'absolute', left: 13, top: 13, zIndex: 3, height: 32, paddingHorizontal: 10, borderRadius: 16, flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: '#102337D9', borderWidth: 1, borderColor: '#31506A' },
+  avatarToolbar: { position: 'absolute', left: 13, top: 13, right: 58, zIndex: 3, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  avatarSettingsButton: { height: 32, paddingHorizontal: 10, borderRadius: 16, flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: '#102337D9', borderWidth: 1, borderColor: '#31506A', flexShrink: 1 },
+  avatarTimeButton: { minHeight: 32, paddingHorizontal: 4, justifyContent: 'center', flexShrink: 1 },
+  avatarTimeText: { color: '#69DDD9', fontSize: 10, fontWeight: '800' },
   avatarSettingsIcon: { color: '#D8E1EC', fontSize: 14, lineHeight: 17 },
   avatarSettingsText: { color: '#D8E1EC', fontSize: 8, fontWeight: '900', letterSpacing: 0.35 },
   avatarAccountButton: {borderColor: '#69DDD9', backgroundColor: '#15394BEF'},
@@ -2493,15 +3049,10 @@ const styles = StyleSheet.create({
   tutorialDismissButton: { width: 24, height: 24, borderRadius: 12, backgroundColor: '#20344B', alignItems: 'center', justifyContent: 'center' },
   tutorialDismissText: { color: '#F7F9FC', fontSize: 19, lineHeight: 22 },
   tutorialText: { color: '#D8E1EC', fontSize: 12, fontWeight: '700', lineHeight: 18, marginTop: 6 },
-  tutorialPointer: { color: '#69DDD9', fontSize: 10, fontWeight: '900', letterSpacing: 0.25, textAlign: 'center', marginTop: 8 },
   button: { marginTop: 10, borderRadius: 14, backgroundColor: '#16D9D1', paddingVertical: 14, alignItems: 'center' },
   buttonActive: { backgroundColor: '#FF5470' },
   buttonDisabled: { opacity: 0.62 },
   buttonText: { color: '#07111F', fontWeight: '800', letterSpacing: 0.4 },
-  floatingButton: { marginTop: 8, borderRadius: 12, borderWidth: 1, borderColor: '#16D9D1', paddingVertical: 11, alignItems: 'center' },
-  floatingButtonDisabled: { borderColor: '#526174' },
-  floatingButtonText: { color: '#16D9D1', fontWeight: '800', letterSpacing: 0.4 },
-  floatingButtonTextDisabled: { color: '#7C899A' },
   status: { color: '#16D9D1', textAlign: 'center', fontSize: 11, fontWeight: '700', marginTop: 12 },
   liveListeningStatus: { minHeight: 24, marginTop: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   liveListeningIndicator: { width: 9, height: 9, borderRadius: 5, backgroundColor: '#E4A83A' },
@@ -2510,6 +3061,7 @@ const styles = StyleSheet.create({
   liveListeningText: { color: '#D8E1EC', textAlign: 'center', fontSize: 12, fontWeight: '800' },
   detectedWordsCard: { minHeight: 56, marginTop: 5, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8, backgroundColor: '#102337', justifyContent: 'center', flexShrink: 0 },
   detectedWordsText: { color: '#D8E1EC', fontSize: 12, lineHeight: 16, textAlign: 'center' },
+  localAiMode: { color: '#7F91A6', textAlign: 'center', fontSize: 8, fontWeight: '800', letterSpacing: 0.4, marginTop: 4 },
   microphoneProgress: { height: 32, marginTop: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   microphoneProgressText: { color: '#16D9D1', fontSize: 11, fontWeight: '800', letterSpacing: 0.25 },
   recognizedCard: { minHeight: 58, marginTop: 8, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10, backgroundColor: '#102337', justifyContent: 'center' },
@@ -2539,49 +3091,99 @@ const styles = StyleSheet.create({
   permissionSettingsButton: { minHeight: 34, paddingHorizontal: 14, borderRadius: 10, borderWidth: 1, borderColor: '#69DDD9', alignItems: 'center', justifyContent: 'center' },
   permissionSettingsButtonText: { color: '#69DDD9', fontSize: 10, fontWeight: '900', letterSpacing: 0.35 },
   draftWarning: { color: '#FBBF24', textAlign: 'center', marginTop: 8, fontSize: 12, fontWeight: '700' },
-  settingsOverlay: { flex: 1, justifyContent: 'flex-end', backgroundColor: '#020812A6' },
-  settingsSheet: { margin: 16, padding: 20, borderRadius: 22, backgroundColor: '#102337', borderWidth: 1, borderColor: '#31506A' },
-  settingsHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 },
-  settingsTitle: { color: '#F7F9FC', fontSize: 16, fontWeight: '900', letterSpacing: 0.3 },
-  settingsSubtitle: { color: '#7F91A6', fontSize: 11, marginTop: 3 },
-  settingsCloseButton: { width: 34, height: 34, borderRadius: 17, backgroundColor: '#20344B', alignItems: 'center', justifyContent: 'center' },
-  settingsCloseText: { color: '#D8E1EC', fontSize: 24, lineHeight: 27 },
-  settingsLabel: { color: '#7F91A6', fontSize: 10, fontWeight: '900', letterSpacing: 0.7, marginBottom: 7 },
-  settingsRenderModes: { flexDirection: 'row', gap: 8, marginBottom: 18 },
-  settingsRenderMode: { flex: 1, paddingVertical: 11, borderRadius: 11, backgroundColor: '#20344B', alignItems: 'center' },
+  settingsOverlay: { flex: 1, justifyContent: 'flex-end', backgroundColor: '#020812B8' },
+  quotaModalOverlay: {flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20, backgroundColor: '#020812CC'},
+  quotaModalCard: {width: '100%', maxWidth: 420, padding: 22, borderRadius: 24, backgroundColor: '#102337', borderWidth: 1, borderColor: '#31506A', shadowColor: '#000000', shadowOpacity: 0.3, shadowRadius: 24, shadowOffset: {width: 0, height: 12}, elevation: 18},
+  quotaModalAccent: {width: 42, height: 4, alignSelf: 'center', marginBottom: 18, borderRadius: 2, backgroundColor: '#16D9D1'},
+  quotaModalTitle: {color: '#F7F9FC', fontSize: 21, lineHeight: 27, fontWeight: '900', textAlign: 'center'},
+  quotaModalMessage: {color: '#C4D1DE', fontSize: 14, lineHeight: 21, marginTop: 12, textAlign: 'center'},
+  quotaModalPlusCard: {marginTop: 18, padding: 14, borderRadius: 14, backgroundColor: '#0B1B2B', borderWidth: 1, borderColor: '#31506A'},
+  quotaModalPlusTitle: {color: '#69DDD9', fontSize: 11, fontWeight: '900', letterSpacing: 1, textAlign: 'center'},
+  quotaModalPlusMessage: {color: '#E2EAF2', fontSize: 13, lineHeight: 19, marginTop: 6, textAlign: 'center'},
+  quotaModalPrimaryButton: {minHeight: 50, marginTop: 18, paddingHorizontal: 16, borderRadius: 13, backgroundColor: '#16D9D1', alignItems: 'center', justifyContent: 'center'},
+  quotaModalPrimaryText: {color: '#07111F', fontSize: 13, fontWeight: '900', letterSpacing: 0.3, textAlign: 'center'},
+  quotaModalSecondaryButton: {minHeight: 44, marginTop: 5, alignItems: 'center', justifyContent: 'center'},
+  quotaModalSecondaryText: {color: '#A9B8C9', fontSize: 12, fontWeight: '800', letterSpacing: 0.2},
+  settingsSheet: { maxHeight: '92%', flexShrink: 1, margin: 8, paddingTop: 18, paddingHorizontal: 18, paddingBottom: 12, borderRadius: 24, backgroundColor: '#102337', borderWidth: 1, borderColor: '#31506A' },
+  settingsHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12, minHeight: 48 },
+  settingsTabs: {flexDirection: 'row', gap: 6, padding: 5, borderRadius: 15, backgroundColor: '#081929'},
+  settingsTab: {flex: 1, minHeight: 46, paddingHorizontal: 5, borderRadius: 11, alignItems: 'center', justifyContent: 'center'},
+  settingsTabActive: {backgroundColor: '#16D9D1'},
+  settingsTabText: {color: '#B8C9D9', fontSize: 12, fontWeight: '800', textAlign: 'center'},
+  settingsTabTextActive: {color: '#07111F'},
+  settingsTabContent: {marginTop: 14},
+  settingsPanel: {},
+  settingsPreferencesPanel: {},
+  settingsAccountPanel: {marginTop: 2},
+  settingsAccountEntry: {minHeight: 60, marginTop: 10, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 12, borderWidth: 1, borderColor: '#31506A', backgroundColor: '#0B1B2B', flexDirection: 'row', alignItems: 'center', gap: 12},
+  settingsAccountEntryCopy: {flex: 1},
+  settingsAccountEntryTitle: {color: '#F0F4F8', fontSize: 14, fontWeight: '800'},
+  settingsAccountEntryDetail: {color: '#A9B8C9', fontSize: 12, lineHeight: 17, marginTop: 3},
+  settingsAccountBack: {minHeight: 44, marginBottom: 8, flexDirection: 'row', alignItems: 'center', gap: 8},
+  settingsAccountBackText: {color: '#69DDD9', fontSize: 13, fontWeight: '800'},
+  settingsTitle: { color: '#F7F9FC', fontSize: 18, fontWeight: '900', letterSpacing: 0.2 },
+  settingsSubtitle: { color: '#A9B8C9', fontSize: 12, marginTop: 4 },
+  settingsPlusCard: { padding: 16, borderRadius: 20, backgroundColor: '#0B1B2B', borderWidth: 1.5, borderColor: '#16D9D1' },
+  settingsPlusIdentity: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  settingsPlusIcon: { width: 56, height: 56, borderRadius: 14 },
+  settingsPlusIdentityCopy: { flex: 1 },
+  settingsPlusName: { color: '#F7F9FC', fontSize: 20, fontWeight: '900' },
+  settingsPlusBenefit: { color: '#D8E1EC', fontSize: 13, lineHeight: 18, marginTop: 3 },
+  settingsPlusStatusCard: { marginTop: 14, padding: 12, borderRadius: 12, backgroundColor: '#102A3D' },
+  settingsPlusStatus: { color: '#69DDD9', fontSize: 15, fontWeight: '900' },
+  settingsPlusStatusDetail: { color: '#F0F4F8', fontSize: 13, lineHeight: 18, marginTop: 4 },
+  settingsPlusUsage: { color: '#A9B8C9', fontSize: 12, lineHeight: 17, marginTop: 4 },
+  settingsPlusAccountNotice: {marginTop: 12, padding: 12, borderRadius: 12, backgroundColor: '#162B40', borderWidth: 1, borderColor: '#31506A'},
+  settingsPlusAccountNoticeText: {color: '#D8E1EC', fontSize: 13, lineHeight: 19},
+  settingsPlusPrimaryButton: { minHeight: 50, marginTop: 14, paddingHorizontal: 16, borderRadius: 12, backgroundColor: '#16D9D1', alignItems: 'center', justifyContent: 'center' },
+  settingsPlusPrimaryButtonText: { color: '#07111F', fontSize: 14, fontWeight: '900', letterSpacing: 0.15, textAlign: 'center' },
+  settingsPlusUnavailable: { color: '#A9B8C9', fontSize: 12, lineHeight: 17, marginTop: 12 },
+  settingsSandboxArea: { marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderTopColor: '#31506A' },
+  settingsPlusSecondaryButton: { minHeight: 44, marginTop: 6, paddingHorizontal: 14, borderRadius: 10, backgroundColor: '#20344B', alignItems: 'center', justifyContent: 'center' },
+  settingsPlusSecondaryButtonText: { color: '#FFE29A', fontSize: 12, fontWeight: '900', letterSpacing: 0.2 },
+  settingsDivider: {height: 1, backgroundColor: '#31506A', marginVertical: 14},
+  settingsLocalAiCard: { marginTop: 12, padding: 14, borderRadius: 12, backgroundColor: '#0B1B2B', borderWidth: 1, borderColor: '#31506A' },
+  settingsLocalAiTitle: { color: '#69DDD9', fontSize: 13, fontWeight: '900', letterSpacing: 0.3 },
+  settingsLocalAiDetail: { color: '#D8E1EC', marginTop: 5, fontSize: 13, lineHeight: 18 },
+  settingsLocalAiLink: { color: '#69DDD9', fontSize: 12, fontWeight: '800', letterSpacing: 0.1 },
+  settingsLocalAiLinkButton: { minHeight: 44, justifyContent: 'center', marginTop: 4 },
+  settingsCloseButton: { width: 44, height: 44, borderRadius: 22, backgroundColor: '#20344B', alignItems: 'center', justifyContent: 'center' },
+  settingsCloseText: { color: '#D8E1EC', fontSize: 26, lineHeight: 29 },
+  settingsLabel: { color: '#A9B8C9', fontSize: 12, fontWeight: '900', letterSpacing: 0.4, marginTop: 16, marginBottom: 8 },
+  settingsRenderModes: { flexDirection: 'row', gap: 8, marginBottom: 5 },
+  settingsRenderMode: { flex: 1, minHeight: 48, paddingHorizontal: 10, paddingVertical: 10, borderRadius: 10, backgroundColor: '#20344B', alignItems: 'center', justifyContent: 'center' },
   settingsRenderModeActive: { backgroundColor: '#16D9D1' },
-  settingsRenderModeText: { color: '#D8E1EC', fontSize: 11, fontWeight: '900' },
+  settingsRenderModeText: { color: '#D8E1EC', fontSize: 13, fontWeight: '800' },
   settingsRenderModeTextActive: { color: '#07111F' },
-  settingsLanguageDetail: { color: '#7F91A6', fontSize: 9, lineHeight: 13, marginTop: -11, marginBottom: 18 },
-  settingsZoomControl: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 6, borderRadius: 14, backgroundColor: '#071829' },
-  settingsZoomButton: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#20344B', alignItems: 'center', justifyContent: 'center' },
+  settingsLanguageDetail: { color: '#A9B8C9', fontSize: 12, lineHeight: 17, marginTop: 4, marginBottom: 8 },
+  settingsZoomControl: { flexDirection: 'row', alignItems: 'center', gap: 5, padding: 5, borderRadius: 12, backgroundColor: '#071829' },
+  settingsZoomLabel: {flex: 1, color: '#A9B8C9', fontSize: 11, fontWeight: '900'},
+  settingsZoomButton: { width: 44, height: 44, borderRadius: 22, backgroundColor: '#20344B', alignItems: 'center', justifyContent: 'center' },
   settingsZoomButtonText: { color: '#F7F9FC', fontSize: 23, fontWeight: '700', lineHeight: 27 },
   settingsZoomValue: { color: '#F7F9FC', fontSize: 16, fontWeight: '900' },
-  settingsLibraryCount: { color: '#69DDD9', fontSize: 11, fontWeight: '700', textAlign: 'center', marginTop: 16 },
-  settingsTutorialButton: { alignSelf: 'center', minHeight: 34, paddingHorizontal: 14, borderRadius: 9, borderWidth: 1, borderColor: '#31506A', marginTop: 10, alignItems: 'center', justifyContent: 'center' },
-  settingsTutorialButtonText: { color: '#D8E1EC', fontSize: 10, fontWeight: '900', letterSpacing: 0.3 },
-  settingsDivider: {height: 1, backgroundColor: '#31506A', marginVertical: 18},
-  settingsAccessCard: {padding: 13, borderRadius: 12, backgroundColor: '#071829', borderWidth: 1, borderColor: '#31506A'},
-  settingsAccessTitle: {color: '#F7F9FC', fontSize: 13, fontWeight: '900'},
-  settingsAccessDetail: {color: '#A9B8C9', fontSize: 11, marginTop: 5},
-  settingsAccessExplanation: {color: '#7F91A6', fontSize: 9, lineHeight: 13, marginTop: 4},
-  settingsAccessStatus: {color: '#69DDD9', fontSize: 10, fontWeight: '800', marginTop: 5},
-  settingsSandboxLabel: {color: '#FFE29A', fontSize: 8, fontWeight: '900', letterSpacing: 0.35, marginTop: 12},
-  settingsPlusButton: {height: 38, marginTop: 7, borderRadius: 10, backgroundColor: '#69DDD9', alignItems: 'center', justifyContent: 'center'},
-  settingsPlusButtonText: {color: '#07111F', fontSize: 10, fontWeight: '900', letterSpacing: 0.25},
+  settingsLibraryRow: { minHeight: 56, marginTop: 12, paddingHorizontal: 12, paddingVertical: 9, borderRadius: 12, backgroundColor: '#0B1B2B', borderWidth: 1, borderColor: '#29445D', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  settingsLibraryCopy: { flex: 1 },
+  settingsLibraryCount: { color: '#F7F9FC', fontSize: 13, fontWeight: '800' },
+  settingsLibraryAction: { color: '#69DDD9', fontSize: 12, fontWeight: '900', letterSpacing: 0.2, marginTop: 4 },
+  settingsActionChevron: { color: '#69DDD9', fontSize: 22, lineHeight: 24, marginLeft: 10 },
+  settingsTutorialRow: { minHeight: 44, marginTop: 7, paddingHorizontal: 12, borderRadius: 12, backgroundColor: '#162B40', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  settingsTutorialButtonText: { color: '#D8E1EC', fontSize: 13, fontWeight: '800', letterSpacing: 0.1 },
+  settingsSandboxLabel: { color: '#FFE29A', fontSize: 11, fontWeight: '900', letterSpacing: 0.25 },
   settingsAccountRow: {flexDirection: 'row', alignItems: 'center', gap: 12},
   settingsAccountCopy: {flex: 1},
   settingsAccountTitle: {color: '#F7F9FC', fontSize: 13, fontWeight: '800'},
-  settingsAccountDetail: {color: '#7F91A6', fontSize: 10, lineHeight: 14, marginTop: 3},
-  settingsAccountButton: {minWidth: 74, height: 38, paddingHorizontal: 12, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: '#20344B', borderWidth: 1, borderColor: '#69DDD9'},
-  settingsAccountButtonText: {color: '#69DDD9', fontSize: 10, fontWeight: '900', letterSpacing: 0.35},
-  settingsDeleteAccountButton: {minHeight: 38, marginTop: 12, borderRadius: 11, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#F06275'},
-  settingsDeleteAccountText: {color: '#F06275', fontSize: 10, fontWeight: '900', letterSpacing: 0.35},
-  settingsAccountError: {color: '#F8A6B1', fontSize: 10, lineHeight: 14, textAlign: 'center', marginTop: 9},
-  settingsAccountLink: {color: '#69DDD9', fontSize: 9, fontWeight: '900', textAlign: 'center', marginTop: 8},
-  settingsPolicyLinks: {flexDirection: 'row', justifyContent: 'center', gap: 20, marginTop: 15},
-  settingsPolicyLink: {color: '#A9B8C9', fontSize: 9, fontWeight: '800', textDecorationLine: 'underline'},
-  settingsLicensesButton: {alignItems: 'center', marginTop: 15},
+  settingsAccountDetail: {color: '#A9B8C9', fontSize: 12, lineHeight: 17, marginTop: 4},
+  settingsAccountButton: {minWidth: 84, minHeight: 44, paddingHorizontal: 12, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: '#20344B', borderWidth: 1, borderColor: '#69DDD9'},
+  settingsAccountButtonText: {color: '#69DDD9', fontSize: 12, fontWeight: '900', letterSpacing: 0.2},
+  settingsDeleteAccountButton: {minHeight: 44, marginTop: 12, borderRadius: 11, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#F06275'},
+  settingsDeleteAccountText: {color: '#F06275', fontSize: 12, fontWeight: '900', letterSpacing: 0.2},
+  settingsAccountError: {color: '#F8A6B1', fontSize: 12, lineHeight: 17, textAlign: 'center', marginTop: 9},
+  settingsAccountLink: {color: '#F8A6B1', fontSize: 12, lineHeight: 17, textAlign: 'center'},
+  settingsAccountLinkButton: {minHeight: 44, alignItems: 'center', justifyContent: 'center'},
+  settingsPolicyLinks: {flexDirection: 'row', justifyContent: 'center', gap: 12, marginTop: 8},
+  settingsPolicyLinkButton: {minHeight: 44, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center'},
+  settingsPolicyLink: {color: '#A9B8C9', fontSize: 12, fontWeight: '800', textDecorationLine: 'underline', textAlign: 'center'},
+  settingsLicensesButton: {minHeight: 44, alignItems: 'center', justifyContent: 'center', marginTop: 8},
   licensesSheet: {maxHeight: '78%', margin: 16, padding: 20, borderRadius: 22, backgroundColor: '#102337', borderWidth: 1, borderColor: '#31506A'},
   licensesContent: {paddingBottom: 8},
   licenseName: {color: '#EAF2FA', fontSize: 13, fontWeight: '800', marginTop: 8},

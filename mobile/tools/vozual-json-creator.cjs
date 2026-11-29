@@ -156,8 +156,10 @@ function buildRuntimePreview(gloss, motion, baseName, handReference = false) {
 
 function buildHandPoseReference(gloss, draft = false) {
   const name = safeGloss(gloss || 'DIEZ');
+  const draftPaths = ['courtesy', 'family'].map(category =>
+    path.join(MOBILE_ROOT, 'assets/motions/drafts', category, `${safeFileId(name)}.motion.json`));
   const motionPath = draft
-    ? path.join(MOBILE_ROOT, 'assets/motions/drafts/courtesy', `${safeFileId(name)}.motion.json`)
+    ? draftPaths.find(candidate => fs.existsSync(candidate)) || draftPaths[0]
     : name === 'DIEZ' ? DIEZ_MOTION_PATH
     : path.join(MOBILE_ROOT, 'assets/motions', `${name.toLocaleLowerCase('es-CO')}.motion.json`);
   if (!fs.existsSync(motionPath)) fail(`No se encontró la seña ${name}.`);

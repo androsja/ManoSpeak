@@ -1,0 +1,17 @@
+{
+  "name": "vozual-billing-functions",
+  "private": true,
+  "type": "module",
+  "main": "src/index.js",
+  "engines": {"node": "22"},
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "test:integration": "node --test integration/*.test.js",
+    "check": "node --check src/index.js && node --check src/play-policy.js && node --check src/purchase-processor.js && node --check src/purchase-store.js && node --test test/*.test.js"
+  },
+  "dependencies": {
+    "firebase-admin": "14.5.1",
+    "firebase-functions": "7.4.0",
+    "google-auth-library": "11.3.4"
+  }
+}

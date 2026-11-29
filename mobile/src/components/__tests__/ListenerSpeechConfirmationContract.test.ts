@@ -38,7 +38,7 @@ describe('Listener speech confirmation contract', () => {
 
   it('plays each independent Android continuous result instead of treating it as cumulative', () => {
     expect(listenerScreenSource).toMatch(/standaloneSpeechMatches\(/);
-    expect(listenerScreenSource).toMatch(/Sherpa continuous mode emits each VAD segment as its own final result/);
+    expect(listenerScreenSource).toMatch(/standaloneSpeechMatches\(selectedGlosses, true\)/);
     expect(listenerScreenSource).toMatch(/advanceIncrementalSpeechMatches\(/);
     expect(listenerScreenSource).toMatch(/signQueue\.current\.push\(\.\.\.newWords\.map\(word => word\.toUpperCase\(\)\)\)/);
     expect(listenerScreenSource).toMatch(/androidDirectSignVocabulary\(installedSigns\)/);

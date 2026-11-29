@@ -1,6 +1,6 @@
 import RNFS from 'react-native-fs';
 
-const BILLING_SANDBOX_PATH = `${RNFS.DocumentDirectoryPath}/vozual-billing-sandbox.json`;
+const BILLING_SANDBOX_PATH = __DEV__ ? `${RNFS.DocumentDirectoryPath}/vozual-billing-sandbox.json` : '';
 const ANONYMOUS_ACCOUNT_ID = 'anonymous';
 
 export type BillingPlan = 'monthly' | 'annual';
@@ -67,6 +67,7 @@ export async function loadBillingSandboxEntitlement(
   uid?: string | null,
   date = new Date(),
 ): Promise<BillingSandboxEntitlement> {
+  if (!__DEV__) return emptyBillingSandboxEntitlement();
   const ledger = await readLedger();
   return normalizeBillingSandboxEntitlement(ledger[billingSandboxAccountId(uid)], date);
 }
@@ -76,6 +77,7 @@ export function activateBillingSandboxEntitlement(
   plan: BillingPlan,
   date = new Date(),
 ): Promise<BillingSandboxEntitlement> {
+  if (!__DEV__) return Promise.resolve(emptyBillingSandboxEntitlement());
   const operation = updateQueue.then(async () => {
     const ledger = await readLedger();
     const entitlement = createBillingSandboxEntitlement(plan, date);
@@ -90,6 +92,7 @@ export function activateBillingSandboxEntitlement(
 export function clearBillingSandboxEntitlement(
   uid?: string | null,
 ): Promise<BillingSandboxEntitlement> {
+  if (!__DEV__) return Promise.resolve(emptyBillingSandboxEntitlement());
   const operation = updateQueue.then(async () => {
     const ledger = await readLedger();
     delete ledger[billingSandboxAccountId(uid)];

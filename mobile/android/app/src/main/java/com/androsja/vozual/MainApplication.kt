@@ -19,6 +19,9 @@ class MainApplication : Application(), ReactApplication {
         PackageList(this).packages.apply {
           add(SpeechAudioPackage())
           add(PictureInPicturePackage())
+          add(LocalContextAiPackage())
+          add(PlayBillingPackage())
+          add(VozualBuildConfigPackage())
         },
     )
   }

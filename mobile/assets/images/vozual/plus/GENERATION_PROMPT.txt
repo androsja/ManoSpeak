@@ -1,0 +1,6 @@
+Use case: logo-brand.
+Asset type: permanent VOZUAL Plus subscription branding icon, a square bitmap to upload to Google Play Console.
+Edit target: the attached existing VOZUAL app icon. Preserve the recognizable existing logo: a clean white stylized signing hand paired with three cyan sound-wave arcs. Preserve its shapes, proportions, and visual identity; do not invent a different hand or different brand.
+Create a polished Plus variant by adding one small cyan circular badge with a dark teal plus symbol in the upper-right open area. Keep the hand and sound waves comfortably centered with enough breathing room and clearly separated from the badge. The plus must be recognizable at small thumbnail size.
+Use the existing dark teal background and existing white/cyan palette. Fill the complete square background all the way to all four corners: do not bake rounded corners or black corner margins into the file. Clean flat graphic finish, crisp antialiased shapes, restrained and professional, no texture, no mockup, no perspective, no frame or drop shadow outside the icon.
+No words, no letters, no prices, no trial labels, no Google or Apple symbols, no watermark. The plus sign is the only added symbol. Produce one finished square icon, ideally 1024 by 1024, with an opaque background, ready for a faithful 512 by 512 export.

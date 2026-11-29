@@ -106,3 +106,45 @@ npm run release:check:android
 ```
 
 This command builds and verifies a local AAB. It does not publish to Firebase or upload to Google Play.
+
+### Publish an Approved Sign to Firebase
+
+After recording explicit owner approval in the motion and linguistic catalog,
+promoting the reviewed JSON to `mobile/assets/motions/`, and including its gloss
+in `published_signs.json`, run this single command from the repository root:
+
+```bash
+npm --prefix mobile run publish:sign -- "ENERO"
+```
+
+From `mobile/`, use `npm run publish:sign -- "ENERO"`. Multiple quoted glosses
+can be supplied together. Publication requires Node 24 LTS and an authorized
+`gcloud` login for the repository's Firebase project (`vozual-lsc-prod`). The
+command publishes by default; it does not grant or infer visual approval.
+
+It runs the published-sign build, avatar audit, release asset verification,
+Jest, typecheck and lint. It reads the active JSON release, retains unrequested
+live motions and existing phrases, and selects the next unused release ID.
+New local phrases using a selected sign may be added; existing phrases are
+retained unchanged. A staged manifest and verification of all uploaded JSON
+and fallback chunks precede a conditional active-pointer update. The active
+release is then verified again. An unchanged sign produces an `already-current`
+result without a new release or repeated validation gates.
+
+```bash
+npm --prefix mobile run publish:sign -- "ENERO" --dry-run
+npm --prefix mobile run publish:sign -- --verify-only "ENERO"
+npm --prefix mobile run publish:sign -- --verify-only
+```
+
+`--dry-run` runs preparation and validation without Firebase writes.
+`--verify-only` reads the active JSON release, with no local approval requirement
+and no publication. Evidence and per-gate logs are saved under ignored
+`mobile/build/json-publications/run-*/`; the command prints their directory.
+Failures before activation leave the previous release active. A concurrent
+pointer update aborts activation; rerun the command to prepare against the new
+release. Existing immutable IDs are skipped, including interrupted uploads.
+
+Agents must reuse this command instead of recreating temporary publication
+scripts. The older `verify:published-signs` and `status:published-signs` commands
+read the legacy `signs` collection and do not report JSON release publication.

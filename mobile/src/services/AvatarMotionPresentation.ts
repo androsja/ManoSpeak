@@ -136,6 +136,9 @@ export const EDITOR_FIST_FINGER_CURLS: Readonly<Record<RiggedFingerName, readonl
 
 export type RiggedHandEditPose = {
   elbowRotation: number;
+  elbowHorizontalOffset: number;
+  elbowVerticalOffset: number;
+  elbowDepthOffset: number;
   forearmAxialRollDegrees: number;
   wristPitch: number;
   wristYaw: number;
@@ -145,6 +148,14 @@ export type RiggedHandEditPose = {
   depthOffset: number;
   fist: number;
   pinch: number;
+  /** Straightens and converges the four long fingers into an outward beak. */
+  fingerBeak: number;
+  /** Optional captured-landmark thumb extension for this keyframe. */
+  thumbExtension?: number;
+  /** Angle between neighboring long fingers for this keyframe. */
+  fingerSplayDegrees?: number;
+  /** Fans all four long fingers when true. */
+  fingerFanAll?: boolean;
   fingers: Record<RiggedFingerName, number>;
   fingerJoints: RiggedFingerJointEdits;
 };
@@ -204,6 +215,9 @@ function normalizedRiggedHandEditPose(
 ): RiggedHandEditPose {
   return {
     elbowRotation: boundedEditValue(pose?.elbowRotation, -180, 180),
+    elbowHorizontalOffset: boundedEditValue(pose?.elbowHorizontalOffset, -1, 1),
+    elbowVerticalOffset: boundedEditValue(pose?.elbowVerticalOffset, -1, 1),
+    elbowDepthOffset: boundedEditValue(pose?.elbowDepthOffset, -1, 1),
     forearmAxialRollDegrees: boundedEditValue(pose?.forearmAxialRollDegrees, -180, 180),
     wristPitch: boundedEditValue(pose?.wristPitch, -180, 180),
     wristYaw: boundedEditValue(pose?.wristYaw, -180, 180),
@@ -213,6 +227,12 @@ function normalizedRiggedHandEditPose(
     depthOffset: boundedEditValue(pose?.depthOffset, -1, 1),
     fist: boundedEditValue(pose?.fist, 0, 1),
     pinch: boundedEditValue(pose?.pinch, 0, 1),
+    fingerBeak: boundedEditValue(pose?.fingerBeak, 0, 1),
+    thumbExtension: pose?.thumbExtension === undefined
+      ? undefined
+      : boundedEditValue(pose.thumbExtension, 0, 1),
+    fingerSplayDegrees: boundedEditValue(pose?.fingerSplayDegrees, 0, 36),
+    fingerFanAll: pose?.fingerFanAll === true,
     fingers: Object.fromEntries(RIGGED_EDIT_FINGERS.map(finger => [
       finger,
       boundedEditValue(pose?.fingers?.[finger], -1, 1),
@@ -264,6 +284,9 @@ export function hasRiggedHandTransformEdit(
   const normalized = normalizedRiggedHandEditPose(pose);
   return [
     normalized.elbowRotation,
+    normalized.elbowHorizontalOffset,
+    normalized.elbowVerticalOffset,
+    normalized.elbowDepthOffset,
     normalized.wristPitch,
     normalized.wristYaw,
     normalized.wristRoll,
@@ -307,6 +330,9 @@ function mixRiggedHandEditPose(
   const mix = (first: number, second: number) => first + (second - first) * amount;
   return {
     elbowRotation: mix(start.elbowRotation, end.elbowRotation),
+    elbowHorizontalOffset: mix(start.elbowHorizontalOffset, end.elbowHorizontalOffset),
+    elbowVerticalOffset: mix(start.elbowVerticalOffset, end.elbowVerticalOffset),
+    elbowDepthOffset: mix(start.elbowDepthOffset, end.elbowDepthOffset),
     forearmAxialRollDegrees: mix(start.forearmAxialRollDegrees, end.forearmAxialRollDegrees),
     wristPitch: mix(start.wristPitch, end.wristPitch),
     wristYaw: mix(start.wristYaw, end.wristYaw),
@@ -316,6 +342,12 @@ function mixRiggedHandEditPose(
     depthOffset: mix(start.depthOffset, end.depthOffset),
     fist: mix(start.fist, end.fist),
     pinch: mix(start.pinch, end.pinch),
+    fingerBeak: mix(start.fingerBeak, end.fingerBeak),
+    thumbExtension: start.thumbExtension === undefined || end.thumbExtension === undefined
+      ? amount >= 1 ? end.thumbExtension : start.thumbExtension
+      : mix(start.thumbExtension, end.thumbExtension),
+    fingerSplayDegrees: mix(start.fingerSplayDegrees ?? 0, end.fingerSplayDegrees ?? 0),
+    fingerFanAll: amount >= 1 ? end.fingerFanAll : start.fingerFanAll,
     fingers: Object.fromEntries(RIGGED_EDIT_FINGERS.map(finger => [
       finger,
       mix(start.fingers[finger], end.fingers[finger]),

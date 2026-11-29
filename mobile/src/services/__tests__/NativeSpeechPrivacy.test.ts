@@ -102,7 +102,7 @@ describe('native speech privacy contract', () => {
 
     expect(androidService).toContain('sendSpeechEvent(EVENT_PARTIAL_RESULTS, arrayListOf(joined))');
     expect(androidService).toContain('sendSpeechEvent(EVENT_RESULTS, arrayListOf(phrase))');
-    expect(listenerSource).toContain('extractKnownSpeechWords(bestText, knownWords)');
+    expect(listenerSource).toContain('extractKnownSpeechWords(directText, knownWords)');
     expect(listenerSource).toContain('androidDirectSignVocabulary(installedSigns)');
     expect(listenerSource).toContain('newlyMatchedOccurrences: newWords.length');
     expect(listenerSource).not.toContain('SpeechRecognizer.CONFIDENCE_SCORES');

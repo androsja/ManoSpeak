@@ -23,17 +23,22 @@
     },
     "quota_enforcement_enabled": {
       "defaultValue": { "value": "false" },
-      "description": "Enforces the monthly free allowance. Keep disabled until server-side usage accounting is ready.",
+      "description": "Enforces the free usage allowance. Current builds use a daily balance. Keep disabled until server-side usage accounting is ready.",
       "valueType": "BOOLEAN"
     },
     "free_trial_days": {
-      "defaultValue": { "value": "90" },
-      "description": "Full-access introductory period for a newly activated account.",
+      "defaultValue": { "value": "7" },
+      "description": "Full-access period in days for newly created accounts. Mobile account and Plus screens display this value; production enforcement requires trusted trial expiry.",
       "valueType": "NUMBER"
     },
     "free_monthly_minutes": {
       "defaultValue": { "value": "60" },
-      "description": "Monthly active translation allowance after the introductory period.",
+      "description": "Legacy monthly allowance for older app versions. Current builds use free_daily_minutes.",
+      "valueType": "NUMBER"
+    },
+    "free_daily_minutes": {
+      "defaultValue": { "value": "60" },
+      "description": "Daily active listening time for free accounts, including silence while listening remains on. Resets at device local midnight.",
       "valueType": "NUMBER"
     },
     "free_all_signs": {
@@ -52,8 +57,8 @@
       "valueType": "BOOLEAN"
     },
     "picture_in_picture_enabled": {
-      "defaultValue": { "value": "true" },
-      "description": "Makes Picture-in-Picture available on Android and iOS.",
+      "defaultValue": { "value": "false" },
+      "description": "Picture-in-Picture is currently disabled on Android and iOS, including for Plus accounts.",
       "valueType": "BOOLEAN"
     },
     "pip_requires_plus": {
@@ -63,12 +68,12 @@
     },
     "phrase_mode_requires_plus": {
       "defaultValue": { "value": "false" },
-      "description": "Keeps phrase translation free during the launch period.",
+      "description": "Keeps phrase translation available to free accounts.",
       "valueType": "BOOLEAN"
     },
     "free_usage_measurement": {
-      "defaultValue": { "value": "active_translation_seconds" },
-      "description": "Defines usage as speech processing plus avatar playback, excluding silence.",
+      "defaultValue": { "value": "active_listening_seconds" },
+      "description": "Counts time while the listening session is active, including silence. The balance stops when listening stops and resets at device local midnight.",
       "valueType": "STRING"
     },
     "usage_warning_minutes": {
@@ -88,6 +93,6 @@
     }
   },
   "version": {
-    "description": "Share premium En vivo and Picture-in-Picture gates across Android and iOS."
+    "description": "Configure account trial duration, daily free translation allowance, and feature availability. Production trial and quota enforcement require the trusted backend. Retain the legacy monthly key for older app versions."
   }
 }

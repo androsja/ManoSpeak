@@ -7,8 +7,8 @@ VOZUAL uses Firebase for account activation and remotely controlled rollout. Sto
 | Product | Responsibility |
 | --- | --- |
 | Firebase Authentication | Google and Apple account identity and persisted sessions. |
-| Firebase Remote Config | Global rollout flags, trial duration, monthly allowance and UX thresholds. |
-| Cloud Firestore | Per-user profile, trial timestamps and monthly usage ledger. |
+| Firebase Remote Config | Global rollout flags, trial duration, daily allowance and UX thresholds. |
+| Cloud Firestore | Per-user profile, trial timestamps and daily usage ledger. |
 | Cloud Functions | Receipt verification, trusted usage mutations and entitlement updates. |
 | App Store / Google Play | Localized prices, subscription purchase and renewal authority. |
 | Cloud Storage or CDN | Signed, versioned sign-language data packs. |
@@ -20,6 +20,37 @@ The canonical defaults live in `remoteconfig.template.json` and in the mobile fa
 Remote Config may change feature availability and presentation. It must not contain secrets, authoritative balances, raw receipts, audio, transcripts or per-user data. Store prices must come from StoreKit and Google Play Billing rather than a remotely entered string.
 
 `continuous_mode_enabled` and `picture_in_picture_enabled` are shared Android/iOS rollout switches. `continuous_mode_requires_plus` and `pip_requires_plus` define whether those rolled-out features require a verified Plus entitlement. A rollout switch never grants paid access by itself.
+
+`free_daily_minutes` controls the free daily allowance; its repository default
+is 60 minutes of active listening per local calendar day, including silence
+while listening remains on. Android and iOS read the same Remote Config value,
+and user-facing allowance text must use that
+loaded value. Current builds do not read `free_monthly_minutes`; that parameter
+remains for compatibility with older builds. The local preview uses `YYYY-MM-DD`
+period identifiers, renews at the device's local midnight, and refreshes when the
+app resumes. Previous monthly usage does not carry into the new daily balance.
+Unused daily minutes do not accumulate.
+
+### Daily usage measurement rule
+
+The free daily allowance is measured from active listening-session time, one
+second for each second the listening session is active. Silence and gaps between
+signs count while listening remains on. Stop metering immediately when listening
+stops; time outside the active session does not consume the allowance. Clear
+queued signs when listening stops. Settings must explain that silent listening
+counts, that **DETENER ESCUCHA** pauses consumption, and when the balance renews
+whenever a daily allowance is active.
+
+`free_trial_days` defaults to 7 and is loaded by the shared Android/iOS Remote
+Config client. Account activation, Settings, and the Plus sheet read this value
+for their free-account policy copy. The current app does not yet grant or expire
+the trial, so the local preview copy must not be treated as proof that the policy
+is active in production.
+
+Picture-in-Picture is currently disabled: `picture_in_picture_enabled = false`
+in both Remote Config and mobile fallback defaults. Plus does not override a
+disabled rollout switch. The current interface also omits the floating-window
+button and its entry handler, including when a cached or older config enables it.
 
 ## Proposed Firestore documents
 
@@ -74,16 +105,57 @@ Account deletion is fail-closed and ordered: provider reauthentication, Firestor
 - Google and Apple authentication are connected to Firebase Authentication, with persisted sessions and explicit sign-out.
 - Settings includes direct account deletion plus public privacy and deletion-request links. The activation screen exposes the privacy policy before sign-in.
 - The app synchronizes the signed-in user's profile on a best-effort basis. A Firestore outage or missing database never blocks local translation.
-- The mobile app keeps a monthly, account-scoped usage preview in its private document directory. It measures active avatar playback seconds and never stores audio or transcript content.
+- The mobile app keeps a daily, account-scoped usage preview in its private document directory. It measures active listening-session seconds, including silence, and never stores audio or transcript content. Settings explains that listening time counts and that **DETENER ESCUCHA** pauses the balance. The balance renews at local midnight.
+- The mobile client reads `free_trial_days` and uses it in account and Plus descriptions. No current client or function creates a trial or applies its expiry; production rollout still requires trusted trial creation and expiry.
+- Android has a local-only access-policy test build. Its test clock and usage ledger prove the client UI transition, but do not create a trusted account trial or authoritative quota.
 - The mobile app reads the signed-in user's server-owned `access/{uid}` document and unlocks Plus only while `plan` is `plus` and `entitlementExpiresAt` is in the future.
-- The settings screen shows the current launch-access status and measured minutes. It does not enforce a quota while `monetization_enabled` is false.
+- The settings screen shows the free-account policy using `free_trial_days` and `free_daily_minutes`, plus measured minutes when the daily quota is active. It does not enforce a quota while `monetization_enabled` or `quota_enforcement_enabled` is false.
+- A compact text button beside Settings, over the avatar, shows today's remaining
+  minutes when a free daily quota is active, `PLUS ∞` for Plus, or `GRATIS` for
+  the free plan. It adds no separate row or card. Full plan details
+  remain in Settings; development free accounts can open the local purchase
+  preview directly.
 - `firestore.rules` reserves entitlement and authoritative usage writes for a future trusted backend. These rules must be deployed only after a Firestore location is selected.
 
 The local usage preview is not a billing ledger and must never unlock or revoke a paid entitlement. Cloud Functions and validated store transactions remain the future source of truth.
 
+Before production enforcement, the trusted backend must create and expire
+account trials, define the authoritative day boundary, validate usage
+independently of the device clock, and enforce the translation block at zero.
+
+## Local access-policy test build
+
+To verify the client-side transition without changing production Remote Config,
+build and install the dedicated Android test variant locally:
+
+```bash
+cd mobile/android
+./gradlew assembleRelease -PvozualAccessPolicyTestBuild=true
+```
+
+The APK reports version name `1.6.8-access-test` and enables a two-minute
+account timer followed by a 60-second daily allowance. A signed-in account's
+test timer starts the first time that account is seen by this build. The daily
+allowance counts every second that listening is active, including silence; it
+stops immediately when the user taps **DETENER ESCUCHA**. At zero, VOZUAL stops
+listening and playback and blocks another listening session. Settings explains
+the rule and has a reset control that clears only this test account's local
+timer and usage.
+
+This local build does not modify Firebase values and must not be uploaded to a
+store. The test validates client behavior only; trusted server-side trial and
+quota enforcement remains necessary before production rollout.
+
 ## Purchase testing without real charges
 
 Development builds include a local VOZUAL Plus simulator for reviewing the complete paywall UX before store products are available. It is visibly labelled **test environment**, supports approved, rejected, cancelled, restored and reset states, and stores the simulated entitlement only in the app's private document directory. It is compiled behind `__DEV__`; it cannot unlock Plus in a release build and is not a substitute for receipt validation.
+
+Release builds neither load nor grant local simulator entitlements. Explicit
+`__DEV__` guards also remove simulation handlers and their messages from the
+production JavaScript. Existing simulator files from a developer installation
+cannot activate production Plus.
+
+See [local simulator validation](VOZUAL_PLUS_SANDBOX_VALIDATION.md) for the physical-device scenarios tested and the remaining limitations.
 
 Production-like testing must use the stores' official sandboxes rather than invented credit-card numbers:
 
@@ -97,7 +169,7 @@ The product identifiers, entitlement names and billing periods must match across
 1. Keep `activation_required`, `monetization_enabled` and `quota_enforcement_enabled` disabled.
 2. Test Google and Apple activation on physical devices.
 3. Select the Firestore location, create the database and deploy `firestore.rules`.
-4. Validate store receipts and monthly usage accounting.
+4. Validate store receipts and daily usage accounting.
 5. Enable activation for internal testers, then for a small percentage of production users.
 6. Deploy and verify the public privacy/deletion site and the owner-delete Firestore rules.
 7. Enable monetization only after purchase restoration and account deletion pass end-to-end tests.

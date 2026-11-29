@@ -1,0 +1,458 @@
+{
+  "gloss": "TÚ",
+  "status": "draft",
+  "language": "lsc-CO",
+  "reference": "https://www.colombiaaprende.edu.co/sites/default/files/files_public/2022-04/Diccionario-lengua-de-senas.pdf#page=65",
+  "referencePage": 13,
+  "description": "The right hand forms configuration '1' with the index visibly raised before progressively turning and moving forward toward the listener's chest, palm downward/inward, then returns smoothly to rest.",
+  "fps": 30,
+  "durationMs": 1800,
+  "coordinateSpace": "normalized-body-x-right-y-down-z-away",
+  "keyframes": [
+    {
+      "ms": 0,
+      "label": "rest",
+      "rightWrist": [
+        0.21,
+        1.36,
+        -0.14
+      ],
+      "rightElbow": [
+        0.25,
+        1.04,
+        -0.06
+      ],
+      "leftWrist": [
+        0.79,
+        1.36,
+        -0.14
+      ],
+      "leftElbow": [
+        0.75,
+        1.04,
+        -0.06
+      ],
+      "rightDirection": [
+        -0.12,
+        0.96,
+        -0.24
+      ],
+      "rightAcross": [
+        0,
+        0.24,
+        -0.97
+      ],
+      "leftDirection": [
+        0.12,
+        0.96,
+        -0.24
+      ],
+      "leftAcross": [
+        0,
+        -0.24,
+        0.97
+      ],
+      "headPitch": 0,
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 233,
+      "label": "lift-and-form-index",
+      "rightWrist": [
+        0.22,
+        1.14,
+        -0.17
+      ],
+      "rightElbow": [
+        0.21,
+        1.03,
+        -0.07
+      ],
+      "leftWrist": [
+        0.79,
+        1.36,
+        -0.14
+      ],
+      "leftElbow": [
+        0.75,
+        1.04,
+        -0.06
+      ],
+      "rightDirection": [
+        0.75,
+        -0.12,
+        -0.65
+      ],
+      "rightAcross": [
+        0.42,
+        0.85,
+        0.32
+      ],
+      "leftDirection": [
+        0.12,
+        0.96,
+        -0.24
+      ],
+      "leftAcross": [
+        0,
+        -0.24,
+        0.97
+      ],
+      "headPitch": 0,
+      "tangentMode": "smooth"
+    },
+    {
+      "ms": 433,
+      "label": "show-raised-index",
+      "rightWrist": [
+        0.25,
+        0.84,
+        -0.19
+      ],
+      "rightElbow": [
+        0.2,
+        0.99,
+        -0.08
+      ],
+      "leftWrist": [
+        0.79,
+        1.36,
+        -0.14
+      ],
+      "leftElbow": [
+        0.75,
+        1.04,
+        -0.06
+      ],
+      "rightDirection": [
+        0.25,
+        -0.94,
+        -0.23
+      ],
+      "rightAcross": [
+        0.96,
+        0.23,
+        0.1
+      ],
+      "leftDirection": [
+        0.12,
+        0.96,
+        -0.24
+      ],
+      "leftAcross": [
+        0,
+        -0.24,
+        0.97
+      ],
+      "headPitch": 0,
+      "tangentMode": "smooth"
+    },
+    {
+      "ms": 667,
+      "label": "turn-and-approach",
+      "rightWrist": [
+        0.27,
+        0.79,
+        -0.24
+      ],
+      "rightElbow": [
+        0.18,
+        0.97,
+        -0.09
+      ],
+      "leftWrist": [
+        0.79,
+        1.36,
+        -0.14
+      ],
+      "leftElbow": [
+        0.75,
+        1.04,
+        -0.06
+      ],
+      "rightDirection": [
+        0.38,
+        -0.7,
+        -0.6
+      ],
+      "rightAcross": [
+        0.88,
+        0.08,
+        0.46
+      ],
+      "leftDirection": [
+        0.12,
+        0.96,
+        -0.24
+      ],
+      "leftAcross": [
+        0,
+        -0.24,
+        0.97
+      ],
+      "headPitch": 0,
+      "tangentMode": "smooth"
+    },
+    {
+      "ms": 1000,
+      "label": "point-forward-start",
+      "rightWrist": [
+        0.26,
+        0.76,
+        -0.32
+      ],
+      "rightElbow": [
+        0.17,
+        0.91,
+        -0.1
+      ],
+      "leftWrist": [
+        0.79,
+        1.36,
+        -0.14
+      ],
+      "leftElbow": [
+        0.75,
+        1.04,
+        -0.06
+      ],
+      "rightDirection": [
+        0.32,
+        -0.22,
+        -0.92
+      ],
+      "rightAcross": [
+        0.84,
+        -0.52,
+        0.14
+      ],
+      "leftDirection": [
+        0.12,
+        0.96,
+        -0.24
+      ],
+      "leftAcross": [
+        0,
+        -0.24,
+        0.97
+      ],
+      "headPitch": 0,
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 1267,
+      "label": "point-forward-hold",
+      "rightWrist": [
+        0.26,
+        0.76,
+        -0.32
+      ],
+      "rightElbow": [
+        0.17,
+        0.91,
+        -0.1
+      ],
+      "leftWrist": [
+        0.79,
+        1.36,
+        -0.14
+      ],
+      "leftElbow": [
+        0.75,
+        1.04,
+        -0.06
+      ],
+      "rightDirection": [
+        0.32,
+        -0.22,
+        -0.92
+      ],
+      "rightAcross": [
+        0.84,
+        -0.52,
+        0.14
+      ],
+      "leftDirection": [
+        0.12,
+        0.96,
+        -0.24
+      ],
+      "leftAcross": [
+        0,
+        -0.24,
+        0.97
+      ],
+      "headPitch": 0,
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 1533,
+      "label": "lower-return",
+      "rightWrist": [
+        0.24,
+        1.02,
+        -0.24
+      ],
+      "rightElbow": [
+        0.2,
+        0.97,
+        -0.09
+      ],
+      "leftWrist": [
+        0.79,
+        1.36,
+        -0.14
+      ],
+      "leftElbow": [
+        0.75,
+        1.04,
+        -0.06
+      ],
+      "rightDirection": [
+        0.2,
+        0.6,
+        -0.77
+      ],
+      "rightAcross": [
+        0.84,
+        -0.52,
+        0.14
+      ],
+      "leftDirection": [
+        0.12,
+        0.96,
+        -0.24
+      ],
+      "leftAcross": [
+        0,
+        -0.24,
+        0.97
+      ],
+      "headPitch": 0,
+      "tangentMode": "smooth"
+    },
+    {
+      "ms": 1800,
+      "label": "return-rest",
+      "rightWrist": [
+        0.21,
+        1.36,
+        -0.14
+      ],
+      "rightElbow": [
+        0.25,
+        1.04,
+        -0.06
+      ],
+      "leftWrist": [
+        0.79,
+        1.36,
+        -0.14
+      ],
+      "leftElbow": [
+        0.75,
+        1.04,
+        -0.06
+      ],
+      "rightDirection": [
+        -0.12,
+        0.96,
+        -0.24
+      ],
+      "rightAcross": [
+        0,
+        0.24,
+        -0.97
+      ],
+      "leftDirection": [
+        0.12,
+        0.96,
+        -0.24
+      ],
+      "leftAcross": [
+        0,
+        -0.24,
+        0.97
+      ],
+      "headPitch": 0,
+      "tangentMode": "zero"
+    }
+  ],
+  "handKeyframes": [
+    {
+      "frame": 0,
+      "transitionFrames": 1,
+      "smile": 0.08,
+      "mouthPucker": 0,
+      "mouthOpening": 0,
+      "eyeWidening": 0,
+      "indexBend": 0,
+      "fistBend": 0.12,
+      "thumbBend": 0.15
+    },
+    {
+      "frame": 8,
+      "transitionFrames": 7,
+      "smile": 0.08,
+      "mouthPucker": 0.28,
+      "mouthOpening": 0.08,
+      "eyeWidening": 0.04,
+      "indexBend": 0,
+      "fistBend": 1,
+      "thumbBend": 1
+    },
+    {
+      "frame": 38,
+      "transitionFrames": 1,
+      "smile": 0.08,
+      "mouthPucker": 0.28,
+      "mouthOpening": 0.08,
+      "eyeWidening": 0.04,
+      "indexBend": 0,
+      "fistBend": 1,
+      "thumbBend": 1
+    },
+    {
+      "frame": 54,
+      "transitionFrames": 16,
+      "smile": 0.08,
+      "mouthPucker": 0,
+      "mouthOpening": 0,
+      "eyeWidening": 0,
+      "indexBend": 0,
+      "fistBend": 0.12,
+      "thumbBend": 0.15
+    }
+  ],
+  "releaseMetadata": {
+    "languageId": "lsc-co",
+    "gloss": "TÚ",
+    "speechAliases": [
+      "TÚ",
+      "tú",
+      "tu",
+      "usted"
+    ],
+    "categories": [
+      "personas_pronombres"
+    ],
+    "lexicalClass": "pronoun",
+    "verbType": "none",
+    "requiresSubjectMarker": false,
+    "motionFormat": "legacy-json-v2",
+    "jsonCompression": "gzip",
+    "reviewStatus": "draft"
+  },
+  "handShapeTiming": {
+    "closeStartMs": 67,
+    "closeEndMs": 267,
+    "releaseStartMs": 1267,
+    "releaseEndMs": 1800
+  },
+  "authoringReview": {
+    "status": "draft",
+    "feedbackDate": "2026-11-28",
+    "ownerFeedback": "Show the extended index before gradually approaching and pointing toward the listener; avoid an already foreshortened finger appearing abruptly.",
+    "scope": "Motion staging and timing refined from owner feedback; awaiting visual approval."
+  }
+}

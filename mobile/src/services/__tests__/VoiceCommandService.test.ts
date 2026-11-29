@@ -8,6 +8,7 @@ import {
   normalizeSpeech,
   resolvePictureInPictureTransition,
   selectKnownSpeechAlternative,
+  splitContextualSpeech,
   standaloneSpeechMatches,
   shouldDeferSpeechMatch,
   shouldDeferPartialSpeechMatch,
@@ -95,6 +96,50 @@ describe('advanceIncrementalSpeechMatches', () => {
 });
 
 describe('advanceRevisableSpeechMatches', () => {
+  it('queues both occurrences of a repeated phrase in spoken order', () => {
+    const first = advanceRevisableSpeechMatches<string>([], ['HOLA', 'MAMÁ'], false);
+    const repeated = advanceRevisableSpeechMatches(
+      first.nextRecognizedWords,
+      ['HOLA', 'MAMÁ', 'HOLA', 'MAMÁ'],
+      false,
+    );
+    expect([...first.newWords, ...repeated.newWords]).toEqual([
+      'HOLA', 'MAMÁ', 'HOLA', 'MAMÁ',
+    ]);
+    expect(advanceRevisableSpeechMatches(
+      repeated.nextRecognizedWords,
+      ['HOLA', 'MAMÁ', 'HOLA', 'MAMÁ'],
+      true,
+    )).toEqual({newWords: [], nextRecognizedWords: []});
+  });
+
+  it('keeps queued occurrences when a partial shrinks or temporarily becomes empty', () => {
+    const emitted = ['HOLA', 'MAMÁ', 'HOLA'];
+    for (const revision of [[], ['HOLA'], ['HOLA', 'MAMÁ']]) {
+      const update = advanceRevisableSpeechMatches(emitted, revision, false);
+      expect(update).toEqual({newWords: [], nextRecognizedWords: emitted});
+      expect(advanceRevisableSpeechMatches(
+        update.nextRecognizedWords,
+        ['HOLA', 'MAMÁ', 'HOLA', 'MAMÁ'],
+        false,
+      ).newWords).toEqual(['MAMÁ']);
+    }
+  });
+
+  it('adds revised signs without replaying the rest of the cumulative transcript', () => {
+    const revised = advanceRevisableSpeechMatches(
+      ['HOLA', 'MAMÁ'],
+      ['HOLA', 'PAPÁ'],
+      false,
+    );
+    expect(revised.newWords).toEqual(['PAPÁ']);
+    expect(advanceRevisableSpeechMatches(
+      revised.nextRecognizedWords,
+      ['HOLA', 'PAPÁ', 'HOLA', 'MAMÁ'],
+      false,
+    ).newWords).toEqual(['HOLA']);
+  });
+
   it('keeps a stable first word and adds later words as Apple expands a partial', () => {
     const firstPartial = advanceRevisableSpeechMatches<string>([], ['UNO'], false);
     expect(firstPartial).toEqual({
@@ -148,6 +193,23 @@ describe('standaloneSpeechMatches', () => {
 });
 
 describe('VoiceCommandService', () => {
+  it('resolves the greeting before COMER and never substitutes an unavailable greeting', () => {
+    const eatingOnly = [{gloss: 'COMER', aliases: ['como', 'comer']}];
+    const installed = [...eatingOnly, {gloss: '¿CÓMO ESTÁS?', aliases: ['como estas']}];
+    expect(extractKnownSpeechWords('hola cómo estás', installed)).toEqual(['¿CÓMO ESTÁS?']);
+    expect(extractKnownSpeechWords('cómo estás', eatingOnly)).toEqual([]);
+    expect(extractKnownSpeechWords('yo como arroz', eatingOnly)).toEqual(['COMER']);
+    expect(extractKnownSpeechWords('como arroz', installed)).toEqual(['COMER']);
+    expect(extractKnownSpeechWords('yo como estas manzanas', installed)).toEqual(['COMER']);
+    expect(extractKnownSpeechWords('como estas como estas', installed)).toEqual(['¿CÓMO ESTÁS?', '¿CÓMO ESTÁS?']);
+  });
+
+  it('holds an ambiguous prefix across recognition fragments without delaying an explicit verb', () => {
+    const vocabulary = [{gloss: 'COMER', aliases: ['como']}];
+    expect(splitContextualSpeech('hola como', vocabulary)).toEqual({ready: 'hola', pending: 'como'});
+    expect(splitContextualSpeech('yo como', vocabulary)).toEqual({ready: 'yo como', pending: ''});
+    expect(splitContextualSpeech('como estas', vocabulary).pending).toBe('');
+  });
   it('exposes every installed sign and its aliases to Android continuous listening', () => {
     expect(androidDirectSignVocabulary([
       {gloss: 'ADIÓS', speechAliases: ['adios', 'chao'], categories: ['despedidas'], lexicalClass: 'interjection'},

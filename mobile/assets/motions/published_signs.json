@@ -1,6 +1,8 @@
 {
   "version": 2,
   "publishedGlosses": [
+    "¿CÓMO ESTÁS?",
+    "APRENDER",
     "BUENAS NOCHES",
     "BUENAS TARDES",
     "BUENOS DÍAS",
@@ -9,15 +11,21 @@
     "CUATRO",
     "DIEZ",
     "DOS",
+    "ÉL",
+    "ENERO",
     "GRACIAS",
     "HOLA",
+    "MAMA",
     "NUEVE",
     "OCHO",
+    "PAPA",
     "PERDÓN",
     "QUERER",
     "SEIS",
     "SIETE",
     "TRES",
-    "UNO"
+    "TÚ",
+    "UNO",
+    "YO"
   ]
 }

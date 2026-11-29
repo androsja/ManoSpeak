@@ -307,6 +307,8 @@
       .pose-reference-pad::after { content: '← GIRAR →'; top: 8px; left: 50%; transform: translateX(-50%); }
       .pose-reference-pad.is-arm-mode::before { content: 'BAJAR / SUBIR EL ANTEBRAZO'; }
       .pose-reference-pad.is-arm-mode::after { content: 'MOVER LA MANO ← →'; }
+      .pose-reference-pad.is-elbow-mode::before { content: 'BAJAR / SUBIR EL CODO'; }
+      .pose-reference-pad.is-elbow-mode::after { content: 'MOVER EL CODO ← →'; }
       .pose-reference-crosshair {
         position: absolute; top: 50%; left: 50%; width: 22px; height: 22px; border: 3px solid #d8fffc;
         border-radius: 50%; background: #20d6ce; box-shadow: 0 0 0 5px #20d6ce33, 0 2px 8px #000b;
@@ -319,7 +321,7 @@
       .pose-reference-fingers-heading { margin: 16px 0 4px; color: #d8fffc; font-size: 13px; }
       .pose-reference-fingers-help { margin: 0; color: #9fb0c4; font-size: 11px !important; }
       .pose-reference-finger-select { width: 100%; margin-top: 9px; border: 1px solid #456079; border-radius: 9px; padding: 10px; background: #07111f; color: #f5f8fc; font: inherit; }
-      .thumb-position-pad { height: 220px; margin-top: 8px; }
+      .thumb-position-pad { width: min(100%, 480px); height: 320px; margin-top: 8px; }
       .thumb-position-pad::before { content: '↑ HACIA DELANTE'; left: 50%; bottom: 8px; transform: translateX(-50%); }
       .thumb-position-pad::after { content: '← LATERAL →'; top: 8px; left: 50%; transform: translateX(-50%); }
       .pose-reference-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
@@ -499,10 +501,16 @@
           <div class="pose-reference-modes" role="group" aria-label="Parte del brazo que se va a mover">
             <button id="pose-reference-mode-hand" type="button" aria-pressed="true">MANO · GIRAR MUÑECA</button>
             <button id="pose-reference-mode-arm" type="button" aria-pressed="false">MOVER BRAZO</button>
+            <button id="pose-reference-mode-elbow" type="button" aria-pressed="false">MOVER CODO</button>
           </div>
           <p id="pose-reference-mode-help">Este modo rota la mano en la muñeca. Cambia a ANTEBRAZO para mover el extremo de la muñeca manteniendo el codo como pivote.</p>
           <div class="pose-reference-pad" id="pose-reference-pad" role="slider" tabindex="0" aria-label="Giro e inclinación de la muñeca">
             <span class="pose-reference-crosshair" id="pose-reference-crosshair" aria-hidden="true"></span>
+          </div>
+          <div class="pose-reference-row">
+            <label for="pose-reference-elbow-depth">Profundidad del codo (atrás / delante)</label>
+            <input id="pose-reference-elbow-depth" type="range" min="-100" max="100" step="1" value="0" />
+            <output id="pose-reference-elbow-depth-value">0%</output>
           </div>
           <div class="pose-reference-row">
             <label for="pose-reference-wrist-roll">Giro de la muñeca</label>
@@ -515,6 +523,11 @@
             <output id="pose-reference-forearm-roll-value">0°</output>
           </div>
           <div class="pose-reference-row">
+            <label for="pose-reference-hand-height">Subir o bajar la mano</label>
+            <input id="pose-reference-hand-height" type="range" min="-100" max="100" step="1" value="0" />
+            <output id="pose-reference-hand-height-value">0%</output>
+          </div>
+          <div class="pose-reference-row">
             <label for="pose-reference-elbow-rotation">Rotar antebrazo alrededor del codo</label>
             <input id="pose-reference-elbow-rotation" type="range" min="-90" max="90" step="1" value="0" />
             <output id="pose-reference-elbow-rotation-value">0°</output>
@@ -525,7 +538,7 @@
             <output id="pose-reference-palm-roll-value">0°</output>
           </div>
           <h3 class="pose-reference-fingers-heading">Forma de cada dedo</h3>
-          <p class="pose-reference-fingers-help">El pulgar tiene un control continuo de extensión de 0% a 100%. En los demás dedos, los valores negativos extienden y los positivos cierran.</p>
+          <p class="pose-reference-fingers-help">El pulgar tiene un control independiente de extensión. En los demás dedos, los valores negativos extienden y los positivos cierran cada dedo.</p>
           <div class="pose-reference-row"><label for="pose-reference-thumb">Extensión del pulgar</label><input id="pose-reference-thumb" type="range" min="0" max="100" step="1" value="0" /><output id="pose-reference-thumb-value">0% extendido</output></div>
           <label for="pose-reference-finger-select" class="pose-reference-fingers-heading">Dedo conectado al área de movimiento</label>
           <select id="pose-reference-finger-select" class="pose-reference-finger-select">
@@ -535,6 +548,10 @@
           <div class="pose-reference-pad thumb-position-pad" id="pose-reference-finger-pad" role="slider" tabindex="0" aria-label="Mover el pulgar hacia los lados y hacia delante">
             <span class="pose-reference-crosshair" id="pose-reference-finger-crosshair" aria-hidden="true"></span>
           </div>
+          <div class="pose-reference-row"><label for="pose-reference-open-all-fingers">Abrir los dedos como abanico</label><input id="pose-reference-open-all-fingers" type="range" min="0" max="150" step="1" value="0" aria-label="Extender y separar índice, medio, anular y meñique en abanico" /><output id="pose-reference-open-all-fingers-value">0%</output></div>
+          <p class="pose-reference-fingers-help">Auméntalo para extender y separar los cuatro dedos como una araña. Después puedes ajustar cuánto se curva cada dedo con sus controles individuales.</p>
+          <div class="pose-reference-row"><label for="pose-reference-finger-beak">Pico de ave · juntar y proyectar</label><input id="pose-reference-finger-beak" type="range" min="0" max="100" step="1" value="0" aria-label="Juntar los cuatro dedos largos y proyectarlos hacia fuera de la palma" /><output id="pose-reference-finger-beak-value">0%</output></div>
+          <p class="pose-reference-fingers-help">Auméntalo para estirar índice, medio, anular y meñique, juntarlos hacia una punta y alejarlos de la palma.</p>
           <div class="pose-reference-row"><label for="pose-reference-index">Índice</label><input id="pose-reference-index" type="range" min="-100" max="100" step="1" value="0" /><output id="pose-reference-index-value">0%</output></div>
           <div class="pose-reference-row"><label for="pose-reference-middle">Medio</label><input id="pose-reference-middle" type="range" min="-100" max="100" step="1" value="0" /><output id="pose-reference-middle-value">0%</output></div>
           <div class="pose-reference-row"><label for="pose-reference-ring">Anular</label><input id="pose-reference-ring" type="range" min="-100" max="100" step="1" value="0" /><output id="pose-reference-ring-value">0%</output></div>
@@ -556,8 +573,9 @@
           antes del cuadro elegido para evitar saltos. En cada dedo, un valor negativo lo extiende y uno
           positivo lo cierra; así puedes abrir un dedo incluso sobre una empuñadura. El control PUÑO NATURAL
           cierra índice, medio, anular y meñique con una curvatura progresiva; no mueve el pulgar, para que
-          puedas orientarlo hacia abajo en señas como MAL. MANO EN PICO reúne las cinco yemas en un mismo
-          punto sin formar un puño y se aplica únicamente a la mano seleccionada. Agrega otro punto neutral
+          puedas orientarlo hacia abajo en señas como MAL. PICO DE AVE estira los cuatro dedos largos,
+          los junta hacia una punta y los proyecta desde la palma; puedes dosificarlo con su control.
+          Agrega otro punto neutral
           cuando quieras regresar a la captura. GIRO DESDE EL CODO rota juntos el antebrazo y la mano.
           POSICIÓN HORIZONTAL y ALTURA permiten alinear las manos sin separar la muñeca del brazo.
           PROFUNDIDAD mueve la mano hacia adelante o hacia atrás. Los controles de ROSTRO se guardan
@@ -587,6 +605,9 @@
           </label>
         </div>
         <div class="rig-edit-grid">
+          <div class="rig-edit-row"><label for="rig-elbow-horizontal">CODO HORIZONTAL</label><input id="rig-elbow-horizontal" type="range" min="-100" max="100" step="1" value="0" /><output id="rig-elbow-horizontal-value">0%</output></div>
+          <div class="rig-edit-row"><label for="rig-elbow-vertical">CODO VERTICAL</label><input id="rig-elbow-vertical" type="range" min="-100" max="100" step="1" value="0" /><output id="rig-elbow-vertical-value">0%</output></div>
+          <div class="rig-edit-row"><label for="rig-elbow-depth">CODO PROFUNDIDAD</label><input id="rig-elbow-depth" type="range" min="-100" max="100" step="1" value="0" /><output id="rig-elbow-depth-value">0%</output></div>
           <div class="rig-edit-row"><label for="rig-elbow-rotation">GIRO AXIAL DESDE EL CODO (180°)</label><input id="rig-elbow-rotation" type="range" min="-180" max="180" step="1" value="0" /><output id="rig-elbow-rotation-value">0°</output></div>
           <div class="rig-edit-row"><label for="rig-forearm-roll">GIRO DEL ANTEBRAZO SOBRE SU EJE</label><input id="rig-forearm-roll" type="range" min="-180" max="180" step="1" value="0" /><output id="rig-forearm-roll-value">0°</output></div>
           <div class="rig-edit-row"><label for="rig-wrist-pitch">MUÑECA X</label><input id="rig-wrist-pitch" type="range" min="-90" max="90" step="1" value="0" /><output id="rig-wrist-pitch-value">0°</output></div>
@@ -601,6 +622,7 @@
           <div class="rig-edit-row"><label for="rig-brow-raise">CEJAS ARRIBA</label><input id="rig-brow-raise" type="range" min="0" max="100" step="1" value="0" /><output id="rig-brow-raise-value">0%</output></div>
           <div class="rig-edit-row"><label for="rig-smile">SONRISA</label><input id="rig-smile" type="range" min="0" max="100" step="1" value="0" /><output id="rig-smile-value">0%</output></div>
           <div class="rig-edit-row"><label for="rig-fist">PUÑO NATURAL</label><input id="rig-fist" type="range" min="0" max="100" step="1" value="0" /><output id="rig-fist-value">0%</output></div>
+          <div class="rig-edit-row"><label for="rig-finger-beak">PICO DE AVE · JUNTAR Y PROYECTAR</label><input id="rig-finger-beak" type="range" min="0" max="100" step="1" value="0" /><output id="rig-finger-beak-value">0%</output></div>
           <div class="rig-edit-row"><label for="rig-thumb">PULGAR</label><input id="rig-thumb" type="range" min="-100" max="100" step="1" value="0" /><output id="rig-thumb-value">0%</output></div>
           <div class="rig-edit-row"><label for="rig-index">ÍNDICE</label><input id="rig-index" type="range" min="-100" max="100" step="1" value="0" /><output id="rig-index-value">0%</output></div>
           <div class="rig-edit-row"><label for="rig-middle">MEDIO</label><input id="rig-middle" type="range" min="-100" max="100" step="1" value="0" /><output id="rig-middle-value">0%</output></div>
@@ -610,7 +632,7 @@
         </div>
         <div class="rig-editor-actions">
           <button id="rig-natural-fist" type="button">APLICAR PUÑO NATURAL</button>
-          <button id="rig-hacer-fingertips" type="button">APLICAR MANO EN PICO</button>
+          <button id="rig-hacer-fingertips" type="button">APLICAR PICO DE AVE · 100%</button>
         </div>
         <div class="rig-editor-actions" aria-label="Copiar postura de mano">
           <button id="rig-copy-hand-pose" type="button">COPIAR POSTURA · IZQUIERDA</button>
@@ -759,11 +781,17 @@
       let rigEditorHandProfiles = emptyRigEditorHandProfiles();
       let poseReferenceInitialHands = {};
       let poseReferenceInitialHandProfiles = {};
-      const defaultThumbExtension = parameters.get('pose_reference_preset') === 'fist' ? 0 : 1;
+      const requestedThumbExtension = Number(parameters.get('thumb_extension'));
+      const defaultThumbExtension = parameters.has('thumb_extension')
+        ? Math.min(1, Math.max(0, Number.isFinite(requestedThumbExtension) ? requestedThumbExtension : 1))
+        : parameters.get('pose_reference_preset') === 'fist' ? 0 : 1;
       let poseReferenceThumbExtension = defaultThumbExtension;
+      let poseReferenceFingerBeak = 0;
       const emptyPoseReferenceFingerOffsets = () => Object.fromEntries(
         ['thumb', 'index', 'middle', 'ring', 'pinky'].map(finger => [finger, {lateral: 0, forward: 0}]),
       );
+      const poseReferenceLongFingers = ['index', 'middle', 'ring', 'pinky'];
+      const fingerSpatialOffsetRange = 0.4;
       let poseReferenceFingerSpatialOffsets = {left: emptyPoseReferenceFingerOffsets(), right: emptyPoseReferenceFingerOffsets()};
       poseReferenceFingerSpatialOffsets[poseReferenceHand][parameters.get('finger') || 'thumb'] = {
         lateral: Number(parameters.get('finger_lateral')) || 0,
@@ -777,6 +805,9 @@
 
       const rigEditorFields = [
         {id: 'rig-elbow-rotation', key: 'elbowRotation', suffix: '°', scale: 1},
+        {id: 'rig-elbow-horizontal', key: 'elbowHorizontalOffset', suffix: '%', scale: 100},
+        {id: 'rig-elbow-vertical', key: 'elbowVerticalOffset', suffix: '%', scale: 100},
+        {id: 'rig-elbow-depth', key: 'elbowDepthOffset', suffix: '%', scale: 100},
         {id: 'rig-wrist-pitch', key: 'wristPitch', suffix: '°', scale: 1},
         {id: 'rig-wrist-yaw', key: 'wristYaw', suffix: '°', scale: 1},
         {id: 'rig-wrist-roll', key: 'wristRoll', suffix: '°', scale: 1},
@@ -784,6 +815,7 @@
         {id: 'rig-vertical-offset', key: 'verticalOffset', suffix: '%', scale: 100, direction: 'vertical'},
         {id: 'rig-depth-offset', key: 'depthOffset', suffix: '%', scale: 100, direction: 'depth'},
         {id: 'rig-fist', key: 'fist', suffix: '%', scale: 100},
+        {id: 'rig-finger-beak', key: 'fingerBeak', suffix: '%', scale: 100},
         {id: 'rig-thumb', finger: 'thumb', suffix: '%', scale: 100},
         {id: 'rig-index', finger: 'index', suffix: '%', scale: 100},
         {id: 'rig-middle', finger: 'middle', suffix: '%', scale: 100},
@@ -797,6 +829,9 @@
       function emptyRigEditorHand() {
         return {
           elbowRotation: 0,
+          elbowHorizontalOffset: 0,
+          elbowVerticalOffset: 0,
+          elbowDepthOffset: 0,
           forearmAxialRollDegrees: 0,
           wristPitch: 0,
           wristYaw: 0,
@@ -806,6 +841,7 @@
           depthOffset: 0,
           fist: 0,
           pinch: 0,
+          fingerBeak: 0,
           fingers: {thumb: 0, index: 0, middle: 0, ring: 0, pinky: 0},
           fingerJoints: {
             thumb: [0, 0, 0], index: [0, 0, 0], middle: [0, 0, 0],
@@ -820,14 +856,16 @@
 
       function emptyRigEditorHandProfiles() {
         return {
-          left: {indexMiddleSpread: 0, forearmAxialRollDegrees: 0},
-          right: {indexMiddleSpread: 0, forearmAxialRollDegrees: 0},
+          left: {indexMiddleSpread: 0, fingerSplayDegrees: 0, fingerFanAll: false, forearmAxialRollDegrees: 0},
+          right: {indexMiddleSpread: 0, fingerSplayDegrees: 0, fingerFanAll: false, forearmAxialRollDegrees: 0},
         };
       }
 
       function rigEditorHandProfilesFromState(state) {
         const profiles = emptyRigEditorHandProfiles();
         const spread = state?.indexMiddleSpread;
+        const fingerSplay = state?.fingerSplayDegrees;
+        const fingerFanAll = state?.fingerFanAll;
         const roll = state?.forearmAxialRollDegrees;
         if (spread && typeof spread === 'object') {
           profiles.left.indexMiddleSpread = Number(spread.left || 0);
@@ -835,6 +873,18 @@
         } else {
           // Older runtime previews exposed the left-hand value as a scalar.
           profiles.left.indexMiddleSpread = Number(spread || 0);
+        }
+        if (fingerSplay && typeof fingerSplay === 'object') {
+          profiles.left.fingerSplayDegrees = Number(fingerSplay.left || 0);
+          profiles.right.fingerSplayDegrees = Number(fingerSplay.right || 0);
+        } else {
+          profiles.left.fingerSplayDegrees = Number(fingerSplay || 0);
+        }
+        if (fingerFanAll && typeof fingerFanAll === 'object') {
+          profiles.left.fingerFanAll = Boolean(fingerFanAll.left);
+          profiles.right.fingerFanAll = Boolean(fingerFanAll.right);
+        } else {
+          profiles.left.fingerFanAll = Boolean(fingerFanAll);
         }
         if (roll && typeof roll === 'object') {
           profiles.left.forearmAxialRollDegrees = Number(roll.left || 0);
@@ -875,11 +925,17 @@
           wristRoll: Number(source.wristRoll || 0),
           fist: Number(source.fist || 0),
           pinch: Number(source.pinch || 0),
+          fingerBeak: Number(source.fingerBeak || 0),
+          thumbExtension: source.thumbExtension === undefined
+            ? undefined
+            : Number(source.thumbExtension),
           fingers: {...(source.fingers || {})},
           fingerJoints: copyRigEditorPose(source.fingerJoints || emptyRigEditorHand().fingerJoints),
           indexMiddleSpread: Number(
             handProfile?.indexMiddleSpread ?? source.indexMiddleSpread ?? 0,
           ),
+          fingerSplayDegrees: Number(handProfile?.fingerSplayDegrees ?? 0),
+          fingerFanAll: Boolean(handProfile?.fingerFanAll),
         };
       }
 
@@ -892,9 +948,13 @@
         }
         target.fist = pose.fist;
         target.pinch = pose.pinch;
+        target.fingerBeak = pose.fingerBeak;
+        target.thumbExtension = pose.thumbExtension;
         target.fingers = pose.fingers;
         target.fingerJoints = pose.fingerJoints;
         targetProfile.indexMiddleSpread = pose.indexMiddleSpread;
+        targetProfile.fingerSplayDegrees = pose.fingerSplayDegrees;
+        targetProfile.fingerFanAll = pose.fingerFanAll;
       }
 
       function selectedHandLabel() {
@@ -936,10 +996,12 @@
           document.getElementById(`${field.id}-value`).value = `${input.value}%`;
         });
         const spreadInput = document.getElementById('rig-finger-spread');
+        const beakInput = document.getElementById('rig-finger-beak');
         const rollInput = document.getElementById('rig-forearm-roll');
         spreadInput.value = String(Math.round(handProfile.indexMiddleSpread * 1000));
         rollInput.value = String(Math.round(handProfile.forearmAxialRollDegrees));
         document.getElementById('rig-finger-spread-value').value = `${spreadInput.value}%`;
+        document.getElementById('rig-finger-beak-value').value = `${beakInput.value}%`;
         document.getElementById('rig-forearm-roll-value').value = `${rollInput.value}°`;
       }
 
@@ -996,11 +1058,14 @@
         const hand = rigEditorPose[side] || emptyRigEditorHand();
         hand.pinch = 0;
         hand.fist = 1;
+        hand.fingerBeak = 0;
         ['index', 'middle', 'ring', 'pinky'].forEach(finger => {
           hand.fingers[finger] = 0;
           hand.fingerJoints[finger] = [0, 0, 0];
         });
         rigEditorHandProfiles[side].indexMiddleSpread = 0;
+        rigEditorHandProfiles[side].fingerSplayDegrees = 0;
+        rigEditorHandProfiles[side].fingerFanAll = false;
         rigEditorPose[side] = hand;
         renderRigEditorControls();
         previewRigEditorControls();
@@ -1012,25 +1077,32 @@
         const side = rigEditorHand.value;
         const hand = rigEditorPose[side] || emptyRigEditorHand();
         resetRigHandShape(hand, rigEditorHandProfiles[side]);
-        // The dedicated rig pose combines flexion, lateral convergence and
-        // thumb opposition so all five fingertips meet as one soft cone.
-        hand.pinch = 1;
+        // Keep the long fingers extended while bringing their tips together
+        // beyond the palm, like a bird's beak.
+        hand.pinch = 0;
+        hand.fist = 0;
+        hand.fingerBeak = 1;
         rigEditorHandProfiles[side].indexMiddleSpread = 0;
+        rigEditorHandProfiles[side].fingerSplayDegrees = 0;
+        rigEditorHandProfiles[side].fingerFanAll = false;
         rigEditorPose[side] = hand;
         renderRigEditorControls();
         previewRigEditorControls();
-        setRigSaveStatus(`Mano en pico aplicada en la mano ${selectedHandLabel()}. Agrega el cuadro y guarda para conservarla.`, 'success');
+        setRigSaveStatus(`Pico de ave aplicado al 100% en la mano ${selectedHandLabel()}. Agrega el cuadro y guarda para conservarlo.`, 'success');
       }
 
       function resetRigHandShape(hand, handProfile) {
         hand.fist = 0;
         hand.pinch = 0;
+        hand.fingerBeak = 0;
         hand.fingers = {thumb: 0, index: 0, middle: 0, ring: 0, pinky: 0};
         hand.fingerJoints = {
           thumb: [0, 0, 0], index: [0, 0, 0], middle: [0, 0, 0],
           ring: [0, 0, 0], pinky: [0, 0, 0],
         };
         handProfile.indexMiddleSpread = 0;
+        handProfile.fingerSplayDegrees = 0;
+        handProfile.fingerFanAll = false;
       }
 
       function applyFingerContactPreset() {
@@ -1104,10 +1176,14 @@
           ...rigEditorFace,
           left: {
             ...copyRigEditorPose(rigEditorPose).left,
+            fingerSplayDegrees: rigEditorHandProfiles.left.fingerSplayDegrees,
+            fingerFanAll: rigEditorHandProfiles.left.fingerFanAll,
             forearmAxialRollDegrees: rigEditorHandProfiles.left.forearmAxialRollDegrees,
           },
           right: {
             ...copyRigEditorPose(rigEditorPose).right,
+            fingerSplayDegrees: rigEditorHandProfiles.right.fingerSplayDegrees,
+            fingerFanAll: rigEditorHandProfiles.right.fingerFanAll,
             forearmAxialRollDegrees: rigEditorHandProfiles.right.forearmAxialRollDegrees,
           },
         };
@@ -1146,6 +1222,11 @@
           side,
           rigEditorHandProfiles[side].indexMiddleSpread,
         );
+        window.setVozualRigFingerFan?.(
+          gloss,
+          side,
+          rigEditorHandProfiles[side].fingerSplayDegrees,
+        );
         window.setVozualForearmAxialRoll?.(
           gloss,
           side,
@@ -1170,6 +1251,10 @@
         rigEditorFrame.value = String(Math.max(0, Number(state.currentFrame) || 0));
         rigEditorPose = copyRigEditorPose(state.pose);
         rigEditorHandProfiles = rigEditorHandProfilesFromState(state);
+        poseReferenceFingerBeak = Number(rigEditorPose[poseReferenceHand]?.fingerBeak || 0);
+        poseReferenceThumbExtension = Number(
+          state.thumbExtension?.[poseReferenceHand] ?? defaultThumbExtension,
+        );
         if (loadingSavedState) {
           rigSavedHandProfilesSignature = rigHandProfilesSignature(rigEditorHandProfiles);
         }
@@ -1190,6 +1275,10 @@
         rigEditorFrame.value = String(Math.max(0, Math.round(Number(frame) || 0)));
         rigEditorPose = copyRigEditorPose(state.pose);
         rigEditorHandProfiles = rigEditorHandProfilesFromState(state);
+        poseReferenceFingerBeak = Number(rigEditorPose[poseReferenceHand]?.fingerBeak || 0);
+        poseReferenceThumbExtension = Number(
+          state.thumbExtension?.[poseReferenceHand] ?? defaultThumbExtension,
+        );
         rigEditorFace = normalizedRigEditorFace(state.face, state.smile);
         renderRigEditorControls();
       }
@@ -1219,9 +1308,14 @@
         const horizontalOffset = Number(document.getElementById('rig-horizontal-offset').value) || 0;
         const verticalOffset = Number(document.getElementById('rig-vertical-offset').value) || 0;
         const palmRoll = Number(document.getElementById('pose-reference-palm-roll').value) || 0;
+        const elbowDepth = Number(document.getElementById('rig-elbow-depth').value) || 0;
+        document.getElementById('pose-reference-elbow-depth').value = String(elbowDepth);
+        document.getElementById('pose-reference-elbow-depth-value').value = `${elbowDepth}%`;
         document.getElementById('pose-reference-wrist-roll').value = String(wristRoll);
         document.getElementById('pose-reference-forearm-roll').value = String(forearmRoll);
         document.getElementById('pose-reference-elbow-rotation').value = String(elbowRotation);
+        document.getElementById('pose-reference-hand-height').value = String(verticalOffset);
+        document.getElementById('pose-reference-hand-height-value').value = `${verticalOffset}%`;
         document.getElementById('pose-reference-wrist-roll-value').value = `${wristRoll}°`;
         document.getElementById('pose-reference-forearm-roll-value').value = `${forearmRoll}°`;
         document.getElementById('pose-reference-elbow-rotation-value').value = `${elbowRotation}°`;
@@ -1232,28 +1326,60 @@
           'aria-label',
           `Mover el dedo ${selectedFinger} hacia los lados y hacia delante`,
         );
-        document.getElementById('pose-reference-finger-crosshair').style.left = `${Math.min(100, Math.max(0, 50 + selectedOffset.lateral / 0.24 * 100))}%`;
-        document.getElementById('pose-reference-finger-crosshair').style.top = `${Math.min(100, Math.max(0, 50 - selectedOffset.forward / 0.24 * 100))}%`;
-        ['thumb', 'index', 'middle', 'ring', 'pinky'].forEach(finger => {
-          const amount = Number(document.getElementById(`rig-${finger}`).value) || 0;
+        document.getElementById('pose-reference-finger-crosshair').style.left = `${Math.min(100, Math.max(0, 50 + selectedOffset.lateral / fingerSpatialOffsetRange * 100))}%`;
+        document.getElementById('pose-reference-finger-crosshair').style.top = `${Math.min(100, Math.max(0, 50 - selectedOffset.forward / fingerSpatialOffsetRange * 100))}%`;
+        ['thumb', ...poseReferenceLongFingers].forEach(finger => {
           const extension = finger === 'thumb'
             ? Math.round(poseReferenceThumbExtension * 100)
-            : Math.round(amount * 100);
+            : Math.round((rigEditorPose[poseReferenceHand]?.fingers?.[finger] || 0) * 100);
           document.getElementById(`pose-reference-${finger}`).value = String(extension);
           document.getElementById(`pose-reference-${finger}-value`).value = finger === 'thumb'
             ? `${extension}% extendido`
             : `${extension}%`;
         });
+        const fingerSplay = Math.max(0, Math.min(18, rigEditorHandProfiles[poseReferenceHand]?.fingerSplayDegrees || 0));
+        const fanOpening = Math.min(150, Math.round(fingerSplay / 12 * 100));
+        document.getElementById('pose-reference-open-all-fingers').value = String(fanOpening);
+        document.getElementById('pose-reference-open-all-fingers-value').value = `${fanOpening}%`;
+        const fingerBeak = Math.min(100, Math.max(0, Math.round(poseReferenceFingerBeak * 100)));
+        document.getElementById('pose-reference-finger-beak').value = String(fingerBeak);
+        document.getElementById('pose-reference-finger-beak-value').value = `${fingerBeak}%`;
         if (poseReferenceMode === 'hand') {
           document.getElementById('pose-reference-crosshair').style.left = `${Math.min(100, Math.max(0, 50 + yaw / 1.8))}%`;
           document.getElementById('pose-reference-crosshair').style.top = `${Math.min(100, Math.max(0, 50 - pitch / 1.8))}%`;
+        } else if (poseReferenceMode === 'elbow') {
+          document.getElementById('pose-reference-crosshair').style.left = `${50 + Number(document.getElementById('rig-elbow-horizontal').value) / 2}%`;
+          document.getElementById('pose-reference-crosshair').style.top = `${50 - Number(document.getElementById('rig-elbow-vertical').value) / 2}%`;
         } else {
           document.getElementById('pose-reference-crosshair').style.left = `${Math.min(100, Math.max(0, 50 + horizontalOffset * 50))}%`;
           document.getElementById('pose-reference-crosshair').style.top = `${Math.min(100, Math.max(0, 50 - verticalOffset * 50))}%`;
         }
       }
 
+      function setPoseReferenceFingerCurl(finger, rawValue) {
+        const hand = rigEditorPose[poseReferenceHand] || emptyRigEditorHand();
+        hand.fist = 0;
+        hand.pinch = 0;
+        hand.fingerBeak = 0;
+        hand.fingers ||= emptyRigEditorHand().fingers;
+        hand.fingerJoints ||= emptyRigEditorHand().fingerJoints;
+        hand.fingers[finger] = Number(rawValue) / 100;
+        // Aggregate curl controls must take precedence over any saved per-joint values.
+        hand.fingerJoints[finger] = [0, 0, 0];
+        rigEditorPose[poseReferenceHand] = hand;
+        rigPrecisionFinger.value = finger;
+        poseReferenceFingerBeak = 0;
+        document.getElementById('rig-fist').value = '0';
+        document.getElementById('rig-finger-beak').value = '0';
+        renderRigEditorControls();
+        previewPoseReference();
+      }
+
       function previewPoseReference() {
+        rigEditorPose[poseReferenceHand] ||= emptyRigEditorHand();
+        rigEditorPose[poseReferenceHand].thumbExtension = poseReferenceThumbExtension;
+        rigEditorPose[poseReferenceHand].fingerBeak = poseReferenceFingerBeak;
+        document.getElementById('rig-finger-beak').value = String(Math.round(poseReferenceFingerBeak * 100));
         previewRigEditorControls();
         const palmRoll = Number(document.getElementById('pose-reference-palm-roll').value) || 0;
         window.setVozualPalmAxialRoll?.(gloss, poseReferenceHand, palmRoll);
@@ -1277,7 +1403,7 @@
         const jsonTab = document.getElementById('pose-reference-tab-json');
         const poseControls = document.getElementById('pose-reference-controls');
         const jsonPanel = document.getElementById('pose-reference-json-panel');
-        const jsonPath = `./motions/${gloss.toLocaleLowerCase('es-CO')}.motion.json`;
+        const jsonPath = `./motions/${encodeURIComponent(gloss.toLocaleLowerCase('es-CO'))}.motion.json`;
         document.getElementById('pose-reference-json-download').href = jsonPath;
         poseTab.addEventListener('click', () => {
           poseControls.hidden = false;
@@ -1355,6 +1481,9 @@
         if (poseReferenceMode === 'hand') {
           document.getElementById('rig-wrist-yaw').value = String(Math.round((horizontal - 0.5) * 180));
           document.getElementById('rig-wrist-pitch').value = String(Math.round((0.5 - vertical) * 180));
+        } else if (poseReferenceMode === 'elbow') {
+          document.getElementById('rig-elbow-horizontal').value = String(Math.round((horizontal - 0.5) * 200));
+          document.getElementById('rig-elbow-vertical').value = String(Math.round((0.5 - vertical) * 200));
         } else {
           document.getElementById('rig-horizontal-offset').value = String(Math.round((horizontal - 0.5) * 200));
           document.getElementById('rig-vertical-offset').value = String(Math.round((0.5 - vertical) * 200));
@@ -1369,8 +1498,8 @@
         const vertical = Math.min(1, Math.max(0, (event.clientY - bounds.top) / bounds.height));
         const selectedFinger = document.getElementById('pose-reference-finger-select').value;
         poseReferenceFingerSpatialOffsets[poseReferenceHand][selectedFinger] = {
-          lateral: Number(((horizontal - 0.5) * 0.24).toFixed(3)),
-          forward: Number(((0.5 - vertical) * 0.24).toFixed(3)),
+          lateral: Number(((horizontal - 0.5) * fingerSpatialOffsetRange).toFixed(3)),
+          forward: Number(((0.5 - vertical) * fingerSpatialOffsetRange).toFixed(3)),
         };
         previewPoseReference();
       }
@@ -1393,10 +1522,14 @@
           : '';
         const fingerNames = {thumb: 'pulgar', index: 'índice', middle: 'medio', ring: 'anular', pinky: 'meñique'};
         const fingerPose = Object.entries(fingerNames).map(([finger, name]) => {
-          const amount = Math.round((Number(document.getElementById(`rig-${finger}`).value) || 0) * 100);
-          return finger === 'thumb' ? `${name} extendido ${Math.round(poseReferenceThumbExtension * 100)}%` : `${name} ${amount}%`;
+          const amount = finger === 'thumb'
+            ? Math.round(poseReferenceThumbExtension * 100)
+            : Math.round((rigEditorPose[poseReferenceHand]?.fingers?.[finger] || 0) * 100);
+          return finger === 'thumb' ? `${name} extendido ${amount}%` : `${name} ${amount}%`;
         }).join(', ');
-        const description = `Referencia de mano en VOZUAL (${poseReferenceHand}): puño ${fist}%; ${fingerPose}; dedo conectado al control espacial ${selectedFinger}, lateral ${selectedOffset.lateral.toFixed(3)}, hacia delante ${selectedOffset.forward.toFixed(3)}; muñeca X ${pitch}°, Y ${yaw}°, Z ${wristRoll}°; codo ${elbowRotation}°; posición horizontal ${horizontalOffset}%, vertical ${verticalOffset}%; giro de antebrazo ${forearmRoll}°; giro de palma ${palmRoll}°. Es una referencia visual local.`;
+        const fingerSplay = Math.max(0, Math.min(18, rigEditorHandProfiles[poseReferenceHand]?.fingerSplayDegrees || 0));
+        const fingerBeak = Math.round(poseReferenceFingerBeak * 100);
+        const description = `Referencia de mano en VOZUAL (${poseReferenceHand}): puño ${fist}%; ${fingerPose}; apertura en abanico ${Math.min(150, Math.round(fingerSplay / 12 * 100))}% (${fingerSplay.toFixed(1)}° entre dedos vecinos); pico de ave ${fingerBeak}% (junta y proyecta los cuatro dedos largos); dedo conectado al control espacial ${selectedFinger}, lateral ${selectedOffset.lateral.toFixed(3)}, hacia delante ${selectedOffset.forward.toFixed(3)}; muñeca X ${pitch}°, Y ${yaw}°, Z ${wristRoll}°; codo ${elbowRotation}°, desplazamiento horizontal ${document.getElementById('rig-elbow-horizontal').value}%, vertical ${document.getElementById('rig-elbow-vertical').value}%, profundidad ${document.getElementById('rig-elbow-depth').value}%; posición horizontal ${horizontalOffset}%, vertical ${verticalOffset}%; giro de antebrazo ${forearmRoll}°; giro de palma ${palmRoll}°. Es una referencia visual local.`;
         const feedback = document.getElementById('pose-reference-status');
         try {
           await navigator.clipboard.writeText(moment + description);
@@ -1447,6 +1580,14 @@
             indexMiddleSpread: {
               left: rigEditorHandProfiles.left.indexMiddleSpread,
               right: rigEditorHandProfiles.right.indexMiddleSpread,
+            },
+            fingerSplayDegrees: {
+              left: rigEditorHandProfiles.left.fingerSplayDegrees,
+              right: rigEditorHandProfiles.right.fingerSplayDegrees,
+            },
+            fingerFanAll: {
+              left: rigEditorHandProfiles.left.fingerFanAll,
+              right: rigEditorHandProfiles.right.fingerFanAll,
             },
             forearmAxialRollDegrees: {
               left: rigEditorHandProfiles.left.forearmAxialRollDegrees,
@@ -1844,7 +1985,7 @@
             : [];
           if (parameters.get('creator_preview') === '1') {
             for (const clip of publishedGlosses) {
-              const motionResponse = await fetch(`./motions/${clip.toLocaleLowerCase('es-CO')}.motion.json`);
+              const motionResponse = await fetch(`./motions/${encodeURIComponent(clip.toLocaleLowerCase('es-CO'))}.motion.json`);
               if (!motionResponse.ok) throw new Error(`No se pudo cargar el JSON de ${clip}.`);
               const motion = await motionResponse.json();
               if (!window.installVozualMotionJson?.(clip, motion, motion.avatarProfile)) {
@@ -2175,6 +2316,9 @@
             || field.key === 'fist'
           ) {
             rigEditorPose[rigEditorHand.value].pinch = 0;
+            rigEditorPose[rigEditorHand.value].fingerBeak = 0;
+            poseReferenceFingerBeak = 0;
+            document.getElementById('rig-finger-beak').value = '0';
           }
           previewRigEditorControls();
         });
@@ -2199,8 +2343,8 @@
         referencePad.addEventListener('keydown', event => {
           const yaw = document.getElementById('rig-wrist-yaw');
           const pitch = document.getElementById('rig-wrist-pitch');
-          const horizontal = document.getElementById('rig-horizontal-offset');
-          const vertical = document.getElementById('rig-vertical-offset');
+          const horizontal = document.getElementById(poseReferenceMode === 'elbow' ? 'rig-elbow-horizontal' : 'rig-horizontal-offset');
+          const vertical = document.getElementById(poseReferenceMode === 'elbow' ? 'rig-elbow-vertical' : 'rig-vertical-offset');
           if (poseReferenceMode === 'hand') {
             if (event.key === 'ArrowLeft') yaw.value = String(Math.max(-90, Number(yaw.value) - 5));
             else if (event.key === 'ArrowRight') yaw.value = String(Math.min(90, Number(yaw.value) + 5));
@@ -2230,10 +2374,10 @@
         fingerPad.addEventListener('keydown', event => {
           const selectedFinger = document.getElementById('pose-reference-finger-select').value;
           const offset = poseReferenceFingerSpatialOffsets[poseReferenceHand][selectedFinger];
-          if (event.key === 'ArrowLeft') offset.lateral = Math.max(-0.12, offset.lateral - 0.01);
-          else if (event.key === 'ArrowRight') offset.lateral = Math.min(0.12, offset.lateral + 0.01);
-          else if (event.key === 'ArrowUp') offset.forward = Math.min(0.12, offset.forward + 0.01);
-          else if (event.key === 'ArrowDown') offset.forward = Math.max(-0.12, offset.forward - 0.01);
+          if (event.key === 'ArrowLeft') offset.lateral = Math.max(-fingerSpatialOffsetRange / 2, offset.lateral - 0.01);
+          else if (event.key === 'ArrowRight') offset.lateral = Math.min(fingerSpatialOffsetRange / 2, offset.lateral + 0.01);
+          else if (event.key === 'ArrowUp') offset.forward = Math.min(fingerSpatialOffsetRange / 2, offset.forward + 0.01);
+          else if (event.key === 'ArrowDown') offset.forward = Math.max(-fingerSpatialOffsetRange / 2, offset.forward - 0.01);
           else return;
           event.preventDefault();
           previewPoseReference();
@@ -2244,6 +2388,10 @@
         });
         document.getElementById('pose-reference-forearm-roll').addEventListener('input', event => {
           document.getElementById('rig-forearm-roll').value = event.target.value;
+          previewPoseReference();
+        });
+        document.getElementById('pose-reference-hand-height').addEventListener('input', event => {
+          document.getElementById('rig-vertical-offset').value = event.target.value;
           previewPoseReference();
         });
         document.getElementById('pose-reference-elbow-rotation').addEventListener('input', event => {
@@ -2259,6 +2407,7 @@
             document.getElementById('pose-reference-side-left').setAttribute('aria-pressed', String(side === 'left'));
             document.getElementById('pose-reference-side-right').setAttribute('aria-pressed', String(side === 'right'));
             poseReferenceThumbExtension = defaultThumbExtension;
+            poseReferenceFingerBeak = Number(rigEditorPose[side]?.fingerBeak || 0);
             renderRigEditorControls();
             previewPoseReference();
             document.getElementById('pose-reference-status').textContent = `Mano ${side === 'right' ? 'derecha' : 'izquierda'} seleccionada. Los controles ahora mueven ese lado.`;
@@ -2269,31 +2418,79 @@
           document.getElementById('pose-reference-thumb-value').value = `${event.target.value}% extendido`;
           previewPoseReference();
         });
-        ['index', 'middle', 'ring', 'pinky'].forEach(finger => {
+        document.getElementById('pose-reference-open-all-fingers').addEventListener('input', event => {
+          const opening = Math.max(0, Math.min(150, Number(event.target.value) || 0));
+          const hand = rigEditorPose[poseReferenceHand] || emptyRigEditorHand();
+          hand.fist = 0;
+          hand.pinch = 0;
+          hand.fingerBeak = 0;
+          poseReferenceFingerBeak = 0;
+          document.getElementById('rig-finger-beak').value = '0';
+          hand.fingers ||= emptyRigEditorHand().fingers;
+          hand.fingerJoints ||= emptyRigEditorHand().fingerJoints;
+          const extension = Math.min(100, opening) / 100 * 0.8;
+          poseReferenceLongFingers.forEach(finger => {
+            hand.fingers[finger] = -extension;
+            hand.fingerJoints[finger] = [0, 0, 0];
+            document.getElementById(`rig-${finger}`).value = String(-extension * 100);
+          });
+          rigEditorPose[poseReferenceHand] = hand;
+          document.getElementById('rig-fist').value = '0';
+          rigEditorHandProfiles[poseReferenceHand].fingerSplayDegrees = opening / 100 * 12;
+          rigEditorHandProfiles[poseReferenceHand].fingerFanAll = opening > 0;
+          previewPoseReference();
+        });
+        document.getElementById('pose-reference-finger-beak').addEventListener('input', event => {
+          poseReferenceFingerBeak = Math.min(1, Math.max(0, Number(event.target.value) / 100));
+          const hand = rigEditorPose[poseReferenceHand] || emptyRigEditorHand();
+          hand.fingerBeak = poseReferenceFingerBeak;
+          hand.pinch = 0;
+          hand.fist = 0;
+          rigEditorPose[poseReferenceHand] = hand;
+          document.getElementById('rig-fist').value = '0';
+          document.getElementById('rig-finger-beak').value = String(event.target.value);
+          previewPoseReference();
+        });
+        poseReferenceLongFingers.forEach(finger => {
           document.getElementById(`pose-reference-${finger}`).addEventListener('input', event => {
-            const value = Number(event.target.value) / 100;
-            document.getElementById(`rig-${finger}`).value = String(value);
-            document.getElementById(`pose-reference-${finger}-value`).value = `${event.target.value}%`;
-            previewPoseReference();
+            setPoseReferenceFingerCurl(finger, event.target.value);
           });
         });
         document.getElementById('pose-reference-mode-hand').addEventListener('click', () => {
           poseReferenceMode = 'hand';
-          referencePad.classList.remove('is-arm-mode');
+          referencePad.classList.remove('is-arm-mode', 'is-elbow-mode');
           referencePad.setAttribute('aria-label', 'Giro e inclinación de la muñeca');
           document.getElementById('pose-reference-mode-hand').setAttribute('aria-pressed', 'true');
           document.getElementById('pose-reference-mode-arm').setAttribute('aria-pressed', 'false');
+          document.getElementById('pose-reference-mode-elbow').setAttribute('aria-pressed', 'false');
           document.getElementById('pose-reference-mode-help').textContent = 'Este modo rota la mano en la muñeca. Arrastra horizontalmente para girar y verticalmente para inclinar.';
           updatePoseReferenceControls();
         });
         document.getElementById('pose-reference-mode-arm').addEventListener('click', () => {
           poseReferenceMode = 'arm';
+          referencePad.classList.remove('is-elbow-mode');
           referencePad.classList.add('is-arm-mode');
           referencePad.setAttribute('aria-label', 'Mover el extremo de la muñeca desde el codo');
           document.getElementById('pose-reference-mode-hand').setAttribute('aria-pressed', 'false');
           document.getElementById('pose-reference-mode-arm').setAttribute('aria-pressed', 'true');
+          document.getElementById('pose-reference-mode-elbow').setAttribute('aria-pressed', 'false');
           document.getElementById('pose-reference-mode-help').textContent = 'Arrastra para colocar la muñeca respecto al codo. El runtime vuelve a resolver el antebrazo para conservar la conexión; el deslizador gira el segmento alrededor del codo.';
           updatePoseReferenceControls();
+        });
+        document.getElementById('pose-reference-mode-elbow').addEventListener('click', () => {
+          poseReferenceMode = 'elbow';
+          referencePad.classList.remove('is-arm-mode');
+          referencePad.classList.add('is-elbow-mode');
+          referencePad.setAttribute('aria-label', 'Mover el codo horizontal y verticalmente');
+          document.getElementById('pose-reference-mode-hand').setAttribute('aria-pressed', 'false');
+          document.getElementById('pose-reference-mode-arm').setAttribute('aria-pressed', 'false');
+          document.getElementById('pose-reference-mode-elbow').setAttribute('aria-pressed', 'true');
+          document.getElementById('pose-reference-mode-help').textContent = 'Arrastra para orientar el codo. Ajusta también su profundidad con el deslizador; el brazo conserva sus articulaciones.';
+          updatePoseReferenceControls();
+        });
+        document.getElementById('pose-reference-elbow-depth').addEventListener('input', event => {
+          document.getElementById('rig-elbow-depth').value = event.target.value;
+          previewPoseReference();
         });
         document.getElementById('pose-reference-fist').addEventListener('click', () => {
           applyNaturalFistPreset();

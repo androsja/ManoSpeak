@@ -1,4 +1,5 @@
 import React from 'react';
+import {useI18n} from '../i18n/I18n';
 import {
   Modal,
   Pressable,
@@ -40,6 +41,7 @@ export function BillingSandboxSheet({
   onRestore,
   onReset,
 }: BillingSandboxSheetProps) {
+  const {t} = useI18n();
   return (
     <Modal animationType="slide" transparent visible={visible} onRequestClose={onClose}>
       <View style={styles.overlay}>
@@ -56,7 +58,7 @@ export function BillingSandboxSheet({
           <View style={styles.header}>
             <View style={styles.headerCopy}>
               <Text style={styles.title}>VOZUAL Plus</Text>
-              <Text style={styles.subtitle}>Traduce sin límite, usa Por frase y abre la ventana flotante.</Text>
+              <Text style={styles.subtitle}>{t('plus.unlimitedBenefit')}</Text>
             </View>
             <Pressable accessibilityRole="button" accessibilityLabel="Cerrar" onPress={onClose} style={styles.closeButton}>
               <Text style={styles.closeText}>×</Text>
@@ -67,7 +69,7 @@ export function BillingSandboxSheet({
             <View style={styles.activeCard}>
               <Text style={styles.activeTitle}>PLUS DE PRUEBA ACTIVO ✓</Text>
               <Text style={styles.activeDetail}>
-                Plan {entitlement.plan === 'annual' ? 'anual' : 'mensual'}. Todos los modos están desbloqueados en este dispositivo.
+                {t(entitlement.plan === 'annual' ? 'plus.activeAnnualDetail' : 'plus.activeMonthlyDetail')}
               </Text>
             </View>
           ) : (

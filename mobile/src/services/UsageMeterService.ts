@@ -14,9 +14,15 @@ type UsageLedger = Record<string, UsagePeriod>;
 let updateQueue = Promise.resolve<unknown>(undefined);
 
 export function usagePeriodId(date = new Date()): string {
-  const year = date.getUTCFullYear();
-  const month = String(date.getUTCMonth() + 1).padStart(2, '0');
-  return `${year}-${month}`;
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+export function millisecondsUntilNextUsageDay(date = new Date()): number {
+  const midnight = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1);
+  return midnight.getTime() - date.getTime();
 }
 
 export function usageAccountId(uid?: string | null): string {
@@ -66,7 +72,7 @@ export async function loadLocalUsage(
   return applyUsageDelta(current, 0, date);
 }
 
-export function recordActiveTranslationSeconds(
+export function recordActiveListeningSeconds(
   uid: string | null | undefined,
   seconds: number,
   date = new Date(),

@@ -79,6 +79,12 @@ continuous, latency, and false-commit gates pass.
 - The camera preview is hidden in normal recognition unless a specific diagnostic needs
   it.
 - Permission, model, camera, TTS, and lifecycle errors have visible recovery states.
+- When a free daily translation allowance is active, charge time while the
+  listening session is active, including silence and gaps between signs. Stop
+  charging as soon as listening stops; time outside the active listening session
+  does not consume the allowance. Explain that silence counts and that the user
+  can pause consumption with **DETENER ESCUCHA**, and state when the balance
+  renews.
 
 ## 7. Release Boundary
 

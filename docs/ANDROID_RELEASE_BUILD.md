@@ -39,14 +39,27 @@ npm run verify:release:android
 
 The AAB is written to `android/app/build/outputs/bundle/release/app-release.aab`. The verifier checks:
 
-- package `com.androsja.vozual`, compile SDK 37, and target SDK 37;
+- package `com.androsja.vozual`, compile SDK 36, and target SDK 36;
 - a valid non-debug AAB signature;
+- the Google Play Billing permission and library-version manifest metadata;
 - ARM64 and ARMv7 as the only packaged ABIs;
 - 16 KB ZIP alignment requested by the bundle and 16 KB ELF alignment for every ARM64 library;
 - embedded R8 mapping and native symbol tables;
 - removal of obsolete shared-storage permissions and development-only assets/markers.
 
 The production AAB contains the R8 mapping and native symbol tables in `BUNDLE-METADATA`, allowing Google Play to deobfuscate Java/Kotlin and native crashes. A temporary validation key can prove the build pipeline locally, but an artifact signed with that temporary key must never be uploaded.
+
+## Historical Play Billing bootstrap
+
+Version 1.6.1 (version code 12) was the first build with Google Play Billing
+9.1.0 and enabled the subscription catalog in Play Console. It is superseded;
+use the current candidate and device state recorded in
+`ANDROID_INTERNAL_BILLING_HANDOFF.md` for upload decisions.
+
+The bootstrap did not enable checkout or grant store entitlements. Store
+checkout, receipt verification, restoration, and license-tester purchases are
+tracked in the billing handoff. Global monetization and quota flags remain
+disabled. Adding the SDK alone is not a payment test.
 
 ## Dependency audit policy
 

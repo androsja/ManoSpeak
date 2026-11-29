@@ -372,6 +372,17 @@ describe('avatar motion presentation', () => {
     }));
   });
 
+  it('interpolates and bounds independent elbow position controls', () => {
+    const keys = [{frame: 12, transitionFrames: 4, right: {
+      elbowHorizontalOffset: 0.8, elbowVerticalOffset: -0.4, elbowDepthOffset: 2,
+    }}];
+    const halfway = riggedHandsEditPoseAtFrame(keys, 10).right;
+    expect(halfway.elbowHorizontalOffset).toBeCloseTo(0.4);
+    expect(halfway.elbowVerticalOffset).toBeCloseTo(-0.2);
+    expect(halfway.elbowDepthOffset).toBeCloseTo(0.5);
+    expect(hasRiggedHandTransformEdit({elbowDepthOffset: 0.2})).toBe(true);
+  });
+
   it('interpolates each finger joint independently for precise hand shapes', () => {
     const keyframes = [{
       frame: 8,

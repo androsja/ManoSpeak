@@ -1,0 +1,152 @@
+{
+  "gloss": "YO",
+  "status": "draft",
+  "language": "lsc-CO",
+  "reference": "https://www.colombiaaprende.edu.co/sites/default/files/files_public/2022-04/Diccionario-lengua-de-senas.pdf#page=67",
+  "referencePage": 15,
+  "description": "La mano derecha en '1' (índice extendido, pulgar y demás dedos cerrados) con la palma hacia atrás sube suavemente hasta tocar con la punta del índice el centro del pecho y vuelve con fluidez al reposo.",
+  "fps": 30,
+  "durationMs": 1333,
+  "coordinateSpace": "normalized-body-x-right-y-down-z-away",
+  "keyframes": [
+    {
+      "ms": 0,
+      "label": "rest",
+      "rightWrist": [0.21, 1.36, -0.14],
+      "rightElbow": [0.25, 1.04, -0.06],
+      "leftWrist": [0.79, 1.36, -0.14],
+      "leftElbow": [0.75, 1.04, -0.06],
+      "rightDirection": [-0.12, 0.96, -0.24],
+      "rightAcross": [0, 0.24, -0.97],
+      "leftDirection": [0.12, 0.96, -0.24],
+      "leftAcross": [0, -0.24, 0.97],
+      "headPitch": 0,
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 367,
+      "label": "show-index-approach",
+      "rightWrist": [0.33, 0.85, -0.39],
+      "rightElbow": [0.21, 0.99, -0.21],
+      "leftWrist": [0.79, 1.36, -0.14],
+      "leftElbow": [0.75, 1.04, -0.06],
+      "rightDirection": [0.76, -0.22, 0.61],
+      "rightAcross": [-0.14, -0.94, -0.3],
+      "leftDirection": [0.12, 0.96, -0.24],
+      "leftAcross": [0, -0.24, 0.97],
+      "headPitch": 0.01,
+      "tangentMode": "smooth"
+    },
+    {
+      "ms": 600,
+      "label": "chest-touch-start",
+      "rightWrist": [0.37, 0.845, -0.355],
+      "rightElbow": [0.22, 0.99, -0.18],
+      "leftWrist": [0.79, 1.36, -0.14],
+      "leftElbow": [0.75, 1.04, -0.06],
+      "rightDirection": [0.54, -0.14, 0.83],
+      "rightAcross": [-0.18, -0.94, -0.28],
+      "leftDirection": [0.12, 0.96, -0.24],
+      "leftAcross": [0, -0.24, 0.97],
+      "headPitch": 0.02,
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 900,
+      "label": "chest-touch-hold",
+      "rightWrist": [0.37, 0.845, -0.355],
+      "rightElbow": [0.22, 0.99, -0.18],
+      "leftWrist": [0.79, 1.36, -0.14],
+      "leftElbow": [0.75, 1.04, -0.06],
+      "rightDirection": [0.54, -0.14, 0.83],
+      "rightAcross": [-0.18, -0.94, -0.28],
+      "leftDirection": [0.12, 0.96, -0.24],
+      "leftAcross": [0, -0.24, 0.97],
+      "headPitch": 0.02,
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 1333,
+      "label": "return-rest",
+      "rightWrist": [0.21, 1.36, -0.14],
+      "rightElbow": [0.25, 1.04, -0.06],
+      "leftWrist": [0.79, 1.36, -0.14],
+      "leftElbow": [0.75, 1.04, -0.06],
+      "rightDirection": [-0.12, 0.96, -0.24],
+      "rightAcross": [0, 0.24, -0.97],
+      "leftDirection": [0.12, 0.96, -0.24],
+      "leftAcross": [0, -0.24, 0.97],
+      "headPitch": 0,
+      "tangentMode": "zero"
+    }
+  ],
+  "handKeyframes": [
+    {
+      "frame": 0,
+      "transitionFrames": 1,
+      "smile": 0.12,
+      "eyeWidening": 0,
+      "indexBend": 0,
+      "fistBend": 0.12,
+      "thumbBend": 0.15,
+      "forearmAxialRollDegrees": 0
+    },
+    {
+      "frame": 11,
+      "transitionFrames": 10,
+      "smile": 0.2,
+      "eyeWidening": 0.04,
+      "indexBend": 0,
+      "fistBend": 1,
+      "thumbBend": 1,
+      "forearmAxialRollDegrees": -22
+    },
+    {
+      "frame": 18,
+      "transitionFrames": 7,
+      "smile": 0.2,
+      "eyeWidening": 0.04,
+      "indexBend": 0.04,
+      "fistBend": 1,
+      "thumbBend": 1,
+      "forearmAxialRollDegrees": -20
+    },
+    {
+      "frame": 27,
+      "transitionFrames": 7,
+      "smile": 0.2,
+      "eyeWidening": 0.04,
+      "indexBend": 0.04,
+      "fistBend": 1,
+      "thumbBend": 1,
+      "forearmAxialRollDegrees": -20
+    },
+    {
+      "frame": 40,
+      "transitionFrames": 12,
+      "smile": 0.12,
+      "eyeWidening": 0,
+      "indexBend": 0,
+      "fistBend": 0.12,
+      "thumbBend": 0.15,
+      "forearmAxialRollDegrees": 0
+    }
+  ],
+  "releaseMetadata": {
+    "languageId": "lsc-co",
+    "gloss": "YO",
+    "speechAliases": [
+      "YO",
+      "yo"
+    ],
+    "categories": [
+      "personas_pronombres"
+    ],
+    "lexicalClass": "pronoun",
+    "verbType": "none",
+    "requiresSubjectMarker": false,
+    "motionFormat": "legacy-json-v2",
+    "jsonCompression": "gzip",
+    "reviewStatus": "draft"
+  }
+}

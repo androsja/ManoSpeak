@@ -1,0 +1,233 @@
+{
+  "gloss": "ENERO",
+  "status": "draft",
+  "language": "lsc-CO",
+  "reference": "https://www.colombiaaprende.edu.co/sites/default/files/files_public/2022-04/Diccionario-lengua-de-senas.pdf",
+  "referenceCitation": "Instituto Nacional para Sordos (INSOR) & Instituto Caro y Cuervo. (2006). Diccionario básico de la Lengua de Señas Colombiana. Ministerio de Educación Nacional.",
+  "referenceSection": "Tiempo — Meses del año — ENERO",
+  "referencePage": 135,
+  "pdfPage": 187,
+  "description": "The right hand holds the E configuration beside the lower face and makes short lateral movements. The left arm rests at the side.",
+  "authoringNote": "INSOR: ENERO, printed page 135 (PDF page 187), plus the E handshape in Annex 3, printed page 573 (PDF page 625). Owner photographs supplied on 2026-11-29 guide the compact E and placement beside the lower face. Hand landmarks preserve native avatar segment lengths. Palm scale is 1.0; the earlier 0.75 scale made the hand too small and mismatched the forearm at the wrist. Wrist and elbow targets share their lateral position and depth, keeping the initial forearm and palm aligned. The thumb folds low across the index side with its nail facing the viewer. A 200 ms forward-facing hold precedes the accepted wrist yaw and forearm axial roll; their amplitudes remain unchanged. All playback data are baked into the JSON. Draft pending owner visual approval.",
+  "fps": 30,
+  "durationMs": 1200,
+  "coordinateSpace": "normalized-body-x-right-y-down-z-away",
+  "restPose": {
+    "leftElbow": [
+      0.75,
+      1.07,
+      0
+    ],
+    "leftWrist": [
+      0.735,
+      1.36,
+      0
+    ]
+  },
+  "keyframes": [
+    {
+      "ms": 0,
+      "rightWrist": [
+        0.255,
+        0.685,
+        -0.27
+      ],
+      "rightElbow": [
+        0.255,
+        0.976,
+        -0.27
+      ]
+    },
+    {
+      "ms": 200,
+      "rightWrist": [
+        0.255,
+        0.685,
+        -0.27
+      ],
+      "rightElbow": [
+        0.255,
+        0.976,
+        -0.27
+      ]
+    },
+    {
+      "ms": 350,
+      "rightWrist": [
+        0.255,
+        0.685,
+        -0.27
+      ],
+      "rightElbow": [
+        0.255,
+        0.976,
+        -0.27
+      ]
+    },
+    {
+      "ms": 500,
+      "rightWrist": [
+        0.255,
+        0.685,
+        -0.27
+      ],
+      "rightElbow": [
+        0.255,
+        0.976,
+        -0.27
+      ]
+    },
+    {
+      "ms": 650,
+      "rightWrist": [
+        0.255,
+        0.685,
+        -0.27
+      ],
+      "rightElbow": [
+        0.255,
+        0.976,
+        -0.27
+      ]
+    },
+    {
+      "ms": 800,
+      "rightWrist": [
+        0.255,
+        0.685,
+        -0.27
+      ],
+      "rightElbow": [
+        0.255,
+        0.976,
+        -0.27
+      ]
+    },
+    {
+      "ms": 1200,
+      "rightWrist": [
+        0.255,
+        0.685,
+        -0.27
+      ],
+      "rightElbow": [
+        0.255,
+        0.976,
+        -0.27
+      ]
+    }
+  ],
+  "motion": {
+    "activeHand": "right",
+    "handshape": "E",
+    "thumbExtension": 1,
+    "pivot": "rightWristSideAxis",
+    "wristYawDegrees": 25,
+    "forearmRollDegrees": 18,
+    "oscillationCount": 3,
+    "handDepthOffset": 0,
+    "initialHoldMs": 200
+  },
+  "releaseMetadata": {
+    "speechAliases": [
+      "enero"
+    ]
+  },
+  "handPose": {
+    "sourceModel": "mobile/assets/models/vozual_woman_avatar_hands_v4.glb",
+    "coordinateSpace": "wrist-relative-x-index-y-down-z-away",
+    "palmScale": 1,
+    "jointRotationsDegrees": {
+      "thumb": [
+        [
+          10.9,
+          47.9,
+          -31.5
+        ],
+        [
+          39.7,
+          0,
+          0
+        ],
+        [
+          94.7,
+          0,
+          0
+        ]
+      ],
+      "index": [
+        [
+          12,
+          0,
+          0
+        ],
+        [
+          98,
+          0,
+          0
+        ],
+        [
+          58,
+          0,
+          0
+        ]
+      ],
+      "middle": [
+        [
+          12,
+          0,
+          0
+        ],
+        [
+          100,
+          0,
+          0
+        ],
+        [
+          58,
+          0,
+          0
+        ]
+      ],
+      "ring": [
+        [
+          12,
+          0,
+          0
+        ],
+        [
+          100,
+          0,
+          0
+        ],
+        [
+          58,
+          0,
+          0
+        ]
+      ],
+      "pinky": [
+        [
+          12,
+          0,
+          0
+        ],
+        [
+          100,
+          0,
+          0
+        ],
+        [
+          58,
+          0,
+          0
+        ]
+      ]
+    }
+  },
+  "handshapeReference": {
+    "referencePage": 573,
+    "pdfPage": 625,
+    "section": "Annex 3 — Manual alphabet — E"
+  }
+}

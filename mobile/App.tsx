@@ -1,4 +1,4 @@
-import React, {useEffect, useRef, useState} from 'react';
+import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {AppState, StatusBar, StyleSheet} from 'react-native';
 import {SafeAreaProvider, SafeAreaView} from 'react-native-safe-area-context';
 import {AccountActivationScreen} from './src/components/AccountActivationScreen';
@@ -15,7 +15,8 @@ import {
   type ActivationAccount,
 } from './src/services/ActivationService';
 import {ensureAccountProfile, updateSelectedSignLanguage} from './src/services/AccountProfileService';
-import {loadPlusEntitlement} from './src/services/AccountAccessService';
+import {observePlusEntitlement} from './src/services/AccountAccessService';
+import {isPlayBillingSupported, observePlayPurchaseUpdates, restorePlayPurchases} from './src/services/PlayBillingService';
 import {SignLanguageLibraryScreen} from './src/components/SignLanguageLibraryScreen';
 import {
   completeSignLanguageSetup,
@@ -36,6 +37,8 @@ function AppContent() {
   const [hasPlusEntitlement, setHasPlusEntitlement] = useState(false);
   const [accountReady, setAccountReady] = useState(false);
   const [activationOpen, setActivationOpen] = useState(false);
+  const [activationForPlus, setActivationForPlus] = useState(false);
+  const [openPlusAfterActivation, setOpenPlusAfterActivation] = useState(false);
   const [libraryOpen, setLibraryOpen] = useState(false);
   const [libraryCheckComplete, setLibraryCheckComplete] = useState(false);
   const [initialLibrarySetup, setInitialLibrarySetup] = useState(false);
@@ -44,6 +47,7 @@ function AppContent() {
   const [availableSignChangeCount, setAvailableSignChangeCount] = useState(0);
   const initialSetupPending = useRef(true);
   const allowJsonReleaseChecks = useRef(false);
+  const completePlusActivationFlow = useCallback(() => setOpenPlusAfterActivation(false), []);
 
   useEffect(() => {
     let mounted = true;
@@ -152,26 +156,27 @@ function AppContent() {
   }, [account]);
 
   useEffect(() => {
-    let mounted = true;
     if (!account) {
       setHasPlusEntitlement(false);
-      return () => { mounted = false; };
+      return undefined;
     }
-    const refreshEntitlement = () => {
-      loadPlusEntitlement(account.uid)
-        .then(active => {
-          if (mounted) setHasPlusEntitlement(active);
-        })
-        .catch(() => {
-          if (mounted) setHasPlusEntitlement(false);
-        });
+    const unsubscribe = observePlusEntitlement(account.uid, setHasPlusEntitlement);
+    let syncing = false;
+    const refreshEntitlement = async () => {
+      if (!isPlayBillingSupported || syncing) return;
+      syncing = true;
+      try { await restorePlayPurchases(); }
+      catch { /* Reattempt receipt delivery on the next foreground or restore. */ }
+      finally { syncing = false; }
     };
+    const unsubscribePurchases = observePlayPurchaseUpdates(() => { void refreshEntitlement(); });
     const appStateSubscription = AppState.addEventListener('change', nextAppState => {
-      if (nextAppState === 'active') refreshEntitlement();
+      if (nextAppState === 'active') void refreshEntitlement();
     });
-    refreshEntitlement();
+    void refreshEntitlement();
     return () => {
-      mounted = false;
+      unsubscribe();
+      unsubscribePurchases();
       appStateSubscription.remove();
     };
   }, [account]);
@@ -223,7 +228,12 @@ function AppContent() {
         <AccountActivationScreen
           config={accessConfig}
           canClose={!activationIsRequired}
-          onClose={() => setActivationOpen(false)}
+          forPlus={activationForPlus}
+          onClose={(activated = false) => {
+            setActivationOpen(false);
+            if (activated && activationForPlus) setOpenPlusAfterActivation(true);
+            setActivationForPlus(false);
+          }}
         />
       </SafeAreaView>
     );
@@ -236,7 +246,12 @@ function AppContent() {
         account={account}
         accessConfig={accessConfig}
         hasPlusEntitlement={hasPlusEntitlement}
-        onManageAccount={() => setActivationOpen(true)}
+        openPlusAfterAccount={openPlusAfterActivation}
+        onPlusActivationFlowOpened={completePlusActivationFlow}
+        onManageAccount={(forPlus = false) => {
+          setActivationForPlus(forPlus);
+          setActivationOpen(true);
+        }}
         installedSigns={availableSigns}
         installedPhrases={availablePhrases}
         availableSignChangeCount={availableSignChangeCount}

@@ -28,4 +28,13 @@ describe('internationalization catalogue', () => {
       'Support: support@example.com',
     );
   });
+
+  it('presents the free allowance as daily usage in both locales', () => {
+    expect(translate('es-CO', 'listener.accessTime.remaining', {count: 60})).toBe('60 min disponibles hoy');
+    expect(translate('en-US', 'listener.accessTime.remaining', {count: 60})).toBe('60 min available today');
+    expect(translate('es-CO', 'settings.consumedMinutes', {count: 5})).toBe('5 min de escucha activa hoy');
+    expect(translate('en-US', 'settings.consumedMinutes', {count: 5})).toBe('5 min of active listening today');
+    expect(translate('es-CO', 'settings.minuteExplanation')).toContain('incluso durante los silencios');
+    expect(translate('en-US', 'settings.minuteExplanation')).toContain('including during silence');
+  });
 });
