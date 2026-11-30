@@ -61,6 +61,7 @@ import {
   VOZUAL_PRIVACY_POLICY_URL,
 } from '../services/PrivacyPolicyService';
 import {resolveAccessPolicy} from '../services/AccessPolicyService';
+import {syncAccountAccess, syncAccountUsage} from '../services/AccountUsageService';
 import {formatAccessDuration} from '../services/AccessTimeFormatter';
 import {
   getOrCreateAccessPolicyTestTrialStart,
@@ -72,6 +73,7 @@ import {
   loadLocalUsage,
   millisecondsUntilNextUsageDay,
   recordActiveListeningSeconds,
+  mergeRemoteUsage,
   type UsagePeriod,
 } from '../services/UsageMeterService';
 import {BillingSandboxSheet} from './BillingSandboxSheet';
@@ -240,6 +242,7 @@ export function ListenerScreen({
   const pictureInPictureModeRef = useRef(false);
   const nativePictureInPictureEventRef = useRef(false);
   const usageRemainderMillisRef = useRef(0);
+  const lastCloudUsageSyncAtRef = useRef(0);
   // One Android-owned foreground service owns the microphone in both Home
   // and PiP. React Native only renders state and forwards recognized text.
   const nativePipSpeechActiveRef = useRef(false);
@@ -299,6 +302,9 @@ export function ListenerScreen({
   // surface dimensions during the first layout pass when returning from PiP.
   const [avatarLayoutEpoch, setAvatarLayoutEpoch] = useState(0);
   const [usagePeriod, setUsagePeriod] = useState<UsagePeriod>(() => emptyUsagePeriod());
+  const [accountTrialStartedAt, setAccountTrialStartedAt] = useState<number | null>(null);
+  const [accountTrialAccountUid, setAccountTrialAccountUid] = useState<string | null>(null);
+  const [accountTrialClockNow, setAccountTrialClockNow] = useState(() => Date.now());
   const [accessTestTrialStartedAt, setAccessTestTrialStartedAt] = useState<number | null>(null);
   const [accessTestTrialAccountUid, setAccessTestTrialAccountUid] = useState<string | null>(null);
   const [accessTestClockNow, setAccessTestClockNow] = useState(() => Date.now());
@@ -382,6 +388,13 @@ export function ListenerScreen({
   const accessTestTrialRemainingSeconds = activeTestTrial && testTrialEndsAt !== null
     ? Math.ceil((testTrialEndsAt - accessTestClockNow) / 1000)
     : 0;
+  const accountCreationTime = account?.createdAt ? Date.parse(account.createdAt) : null;
+  const accountTrialStart = accountTrialAccountUid === account?.uid
+    ? accountTrialStartedAt
+    : accountCreationTime;
+  const accountTrialEndsAt = accountTrialStart === null || !Number.isFinite(accountTrialStart)
+    ? null
+    : accountTrialStart + accessConfig.freeTrialDays * 24 * 60 * 60 * 1000;
   // Development builds exercise the complete Plus flow without contacting a
   // store or charging a real payment method. Release builds always use the
   // remotely configured production policy and verified store entitlements.
@@ -399,11 +412,20 @@ export function ListenerScreen({
       quotaEnforcementEnabled: true,
     }
     : accessConfig;
+  const activeAccountTrial = !accessPolicyTestMode
+    && Boolean(account?.uid)
+    && effectiveAccessConfig.monetizationEnabled
+    && effectiveAccessConfig.quotaEnforcementEnabled
+    && accountTrialEndsAt !== null
+    && accountTrialClockNow < accountTrialEndsAt;
+  const accountTrialRemainingSeconds = activeAccountTrial && accountTrialEndsAt !== null
+    ? Math.ceil((accountTrialEndsAt - accountTrialClockNow) / 1000)
+    : 0;
   const accessPolicy = resolveAccessPolicy(
     effectiveAccessConfig,
     usagePeriod,
     hasPlusEntitlement || (billingSandboxEnabled && billingSandboxEntitlement.active),
-    activeTestTrial,
+    activeTestTrial || activeAccountTrial,
   );
   const quotaBlockedMessageRef = useRef('');
   quotaBlockedMessageRef.current = t(accessPolicyTestMode ? 'listener.quotaBlocked.test' : 'listener.quotaBlocked.daily', {
@@ -442,7 +464,8 @@ export function ListenerScreen({
   const hasDailyUsageLimit = !hasActivePlus
     && effectiveAccessConfig.monetizationEnabled
     && effectiveAccessConfig.quotaEnforcementEnabled
-    && !activeTestTrial;
+    && !activeTestTrial
+    && !activeAccountTrial;
   const testDailyAllowanceSeconds = effectiveAccessConfig.freeDailyMinutes * 60;
   const remainingDailySeconds = Math.max(0, testDailyAllowanceSeconds - usagePeriod.consumedSeconds);
   const dailyAllowanceTime = formatAccessDuration(testDailyAllowanceSeconds, t);
@@ -450,12 +473,14 @@ export function ListenerScreen({
   const consumedListeningTime = formatAccessDuration(usagePeriod.consumedSeconds, t);
   const accessTimeValue = hasDailyUsageLimit
     ? remainingDailyTime
-    : activeTestTrial
-      ? t('listener.accessTime.testTrial', {remaining: formatAccessDuration(accessTestTrialRemainingSeconds, t)})
     : hasActivePlus
       ? billingSandboxEnabled && billingSandboxEntitlement.active && !hasPlusEntitlement
         ? t('listener.accessTime.unlimitedTestPlus')
         : t('listener.accessTime.unlimitedPlus')
+    : activeTestTrial
+      ? t('listener.accessTime.testTrial', {remaining: formatAccessDuration(accessTestTrialRemainingSeconds, t)})
+    : activeAccountTrial
+      ? t('listener.accessTime.accountTrial', {remaining: formatAccessDuration(accountTrialRemainingSeconds, t)})
       : t('listener.accessTime.free');
   const canPreviewPlus = billingSandboxEnabled && hasDailyUsageLimit;
   const openPlayBilling = useCallback(() => {
@@ -493,6 +518,13 @@ export function ListenerScreen({
     const clock = setInterval(() => setAccessTestClockNow(Date.now()), 250);
     return () => clearInterval(clock);
   }, [accessPolicyTestMode, accessTestTrialStartedAt]);
+
+  useEffect(() => {
+    if (accessPolicyTestMode || !account?.uid) return undefined;
+    setAccountTrialClockNow(Date.now());
+    const clock = setInterval(() => setAccountTrialClockNow(Date.now()), 1000);
+    return () => clearInterval(clock);
+  }, [accessConfig.freeTrialDays, accessPolicyTestMode, account?.uid]);
 
   const resetAccessPolicyTest = useCallback(async () => {
     if (!accessPolicyTestMode || !account?.uid || !accessTestUsageUid) return;
@@ -533,9 +565,13 @@ export function ListenerScreen({
   }, [account, onPlusActivationFlowOpened, openPlusAfterAccount]);
   const compactAccessTime = hasDailyUsageLimit
     ? t('listener.accessTime.shortRemaining', {time: remainingDailyTime})
-    : activeTestTrial
-      ? t('listener.accessTime.testTrialShort', {remaining: formatAccessDuration(accessTestTrialRemainingSeconds, t)})
-    : t(hasActivePlus ? 'listener.accessTime.shortPlus' : 'listener.accessTime.shortFree');
+    : hasActivePlus
+      ? t('listener.accessTime.shortPlus')
+      : activeTestTrial
+        ? t('listener.accessTime.testTrialShort', {remaining: formatAccessDuration(accessTestTrialRemainingSeconds, t)})
+        : activeAccountTrial
+          ? t('listener.accessTime.accountTrialShort', {remaining: formatAccessDuration(accountTrialRemainingSeconds, t)})
+          : t('listener.accessTime.shortFree');
 
   useEffect(() => {
     if (availableListeningModes.includes(listeningMode)) return;
@@ -564,12 +600,35 @@ export function ListenerScreen({
   useEffect(() => {
     let active = true;
     let dayTimer: ReturnType<typeof setTimeout>;
+    let refreshing = false;
     const refreshUsage = () => {
       clearTimeout(dayTimer);
-      loadLocalUsage(accessTestUsageUid ?? account?.uid).then(period => {
-        if (active) setUsagePeriod(period);
-      });
-      dayTimer = setTimeout(refreshUsage, millisecondsUntilNextUsageDay() + 50);
+      if (refreshing) return;
+      refreshing = true;
+      const usageUid = accessTestUsageUid ?? account?.uid;
+      loadLocalUsage(usageUid)
+        .then(async localPeriod => {
+          if (!active) return;
+          setUsagePeriod(localPeriod);
+          if (!accessPolicyTestMode && account?.uid) {
+            try {
+              const cloudState = await syncAccountAccess(account.uid, localPeriod);
+              const mergedPeriod = await mergeRemoteUsage(account.uid, cloudState.usage);
+              if (!active) return;
+              setAccountTrialAccountUid(account.uid);
+              setAccountTrialStartedAt(cloudState.trialStartedAt);
+              setUsagePeriod(mergedPeriod);
+            } catch {
+              // Keep local enforcement available while offline; the next app
+              // activation will reconcile this same account and date again.
+            }
+          }
+        })
+        .catch(() => undefined)
+        .finally(() => {
+          refreshing = false;
+          if (active) dayTimer = setTimeout(refreshUsage, millisecondsUntilNextUsageDay() + 50);
+        });
     };
     refreshUsage();
     const subscription = AppState.addEventListener('change', state => {
@@ -580,7 +639,7 @@ export function ListenerScreen({
       clearTimeout(dayTimer);
       subscription.remove();
     };
-  }, [accessTestUsageUid, account?.uid]);
+  }, [accessPolicyTestMode, accessTestUsageUid, account?.uid]);
 
   useEffect(() => {
     if (!__DEV__) return undefined;
@@ -690,29 +749,72 @@ export function ListenerScreen({
     // The free allowance measures the active listening session, including silence.
     if (!listening || !hasDailyUsageLimit) return undefined;
     let lastSampleAt = Date.now();
-    const flushUsage = () => {
+    let cloudSyncInFlight = false;
+    let pendingCloudPeriod: UsagePeriod | null = null;
+    lastCloudUsageSyncAtRef.current = lastSampleAt;
+    const syncCloudUsage = (period: UsagePeriod) => {
+      if (accessPolicyTestMode || !account?.uid) return;
+      if (cloudSyncInFlight) {
+        pendingCloudPeriod = period;
+        return;
+      }
+      cloudSyncInFlight = true;
+      syncAccountUsage(account.uid, period)
+        .then(async cloudState => {
+          const mergedPeriod = await mergeRemoteUsage(account.uid, cloudState.usage);
+          setUsagePeriod(current => current.periodId === mergedPeriod.periodId
+            ? {
+              ...current,
+              consumedSeconds: Math.max(current.consumedSeconds, mergedPeriod.consumedSeconds),
+              updatedAt: mergedPeriod.updatedAt,
+            }
+            : current);
+        })
+        .catch(() => undefined)
+        .finally(() => {
+          cloudSyncInFlight = false;
+          lastCloudUsageSyncAtRef.current = Date.now();
+          const pending = pendingCloudPeriod;
+          pendingCloudPeriod = null;
+          if (pending) syncCloudUsage(pending);
+        });
+    };
+    const flushUsage = (forceCloudSync = false) => {
       const now = Date.now();
       const totalMillis = usageRemainderMillisRef.current + (now - lastSampleAt);
       const seconds = Math.floor(totalMillis / 1000);
       usageRemainderMillisRef.current = totalMillis - seconds * 1000;
       lastSampleAt = now;
-      if (seconds <= 0) return;
+      if (seconds <= 0) {
+        if (forceCloudSync && account?.uid && !accessPolicyTestMode) {
+          loadLocalUsage(account.uid)
+            .then(syncCloudUsage)
+            .catch(() => undefined);
+        }
+        return;
+      }
       recordActiveListeningSeconds(accessTestUsageUid ?? account?.uid, seconds)
         .then(period => {
           setUsagePeriod(period);
+          const quotaReached = period.consumedSeconds >= effectiveAccessConfig.freeDailyMinutes * 60;
           if (
             hasDailyUsageLimit
-            && period.consumedSeconds >= effectiveAccessConfig.freeDailyMinutes * 60
+            && quotaReached
           ) quotaBlockedRef.current = true;
+          if (forceCloudSync || quotaReached
+              || Date.now() - lastCloudUsageSyncAtRef.current >= 30_000) {
+            syncCloudUsage(period);
+          }
         })
         .catch(() => undefined);
     };
     const timer = setInterval(flushUsage, 250);
     return () => {
       clearInterval(timer);
-      flushUsage();
+      flushUsage(true);
     };
   }, [
+    accessPolicyTestMode,
     accessTestUsageUid,
     account?.uid,
     effectiveAccessConfig.freeDailyMinutes,
@@ -2585,6 +2687,11 @@ export function ListenerScreen({
                               remaining: remainingDailyTime,
                               dailyTime: dailyAllowanceTime,
                             })
+                      : activeAccountTrial
+                        ? t('settings.accountTrial', {
+                          remaining: formatAccessDuration(accountTrialRemainingSeconds, t),
+                          dailyMinutes: accessConfig.freeDailyMinutes,
+                        })
                       : hasDailyUsageLimit
                         ? t('settings.remainingTime', {
                           remaining: remainingDailyTime,

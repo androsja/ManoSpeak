@@ -6,6 +6,7 @@ import {onMessagePublished} from 'firebase-functions/v2/pubsub';
 import {onSchedule} from 'firebase-functions/v2/scheduler';
 import {onDocumentDeleted} from 'firebase-functions/v2/firestore';
 import {GoogleAuth} from 'google-auth-library';
+import {createAccountAccessHandler} from './account-access.js';
 import {
   accountHash, PACKAGE_NAME, paymentActionRequired, PRODUCT_ID, PurchaseError,
   tokenHash, validateToken,
@@ -44,6 +45,9 @@ async function playRequest(path, data) {
 }
 
 const {claim: claimPurchase, store: storePurchase} = createPurchaseStore(db);
+
+export const accountAccess = onRequest({...options, invoker: 'public', cors: false},
+  createAccountAccessHandler({auth: getAuth(), db}));
 
 const verifyAndSync = (uid, token) => processPurchase(uid, token, {
   readPurchase: value => playRequest(`purchases/subscriptionsv2/tokens/${encodeURIComponent(value)}`),

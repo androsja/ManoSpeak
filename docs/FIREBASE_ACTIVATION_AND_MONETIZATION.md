@@ -74,13 +74,13 @@ button and its entry handler, including when a cached or older config enables it
 }
 ```
 
-`access/{uid}` is server-owned and contains trial and subscription state:
+`access/{uid}` is server-owned and contains the immutable trial start copied
+from Firebase Authentication's account creation time, plus subscription state:
 
 ```json
 {
   "plan": "free",
-  "trialStartedAt": "server timestamp",
-  "trialEndsAt": "server timestamp",
+  "trialStartedAt": "timestamp copied from Auth account creation time",
   "entitlementExpiresAt": null,
   "entitlementSource": null
 }
@@ -90,19 +90,22 @@ button and its entry handler, including when a cached or older config enables it
 
 ```json
 {
-  "includedSeconds": 3600,
+  "periodId": "local YYYY-MM-DD",
   "consumedSeconds": 0,
-  "periodStartsAt": "server timestamp",
-  "periodEndsAt": "server timestamp",
-  "revision": 1
+  "updatedAt": "server timestamp"
 }
 ```
 
-The mobile client may read its own access and usage documents. Only trusted Cloud Functions may change paid entitlements or authoritative usage balances.
+The mobile client may read its own access and usage documents. Only trusted
+Cloud Functions may change paid entitlements, the trial anchor, or saved usage.
+`accountAccess` merges the local listening total with the server total using the
+larger value, so reinstalling the app cannot reset the same account's balance.
+The app still applies the quota locally; this sync endpoint does not make a
+tamper-resistant server quota decision.
 
 ## Privacy boundary
 
-VOZUAL keeps microphone audio, speech transcripts and landmark animation data on device by default. Usage accounting sends duration deltas and event identifiers, never the spoken content.
+VOZUAL keeps microphone audio, speech transcripts and landmark animation data on device by default. Usage sync sends only the account UID from the verified token, local day identifier and listening-seconds total, never spoken content.
 
 Account deletion is fail-closed and ordered: provider reauthentication, Firestore profile/access/usage deletion with a server-write barrier, local account-scoped usage removal, and finally Firebase Authentication deletion. If cloud deletion cannot be confirmed, the account remains active and the user is directed to the public deletion-request page. Firestore rules allow an owner to delete these account documents without allowing client entitlement creation or updates.
 
@@ -111,8 +114,9 @@ Account deletion is fail-closed and ordered: provider reauthentication, Firestor
 - Google and Apple authentication are connected to Firebase Authentication, with persisted sessions and explicit sign-out.
 - Settings includes direct account deletion plus public privacy and deletion-request links. The activation screen exposes the privacy policy before sign-in.
 - The app synchronizes the signed-in user's profile on a best-effort basis. A Firestore outage or missing database never blocks local translation.
-- The mobile app keeps a daily, account-scoped usage preview in its private document directory. It measures active listening-session seconds, including silence, and never stores audio or transcript content. Settings explains that listening time counts and that **DETENER ESCUCHA** pauses the balance. The balance renews at local midnight.
-- The mobile client reads `free_trial_days` and uses it in account and Plus descriptions. No current client or function creates a trial or applies its expiry; production rollout still requires trusted trial creation and expiry.
+- The mobile app keeps a daily, account-scoped usage cache in its private document directory and synchronizes it with `accountAccess` at account startup, every 30 seconds while listening, and when listening stops. It measures active listening-session seconds, including silence, and never sends audio or transcript content. Settings explains that **DETENER ESCUCHA** pauses the balance. The balance renews at local midnight.
+- `accountAccess` authenticates the Firebase UID, saves the account's immutable Auth creation time as `access/{uid}.trialStartedAt`, and stores a monotonic daily listening total in `usage/{uid}/periods/{periodId}`. Reinstalling with the same account therefore reuses the same trial start and restores today's saved usage. The client uses `free_trial_days` to calculate the seven-day window.
+- The client applies the trial and daily quota when both Remote Config rollout flags are enabled. The backend currently persists the anchor and usage but does not decide or enforce the quota independently. Server-authoritative expiry and usage enforcement remain future work before treating this as abuse-resistant.
 - Android has a local-only access-policy test build. Its test clock and usage ledger prove the client UI transition, but do not create a trusted account trial or authoritative quota.
 - The mobile app reads the signed-in user's server-owned `access/{uid}` document and unlocks Plus only while `plan` is `plus` and `entitlementExpiresAt` is in the future.
 - The settings screen shows the free-account policy using `free_trial_days` and `free_daily_minutes`, plus measured minutes when the daily quota is active. It does not enforce a quota while `monetization_enabled` or `quota_enforcement_enabled` is false.
@@ -121,13 +125,15 @@ Account deletion is fail-closed and ordered: provider reauthentication, Firestor
   the free plan. It adds no separate row or card. Full plan details
   remain in Settings; development free accounts can open the local purchase
   preview directly.
-- `firestore.rules` reserves entitlement and authoritative usage writes for a future trusted backend. These rules must be deployed only after a Firestore location is selected.
+- `firestore.rules` permits account owners to read their access and usage records but reserves all updates for trusted backend code. These rules must be deployed only after a Firestore location is selected.
 
-The local usage preview is not a billing ledger and must never unlock or revoke a paid entitlement. Cloud Functions and validated store transactions remain the future source of truth.
+The local usage cache is not a billing ledger and must never unlock or revoke a paid entitlement. Google Play and validated store transactions remain the source of Plus entitlements.
 
-Before production enforcement, the trusted backend must create and expire
-account trials, define the authoritative day boundary, validate usage
-independently of the device clock, and enforce the translation block at zero.
+Before production quota enforcement can resist client tampering, the trusted
+backend must evaluate trial expiry, define an authoritative day boundary,
+validate usage independently of the device clock, and enforce the translation
+block at zero. The current account sync prevents a reinstall from resetting
+usage, but it still trusts the app's reported listening seconds.
 
 ## Local access-policy test build
 

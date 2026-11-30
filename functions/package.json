@@ -7,7 +7,7 @@
   "scripts": {
     "test": "node --test test/*.test.js",
     "test:integration": "node --test integration/*.test.js",
-    "check": "node --check src/index.js && node --check src/play-policy.js && node --check src/purchase-processor.js && node --check src/purchase-store.js && node --test test/*.test.js"
+    "check": "node --check src/index.js && node --check src/account-access.js && node --check src/play-policy.js && node --check src/purchase-processor.js && node --check src/purchase-store.js && node --test test/*.test.js"
   },
   "dependencies": {
     "firebase-admin": "14.5.1",

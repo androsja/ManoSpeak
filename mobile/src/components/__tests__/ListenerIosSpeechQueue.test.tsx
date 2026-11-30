@@ -619,3 +619,7 @@ describe('iOS recognized speech playback queue', () => {
   });
 });
 jest.mock('../../services/PlayBillingService', () => ({isPlayBillingSupported: false}));
+jest.mock('../../services/AccountUsageService', () => ({
+  syncAccountAccess: jest.fn(),
+  syncAccountUsage: jest.fn(),
+}));

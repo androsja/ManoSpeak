@@ -72,6 +72,37 @@ export async function loadLocalUsage(
   return applyUsageDelta(current, 0, date);
 }
 
+/** Merge a server-saved total into the local account ledger without reducing it. */
+export function mergeRemoteUsage(
+  uid: string,
+  remote: UsagePeriod,
+  date = new Date(),
+): Promise<UsagePeriod> {
+  const accountId = uid.trim();
+  if (!accountId) return Promise.reject(new Error('An account identifier is required.'));
+  if (remote.periodId !== usagePeriodId(date)) return loadLocalUsage(accountId, date);
+
+  const operation = updateQueue.then(async () => {
+    const ledger = await readLedger();
+    const current = ledger[accountId];
+    const samePeriod = current?.periodId === remote.periodId;
+    const consumedSeconds = Math.max(
+      samePeriod ? Math.max(0, Math.round(current.consumedSeconds)) : 0,
+      Math.max(0, Math.round(remote.consumedSeconds)),
+    );
+    const next = {
+      periodId: remote.periodId,
+      consumedSeconds,
+      updatedAt: remote.updatedAt || date.toISOString(),
+    };
+    ledger[accountId] = next;
+    await RNFS.writeFile(USAGE_PATH, JSON.stringify(ledger), 'utf8');
+    return next;
+  });
+  updateQueue = operation.catch(() => undefined);
+  return operation;
+}
+
 export function recordActiveListeningSeconds(
   uid: string | null | undefined,
   seconds: number,

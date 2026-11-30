@@ -143,8 +143,8 @@ android {
         applicationId "com.androsja.vozual"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 20
-        versionName "1.6.9"
+        versionCode 21
+        versionName "1.6.10"
         versionNameSuffix accessPolicyTestBuild ? "-access-test" : ""
         buildConfigField "boolean", "ACCESS_POLICY_TEST_BUILD", accessPolicyTestBuild.toString()
     }

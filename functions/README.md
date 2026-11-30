@@ -55,6 +55,21 @@ Every request must be a JSON POST with a valid Firebase ID token in its Bearer
 authorization header. The client cannot select a package, product, Firebase UID
 or expiry. Server responses and logs do not expose raw receipts or credentials.
 
+The authenticated `accountAccess` endpoint stores the account trial anchor and
+merges the mobile's daily active-listening total monotonically. Deploy it with:
+
+```bash
+firebase deploy --only functions:billing:accountAccess --project vozual-lsc-prod
+```
+
+Its API URL is
+`https://us-central1-vozual-lsc-prod.cloudfunctions.net/accountAccess`.
+The endpoint uses Firebase Auth `creationTime` for the trial start and accepts
+only a local `YYYY-MM-DD` period plus a listening-seconds total. It never
+receives audio or transcript text. This preserves the same account's trial
+anchor and today's usage after reinstall; it does not independently enforce a
+quota against a modified client.
+
 ## Enable checkout only after verification is deployed
 
 The server-only document `billingRollout/googlePlay` contains
@@ -104,12 +119,12 @@ subscription management.
 
 Production Remote Config monetization and quota enforcement remain disabled.
 The mobile copy describes seven days without a minute limit for a newly created
-account, followed by 60 free minutes per day. This is display copy only: the
-backend does not create or expire trial periods, and the mobile quota is not
-enforced while those flags remain disabled. The currently published Remote
-Config now has `free_trial_days = 7` and `free_daily_minutes = 60`. Do not treat
-the displayed policy as active until trial and daily-limit enforcement are
-implemented and the Play transaction tests are complete.
+account, followed by 60 free minutes per day. `accountAccess` now persists the
+Auth creation-time anchor and daily usage, and the mobile calculates the trial
+window and enforces the daily quota from those values when both rollout flags
+are enabled. The backend does not yet independently reject usage after quota
+expiry. The currently published Remote Config has `free_trial_days = 7` and
+`free_daily_minutes = 60`; the rollout flags remain off.
 
 Daily allowance minutes mean active listening-session time, including silence
 while listening remains on. A future authoritative usage meter must stop as soon

@@ -43,7 +43,7 @@ export function createPurchaseStore(db) {
         subscriptionState: best?.state ?? null,
         testPurchase: best?.testPurchase ?? false,
         updatedAt: FieldValue.serverTimestamp(),
-      });
+      }, {merge: true});
       return {active: Boolean(best), expiresAt: best?.expiry ?? null};
     });
   }
