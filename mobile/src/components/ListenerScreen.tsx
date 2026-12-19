@@ -78,7 +78,15 @@ import {
 } from '../services/UsageMeterService';
 import {BillingSandboxSheet} from './BillingSandboxSheet';
 import {PlayBillingSheet} from './PlayBillingSheet';
+import {AccessPolicyGuide} from './AccessPolicyGuide';
+import {analyticsDurationBucket, logBreadcrumb, logScreenBreadcrumb} from '../services/AnalyticsService';
+import {
+  logCrashlyticsBreadcrumb,
+  recordNonFatalError,
+  setCrashlyticsContext,
+} from '../services/CrashlyticsService';
 import {isPlayBillingSupported} from '../services/PlayBillingService';
+import {isAppleBillingSupported} from '../services/AppleBillingService';
 import {
   activateBillingSandboxEntitlement,
   clearBillingSandboxEntitlement,
@@ -87,7 +95,10 @@ import {
   type BillingPlan,
   type BillingSandboxEntitlement,
 } from '../services/BillingSandboxService';
+
 import {SUPPORTED_APP_LOCALES, useI18n} from '../i18n/I18n';
+
+const isBillingSupported = isPlayBillingSupported || isAppleBillingSupported;
 // The shared linguistic catalog controls what speech can activate a published
 // avatar clip. A clip may stay in VOZUAL without entering this vocabulary.
 const PLAYBACK_SPEEDS = [0.5, 1, 2, 3, 4] as const;
@@ -251,6 +262,11 @@ export function ListenerScreen({
   const [speechPlaybackPosition, setSpeechPlaybackPosition] = useState<SpeechPlaybackPosition>({words: [], activeIndex: null});
   const recognizedWords = useRef<KnownWord[]>([]);
   const [listening, setListening] = useState(false);
+  const listeningStartedAtRef = useRef<number | null>(null);
+  const listeningMatchedSignsRef = useRef(0);
+  const wasListeningForAnalyticsRef = useRef(false);
+  const prevSettingsScreenRef = useRef(false);
+  const lastSpeechErrorAnalyticsRef = useRef('');
   const [listeningMode, setListeningMode] = useState<ListeningMode>('phrase');
   const [phraseFinalizing, setPhraseFinalizing] = useState(false);
   const [recognitionReady, setRecognitionReady] = useState(false);
@@ -283,6 +299,7 @@ export function ListenerScreen({
   const [quotaBlockedModalVisible, setQuotaBlockedModalVisible] = useState(false);
   const [settingsActiveTab, setSettingsActiveTab] = useState<'plus' | 'preferences'>('plus');
   const [settingsAccountPage, setSettingsAccountPage] = useState(false);
+  const [settingsAccessGuide, setSettingsAccessGuide] = useState(false);
   const [licensesVisible, setLicensesVisible] = useState(false);
   const [accountActionPending, setAccountActionPending] = useState(false);
   const [accountActionError, setAccountActionError] = useState('');
@@ -302,6 +319,8 @@ export function ListenerScreen({
   // surface dimensions during the first layout pass when returning from PiP.
   const [avatarLayoutEpoch, setAvatarLayoutEpoch] = useState(0);
   const [usagePeriod, setUsagePeriod] = useState<UsagePeriod>(() => emptyUsagePeriod());
+  const usagePeriodRef = useRef(usagePeriod);
+  usagePeriodRef.current = usagePeriod;
   const [accountTrialStartedAt, setAccountTrialStartedAt] = useState<number | null>(null);
   const [accountTrialAccountUid, setAccountTrialAccountUid] = useState<string | null>(null);
   const [accountTrialClockNow, setAccountTrialClockNow] = useState(() => Date.now());
@@ -350,6 +369,9 @@ export function ListenerScreen({
   ]);
   const reportPlaybackDiagnostic = useCallback((event: string, value: string) => {
     pictureInPicture?.reportPlaybackEvent(event, value);
+    if (event.includes('error') || event.includes('fail')) {
+      logCrashlyticsBreadcrumb(`playback_diag:${event}:${value.slice(0, 80)}`);
+    }
   }, []);
   const androidAutoVocabulary = useMemo(
     () => androidDirectSignVocabulary(installedSigns),
@@ -483,18 +505,25 @@ export function ListenerScreen({
       ? t('listener.accessTime.accountTrial', {remaining: formatAccessDuration(accountTrialRemainingSeconds, t)})
       : t('listener.accessTime.free');
   const canPreviewPlus = billingSandboxEnabled && hasDailyUsageLimit;
-  const openPlayBilling = useCallback(() => {
+  const openPlayBilling = useCallback((source: 'settings' | 'quota_modal' | 'account_flow' = 'settings') => {
+    logBreadcrumb('plus_sheet_opened', {source});
+    setSettingsAccessGuide(false);
     setSettingsVisible(false);
     setPlayBillingVisible(true);
   }, []);
   const openSettings = useCallback(() => {
+    setSettingsAccessGuide(false);
     setSettingsActiveTab('plus');
     setSettingsAccountPage(false);
     setSettingsVisible(true);
   }, []);
   const showQuotaBlockedModal = useCallback(() => {
+    logBreadcrumb('quota_blocked_shown', {
+      has_account: Boolean(account?.uid),
+      has_plus: hasActivePlus,
+    });
     setQuotaBlockedModalVisible(true);
-  }, []);
+  }, [account?.uid, hasActivePlus]);
 
   useEffect(() => {
     let active = true;
@@ -507,7 +536,8 @@ export function ListenerScreen({
         setAccessTestTrialStartedAt(startedAt);
         setAccessTestClockNow(Date.now());
       })
-      .catch(() => {
+      .catch((error: unknown) => {
+        recordNonFatalError('usage_sync', error, {stage: 'access_test_trial'});
         if (active) setErrorMessage(accessTestLoadErrorRef.current);
       });
     return () => { active = false; };
@@ -560,6 +590,7 @@ export function ListenerScreen({
     setSettingsActiveTab('plus');
     setSettingsAccountPage(false);
     setSettingsVisible(false);
+    logBreadcrumb('plus_sheet_opened', {source: 'account_flow'});
     setPlayBillingVisible(true);
     onPlusActivationFlowOpened?.();
   }, [account, onPlusActivationFlowOpened, openPlusAfterAccount]);
@@ -605,6 +636,7 @@ export function ListenerScreen({
       clearTimeout(dayTimer);
       if (refreshing) return;
       refreshing = true;
+      let refreshDelayMs = millisecondsUntilNextUsageDay();
       const usageUid = accessTestUsageUid ?? account?.uid;
       loadLocalUsage(usageUid)
         .then(async localPeriod => {
@@ -615,6 +647,7 @@ export function ListenerScreen({
               const cloudState = await syncAccountAccess(account.uid, localPeriod);
               const mergedPeriod = await mergeRemoteUsage(account.uid, cloudState.usage);
               if (!active) return;
+              refreshDelayMs = Math.max(1, cloudState.nextResetAt - cloudState.serverTime);
               setAccountTrialAccountUid(account.uid);
               setAccountTrialStartedAt(cloudState.trialStartedAt);
               setUsagePeriod(mergedPeriod);
@@ -627,7 +660,7 @@ export function ListenerScreen({
         .catch(() => undefined)
         .finally(() => {
           refreshing = false;
-          if (active) dayTimer = setTimeout(refreshUsage, millisecondsUntilNextUsageDay() + 50);
+          if (active) dayTimer = setTimeout(refreshUsage, refreshDelayMs + 50);
         });
     };
     refreshUsage();
@@ -720,13 +753,21 @@ export function ListenerScreen({
 
   const confirmAccountDeletion = useCallback(() => {
     if (!account || !onDeleteAccount || accountActionPending) return;
+    const isAppleAccount = account.providerIds.includes('apple.com');
+    const confirmationKey = Platform.OS === 'ios'
+      ? isAppleAccount
+        ? 'settings.deleteAccountConfirmApple'
+        : 'settings.deleteAccountConfirmIosOther'
+      : isAppleAccount
+        ? 'settings.deleteAccountConfirmApple'
+        : 'settings.deleteAccountConfirmGoogle';
     Alert.alert(
-      'Eliminar cuenta y datos',
-      'Esta acción elimina tu cuenta de VOZUAL, el perfil, el uso y la vinculación de compras asociados. Google puede pedirte confirmar tu identidad. No elimina tu cuenta de Google ni cancela una suscripción de Google Play: cancélala primero en Google Play si no deseas futuras renovaciones.',
+      t('settings.deleteAccount'),
+      t(confirmationKey),
       [
-        {text: 'Cancelar', style: 'cancel'},
+        {text: t('settings.deleteAccountConfirmCancel'), style: 'cancel'},
         {
-          text: 'Eliminar definitivamente',
+          text: t('settings.deleteAccountConfirmAction'),
           style: 'destructive',
           onPress: () => {
             setAccountActionPending(true);
@@ -743,12 +784,17 @@ export function ListenerScreen({
         },
       ],
     );
-  }, [account, accountActionPending, onDeleteAccount]);
+  }, [account, accountActionPending, onDeleteAccount, t]);
 
   useEffect(() => {
     // The free allowance measures the active listening session, including silence.
     if (!listening || !hasDailyUsageLimit) return undefined;
-    let lastSampleAt = Date.now();
+    const monotonicNow = () => (
+      typeof performance !== 'undefined' && typeof performance.now === 'function'
+        ? performance.now()
+        : Date.now()
+    );
+    let lastSampleAt = monotonicNow();
     let cloudSyncInFlight = false;
     let pendingCloudPeriod: UsagePeriod | null = null;
     lastCloudUsageSyncAtRef.current = lastSampleAt;
@@ -768,19 +814,19 @@ export function ListenerScreen({
               consumedSeconds: Math.max(current.consumedSeconds, mergedPeriod.consumedSeconds),
               updatedAt: mergedPeriod.updatedAt,
             }
-            : current);
+            : mergedPeriod);
         })
         .catch(() => undefined)
         .finally(() => {
           cloudSyncInFlight = false;
-          lastCloudUsageSyncAtRef.current = Date.now();
+          lastCloudUsageSyncAtRef.current = monotonicNow();
           const pending = pendingCloudPeriod;
           pendingCloudPeriod = null;
           if (pending) syncCloudUsage(pending);
         });
     };
     const flushUsage = (forceCloudSync = false) => {
-      const now = Date.now();
+      const now = monotonicNow();
       const totalMillis = usageRemainderMillisRef.current + (now - lastSampleAt);
       const seconds = Math.floor(totalMillis / 1000);
       usageRemainderMillisRef.current = totalMillis - seconds * 1000;
@@ -793,7 +839,15 @@ export function ListenerScreen({
         }
         return;
       }
-      recordActiveListeningSeconds(accessTestUsageUid ?? account?.uid, seconds)
+      const serverConfirmedPeriodId = account?.uid && !accessPolicyTestMode
+        ? usagePeriodRef.current.periodId
+        : undefined;
+      recordActiveListeningSeconds(
+        accessTestUsageUid ?? account?.uid,
+        seconds,
+        new Date(),
+        serverConfirmedPeriodId,
+      )
         .then(period => {
           setUsagePeriod(period);
           const quotaReached = period.consumedSeconds >= effectiveAccessConfig.freeDailyMinutes * 60;
@@ -802,7 +856,7 @@ export function ListenerScreen({
             && quotaReached
           ) quotaBlockedRef.current = true;
           if (forceCloudSync || quotaReached
-              || Date.now() - lastCloudUsageSyncAtRef.current >= 30_000) {
+              || monotonicNow() - lastCloudUsageSyncAtRef.current >= 30_000) {
             syncCloudUsage(period);
           }
         })
@@ -864,6 +918,7 @@ export function ListenerScreen({
   }, [accessPolicy.canUseContinuousMode, avatarZoom, playbackSpeed]);
 
   const choosePlaybackSpeed = useCallback((speed: (typeof PLAYBACK_SPEEDS)[number]) => {
+    logBreadcrumb('playback_speed_changed', {speed});
     setPlaybackSpeed(speed);
     RNFS.writeFile(PLAYBACK_SPEED_PREFERENCE_PATH, JSON.stringify({speed, zoom: avatarZoom, listeningMode: listeningModeRef.current}), 'utf8')
       .catch(() => undefined);
@@ -889,6 +944,7 @@ export function ListenerScreen({
       return;
     }
     listeningModeRef.current = mode;
+    logBreadcrumb('listening_mode_changed', {mode});
     phrasePartialTextRef.current = '';
     setListeningMode(mode);
     setTranscript('');
@@ -909,6 +965,87 @@ export function ListenerScreen({
     const nativeMode = directSignListeningAvailable ? 'continuous' : listeningMode;
     pictureInPicture?.setListeningMode(nativeMode, listening);
   }, [androidAutoSignsAvailable, directSignListeningAvailable, listening, listeningMode]);
+
+  useEffect(() => {
+    if (listening && !wasListeningForAnalyticsRef.current) {
+      wasListeningForAnalyticsRef.current = true;
+      listeningStartedAtRef.current = Date.now();
+      listeningMatchedSignsRef.current = 0;
+      logBreadcrumb('listening_started', {
+        mode: listeningModeRef.current,
+        speed: playbackSpeed,
+        installed_signs: installedSignCount,
+        has_account: Boolean(account?.uid),
+        has_plus: hasActivePlus,
+      });
+    } else if (!listening && wasListeningForAnalyticsRef.current) {
+      wasListeningForAnalyticsRef.current = false;
+      const startedAt = listeningStartedAtRef.current;
+      listeningStartedAtRef.current = null;
+      const durationSeconds = startedAt === null ? 0 : Math.max(0, (Date.now() - startedAt) / 1000);
+      logBreadcrumb('listening_stopped', {
+        mode: listeningModeRef.current,
+        duration_bucket: analyticsDurationBucket(durationSeconds),
+        matched_signs: listeningMatchedSignsRef.current,
+        has_plus: hasActivePlus,
+      });
+    }
+  }, [account?.uid, hasActivePlus, installedSignCount, listening, playbackSpeed]);
+
+  useEffect(() => {
+    if (settingsVisible) {
+      prevSettingsScreenRef.current = true;
+      logScreenBreadcrumb(
+        settingsActiveTab === 'plus' && settingsAccessGuide ? 'AccessPolicyGuide' : 'Settings',
+      );
+    } else if (prevSettingsScreenRef.current) {
+      prevSettingsScreenRef.current = false;
+      logScreenBreadcrumb('Listener');
+    }
+  }, [settingsAccessGuide, settingsActiveTab, settingsVisible]);
+
+  useEffect(() => {
+    const trimmed = errorMessage.trim();
+    if (!trimmed) {
+      lastSpeechErrorAnalyticsRef.current = '';
+      return;
+    }
+    if (trimmed === lastSpeechErrorAnalyticsRef.current) return;
+    if (
+      trimmed === quotaBlockedMessageRef.current
+      || trimmed === accessTestLoadErrorRef.current
+      || trimmed === t('settings.accessTestResetError')
+      || trimmed === t('listener.confirmation.empty')
+    ) {
+      return;
+    }
+    lastSpeechErrorAnalyticsRef.current = trimmed;
+    const normalized = trimmed.toLowerCase();
+    const reason = normalized.includes('micrófono') && (normalized.includes('ajustes') || normalized.includes('permítelo'))
+      ? 'mic_permission'
+      : isOfflineSpeechUnavailable(trimmed)
+        ? 'offline_speech'
+        : normalized.includes('no entendí') || normalized.includes('no hay una seña')
+          ? 'no_speech'
+          : normalized.includes('escuchador nativo no está disponible')
+            ? 'native_unavailable'
+            : 'other';
+    logBreadcrumb('speech_error_shown', {reason});
+    if (reason === 'native_unavailable' || reason === 'other') {
+      recordNonFatalError('speech_recognition', new Error(trimmed), {
+        reason,
+        platform: Platform.OS,
+      });
+    }
+  }, [errorMessage, t]);
+
+  useEffect(() => {
+    setCrashlyticsContext({
+      installed_signs: installedSignCount,
+      has_plus: hasActivePlus,
+      listening_mode: listeningMode,
+    });
+  }, [hasActivePlus, installedSignCount, listeningMode]);
 
   const applyPictureInPictureState = useCallback((compact: boolean) => {
     const wasCompact = pictureInPictureModeRef.current;
@@ -939,6 +1076,17 @@ export function ListenerScreen({
     phraseContinuationTimer.current = undefined;
   }, []);
 
+  const preloadClips = useMemo(() => {
+    const upcoming = speechPlaybackPosition.activeIndex === null
+      ? speechPlaybackPosition.words
+      : speechPlaybackPosition.words.slice(speechPlaybackPosition.activeIndex + 1);
+    return upcoming.slice(0, 3);
+  }, [speechPlaybackPosition]);
+  const installedSignsSignature = useMemo(
+    () => installedSigns.map(sign => `${sign.gloss}:${sign.version}:${sign.sha256}`).join('|'),
+    [installedSigns],
+  );
+
   const refreshSpeechPlaybackPosition = useCallback(() => {
     setSpeechPlaybackPosition({
       words: [...playbackHistory.current, ...signQueue.current],
@@ -956,6 +1104,7 @@ export function ListenerScreen({
     clearPhraseContinuationTimer();
     if (!phraseInProgressRef.current) playbackHistory.current = [];
     playbackHistory.current.push(word);
+    if (listeningRef.current) listeningMatchedSignsRef.current += 1;
     speechDebug('avatar-sign-requested', word);
     lastStartedSignRef.current = word;
     playingRef.current = true;
@@ -971,6 +1120,12 @@ export function ListenerScreen({
 
   const finishPhrase = useCallback(() => {
     clearPhraseContinuationTimer();
+    if (phraseInProgressRef.current && playbackHistory.current.length > 0) {
+      logBreadcrumb('sign_playback_completed', {
+        source: 'voice',
+        sign_count: playbackHistory.current.length,
+      });
+    }
     phraseInProgressRef.current = false;
     lastStartedSignRef.current = undefined;
     playingRef.current = false;
@@ -2244,7 +2399,10 @@ export function ListenerScreen({
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('listener.downloadedSigns', {count: installedSignCount})}
-          onPress={onManageSignLanguages}
+          onPress={() => {
+            logBreadcrumb('library_opened', {source: 'header_badge'});
+            onManageSignLanguages?.();
+          }}
           style={styles.avatarSignCountBadge}
         >
           <Text style={styles.signCountText}>{installedSignCount}</Text>
@@ -2266,6 +2424,8 @@ export function ListenerScreen({
             playbackSpeed={playbackSpeed}
             paused={playbackPaused}
             continuePhrase={continuePhrase}
+            preloadClips={preloadClips}
+            installedSignsSignature={installedSignsSignature}
             avatarZoom={avatarZoom}
             renderMode={avatarRenderMode}
             onClipEnd={onSignEnd}
@@ -2283,7 +2443,10 @@ export function ListenerScreen({
         {availableSignChangeCount > 0 && <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('listener.newSignsLabel', {count: availableSignChangeCount})}
-          onPress={onManageSignLanguages}
+          onPress={() => {
+            logBreadcrumb('library_opened', {source: 'update_banner'});
+            onManageSignLanguages?.();
+          }}
           style={styles.signUpdateCard}
         >
           <View style={styles.signUpdateCopy}>
@@ -2559,37 +2722,39 @@ export function ListenerScreen({
             style={StyleSheet.absoluteFill}
           />
           <View testID="quota-blocked-modal" accessibilityRole="alert" style={styles.quotaModalCard}>
-            <View style={styles.quotaModalAccent} />
-            <Text style={styles.quotaModalTitle}>{t('listener.quotaBlocked.title')}</Text>
-            <Text style={styles.quotaModalMessage}>{quotaBlockedMessageRef.current}</Text>
-            <View style={styles.quotaModalPlusCard}>
-              <Text style={styles.quotaModalPlusTitle}>VOZUAL PLUS</Text>
-              <Text style={styles.quotaModalPlusMessage}>{t('listener.quotaBlocked.plus')}</Text>
-            </View>
-            <Pressable
-              testID="quota-blocked-plus"
-              accessibilityRole="button"
-              onPress={() => {
-                setQuotaBlockedModalVisible(false);
-                // Android native Modals need one frame to finish dismissing
-                // before another Modal can be presented over the same screen.
-                setTimeout(() => {
-                  if (isPlayBillingSupported) openPlayBilling();
-                  else openSettings();
-                }, Platform.OS === 'android' ? 300 : 0);
-              }}
-              style={styles.quotaModalPrimaryButton}
-            >
-              <Text style={styles.quotaModalPrimaryText}>{t('listener.quotaBlocked.openPlus')}</Text>
-            </Pressable>
-            <Pressable
-              testID="quota-blocked-close"
-              accessibilityRole="button"
-              onPress={() => setQuotaBlockedModalVisible(false)}
-              style={styles.quotaModalSecondaryButton}
-            >
-              <Text style={styles.quotaModalSecondaryText}>{t('listener.quotaBlocked.dismiss')}</Text>
-            </Pressable>
+            <ScrollView style={styles.settingsScroll} showsVerticalScrollIndicator alwaysBounceVertical={false}>
+              <View style={styles.quotaModalAccent} />
+              <Text style={styles.quotaModalTitle}>{t('listener.quotaBlocked.title')}</Text>
+              <Text style={styles.quotaModalMessage}>{quotaBlockedMessageRef.current}</Text>
+              <View style={styles.quotaModalPlusCard}>
+                <Text style={styles.quotaModalPlusTitle}>VOZUAL PLUS</Text>
+                <Text style={styles.quotaModalPlusMessage}>{t('listener.quotaBlocked.plus')}</Text>
+              </View>
+              <Pressable
+                testID="quota-blocked-plus"
+                accessibilityRole="button"
+                onPress={() => {
+                  setQuotaBlockedModalVisible(false);
+                  // Android native Modals need one frame to finish dismissing
+                  // before another Modal can be presented over the same screen.
+                  setTimeout(() => {
+                    if (isBillingSupported) openPlayBilling('quota_modal');
+                    else openSettings();
+                  }, Platform.OS === 'android' ? 300 : 0);
+                }}
+                style={styles.quotaModalPrimaryButton}
+              >
+                <Text style={styles.quotaModalPrimaryText}>{t('listener.quotaBlocked.openPlus')}</Text>
+              </Pressable>
+              <Pressable
+                testID="quota-blocked-close"
+                accessibilityRole="button"
+                onPress={() => setQuotaBlockedModalVisible(false)}
+                style={styles.quotaModalSecondaryButton}
+              >
+                <Text style={styles.quotaModalSecondaryText}>{t('listener.quotaBlocked.dismiss')}</Text>
+              </Pressable>
+            </ScrollView>
           </View>
         </View>
       </Modal>
@@ -2608,7 +2773,7 @@ export function ListenerScreen({
           />
           <View testID="settings-sheet" style={styles.settingsSheet}>
             <View style={styles.settingsHeader}>
-              <View>
+              <View style={styles.settingsHeaderCopy}>
                 <Text style={styles.settingsTitle}>
                   {settingsAccountPage ? t('settings.accountPrivacy') : t('settings.title')}
                 </Text>
@@ -2638,6 +2803,7 @@ export function ListenerScreen({
                   accessibilityState={{selected: settingsActiveTab === tab}}
                   onPress={() => {
                     setSettingsAccountPage(false);
+                    setSettingsAccessGuide(false);
                     setSettingsActiveTab(tab);
                   }}
                   style={[styles.settingsTab, settingsActiveTab === tab && styles.settingsTabActive]}
@@ -2649,8 +2815,32 @@ export function ListenerScreen({
               ))}
             </View>
             <View style={styles.settingsTabContent}>
-              {settingsActiveTab === 'plus' && (
-                <View style={styles.settingsPanel}>
+              {settingsActiveTab === 'plus' && settingsAccessGuide && (
+                <View style={styles.settingsGuidePanel}>
+                  <Pressable accessibilityRole="button" testID="settings-access-guide-back"
+                    onPress={() => setSettingsAccessGuide(false)} style={styles.settingsGuideButton}>
+                    <Text style={styles.settingsGuideButtonText}>{t('accessGuide.back')}</Text>
+                  </Pressable>
+                  <ScrollView
+                    style={styles.settingsScroll}
+                    contentContainerStyle={styles.settingsGuideContent}
+                    showsVerticalScrollIndicator
+                    nestedScrollEnabled
+                  >
+                    <AccessPolicyGuide config={effectiveAccessConfig} />
+                  </ScrollView>
+                </View>
+              )}
+              {settingsActiveTab === 'plus' && !settingsAccessGuide && (
+                <ScrollView
+                  testID="settings-plus-scroll"
+                  style={styles.settingsScroll}
+                  contentContainerStyle={styles.settingsScrollContent}
+                  showsVerticalScrollIndicator
+                  keyboardShouldPersistTaps="handled"
+                  nestedScrollEnabled
+                >
+                  <View style={styles.settingsPanel}>
               <View testID="settings-plus-card" style={styles.settingsPlusCard}>
                 <View style={styles.settingsPlusIdentity}>
                   <Image
@@ -2697,10 +2887,7 @@ export function ListenerScreen({
                           remaining: remainingDailyTime,
                           dailyTime: formatAccessDuration(accessConfig.freeDailyMinutes * 60, t),
                         })
-                        : t('settings.freeAccountPolicy', {
-                          trialDays: accessConfig.freeTrialDays,
-                          dailyMinutes: accessConfig.freeDailyMinutes,
-                        })}
+                        : t('accessGuide.unlimitedDetail')}
                   </Text>
                   {!hasActivePlus && hasDailyUsageLimit && (
                     <Text style={styles.settingsPlusUsage}>
@@ -2716,6 +2903,10 @@ export function ListenerScreen({
                       {t('settings.minuteExplanation')}
                     </Text>
                   )}
+                  <Pressable accessibilityRole="button" testID="settings-access-guide"
+                    onPress={() => setSettingsAccessGuide(true)} style={styles.settingsGuideButton}>
+                    <Text style={styles.settingsGuideButtonText}>{t('accessGuide.open')}</Text>
+                  </Pressable>
                 </View>
                 {accessPolicyTestMode && (
                   <View testID="settings-access-test-card" style={styles.settingsPlusAccountNotice}>
@@ -2742,7 +2933,7 @@ export function ListenerScreen({
                     )}
                   </View>
                 )}
-                {isPlayBillingSupported && !accessPolicyTestMode && (
+                {isBillingSupported && !accessPolicyTestMode && (
                   <View style={styles.settingsPlusAccountNotice}>
                     <Text style={styles.settingsPlusAccountNoticeText}>
                       {t(account
@@ -2759,13 +2950,13 @@ export function ListenerScreen({
                     </Text>
                   </View>
                 )}
-                {isPlayBillingSupported && !(accessPolicyTestMode && !account) ? (
+                {isBillingSupported && !(accessPolicyTestMode && !account) ? (
                   <Pressable
                     testID="settings-plus-action"
                     accessibilityRole="button"
                     onPress={() => {
                       if (account) {
-                        openPlayBilling();
+                        openPlayBilling('settings');
                       } else {
                         setSettingsVisible(false);
                         onManageAccount?.(true);
@@ -2806,11 +2997,20 @@ export function ListenerScreen({
                   </View>
                 )}
               </View>
-                </View>
+                  </View>
+                </ScrollView>
               )}
 
               {settingsActiveTab === 'preferences' && !settingsAccountPage && (
-                <View testID="settings-preferences-content" style={styles.settingsPreferencesPanel}>
+                <ScrollView
+                  testID="settings-preferences-scroll"
+                  style={styles.settingsScroll}
+                  contentContainerStyle={styles.settingsScrollContent}
+                  showsVerticalScrollIndicator
+                  keyboardShouldPersistTaps="handled"
+                  nestedScrollEnabled
+                >
+                  <View testID="settings-preferences-content" style={styles.settingsPreferencesPanel}>
                   <Text style={styles.settingsLabel}>{t('settings.interfaceLanguage')}</Text>
                   <View style={styles.settingsRenderModes}>
                     {SUPPORTED_APP_LOCALES.map(candidate => (
@@ -2856,6 +3056,7 @@ export function ListenerScreen({
                     accessibilityLabel={t('settings.signLanguagesLabel')}
                     onPress={() => {
                       setSettingsVisible(false);
+                      logBreadcrumb('library_opened', {source: 'app'});
                       onManageSignLanguages?.();
                     }}
                     style={styles.settingsLibraryRow}
@@ -2914,7 +3115,7 @@ export function ListenerScreen({
                   >
                     <View style={styles.settingsAccountEntryCopy}>
                       <Text style={styles.settingsAccountEntryTitle}>{t('settings.accountPrivacy')}</Text>
-                      <Text style={styles.settingsAccountEntryDetail} numberOfLines={1}>
+                      <Text style={styles.settingsAccountEntryDetail} numberOfLines={2}>
                         {account ? visibleAccountName : t('settings.accountPrompt', {
                           trialDays: accessConfig.freeTrialDays,
                           dailyMinutes: accessConfig.freeDailyMinutes,
@@ -2923,11 +3124,20 @@ export function ListenerScreen({
                     </View>
                     <Text style={styles.settingsActionChevron}>›</Text>
                   </Pressable>
-                </View>
+                  </View>
+                </ScrollView>
               )}
 
               {settingsActiveTab === 'preferences' && settingsAccountPage && (
-                <View testID="settings-account-content" style={styles.settingsAccountPanel}>
+                <ScrollView
+                  testID="settings-account-scroll"
+                  style={styles.settingsScroll}
+                  contentContainerStyle={styles.settingsScrollContent}
+                  showsVerticalScrollIndicator
+                  keyboardShouldPersistTaps="handled"
+                  nestedScrollEnabled
+                >
+                  <View testID="settings-account-content" style={styles.settingsAccountPanel}>
                   <Pressable
                     testID="settings-account-back"
                     accessibilityRole="button"
@@ -3021,7 +3231,8 @@ export function ListenerScreen({
                   >
                     <Text style={styles.settingsPolicyLink}>{t('settings.openSourceLicenses')}</Text>
                   </Pressable>
-                </View>
+                  </View>
+                </ScrollView>
               )}
             </View>
           </View>
@@ -3036,7 +3247,7 @@ export function ListenerScreen({
         <View style={styles.settingsOverlay}>
           <View style={styles.licensesSheet}>
             <View style={styles.settingsHeader}>
-              <View>
+              <View style={styles.settingsHeaderCopy}>
                 <Text style={styles.settingsTitle}>{t('settings.openSourceLicenses')}</Text>
                 <Text style={styles.settingsSubtitle}>{t('settings.openSourceLicensesSubtitle')}</Text>
               </View>
@@ -3049,7 +3260,7 @@ export function ListenerScreen({
                 <Text style={styles.settingsCloseText}>×</Text>
               </Pressable>
             </View>
-            <ScrollView contentContainerStyle={styles.licensesContent}>
+            <ScrollView style={styles.settingsScroll} contentContainerStyle={styles.licensesContent} showsVerticalScrollIndicator nestedScrollEnabled>
               <Text style={styles.licenseName}>NVIDIA FastConformer Spanish ASR model</Text>
               <Text style={styles.licenseDetail}>{t('settings.licenseNvidia')}</Text>
               <Pressable accessibilityRole="link" onPress={() => Linking.openURL('https://huggingface.co/nvidia/stt_es_fastconformer_hybrid_large_pc').catch(() => undefined)}>
@@ -3076,7 +3287,7 @@ export function ListenerScreen({
           </View>
         </View>
       </Modal>
-      {isPlayBillingSupported && (
+      {isBillingSupported && (
         <PlayBillingSheet
           visible={playBillingVisible}
           uid={account?.uid}
@@ -3085,6 +3296,7 @@ export function ListenerScreen({
           freeTrialDays={accessConfig.freeTrialDays}
           freeDailyMinutes={accessConfig.freeDailyMinutes}
           accessPolicyTestMode={accessPolicyTestMode}
+          quotaEnabled={effectiveAccessConfig.monetizationEnabled && effectiveAccessConfig.quotaEnforcementEnabled}
           onClose={() => setPlayBillingVisible(false)}
           onSignIn={() => onManageAccount?.(true)}
         />
@@ -3105,7 +3317,7 @@ export function ListenerScreen({
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: '#07111F' },
+  safeArea: { flex: 1, alignSelf: 'center', width: '100%', maxWidth: 1024, backgroundColor: '#07111F' },
   // App.tsx owns the system inset. Keeping a second SafeAreaView and adding
   // StatusBar.currentHeight here stacked the top inset on Android phones.
   header: { paddingHorizontal: 24, paddingTop: 14, paddingBottom: 8 },
@@ -3115,39 +3327,39 @@ const styles = StyleSheet.create({
   avatarCard: { flex: 1, margin: 16, borderRadius: 24, overflow: 'hidden', backgroundColor: '#202A38', alignItems: 'center', justifyContent: 'center', position: 'relative' },
   avatarCardCompact: { margin: 0, borderRadius: 0 },
   avatarToolbar: { position: 'absolute', left: 13, top: 13, right: 58, zIndex: 3, flexDirection: 'row', alignItems: 'center', gap: 8 },
-  avatarSettingsButton: { height: 32, paddingHorizontal: 10, borderRadius: 16, flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: '#102337D9', borderWidth: 1, borderColor: '#31506A', flexShrink: 1 },
-  avatarTimeButton: { minHeight: 32, paddingHorizontal: 4, justifyContent: 'center', flexShrink: 1 },
-  avatarTimeText: { color: '#69DDD9', fontSize: 10, fontWeight: '800' },
-  avatarSettingsIcon: { color: '#D8E1EC', fontSize: 14, lineHeight: 17 },
-  avatarSettingsText: { color: '#D8E1EC', fontSize: 8, fontWeight: '900', letterSpacing: 0.35 },
+  avatarSettingsButton: { minHeight: 44, paddingHorizontal: 12, borderRadius: 22, flexDirection: 'row', alignItems: 'center', gap: 7, backgroundColor: '#102337D9', borderWidth: 1, borderColor: '#31506A', flexShrink: 1 },
+  avatarTimeButton: { minHeight: 44, paddingHorizontal: 8, justifyContent: 'center', flexShrink: 1 },
+  avatarTimeText: { color: '#69DDD9', fontSize: 12, fontWeight: '800' },
+  avatarSettingsIcon: { color: '#D8E1EC', fontSize: 17, lineHeight: 21 },
+  avatarSettingsText: { color: '#D8E1EC', fontSize: 11, fontWeight: '900', letterSpacing: 0.35 },
   avatarAccountButton: {borderColor: '#69DDD9', backgroundColor: '#15394BEF'},
   avatarAccountButtonText: {color: '#69DDD9'},
   avatarZoomButtonDisabled: { opacity: 0.38 },
   panel: { paddingHorizontal: 24, paddingTop: 6, paddingBottom: 12 },
   modeHeading: { color: '#7F91A6', fontSize: 10, fontWeight: '800', letterSpacing: 0.7, marginBottom: 7 },
   listeningModeControl: { flexDirection: 'row', gap: 8, marginBottom: 2 },
-  listeningModeOption: { flex: 1, minHeight: 40, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 12, borderWidth: 1, borderColor: '#31506A', backgroundColor: '#102337', alignItems: 'center', justifyContent: 'center' },
+  listeningModeOption: { flex: 1, minHeight: 48, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 12, borderWidth: 1, borderColor: '#31506A', backgroundColor: '#102337', alignItems: 'center', justifyContent: 'center' },
   listeningModeOptionActive: { borderColor: '#16D9D1', backgroundColor: '#15394B' },
   listeningModeOptionDisabled: { opacity: 0.62 },
-  listeningModeLabel: { color: '#A9B8C9', fontSize: 11, fontWeight: '900', letterSpacing: 0.3 },
+  listeningModeLabel: { color: '#A9B8C9', fontSize: 12, fontWeight: '900', letterSpacing: 0.3 },
   listeningModeLabelActive: { color: '#69DDD9' },
-  listeningModeDetail: { color: '#7F91A6', fontSize: 8, fontWeight: '700', marginTop: 3, textAlign: 'center' },
+  listeningModeDetail: { color: '#7F91A6', fontSize: 10, fontWeight: '700', marginTop: 3, textAlign: 'center' },
   listeningModeDetailActive: { color: '#D8E1EC' },
   headerSpeedControl: { alignItems: 'flex-end', marginLeft: 16 },
   speedLabel: { color: '#A9B8C9', fontSize: 10, fontWeight: '800', letterSpacing: 0.5 },
   speedOptions: { flexDirection: 'row', gap: 5 },
-  speedOption: { minWidth: 40, paddingVertical: 7, paddingHorizontal: 8, borderRadius: 9, backgroundColor: '#20344B', alignItems: 'center' },
+  speedOption: { minWidth: 44, minHeight: 44, paddingVertical: 8, paddingHorizontal: 10, borderRadius: 9, backgroundColor: '#20344B', alignItems: 'center', justifyContent: 'center' },
   speedOptionActive: { backgroundColor: '#16D9D1' },
   speedOptionText: { color: '#D8E1EC', fontSize: 12, fontWeight: '800' },
   speedOptionTextActive: { color: '#07111F' },
-  avatarSignCountBadge: { position: 'absolute', top: 14, right: 14, zIndex: 3, minWidth: 30, height: 30, paddingHorizontal: 8, borderRadius: 15, backgroundColor: '#16D9D1', alignItems: 'center', justifyContent: 'center' },
+  avatarSignCountBadge: { position: 'absolute', top: 14, right: 14, zIndex: 3, minWidth: 44, minHeight: 44, paddingHorizontal: 10, borderRadius: 22, backgroundColor: '#16D9D1', alignItems: 'center', justifyContent: 'center' },
   signCountText: { color: '#07111F', fontSize: 14, fontWeight: '900' },
   avatarSignCountHint: { position: 'absolute', right: 14, top: 52, borderRadius: 8, backgroundColor: '#102337', borderWidth: 1, borderColor: '#1A4960', paddingVertical: 7, paddingHorizontal: 10, zIndex: 3 },
   signCountHintText: { color: '#D8E1EC', fontSize: 11, fontWeight: '700' },
   tutorialCard: { marginTop: 8, marginBottom: 2, padding: 12, borderRadius: 12, backgroundColor: '#15394B', borderWidth: 1, borderColor: '#16D9D1' },
   tutorialHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   tutorialTitle: { flex: 1, color: '#69DDD9', fontSize: 11, fontWeight: '900', letterSpacing: 0.35 },
-  tutorialDismissButton: { width: 24, height: 24, borderRadius: 12, backgroundColor: '#20344B', alignItems: 'center', justifyContent: 'center' },
+  tutorialDismissButton: { minWidth: 44, minHeight: 44, borderRadius: 22, backgroundColor: '#20344B', alignItems: 'center', justifyContent: 'center' },
   tutorialDismissText: { color: '#F7F9FC', fontSize: 19, lineHeight: 22 },
   tutorialText: { color: '#D8E1EC', fontSize: 12, fontWeight: '700', lineHeight: 18, marginTop: 6 },
   button: { marginTop: 10, borderRadius: 14, backgroundColor: '#16D9D1', paddingVertical: 14, alignItems: 'center' },
@@ -3170,31 +3382,31 @@ const styles = StyleSheet.create({
   transcript: { color: '#D8E1EC', textAlign: 'center', fontSize: 14, lineHeight: 18 },
   lscPlan: { color: '#69DDD9', textAlign: 'center', marginTop: 3, fontSize: 12, fontWeight: '700', lineHeight: 16 },
   confirmationTitle: { color: '#69DDD9', textAlign: 'center', fontSize: 10, fontWeight: '900', letterSpacing: 0.25, lineHeight: 14 },
-  transcriptInput: { color: '#F7F9FC', minHeight: 40, marginTop: 8, paddingHorizontal: 10, borderWidth: 1, borderColor: '#31506A', borderRadius: 8, backgroundColor: '#07111F', fontSize: 14 },
+  transcriptInput: { color: '#F7F9FC', minHeight: 44, marginTop: 8, paddingHorizontal: 10, borderWidth: 1, borderColor: '#31506A', borderRadius: 8, backgroundColor: '#07111F', fontSize: 15 },
   confirmationActions: { flexDirection: 'row', gap: 8, marginTop: 8 },
-  confirmationPrimary: { flex: 1, minHeight: 34, paddingHorizontal: 10, borderRadius: 8, backgroundColor: '#16D9D1', alignItems: 'center', justifyContent: 'center' },
-  confirmationPrimaryText: { color: '#07111F', fontSize: 10, fontWeight: '900', letterSpacing: 0.25 },
-  confirmationSecondary: { flex: 1, minHeight: 34, paddingHorizontal: 10, borderRadius: 8, borderWidth: 1, borderColor: '#31506A', alignItems: 'center', justifyContent: 'center' },
-  confirmationSecondaryText: { color: '#D8E1EC', fontSize: 10, fontWeight: '900', letterSpacing: 0.25 },
+  confirmationPrimary: { flex: 1, minHeight: 48, paddingHorizontal: 10, borderRadius: 8, backgroundColor: '#16D9D1', alignItems: 'center', justifyContent: 'center' },
+  confirmationPrimaryText: { color: '#07111F', fontSize: 12, fontWeight: '900', letterSpacing: 0.25 },
+  confirmationSecondary: { flex: 1, minHeight: 48, paddingHorizontal: 10, borderRadius: 8, borderWidth: 1, borderColor: '#31506A', alignItems: 'center', justifyContent: 'center' },
+  confirmationSecondaryText: { color: '#D8E1EC', fontSize: 12, fontWeight: '900', letterSpacing: 0.25 },
   ambiguityCard: { marginTop: 8, padding: 12, borderRadius: 10, backgroundColor: '#15394B', borderWidth: 1, borderColor: '#16D9D1' },
   ambiguityTitle: { color: '#69DDD9', textAlign: 'center', fontSize: 10, fontWeight: '900', letterSpacing: 0.3 },
   ambiguityDetail: { color: '#D8E1EC', marginTop: 5, textAlign: 'center', fontSize: 12, lineHeight: 16 },
-  ambiguityChoice: { minHeight: 36, marginTop: 8, paddingHorizontal: 12, borderRadius: 8, backgroundColor: '#16D9D1', alignItems: 'center', justifyContent: 'center' },
-  ambiguityChoiceText: { color: '#07111F', fontSize: 11, fontWeight: '900', textAlign: 'center' },
+  ambiguityChoice: { minHeight: 44, marginTop: 8, paddingHorizontal: 12, borderRadius: 8, backgroundColor: '#16D9D1', alignItems: 'center', justifyContent: 'center' },
+  ambiguityChoiceText: { color: '#07111F', fontSize: 12, fontWeight: '900', textAlign: 'center' },
   signUpdateCard: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 8, padding: 12, borderRadius: 12, backgroundColor: '#15394B', borderWidth: 1, borderColor: '#16D9D1' },
   signUpdateCopy: { flex: 1 },
   signUpdateTitle: { color: '#69DDD9', fontSize: 10, fontWeight: '900', letterSpacing: 0.4 },
   signUpdateDetail: { color: '#D8E1EC', marginTop: 3, fontSize: 11, fontWeight: '700', lineHeight: 15 },
-  signUpdateAction: { color: '#07111F', paddingHorizontal: 10, paddingVertical: 8, borderRadius: 8, backgroundColor: '#16D9D1', fontSize: 10, fontWeight: '900', letterSpacing: 0.25, overflow: 'hidden' },
+  signUpdateAction: { minHeight: 44, color: '#07111F', paddingHorizontal: 12, paddingVertical: 10, borderRadius: 8, backgroundColor: '#16D9D1', fontSize: 12, fontWeight: '900', letterSpacing: 0.25, overflow: 'hidden', textAlignVertical: 'center' },
   error: { color: '#A9B8C9', textAlign: 'center', marginTop: 8, fontSize: 12 },
   permissionGuidance: { alignItems: 'center', marginTop: 8, gap: 7 },
   permissionGuidanceText: { color: '#A9B8C9', textAlign: 'center', fontSize: 11, lineHeight: 15 },
-  permissionSettingsButton: { minHeight: 34, paddingHorizontal: 14, borderRadius: 10, borderWidth: 1, borderColor: '#69DDD9', alignItems: 'center', justifyContent: 'center' },
-  permissionSettingsButtonText: { color: '#69DDD9', fontSize: 10, fontWeight: '900', letterSpacing: 0.35 },
+  permissionSettingsButton: { minHeight: 44, paddingHorizontal: 16, borderRadius: 10, borderWidth: 1, borderColor: '#69DDD9', alignItems: 'center', justifyContent: 'center' },
+  permissionSettingsButtonText: { color: '#69DDD9', fontSize: 12, fontWeight: '900', letterSpacing: 0.35 },
   draftWarning: { color: '#FBBF24', textAlign: 'center', marginTop: 8, fontSize: 12, fontWeight: '700' },
-  settingsOverlay: { flex: 1, justifyContent: 'flex-end', backgroundColor: '#020812B8' },
+  settingsOverlay: { flex: 1, alignItems: 'center', justifyContent: 'flex-end', paddingHorizontal: 12, backgroundColor: '#020812B8' },
   quotaModalOverlay: {flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20, backgroundColor: '#020812CC'},
-  quotaModalCard: {width: '100%', maxWidth: 420, padding: 22, borderRadius: 24, backgroundColor: '#102337', borderWidth: 1, borderColor: '#31506A', shadowColor: '#000000', shadowOpacity: 0.3, shadowRadius: 24, shadowOffset: {width: 0, height: 12}, elevation: 18},
+  quotaModalCard: {width: '100%', maxWidth: 420, maxHeight: '90%', flexShrink: 1, padding: 22, borderRadius: 24, backgroundColor: '#102337', borderWidth: 1, borderColor: '#31506A', shadowColor: '#000000', shadowOpacity: 0.3, shadowRadius: 24, shadowOffset: {width: 0, height: 12}, elevation: 18},
   quotaModalAccent: {width: 42, height: 4, alignSelf: 'center', marginBottom: 18, borderRadius: 2, backgroundColor: '#16D9D1'},
   quotaModalTitle: {color: '#F7F9FC', fontSize: 21, lineHeight: 27, fontWeight: '900', textAlign: 'center'},
   quotaModalMessage: {color: '#C4D1DE', fontSize: 14, lineHeight: 21, marginTop: 12, textAlign: 'center'},
@@ -3205,14 +3417,21 @@ const styles = StyleSheet.create({
   quotaModalPrimaryText: {color: '#07111F', fontSize: 13, fontWeight: '900', letterSpacing: 0.3, textAlign: 'center'},
   quotaModalSecondaryButton: {minHeight: 44, marginTop: 5, alignItems: 'center', justifyContent: 'center'},
   quotaModalSecondaryText: {color: '#A9B8C9', fontSize: 12, fontWeight: '800', letterSpacing: 0.2},
-  settingsSheet: { maxHeight: '92%', flexShrink: 1, margin: 8, paddingTop: 18, paddingHorizontal: 18, paddingBottom: 12, borderRadius: 24, backgroundColor: '#102337', borderWidth: 1, borderColor: '#31506A' },
+  settingsSheet: { width: '100%', maxWidth: 720, maxHeight: '92%', flexShrink: 1, margin: 8, paddingTop: 18, paddingHorizontal: 18, paddingBottom: 12, borderRadius: 24, backgroundColor: '#102337', borderWidth: 1, borderColor: '#31506A' },
   settingsHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12, minHeight: 48 },
+  settingsHeaderCopy: { flex: 1, flexShrink: 1, paddingRight: 12 },
   settingsTabs: {flexDirection: 'row', gap: 6, padding: 5, borderRadius: 15, backgroundColor: '#081929'},
-  settingsTab: {flex: 1, minHeight: 46, paddingHorizontal: 5, borderRadius: 11, alignItems: 'center', justifyContent: 'center'},
+  settingsTab: {flex: 1, minHeight: 46, paddingHorizontal: 6, paddingVertical: 8, borderRadius: 11, alignItems: 'center', justifyContent: 'center'},
   settingsTabActive: {backgroundColor: '#16D9D1'},
   settingsTabText: {color: '#B8C9D9', fontSize: 12, fontWeight: '800', textAlign: 'center'},
   settingsTabTextActive: {color: '#07111F'},
-  settingsTabContent: {marginTop: 14},
+  settingsTabContent: {marginTop: 14, flexShrink: 1, minHeight: 0},
+  settingsScroll: {flexGrow: 0, flexShrink: 1},
+  settingsScrollContent: {paddingBottom: 12},
+  settingsGuidePanel: {flexShrink: 1, minHeight: 0},
+  settingsGuideContent: {paddingBottom: 12},
+  settingsGuideButton: {minHeight: 44, justifyContent: 'center'},
+  settingsGuideButtonText: {color: '#8DE8DE', fontSize: 13, fontWeight: '800', textDecorationLine: 'underline'},
   settingsPanel: {},
   settingsPreferencesPanel: {},
   settingsAccountPanel: {marginTop: 2},
@@ -3254,7 +3473,7 @@ const styles = StyleSheet.create({
   settingsRenderModes: { flexDirection: 'row', gap: 8, marginBottom: 5 },
   settingsRenderMode: { flex: 1, minHeight: 48, paddingHorizontal: 10, paddingVertical: 10, borderRadius: 10, backgroundColor: '#20344B', alignItems: 'center', justifyContent: 'center' },
   settingsRenderModeActive: { backgroundColor: '#16D9D1' },
-  settingsRenderModeText: { color: '#D8E1EC', fontSize: 13, fontWeight: '800' },
+  settingsRenderModeText: { color: '#D8E1EC', fontSize: 13, fontWeight: '800', textAlign: 'center' },
   settingsRenderModeTextActive: { color: '#07111F' },
   settingsLanguageDetail: { color: '#A9B8C9', fontSize: 12, lineHeight: 17, marginTop: 4, marginBottom: 8 },
   settingsZoomControl: { flexDirection: 'row', alignItems: 'center', gap: 5, padding: 5, borderRadius: 12, backgroundColor: '#071829' },
@@ -3281,11 +3500,11 @@ const styles = StyleSheet.create({
   settingsAccountError: {color: '#F8A6B1', fontSize: 12, lineHeight: 17, textAlign: 'center', marginTop: 9},
   settingsAccountLink: {color: '#F8A6B1', fontSize: 12, lineHeight: 17, textAlign: 'center'},
   settingsAccountLinkButton: {minHeight: 44, alignItems: 'center', justifyContent: 'center'},
-  settingsPolicyLinks: {flexDirection: 'row', justifyContent: 'center', gap: 12, marginTop: 8},
+  settingsPolicyLinks: {flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 12, marginTop: 8},
   settingsPolicyLinkButton: {minHeight: 44, paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center'},
   settingsPolicyLink: {color: '#A9B8C9', fontSize: 12, fontWeight: '800', textDecorationLine: 'underline', textAlign: 'center'},
   settingsLicensesButton: {minHeight: 44, alignItems: 'center', justifyContent: 'center', marginTop: 8},
-  licensesSheet: {maxHeight: '78%', margin: 16, padding: 20, borderRadius: 22, backgroundColor: '#102337', borderWidth: 1, borderColor: '#31506A'},
+  licensesSheet: {width: '100%', maxWidth: 720, maxHeight: '78%', flexShrink: 1, margin: 16, padding: 20, borderRadius: 22, backgroundColor: '#102337', borderWidth: 1, borderColor: '#31506A'},
   licensesContent: {paddingBottom: 8},
   licenseName: {color: '#EAF2FA', fontSize: 13, fontWeight: '800', marginTop: 8},
   licenseDetail: {color: '#A9B8C9', fontSize: 11, lineHeight: 17, marginTop: 6},

@@ -1,0 +1,133 @@
+{
+  "gloss": "SORDO",
+  "status": "draft",
+  "language": "lsc-CO",
+  "reference": "docs/references/lsc-manuals/diccionario-basico-lsc-insor-mineducacion.pdf",
+  "referencePage": 470,
+  "referencePdfPage": 522,
+  "sourceMotion": "mobile/assets/motions/drafts/conversation/sordo.capture.json",
+  "description": "INSOR describes a 1 handshape touching the ear with the pad of the index finger and then touching the mouth or chin. This draft uses the chin variant. The entire hand clears the cheek in a smooth arc between the two touches.",
+  "trimBeforeFrame": 6,
+  "trajectory": {
+    "earAlignment": [-0.023, 0, 0],
+    "handClearance": [0.055, -0.005, -0.15],
+    "elbowClearance": [0.025, 0, -0.025]
+  },
+  "startPose": {
+    "sourceFrame": 6,
+    "transitionFrames": 0,
+    "hand": "left",
+    "fist": 0,
+    "thumbExtension": 0,
+    "fingerBeak": 0,
+    "fingerSplayDegrees": 0,
+    "fingers": {
+      "thumb": 0,
+      "index": 0,
+      "middle": 0,
+      "ring": 0,
+      "pinky": 0
+    },
+    "fingerJoints": {
+      "thumb": [0, 0, 0],
+      "index": [0, 0, 0],
+      "middle": [0, 0, 0],
+      "ring": [0, 0, 0],
+      "pinky": [0, 0, 0]
+    },
+    "fingerSpatialOffset": {
+      "finger": "thumb",
+      "lateral": 0,
+      "forward": 0
+    },
+    "wrist": {
+      "pitch": 0,
+      "yaw": 0,
+      "roll": 0
+    },
+    "elbow": {
+      "rotation": 0,
+      "horizontalOffset": 0,
+      "verticalOffset": 0,
+      "depthOffset": 0
+    },
+    "position": {
+      "horizontalOffset": 0,
+      "verticalOffset": 0,
+      "depthOffset": 0
+    },
+    "forearmAxialRollDegrees": 0,
+    "palmAxialRollDegrees": 0
+  },
+  "contacts": {
+    "landmark": 8,
+    "snap": 1,
+    "useAvatarAnchor": true,
+    "fadeFrames": 17
+  },
+  "finalPose": {
+    "sourceFrame": 33,
+    "frame": 27,
+    "transitionFrames": 16,
+    "hand": "left",
+    "fist": 0,
+    "thumbExtension": 0,
+    "fingerBeak": 0,
+    "fingerSplayDegrees": 0,
+    "fingers": {
+      "thumb": 0,
+      "index": 0,
+      "middle": 0,
+      "ring": 0,
+      "pinky": 0
+    },
+    "fingerJoints": {
+      "thumb": [0, 0, 0],
+      "index": [0, 0, 0],
+      "middle": [0, 0, 0],
+      "ring": [0, 0, 0],
+      "pinky": [0, 0, 0]
+    },
+    "fingerSpatialOffset": {
+      "finger": "thumb",
+      "lateral": 0,
+      "forward": 0
+    },
+    "wrist": {
+      "pitch": 0,
+      "yaw": 0,
+      "roll": 17
+    },
+    "elbow": {
+      "rotation": 0,
+      "horizontalOffset": 0,
+      "verticalOffset": 0,
+      "depthOffset": 0.07
+    },
+    "position": {
+      "horizontalOffset": 0.02,
+      "verticalOffset": -0.15,
+      "depthOffset": 0
+    },
+    "forearmAxialRollDegrees": 0,
+    "palmAxialRollDegrees": 0
+  },
+  "releaseMetadata": {
+    "languageId": "lsc-co",
+    "gloss": "SORDO",
+    "speechAliases": [
+      "sordo",
+      "sorda",
+      "sordos",
+      "sordas"
+    ],
+    "categories": [
+      "accesibilidad_comunicacion"
+    ],
+    "lexicalClass": "noun",
+    "verbType": "none",
+    "requiresSubjectMarker": false,
+    "motionFormat": "legacy-json-v2",
+    "reviewStatus": "draft"
+  }
+}

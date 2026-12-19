@@ -1,0 +1,178 @@
+{
+  "gloss": "MARZO",
+  "status": "draft",
+  "language": "lsc-CO",
+  "reference": "docs/references/lsc-manuals/diccionario-basico-lsc-insor-mineducacion.pdf",
+  "referenceCitation": "Instituto Nacional para Sordos (INSOR) & Instituto Caro y Cuervo. (2006). Diccionario básico de la Lengua de Señas Colombiana. Ministerio de Educación Nacional.",
+  "referenceSection": "Tiempo — Meses del año — MARZO",
+  "referencePage": 136,
+  "pdfPage": 188,
+  "referenceUrl": "https://www.colombiaaprende.edu.co/sites/default/files/files_public/2022-04/Diccionario-lengua-de-senas.pdf#page=188",
+  "signWritingReference": "docs/references/lsc-manuals/diccionario-lsc-signwriting-2023.pdf (printed page 81, PDF page 95, marzo).",
+  "description": "The right hand lifts from rest in front of the face forming the LSC 'Z' configuration (index and middle fingers extended together, ring and pinky curled into the palm, thumb folded across the ring finger, palm facing forward) and traces a large, crisp 'Z' spanning across the whole face from signer's top-left (viewer's top-right, forehead left) to signer's top-right (viewer's top-left, forehead right), diagonally down to signer's bottom-left (viewer's bottom-right, chin left), and across to signer's bottom-right (viewer's bottom-left, chin right), then returns smoothly to rest. The left arm rests relaxed at the side.",
+  "authoringNote": "INSOR: MARZO, printed page 136 (PDF page 188), and Annex 3 'Z', printed page 573 (PDF page 625), cross-checked against SignWriting 2023 p.81 (PDF p.95). Hand landmarks preserve native avatar segment lengths at 1.0 palm scale and smoothly interpolate joint rotations from relaxed rest to 'Z' so segment lengths remain invariant. Corner pauses at the Z vertices keep each stroke distinct. Revised draft reverses horizontal X direction to trace Z from the signer's left-to-right perspective, pending owner visual review.",
+  "fps": 30,
+  "durationMs": 2400,
+  "coordinateSpace": "normalized-body-x-right-y-down-z-away",
+  "restPose": {
+    "leftElbow": [0.75, 1.07, 0],
+    "leftWrist": [0.735, 1.36, 0]
+  },
+  "keyframes": [
+    {
+      "ms": 0,
+      "label": "rest-start",
+      "rightWrist": [0.265, 1.36, 0],
+      "rightElbow": [0.25, 1.07, 0],
+      "rightDirection": [0.08, 0.9968, 0],
+      "rightAcross": [0, 0, -1],
+      "curl": 0
+    },
+    {
+      "ms": 100,
+      "label": "rest-hold",
+      "rightWrist": [0.265, 1.36, 0],
+      "rightElbow": [0.25, 1.07, 0],
+      "rightDirection": [0.08, 0.9968, 0],
+      "rightAcross": [0, 0, -1],
+      "curl": 0
+    },
+    {
+      "ms": 433,
+      "label": "z-top-right-ready",
+      "rightWrist": [0.615, 0.57, -0.36],
+      "rightElbow": [0.36, 0.86, -0.28],
+      "rightDirection": [0, -1, 0],
+      "rightAcross": [1, 0, 0],
+      "curl": 1
+    },
+    {
+      "ms": 567,
+      "label": "z-top-right-hold",
+      "rightWrist": [0.615, 0.57, -0.36],
+      "rightElbow": [0.36, 0.86, -0.28],
+      "rightDirection": [0, -1, 0],
+      "rightAcross": [1, 0, 0],
+      "curl": 1
+    },
+    {
+      "ms": 867,
+      "label": "z-top-left",
+      "rightWrist": [0.355, 0.57, -0.36],
+      "rightElbow": [0.24, 0.85, -0.23],
+      "rightDirection": [0, -1, 0],
+      "rightAcross": [1, 0, 0],
+      "curl": 1
+    },
+    {
+      "ms": 933,
+      "label": "z-top-left-corner",
+      "rightWrist": [0.355, 0.57, -0.36],
+      "rightElbow": [0.24, 0.85, -0.23],
+      "rightDirection": [0, -1, 0],
+      "rightAcross": [1, 0, 0],
+      "curl": 1
+    },
+    {
+      "ms": 1300,
+      "label": "z-bottom-right",
+      "rightWrist": [0.615, 0.81, -0.36],
+      "rightElbow": [0.35, 0.98, -0.26],
+      "rightDirection": [0, -1, 0],
+      "rightAcross": [1, 0, 0],
+      "curl": 1
+    },
+    {
+      "ms": 1367,
+      "label": "z-bottom-right-corner",
+      "rightWrist": [0.615, 0.81, -0.36],
+      "rightElbow": [0.35, 0.98, -0.26],
+      "rightDirection": [0, -1, 0],
+      "rightAcross": [1, 0, 0],
+      "curl": 1
+    },
+    {
+      "ms": 1667,
+      "label": "z-bottom-left",
+      "rightWrist": [0.355, 0.81, -0.36],
+      "rightElbow": [0.25, 0.99, -0.22],
+      "rightDirection": [0, -1, 0],
+      "rightAcross": [1, 0, 0],
+      "curl": 1
+    },
+    {
+      "ms": 1800,
+      "label": "z-bottom-left-hold",
+      "rightWrist": [0.355, 0.81, -0.36],
+      "rightElbow": [0.25, 0.99, -0.22],
+      "rightDirection": [0, -1, 0],
+      "rightAcross": [1, 0, 0],
+      "curl": 1
+    },
+    {
+      "ms": 2267,
+      "label": "return-rest",
+      "rightWrist": [0.265, 1.36, 0],
+      "rightElbow": [0.25, 1.07, 0],
+      "rightDirection": [0.08, 0.9968, 0],
+      "rightAcross": [0, 0, -1],
+      "curl": 0
+    },
+    {
+      "ms": 2400,
+      "label": "rest-end",
+      "rightWrist": [0.265, 1.36, 0],
+      "rightElbow": [0.25, 1.07, 0],
+      "rightDirection": [0.08, 0.9968, 0],
+      "rightAcross": [0, 0, -1],
+      "curl": 0
+    }
+  ],
+  "strokes": [
+    {"fromMs": 567, "toMs": 867},
+    {"fromMs": 933, "toMs": 1300},
+    {"fromMs": 1367, "toMs": 1667}
+  ],
+  "handPose": {
+    "sourceModel": "mobile/assets/models/vozual_woman_avatar_hands_v4.glb",
+    "coordinateSpace": "wrist-relative-x-index-y-down-z-away",
+    "palmScale": 1,
+    "restRotationsDegrees": {
+      "thumb": [[6, 6, -4], [8, 0, 0], [6, 0, 0]],
+      "index": [[10, 0, 0], [14, 0, 0], [10, 0, 0]],
+      "middle": [[12, 0, 0], [16, 0, 0], [12, 0, 0]],
+      "ring": [[14, 0, 0], [18, 0, 0], [14, 0, 0]],
+      "pinky": [[16, 0, 0], [20, 0, 0], [16, 0, 0]]
+    },
+    "jointRotationsDegrees": {
+      "thumb": [[24, 22, -30], [38, 0, 0], [20, 0, 0]],
+      "index": [[0, 0, 2], [0, 0, 0], [0, 0, 0]],
+      "middle": [[0, 0, -2], [0, 0, 0], [0, 0, 0]],
+      "ring": [[52, 0, 0], [96, 0, 0], [66, 0, 0]],
+      "pinky": [[54, 0, 0], [98, 0, 0], [68, 0, 0]]
+    }
+  },
+  "handshapeReference": {
+    "referencePage": 573,
+    "pdfPage": 625,
+    "section": "Annex 3 — Manual alphabet — Z"
+  },
+  "releaseMetadata": {
+    "languageId": "lsc-co",
+    "gloss": "MARZO",
+    "speechAliases": ["marzo"],
+    "categories": ["tiempo_lugares"],
+    "lexicalClass": "noun",
+    "verbType": "none",
+    "requiresSubjectMarker": false,
+    "motionFormat": "legacy-json-v2",
+    "jsonCompression": "gzip",
+    "reviewStatus": "approved"
+  },
+  "ownerApproval": {
+    "status": "approved",
+    "approvedBy": "project_owner",
+    "approvedAt": "2026-12-02T19:10:39.778Z",
+    "reviewScope": "The project owner visually approved the final face-centered MARZO draft preview (\"es perfecto\") and explicitly requested Firebase publication (\"subela\") in this conversation. Approval covers configuration 'Z' (index and middle fingers extended straight together, ring and pinky curled into the palm, thumb folded across the ring finger, forward-facing palm) tracing a full-face Z horizontally across the forehead, diagonally across the center of the face, and horizontally at chin level while the left arm rests relaxed beside the hip. References: INSOR printed page 136 / PDF page 188, Annex 3 'Z' on printed page 573 / PDF page 625, and Diccionario LSC SignWriting 2023 printed page 81 / PDF page 95. This is project-owner approval, not professional linguistic certification."
+  }
+}

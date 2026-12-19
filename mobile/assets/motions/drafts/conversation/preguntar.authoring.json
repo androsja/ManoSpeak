@@ -1,0 +1,514 @@
+{
+  "gloss": "PREGUNTAR",
+  "status": "draft",
+  "language": "lsc-CO",
+  "reference": "docs/references/lsc-manuals/diccionario-basico-lsc-insor-mineducacion.pdf",
+  "referencePage": 455,
+  "referencePdfPage": 507,
+  "referenceUrl": "https://www.colombiaaprende.edu.co/sites/default/files/files_public/2022-04/Diccionario-lengua-de-senas.pdf#page=507",
+  "description": "The dominant hand in configuration 1 touches the chin with the pad of the index finger, leaving the other fingers curled. The hand moves forward and away from the face while the index briefly flexes. The index straightens fully as the hand reaches toward the addressee.",
+  "directionalInterpretation": {
+    "ownerReviewNote": "PREGUNTAR can be directed toward the person being asked. The motion path endpoint should follow the established addressee locus in context.",
+    "draftDefault": "front-neutral-addressee",
+    "targetOffset": [
+      0,
+      0,
+      -0.3
+    ],
+    "runtimeBehavior": "This draft renders the neutral forward target. Per-utterance locus selection remains a translation/runtime decision.",
+    "ownerVisualEndReference": "The owner requested more distance from the face and a fully extended index at the end, directed toward the addressee."
+  },
+  "initialPoseFrame": 16,
+  "initialPoseSourceTimeMs": 536,
+  "fps": 30,
+  "durationMs": 1667,
+  "coordinateSpace": "normalized-body-x-right-y-down-z-away",
+  "handShapeTiming": {
+    "closeStartMs": 67,
+    "closeEndMs": 333,
+    "releaseStartMs": 1667,
+    "releaseEndMs": 1800
+  },
+  "keyframes": [
+    {
+      "ms": 0,
+      "label": "rest",
+      "rightWrist": [
+        0.21,
+        1.36,
+        -0.14
+      ],
+      "rightElbow": [
+        0.25,
+        1.04,
+        -0.06
+      ],
+      "leftWrist": [
+        0.79,
+        1.36,
+        -0.14
+      ],
+      "leftElbow": [
+        0.75,
+        1.04,
+        -0.06
+      ],
+      "rightDirection": [
+        -0.12,
+        0.96,
+        -0.24
+      ],
+      "rightAcross": [
+        0,
+        0.24,
+        -0.97
+      ],
+      "leftDirection": [
+        0.12,
+        0.96,
+        -0.24
+      ],
+      "leftAcross": [
+        0,
+        -0.24,
+        0.97
+      ],
+      "headPitch": 0,
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 367,
+      "label": "raise-index-toward-chin",
+      "rightWrist": [
+        0.35,
+        0.91,
+        -0.28
+      ],
+      "rightElbow": [
+        0.22,
+        0.98,
+        -0.14
+      ],
+      "leftWrist": [
+        0.79,
+        1.36,
+        -0.14
+      ],
+      "leftElbow": [
+        0.75,
+        1.04,
+        -0.06
+      ],
+      "rightDirection": [
+        0.03,
+        -0.98,
+        0.18
+      ],
+      "rightAcross": [
+        -1,
+        0.02,
+        0
+      ],
+      "leftDirection": [
+        0.12,
+        0.96,
+        -0.24
+      ],
+      "leftAcross": [
+        0,
+        -0.24,
+        0.97
+      ],
+      "headPitch": 0,
+      "tangentMode": "smooth"
+    },
+    {
+      "ms": 533.333,
+      "label": "initial-profile-fist-index-raised-at-chin",
+      "rightWrist": [
+        0.45205,
+        0.71028,
+        -0.25022
+      ],
+      "rightElbow": [
+        0.22756,
+        0.92096,
+        -0.15006
+      ],
+      "leftWrist": [
+        0.79,
+        1.36,
+        -0.14
+      ],
+      "leftElbow": [
+        0.75,
+        1.04,
+        -0.06
+      ],
+      "rightDirection": [
+        0.008,
+        -0.999,
+        0.05
+      ],
+      "rightAcross": [
+        0,
+        0,
+        1
+      ],
+      "leftDirection": [
+        0.12,
+        0.96,
+        -0.24
+      ],
+      "leftAcross": [
+        0,
+        -0.24,
+        0.97
+      ],
+      "headPitch": 0,
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 633.333,
+      "label": "last-index-pad-contact",
+      "rightWrist": [
+        0.45205,
+        0.71028,
+        -0.25022
+      ],
+      "rightElbow": [
+        0.22756,
+        0.92096,
+        -0.15006
+      ],
+      "leftWrist": [
+        0.79,
+        1.36,
+        -0.14
+      ],
+      "leftElbow": [
+        0.75,
+        1.04,
+        -0.06
+      ],
+      "rightDirection": [
+        0.008,
+        -0.999,
+        0.05
+      ],
+      "rightAcross": [
+        0,
+        0,
+        1
+      ],
+      "leftDirection": [
+        0.12,
+        0.96,
+        -0.24
+      ],
+      "leftAcross": [
+        0,
+        -0.24,
+        0.97
+      ],
+      "headPitch": 0,
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 900,
+      "label": "advance-and-flex-index",
+      "rightWrist": [
+        0.442,
+        0.723,
+        -0.368
+      ],
+      "rightElbow": [
+        0.227,
+        0.92,
+        -0.174
+      ],
+      "leftWrist": [
+        0.79,
+        1.36,
+        -0.14
+      ],
+      "leftElbow": [
+        0.75,
+        1.04,
+        -0.06
+      ],
+      "rightDirection": [
+        0.014,
+        -0.986,
+        -0.166
+      ],
+      "rightAcross": [
+        0.66,
+        0,
+        0.75
+      ],
+      "leftDirection": [
+        0.12,
+        0.96,
+        -0.24
+      ],
+      "leftAcross": [
+        0,
+        -0.24,
+        0.97
+      ],
+      "headPitch": 0,
+      "tangentMode": "smooth"
+    },
+    {
+      "ms": 1200,
+      "label": "peak-index-flexion-during-forward-reach",
+      "rightWrist": [
+        0.425,
+        0.78,
+        -0.51
+      ],
+      "rightElbow": [
+        0.23,
+        0.92,
+        -0.21
+      ],
+      "leftWrist": [
+        0.79,
+        1.36,
+        -0.14
+      ],
+      "leftElbow": [
+        0.75,
+        1.04,
+        -0.06
+      ],
+      "rightDirection": [
+        0.02,
+        -0.94,
+        -0.34
+      ],
+      "rightAcross": [
+        0.91,
+        0,
+        0.41
+      ],
+      "leftDirection": [
+        0.12,
+        0.96,
+        -0.24
+      ],
+      "leftAcross": [
+        0,
+        -0.24,
+        0.97
+      ],
+      "headPitch": 0,
+      "tangentMode": "smooth"
+    },
+    {
+      "ms": 1433.333,
+      "label": "straighten-index-toward-addressee",
+      "rightWrist": [
+        0.42,
+        0.81,
+        -0.55
+      ],
+      "rightElbow": [
+        0.23,
+        0.92,
+        -0.225
+      ],
+      "leftWrist": [
+        0.79,
+        1.36,
+        -0.14
+      ],
+      "leftElbow": [
+        0.75,
+        1.04,
+        -0.06
+      ],
+      "rightDirection": [
+        0.08,
+        -0.58,
+        -0.81
+      ],
+      "rightAcross": [
+        0.91,
+        0,
+        0.41
+      ],
+      "leftDirection": [
+        0.12,
+        0.96,
+        -0.24
+      ],
+      "leftAcross": [
+        0,
+        -0.24,
+        0.97
+      ],
+      "headPitch": 0,
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 1667,
+      "label": "hold-extended-index",
+      "rightWrist": [
+        0.42,
+        0.81,
+        -0.55
+      ],
+      "rightElbow": [
+        0.23,
+        0.92,
+        -0.225
+      ],
+      "leftWrist": [
+        0.79,
+        1.36,
+        -0.14
+      ],
+      "leftElbow": [
+        0.75,
+        1.04,
+        -0.06
+      ],
+      "rightDirection": [
+        0.08,
+        -0.58,
+        -0.81
+      ],
+      "rightAcross": [
+        0.91,
+        0,
+        0.41
+      ],
+      "leftDirection": [
+        0.12,
+        0.96,
+        -0.24
+      ],
+      "leftAcross": [
+        0,
+        -0.24,
+        0.97
+      ],
+      "headPitch": 0,
+      "tangentMode": "zero"
+    }
+  ],
+  "handKeyframes": [
+    {
+      "frame": 16,
+      "transitionFrames": 1,
+      "indexJoints": [
+        0.06,
+        0.09,
+        0.12
+      ]
+    },
+    {
+      "frame": 19,
+      "transitionFrames": 1,
+      "indexJoints": [
+        0.06,
+        0.09,
+        0.12
+      ]
+    },
+    {
+      "frame": 27,
+      "transitionFrames": 8,
+      "indexJoints": [
+        0.07,
+        0.54,
+        0.48
+      ]
+    },
+    {
+      "frame": 36,
+      "transitionFrames": 9,
+      "indexJoints": [
+        0.08,
+        0.85,
+        0.8
+      ]
+    },
+    {
+      "frame": 43,
+      "transitionFrames": 7,
+      "indexJoints": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "frame": 50,
+      "transitionFrames": 1,
+      "indexJoints": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "releaseMetadata": {
+    "languageId": "lsc-co",
+    "gloss": "PREGUNTAR",
+    "speechAliases": [
+      "hacer una pregunta",
+      "formular una pregunta",
+      "hacer preguntas",
+      "formular preguntas",
+      "pregunto",
+      "preguntas",
+      "pregunta",
+      "preguntamos",
+      "preguntáis",
+      "preguntan",
+      "pregunté",
+      "preguntaste",
+      "preguntó",
+      "preguntasteis",
+      "preguntaron",
+      "preguntaba",
+      "preguntabas",
+      "preguntábamos",
+      "preguntabais",
+      "preguntaban",
+      "preguntaré",
+      "preguntarás",
+      "preguntará",
+      "preguntaremos",
+      "preguntaréis",
+      "preguntarán",
+      "preguntaría",
+      "preguntarías",
+      "preguntaríamos",
+      "preguntaríais",
+      "preguntarían",
+      "pregunte",
+      "preguntes",
+      "preguntemos",
+      "preguntéis",
+      "pregunten",
+      "preguntando",
+      "preguntado",
+      "preguntar"
+    ],
+    "categories": [
+      "conversacion_cotidiana"
+    ],
+    "lexicalClass": "verb",
+    "verbType": "plain",
+    "requiresSubjectMarker": true,
+    "motionFormat": "legacy-json-v2",
+    "jsonCompression": "gzip",
+    "reviewStatus": "draft"
+  },
+  "contactEndFrame": 19,
+  "strokeEndFrame": 43
+}

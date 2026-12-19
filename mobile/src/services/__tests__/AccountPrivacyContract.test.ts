@@ -51,14 +51,34 @@ describe('Android account privacy contract', () => {
     expect(rules).toContain('allow create, update: if false;');
   });
 
-  it('does not bundle analytics, crash reporting, or advertising SDKs', () => {
+  it('discloses non-advertising analytics and crash reporting while excluding advertising SDKs', () => {
     const packageJson = JSON.parse(readRepositoryFile('mobile/package.json'));
     const dependencies = Object.keys(packageJson.dependencies ?? {});
+    const manifest = readRepositoryFile('mobile/android/app/src/main/AndroidManifest.xml');
+    const podfile = readRepositoryFile('mobile/ios/Podfile');
+    const privacy = readRepositoryFile('hosting/privacidad.html');
 
     expect(dependencies).not.toEqual(expect.arrayContaining([
-      '@react-native-firebase/analytics',
-      '@react-native-firebase/crashlytics',
       'react-native-google-mobile-ads',
     ]));
+    expect(manifest).toContain('com.google.android.gms.permission.AD_ID');
+    expect(manifest).toContain('tools:node="remove"');
+    expect(manifest).toContain('google_analytics_adid_collection_enabled');
+    expect(podfile).toContain('$RNFirebaseAnalyticsWithoutAdIdSupport = true');
+    expect(privacy).toContain('Google Analytics for Firebase');
+    expect(privacy).toContain('Firebase Crashlytics');
+    expect(privacy).toContain('sin identificador de publicidad');
+  });
+
+  it('uses Apple/App Store copy without Google Play references in iOS account deletion messages', () => {
+    const i18nSource = readRepositoryFile('mobile/src/i18n/I18n.tsx');
+    const listenerSource = readRepositoryFile('mobile/src/components/ListenerScreen.tsx');
+
+    expect(listenerSource).toContain("'settings.deleteAccountConfirmApple'");
+    expect(listenerSource).toContain("'settings.deleteAccountConfirmIosOther'");
+    expect(i18nSource).toContain("'settings.deleteAccountConfirmApple'");
+    expect(i18nSource).toContain("'settings.deleteAccountConfirmIosOther'");
+    expect(i18nSource).not.toMatch(/deleteAccountConfirmApple[^\n]*Google/);
+    expect(i18nSource).not.toMatch(/deleteAccountConfirmIosOther[^\n]*Google/);
   });
 });

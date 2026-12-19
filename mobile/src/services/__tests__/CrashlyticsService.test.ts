@@ -1,0 +1,93 @@
+const mockLog = jest.fn();
+const mockRecordError = jest.fn();
+const mockSetAttribute = jest.fn((..._args: unknown[]) => Promise.resolve(null));
+const mockSetAttributes = jest.fn((..._args: unknown[]) => Promise.resolve(null));
+const mockCrashlyticsInstance = {app: {name: '[DEFAULT]'}};
+const mockGetCrashlytics = jest.fn(() => mockCrashlyticsInstance);
+
+jest.mock('@react-native-firebase/crashlytics', () => ({
+  getCrashlytics: () => mockGetCrashlytics(),
+  log: (...args: unknown[]) => mockLog(...args),
+  recordError: (...args: unknown[]) => mockRecordError(...args),
+  setAttribute: (...args: unknown[]) => mockSetAttribute(...args),
+  setAttributes: (...args: unknown[]) => mockSetAttributes(...args),
+}));
+
+import {
+  initializeCrashlytics,
+  logCrashlyticsBreadcrumb,
+  recordNonFatalError,
+  resetCrashlyticsForTests,
+  sanitizeCrashlyticsAttributes,
+  setCrashlyticsContext,
+} from '../CrashlyticsService';
+
+describe('CrashlyticsService', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    resetCrashlyticsForTests();
+  });
+
+  it('initializes once and sets app_surface attribute', () => {
+    initializeCrashlytics();
+    initializeCrashlytics();
+
+    expect(mockGetCrashlytics).toHaveBeenCalledTimes(2);
+    expect(mockSetAttribute).toHaveBeenCalledTimes(1);
+    expect(mockSetAttribute).toHaveBeenCalledWith(mockCrashlyticsInstance, 'app_surface', 'mobile');
+  });
+
+  it('strips blocked PII keys and redacts emails from attributes and logs', () => {
+    const clean = sanitizeCrashlyticsAttributes({
+      current_screen: 'Listener',
+      installed_signs: 58,
+      email: 'user@example.com',
+      uid: 'secret-uid',
+      transcript: 'hola mama',
+      detail: 'contact user@example.com failed',
+    });
+
+    expect(clean).toEqual({
+      current_screen: 'Listener',
+      installed_signs: '58',
+      detail: 'contact [redacted-email] failed',
+    });
+
+    logCrashlyticsBreadcrumb('account error for user@example.com');
+    expect(mockLog).toHaveBeenCalledWith(
+      mockCrashlyticsInstance,
+      'account error for [redacted-email]',
+    );
+  });
+
+  it('records non-fatal errors with area classification and safe context', () => {
+    const error = new Error('Download failed for user@example.com');
+    recordNonFatalError('sign_download', error, {
+      language_id: 'lsc-co',
+      email: 'should-be-stripped@example.com',
+    });
+
+    expect(mockSetAttributes).toHaveBeenCalledWith(mockCrashlyticsInstance, {
+      error_area: 'sign_download',
+      language_id: 'lsc-co',
+    });
+    expect(mockRecordError).toHaveBeenCalledWith(
+      mockCrashlyticsInstance,
+      expect.objectContaining({message: 'Download failed for [redacted-email]'}),
+      'sign_download:Error',
+    );
+  });
+
+  it('sets safe context attributes via setCrashlyticsContext', () => {
+    setCrashlyticsContext({
+      current_screen: 'VozualPlus',
+      has_plus: true,
+      uid: 'ignored',
+    });
+
+    expect(mockSetAttributes).toHaveBeenCalledWith(mockCrashlyticsInstance, {
+      current_screen: 'VozualPlus',
+      has_plus: 'true',
+    });
+  });
+});

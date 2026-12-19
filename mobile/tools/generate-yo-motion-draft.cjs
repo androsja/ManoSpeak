@@ -43,7 +43,7 @@ function buildAnalyticOpenHand(wrist, direction, side, acrossDirection) {
  * Builds 21 right-hand landmarks in configuration '1' (extended index,
  * middle/ring/pinky curled toward the palm, thumb folded cleanly over them).
  */
-function buildRightOneHand(wrist, direction, acrossDirection, fistBlend) {
+function buildRightOneHand(wrist, direction, acrossDirection, fistBlend, thumbFoldBlend = fistBlend) {
   const forward = normalize(direction);
   const dot = acrossDirection.reduce((sum, value, axis) => sum + value * forward[axis], 0);
   const across = normalize(acrossDirection.map((value, axis) => value - dot * forward[axis]));
@@ -54,10 +54,10 @@ function buildRightOneHand(wrist, direction, acrossDirection, fistBlend) {
   ));
 
   const thumb = [
-    point(0.024, 0.016, 0.004 * fistBlend),
-    point(0.044 - 0.014 * fistBlend, 0.032 + 0.006 * fistBlend, 0.018 * fistBlend),
-    point(0.056 - 0.042 * fistBlend, 0.044 + 0.014 * fistBlend, 0.028 * fistBlend),
-    point(0.062 - 0.066 * fistBlend, 0.054 + 0.012 * fistBlend, 0.026 * fistBlend),
+    point(0.024, 0.016, 0.004 * thumbFoldBlend),
+    point(0.044 - 0.014 * thumbFoldBlend, 0.032 + 0.006 * thumbFoldBlend, 0.018 * thumbFoldBlend),
+    point(0.056 - 0.042 * thumbFoldBlend, 0.044 + 0.014 * thumbFoldBlend, 0.028 * thumbFoldBlend),
+    point(0.062 - 0.066 * thumbFoldBlend, 0.054 + 0.012 * thumbFoldBlend, 0.026 * thumbFoldBlend),
   ];
 
   const indexCoords = [
@@ -188,7 +188,13 @@ function buildFrames(recipe) {
 
     buildAnalyticOpenHand(pose.leftWrist, pose.leftDirection, 'left', pose.leftAcross)
       .forEach((point, i) => { bodyHands[33 + i] = point; });
-    buildRightOneHand(pose.rightWrist, pose.rightDirection, pose.rightAcross, fistBlend)
+    buildRightOneHand(
+      pose.rightWrist,
+      pose.rightDirection,
+      pose.rightAcross,
+      fistBlend,
+      recipe.thumbFoldBlend ?? fistBlend,
+    )
       .forEach((point, i) => { bodyHands[54 + i] = point; });
 
     frames.push({

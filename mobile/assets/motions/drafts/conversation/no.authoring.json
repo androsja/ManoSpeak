@@ -1,0 +1,262 @@
+{
+  "gloss": "NO",
+  "status": "draft",
+  "language": "lsc-CO",
+  "reference": "docs/references/lsc-manuals/diccionario-basico-lsc-insor-mineducacion.pdf",
+  "referenceCitation": "Instituto Nacional para Sordos and Instituto Caro y Cuervo, Diccionario básico de la Lengua de Señas Colombiana, Ministerio de Educación Nacional, 2006, NO (acepción 1 y 3).",
+  "referencePage": 452,
+  "referencePdfPage": 504,
+  "referenceUrl": "https://www.colombiaaprende.edu.co/sites/default/files/files_public/2022-04/Diccionario-lengua-de-senas.pdf#page=504",
+  "secondaryReference": "docs/references/lsc-manuals/diccionario-lsc-signwriting-2023.pdf",
+  "secondaryReferencePage": 89,
+  "secondaryReferencePdfPage": 103,
+  "description": "The right hand is raised in front of the right shoulder with index and middle fingers opened wide in a forward-upward V opposing the forward-extended thumb while ring and pinky stay folded. The fingertips open wide and snap closed together three times while the head shakes gently side to side and the lips round.",
+  "ownerVisualReference": "Owner-supplied reference photo (2026-12-17) showing the right hand raised in front of the shoulder with index and middle spread wider into an upward-forward V, thumb extending forward underneath, and rounded O mouth.",
+  "fps": 30,
+  "durationMs": 1600,
+  "coordinateSpace": "normalized-body-x-right-y-down-z-away",
+  "calibrationRecipe": "family/abuela.authoring.json",
+  "keyframes": [
+    {
+      "ms": 0,
+      "label": "ready-v-opposing-thumb",
+      "rightWrist": [
+        0.315,
+        0.785,
+        -0.34
+      ],
+      "rightElbow": [
+        0.22,
+        1.02,
+        -0.14
+      ],
+      "rightDirection": [
+        0.06,
+        -0.9,
+        -0.43
+      ],
+      "rightAcross": [
+        0.97,
+        -0.08,
+        0.22
+      ],
+      "leftWrist": [
+        0.735,
+        1.36,
+        0
+      ],
+      "leftElbow": [
+        0.75,
+        1.07,
+        0
+      ],
+      "leftDirection": [
+        -0.08,
+        0.9968,
+        0
+      ],
+      "leftAcross": [
+        0,
+        0,
+        -1
+      ],
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 1600,
+      "label": "hold-final-pinch",
+      "rightWrist": [
+        0.315,
+        0.785,
+        -0.34
+      ],
+      "rightElbow": [
+        0.22,
+        1.02,
+        -0.14
+      ],
+      "rightDirection": [
+        0.06,
+        -0.9,
+        -0.43
+      ],
+      "rightAcross": [
+        0.97,
+        -0.08,
+        0.22
+      ],
+      "leftWrist": [
+        0.735,
+        1.36,
+        0
+      ],
+      "leftElbow": [
+        0.75,
+        1.07,
+        0
+      ],
+      "leftDirection": [
+        -0.08,
+        0.9968,
+        0
+      ],
+      "leftAcross": [
+        0,
+        0,
+        -1
+      ],
+      "tangentMode": "zero"
+    }
+  ],
+  "handshape": {
+    "foldedFingerJointAngles": [
+      92,
+      102,
+      68
+    ],
+    "openTargets": {
+      "thumb": [
+        0.095,
+        0.088,
+        0.068
+      ],
+      "index": [
+        0.056,
+        0.204,
+        0.012
+      ],
+      "middle": [
+        -0.02,
+        0.212,
+        0.008
+      ]
+    },
+    "closedTargets": {
+      "thumb": [
+        0.024,
+        0.135,
+        0.062
+      ],
+      "index": [
+        0.032,
+        0.138,
+        0.062
+      ],
+      "middle": [
+        0.014,
+        0.139,
+        0.062
+      ]
+    }
+  },
+  "closureKeyframes": [
+    {
+      "frame": 0,
+      "closure": 0
+    },
+    {
+      "frame": 4,
+      "closure": 0
+    },
+    {
+      "frame": 10,
+      "closure": 1
+    },
+    {
+      "frame": 12,
+      "closure": 1
+    },
+    {
+      "frame": 18,
+      "closure": 0
+    },
+    {
+      "frame": 20,
+      "closure": 0
+    },
+    {
+      "frame": 26,
+      "closure": 1
+    },
+    {
+      "frame": 28,
+      "closure": 1
+    },
+    {
+      "frame": 34,
+      "closure": 0
+    },
+    {
+      "frame": 36,
+      "closure": 0
+    },
+    {
+      "frame": 41,
+      "closure": 1
+    },
+    {
+      "frame": 48,
+      "closure": 1
+    }
+  ],
+  "headYawKeyframes": [
+    {
+      "frame": 0,
+      "yaw": 0
+    },
+    {
+      "frame": 4,
+      "yaw": 0
+    },
+    {
+      "frame": 11,
+      "yaw": 0.18
+    },
+    {
+      "frame": 19,
+      "yaw": -0.18
+    },
+    {
+      "frame": 27,
+      "yaw": 0.16
+    },
+    {
+      "frame": 35,
+      "yaw": -0.16
+    },
+    {
+      "frame": 42,
+      "yaw": 0
+    },
+    {
+      "frame": 48,
+      "yaw": 0
+    }
+  ],
+  "facialKeyframes": [
+    {
+      "frame": 0,
+      "transitionFrames": 0,
+      "mouthPucker": 0.4,
+      "mouthOpening": 0.32
+    },
+    {
+      "frame": 48,
+      "transitionFrames": 0,
+      "mouthPucker": 0.4,
+      "mouthOpening": 0.32
+    }
+  ],
+  "releaseMetadata": {
+    "speechAliases": [
+      "no"
+    ],
+    "reviewStatus": "approved"
+  },
+  "ownerApproval": {
+    "status": "approved",
+    "approvedBy": "project_owner",
+    "approvedAt": "2026-12-17T15:37:29.427Z",
+    "scope": "The project owner visually approved the NO avatar draft and authorized Firebase publication on December 17, 2026. Approval covers the raised right hand at 1.18 palm scale with index and middle opened in an upright-forward V against the forward-medially extended thumb, three closures onto the thumb pad, rounded lips, and side-to-side head shake, informed by INSOR printed page 452 (PDF page 504), SignWriting 2023 page 89 (PDF page 103), and the owner reference photo supplied on 2026-12-17."
+  }
+}

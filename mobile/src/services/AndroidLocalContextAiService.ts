@@ -1,6 +1,6 @@
 import {NativeModules} from 'react-native';
 import type {InstalledSign} from './SignLanguageService';
-import {normalizeSpeech} from './VoiceCommandService';
+import {allowsComoCandidate, normalizeSpeech} from './VoiceCommandService';
 
 export type AndroidLocalContextAiStatus =
   | 'checking'
@@ -76,6 +76,10 @@ export function findLocalSignCandidates(
       if (formWords.length === 0 || formWords.length > 8 || formWords.length > words.length) continue;
       for (let start = 0; start <= words.length - formWords.length; start += 1) {
         if (!formWords.every((word, offset) => words[start + offset] === word)) continue;
+        if (formWords.length === 1 && formWords[0] === 'como'
+            && !allowsComoCandidate(transcript, start, sign.gloss)) continue;
+        if (formWords.join(' ') === 'como estas'
+            && !allowsComoCandidate(transcript, start, sign.gloss)) continue;
         const end = start + formWords.length;
         const key = `${sign.gloss}\u0000${start}\u0000${end}`;
         if (seen.has(key)) continue;

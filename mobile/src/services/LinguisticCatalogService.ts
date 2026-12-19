@@ -1,6 +1,6 @@
 import catalogJson from '../../assets/data/lsc_linguistic_catalog.json';
 import publishedSignsJson from '../../assets/motions/published_signs.json';
-import {normalizeSpeech, type SpeechSign} from './VoiceCommandService';
+import {allowsComoCandidate, normalizeSpeech, type SpeechSign} from './VoiceCommandService';
 
 export type LscVerbType =
   | 'none'
@@ -176,9 +176,11 @@ function candidateAt(
   words: readonly string[],
   index: number,
   installedGlosses?: ReadonlySet<string>,
+  text?: string,
 ): SpeechCandidate | undefined {
   return SPEECH_CANDIDATES.find(({entry, normalized}) => {
     if (!isInstalled(entry, installedGlosses)) return false;
+    if (text && normalized === 'como' && !allowsComoCandidate(text, index, entry.motion.clip)) return false;
     const phrase = normalized.split(' ');
     return phrase.every((word, offset) => words[index + offset] === word);
   });
@@ -238,7 +240,7 @@ export function resolvePublishedLscPlan(
   for (let index = 0; index < words.length;) {
     // A multi-word alias may begin with a Spanish function word, e.g.
     // "hasta luego" → ADIÓS. Always try the complete vocabulary first.
-    const candidate = candidateAt(words, index, installedGlosses);
+    const candidate = candidateAt(words, index, installedGlosses, text);
     if (!candidate && NON_SIGN_FUNCTION_WORDS.has(words[index])) {
       index += 1;
       continue;
@@ -303,8 +305,10 @@ function installedCandidateAt(
   words: readonly string[],
   index: number,
   candidates: readonly InstalledSpeechCandidate[],
+  text?: string,
 ): InstalledSpeechCandidate | undefined {
-  return candidates.find(candidate => candidate.normalized.split(' ').every(
+  return candidates.find(candidate => (!text || candidate.normalized !== 'como'
+    || allowsComoCandidate(text, index, candidate.sign.gloss)) && candidate.normalized.split(' ').every(
     (word, offset) => words[index + offset] === word,
   ));
 }
@@ -368,7 +372,7 @@ export function resolveInstalledSignPlan(
   const unavailableMarkers: string[] = [];
 
   for (let index = 0; index < words.length;) {
-    const candidate = installedCandidateAt(words, index, candidates);
+    const candidate = installedCandidateAt(words, index, candidates, text);
     if (
       !candidate
       && isLsc

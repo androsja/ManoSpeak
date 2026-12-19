@@ -1,5 +1,9 @@
 # Authored courtesy drafts
 
+For the owner-referenced **CON GUSTO** draft (INSOR printed page 488, PDF page
+540), see [its authoring reference](con-gusto.md). Preview it at
+<http://127.0.0.1:4175/hand-pose-reference?gloss=CON%20GUSTO&draft=1>.
+
 GRACIAS is procedurally authored. The editable files in this folder retain draft status; the owner-approved publication copy is `../../gracias.motion.json`. The owner approved the web preview and explicitly requested publication on 2026-11-26. The source is the INSOR / Instituto Caro y Cuervo *Diccionario básico de la lengua de señas colombiana*, printed page 485 (PDF page 537 in the repository copy). Its manual sequence starts with the dominant fingertips at the chin, palm facing the signer, then moves to the opposite palm with a small head inclination. No video, recorded landmarks, or previous GRACIAS motion is used to generate this draft.
 
 Edit `gracias.authoring.json`, then run from `mobile/`:
@@ -66,3 +70,11 @@ The right hand uses measured MCP roots and phalanx lengths from `vozual_woman_av
 Regenerate from `mobile/` with `node tools/generate-aprender-motion-draft.cjs`. Review at <http://127.0.0.1:4175/hand-pose-reference?gloss=APRENDER&draft=1>. The editable recipe and generated draft remain available for future review. The approved copy is `../../aprender.motion.json`, and `APRENDER` is included in `published_signs.json` with owner approval recorded in the linguistic catalog.
 
 Six requested phrase entries are prepared in `mobile/assets/data/lsc_recommended_phrases.json`: “Yo quiero aprender.”, “Tú quieres aprender.”, “Él quiere aprender.”, “Yo aprendo.”, “Tú aprendes.”, and “Él aprende.” Their gloss sequences use `APRENDER` with the existing pronouns and `QUERER`. The approved sign and all six phrases were published in the immutable Firebase JSON release `lsc-co-json-v53` on `2026-11-28`. Its active pointer exposes **25 signs and 25 phrases**, preserving the previous 24 signs and their speech aliases. The release publishes the approved JSON motion; the editable draft stays local.
+
+## POR FAVOR
+
+`por-favor.authoring.json` defines a local procedural draft based on the INSOR / Instituto Caro y Cuervo *Diccionario básico de la Lengua de Señas Colombiana*, printed page **491**, PDF page **543** (`docs/references/lsc-manuals/diccionario-basico-lsc-insor-mineducacion.pdf`, section *Sociedad — Lenguaje y comunicación — Fórmulas de cortesía — POR-FAVOR*). The entry describes a closed hand with the palm facing backward making circles over the chest (*“La mano cerrada con la palma hacia atrás describe círculos sobre el pecho”*).
+
+Starting from a relaxed rest pose beside the right hip (`[0.265, 1.36, 0]`, `5` frames), the active right hand closes into a compact fist (`rigRightHandShape: "fist"`, palm toward the chest, dorsal side toward the viewer, tilted `0.56 rad` along the forearm line with `rigRightForearmFollowUpperArmRoll: true` and palm scale `1.0`) and rises (`9` frames) to the bottom of a frontal XY chest circle centered over the sternum (`center: [0.50, 0.865, -0.39]`, `radiusX: 0.05`, `radiusY: 0.042`). It traces two smooth counter-clockwise circles (`36` frames, `18` frames per turn, following the INSOR diagram arrow), holds briefly (`4` frames), and returns smoothly to rest (`14` frames plus `5` end rest frames; `73` frames total at `30 FPS`, `2400 ms`). The left arm remains relaxed beside the hip (`[0.735, 1.36, 0]`) throughout. Timing, radii, and chest coordinates are authored choices pending owner visual review; all uncaptured `face` landmarks remain zeros.
+
+Regenerate from `mobile/` with `node tools/generate-por-favor-motion-draft.cjs` and preview at <http://127.0.0.1:4175/hand-pose-reference?gloss=POR+FAVOR&draft=1> after starting `npm run pose:reference`. Firebase and `published_signs.json` are unchanged; `POR FAVOR` is not in the active JSON release yet.

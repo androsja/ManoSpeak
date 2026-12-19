@@ -1,0 +1,370 @@
+{
+  "gloss": "ANTES",
+  "status": "draft",
+  "language": "lsc-CO",
+  "reference": "docs/references/lsc-manuals/diccionario-basico-lsc-insor-mineducacion.pdf",
+  "referenceCitation": "Instituto Nacional para Sordos and Instituto Caro y Cuervo, Diccionario básico de la Lengua de Señas Colombiana, Ministerio de Educación Nacional, 2006, ANTES.",
+  "referencePage": 142,
+  "referencePdfPage": 194,
+  "referenceUrl": "https://www.colombiaaprende.edu.co/sites/default/files/files_public/2022-04/Diccionario-lengua-de-senas.pdf#page=194",
+  "ownerVisualReference": "Five owner-provided stills in order: low preparation, right hand rising edge-on, contact at the back of the open left hand, release, then contact near the left elbow. Still images guide the poses; timing and depth are approximations. A further owner-provided close-up specifies that the right fingers point forward, with the hand seen edge-on. The support wrist and both thumbs should stay natural.",
+  "description": "The left forearm forms a horizontal support with its palm down. The little-finger edge of the open right hand starts at the back of the left hand, lifts over the supporting forearm, and settles near the left elbow.",
+  "fps": 30,
+  "durationMs": 1400,
+  "keyframes": [
+    {
+      "ms": 0.0,
+      "label": "low-preparation",
+      "rightWrist": [
+        0.322,
+        1.045,
+        -0.21
+      ],
+      "rightElbow": [
+        0.236,
+        1.075,
+        -0.045
+      ],
+      "rightDirection": [
+        0.18,
+        -0.4,
+        -0.9
+      ],
+      "rightAcross": [
+        0,
+        -0.91,
+        0.4
+      ],
+      "leftWrist": [
+        0.494,
+        1.045,
+        -0.18
+      ],
+      "leftElbow": [
+        0.758,
+        0.992,
+        -0.06
+      ],
+      "leftDirection": [
+        -1,
+        0.035,
+        -0.085
+      ],
+      "leftAcross": [
+        0,
+        -0.1,
+        1
+      ]
+    },
+    {
+      "ms": 233.33333333333334,
+      "label": "raise-right-hand-edge-on",
+      "rightWrist": [
+        0.342,
+        0.85,
+        -0.27
+      ],
+      "rightElbow": [
+        0.229,
+        1.062,
+        -0.04
+      ],
+      "rightDirection": [
+        0.18,
+        -0.38,
+        -0.91
+      ],
+      "rightAcross": [
+        0.02,
+        -0.92,
+        0.38
+      ],
+      "leftWrist": [
+        0.44,
+        0.9,
+        -0.26
+      ],
+      "leftElbow": [
+        0.78,
+        0.866,
+        -0.16
+      ],
+      "leftDirection": [
+        -1,
+        0.035,
+        -0.085
+      ],
+      "leftAcross": [
+        0,
+        -0.1,
+        1
+      ]
+    },
+    {
+      "ms": 466.6666666666667,
+      "label": "touch-back-of-left-hand",
+      "rightWrist": [
+        0.354,
+        0.877,
+        -0.349
+      ],
+      "rightElbow": [
+        0.217,
+        1.06,
+        -0.04
+      ],
+      "rightDirection": [
+        0.24,
+        -0.33,
+        -0.91
+      ],
+      "rightAcross": [
+        -0.05,
+        -0.94,
+        0.32
+      ],
+      "leftWrist": [
+        0.443,
+        0.919,
+        -0.3
+      ],
+      "leftElbow": [
+        0.783,
+        0.854,
+        -0.19
+      ],
+      "leftDirection": [
+        -1,
+        0.035,
+        -0.085
+      ],
+      "leftAcross": [
+        0,
+        -0.1,
+        1
+      ],
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 600.0,
+      "label": "lift-from-left-hand",
+      "rightWrist": [
+        0.377,
+        0.815,
+        -0.346
+      ],
+      "rightElbow": [
+        0.233,
+        1.055,
+        -0.046
+      ],
+      "rightDirection": [
+        0.4,
+        -0.38,
+        -0.83
+      ],
+      "rightAcross": [
+        -0.07,
+        -0.91,
+        0.38
+      ],
+      "leftWrist": [
+        0.443,
+        0.919,
+        -0.3
+      ],
+      "leftElbow": [
+        0.783,
+        0.854,
+        -0.19
+      ],
+      "leftDirection": [
+        -1,
+        0.035,
+        -0.085
+      ],
+      "leftAcross": [
+        0,
+        -0.1,
+        1
+      ]
+    },
+    {
+      "ms": 833.3333333333334,
+      "label": "travel-over-left-forearm",
+      "rightWrist": [
+        0.507,
+        0.783,
+        -0.311
+      ],
+      "rightElbow": [
+        0.28,
+        1.025,
+        -0.06
+      ],
+      "rightDirection": [
+        0.7,
+        -0.42,
+        -0.58
+      ],
+      "rightAcross": [
+        -0.25,
+        -0.87,
+        0.44
+      ],
+      "leftWrist": [
+        0.443,
+        0.919,
+        -0.3
+      ],
+      "leftElbow": [
+        0.783,
+        0.854,
+        -0.19
+      ],
+      "leftDirection": [
+        -1,
+        0.035,
+        -0.085
+      ],
+      "leftAcross": [
+        0,
+        -0.1,
+        1
+      ]
+    },
+    {
+      "ms": 1066.6666666666667,
+      "label": "settle-near-left-elbow",
+      "rightWrist": [
+        0.606,
+        0.899,
+        -0.287
+      ],
+      "rightElbow": [
+        0.332,
+        1.004,
+        -0.085
+      ],
+      "rightDirection": [
+        0.92,
+        -0.14,
+        -0.36
+      ],
+      "rightAcross": [
+        -0.14,
+        -0.98,
+        0.12
+      ],
+      "leftWrist": [
+        0.443,
+        0.919,
+        -0.3
+      ],
+      "leftElbow": [
+        0.783,
+        0.854,
+        -0.19
+      ],
+      "leftDirection": [
+        -1,
+        0.035,
+        -0.085
+      ],
+      "leftAcross": [
+        0,
+        -0.1,
+        1
+      ],
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 1400.0,
+      "label": "hold-end",
+      "rightWrist": [
+        0.606,
+        0.899,
+        -0.287
+      ],
+      "rightElbow": [
+        0.332,
+        1.004,
+        -0.085
+      ],
+      "rightDirection": [
+        0.92,
+        -0.14,
+        -0.36
+      ],
+      "rightAcross": [
+        -0.14,
+        -0.98,
+        0.12
+      ],
+      "leftWrist": [
+        0.443,
+        0.919,
+        -0.3
+      ],
+      "leftElbow": [
+        0.783,
+        0.854,
+        -0.19
+      ],
+      "leftDirection": [
+        -1,
+        0.035,
+        -0.085
+      ],
+      "leftAcross": [
+        0,
+        -0.1,
+        1
+      ]
+    }
+  ],
+  "referencePoseFrames": [
+    {
+      "frame": 0,
+      "label": "low-preparation"
+    },
+    {
+      "frame": 7,
+      "label": "raise-right-hand-edge-on"
+    },
+    {
+      "frame": 14,
+      "label": "touch-back-of-left-hand"
+    },
+    {
+      "frame": 18,
+      "label": "lift-from-left-hand"
+    },
+    {
+      "frame": 32,
+      "label": "settle-near-left-elbow"
+    }
+  ],
+  "strokes": [
+    {
+      "fromMs": 466.6666666666667,
+      "toMs": 1066.6666666666667
+    }
+  ],
+  "calibrationRecipe": "family/abuela.authoring.json",
+  "fingerJointAngles": [
+    3,
+    4,
+    2
+  ],
+  "rightThumbTarget": [
+    0.078,
+    0.102,
+    0.012
+  ],
+  "leftThumbTarget": [
+    0.039,
+    0.096,
+    0.002
+  ]
+}

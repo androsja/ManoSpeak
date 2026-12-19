@@ -8,6 +8,21 @@ export type SignPlaybackRange = {
   endFrame: number;
 };
 
+export type SignPlaybackRangeOptions = {
+  trimTrailingReturn?: boolean;
+};
+
+export type MotionAuthoringStroke = {
+  fromMs?: number;
+  toMs?: number;
+};
+
+export type ContinuitySignMotion = SignMotion & {
+  authoring?: {
+    strokes?: readonly MotionAuthoringStroke[];
+  };
+};
+
 export type PhraseArmBinding = {
   elbow: number;
   wrist: number;
@@ -50,11 +65,10 @@ function neutralBoundaryY(frame: MotionFrame): number | undefined {
 }
 
 function capturedHandY(frame: MotionFrame): number | undefined {
-  return mean(
-    HAND_WRIST_INDEXES.map(index => frame.bodyHands[index])
-      .filter(valid)
-      .map(point => point[1]),
-  );
+  const heights = HAND_WRIST_INDEXES.map(index => frame.bodyHands[index])
+    .filter(valid)
+    .map(point => point[1]);
+  return heights.length > 0 ? Math.min(...heights) : undefined;
 }
 
 function continuationStartFrame(motion: SignMotion): number {
@@ -81,28 +95,12 @@ function continuationStartFrame(motion: SignMotion): number {
   return 0;
 }
 
-function playbackEndFrame(motion: SignMotion): number {
-  const lastIndex = motion.frames.length - 1;
-  let lastCapturedIndex = lastIndex;
-  while (lastCapturedIndex > 0 && capturedHandY(motion.frames[lastCapturedIndex]) === undefined) {
-    lastCapturedIndex -= 1;
-  }
-  if (lastCapturedIndex === lastIndex) return lastIndex;
-
-  const finalHandY = capturedHandY(motion.frames[lastCapturedIndex]);
-  const finalBoundaryY = neutralBoundaryY(motion.frames[lastCapturedIndex]);
-  if (
-    finalHandY === undefined
-    || finalBoundaryY === undefined
-    || finalHandY < finalBoundaryY - NEUTRAL_ZONE_TOLERANCE
-  ) {
-    return lastCapturedIndex;
-  }
-
-  // Some captures finish with the hand dropping into the neutral zone and
-  // then losing tracking. Stop on the preceding visible signing pose; IDLE is
-  // responsible for the final return after the complete phrase.
-  for (let index = lastCapturedIndex - 1; index >= 0; index -= 1) {
+function activeFrameBeforeNeutralReturn(
+  motion: SignMotion,
+  startIndex: number,
+  minimumIndex = 0,
+): number {
+  for (let index = startIndex; index >= minimumIndex; index -= 1) {
     const handY = capturedHandY(motion.frames[index]);
     const boundaryY = neutralBoundaryY(motion.frames[index]);
     if (
@@ -111,13 +109,94 @@ function playbackEndFrame(motion: SignMotion): number {
       && handY < boundaryY - NEUTRAL_ZONE_TOLERANCE
     ) return index;
   }
-  return lastCapturedIndex;
+  return startIndex + 1;
 }
 
-export function signPlaybackRange(motion: SignMotion): SignPlaybackRange {
-  const endFrame = playbackEndFrame(motion);
+function lastStrokeFrame(motion: ContinuitySignMotion): number | undefined {
+  const strokes = motion.authoring?.strokes;
+  if (!Array.isArray(strokes) || strokes.length === 0 || !Number.isFinite(motion.fps) || motion.fps <= 0) {
+    return undefined;
+  }
+  const lastToMs = strokes.reduce<number | undefined>((max, stroke) => (
+    typeof stroke?.toMs === 'number' && Number.isFinite(stroke.toMs) && stroke.toMs > 0
+      ? (max === undefined ? stroke.toMs : Math.max(max, stroke.toMs))
+      : max
+  ), undefined);
+  return lastToMs === undefined ? undefined : Math.round((lastToMs * motion.fps) / 1000);
+}
+
+function playbackEndFrame(
+  motion: ContinuitySignMotion,
+  continuationStart: number,
+  trimTrailingReturn: boolean,
+): number {
+  const lastIndex = motion.frames.length - 1;
+  let lastCapturedIndex = lastIndex;
+  while (lastCapturedIndex > 0 && capturedHandY(motion.frames[lastCapturedIndex]) === undefined) {
+    lastCapturedIndex -= 1;
+  }
+
+  let endFrame = lastCapturedIndex;
+  if (lastCapturedIndex < lastIndex) {
+    const finalHandY = capturedHandY(motion.frames[lastCapturedIndex]);
+    const finalBoundaryY = neutralBoundaryY(motion.frames[lastCapturedIndex]);
+    if (
+      finalHandY !== undefined
+      && finalBoundaryY !== undefined
+      && finalHandY >= finalBoundaryY - NEUTRAL_ZONE_TOLERANCE
+    ) {
+      // Some captures finish with the hand dropping into the neutral zone and
+      // then losing tracking. Stop on the preceding visible signing pose; IDLE is
+      // responsible for the final return after the complete phrase.
+      endFrame = activeFrameBeforeNeutralReturn(motion, lastCapturedIndex - 1);
+    }
+  }
+
+  if (!trimTrailingReturn) return endFrame;
+
+  // Stroke timestamps describe the primary movement, not necessarily the end
+  // of the sign. A sign can hold or add a meaningful final pose after its last
+  // stroke, so never use that metadata as a playback cutoff. Trim only a
+  // captured return into neutral space; this keeps the full articulation while
+  // still removing an unnecessary drop to rest between queued signs.
+  const endHandY = capturedHandY(motion.frames[endFrame]);
+  const endBoundaryY = neutralBoundaryY(motion.frames[endFrame]);
+  const strokeEnd = lastStrokeFrame(motion);
+  if (strokeEnd !== undefined) {
+    const strokePoseY = capturedHandY(motion.frames[Math.min(strokeEnd, endFrame)]);
+    // Authored stroke metadata marks the completed sign movement. If the hand
+    // holds that pose afterward, the neutral-zone test must not mistake the
+    // intended final pose for a return to rest (for example, HOY).
+    if (strokePoseY !== undefined && endHandY !== undefined && Math.abs(endHandY - strokePoseY) <= 0.035) {
+      return endFrame;
+    }
+  }
+  if (
+    endHandY !== undefined
+    && endBoundaryY !== undefined
+    && endHandY >= endBoundaryY - NEUTRAL_ZONE_TOLERANCE
+  ) {
+    return activeFrameBeforeNeutralReturn(
+      motion,
+      endFrame - 1,
+      Math.max(continuationStart, strokeEnd ?? continuationStart),
+    );
+  }
+  return endFrame;
+}
+
+export function signPlaybackRange(
+  motion: ContinuitySignMotion,
+  options?: SignPlaybackRangeOptions,
+): SignPlaybackRange {
+  const continuationStart = continuationStartFrame(motion);
+  const endFrame = playbackEndFrame(
+    motion,
+    continuationStart,
+    Boolean(options?.trimTrailingReturn),
+  );
   return {
-    continuationStartFrame: Math.min(continuationStartFrame(motion), endFrame),
+    continuationStartFrame: Math.min(continuationStart, endFrame),
     endFrame,
   };
 }
@@ -142,6 +221,16 @@ export function coarticulateSignMotion(
   precedingBindings: readonly PhraseArmBinding[],
   targetBindings: readonly PhraseArmBinding[],
 ): SignMotion {
+  // Coarticulation is safe only when both signs use the same anatomical hands.
+  // Translating one arm of a two-handed sign to match a preceding one-handed
+  // sign makes its first pose asymmetric and can change the sign itself.
+  const precedingHandPattern = precedingBindings.map(binding => binding.handStart !== undefined);
+  const targetHandPattern = targetBindings.map(binding => binding.handStart !== undefined);
+  if (
+    precedingHandPattern.length !== targetHandPattern.length
+    || precedingHandPattern.some((isPresent, index) => isPresent !== targetHandPattern[index])
+  ) return motion;
+
   const safeStart = Math.min(endFrame, Math.max(0, startFrame));
   const releaseFrames = Math.max(
     2,

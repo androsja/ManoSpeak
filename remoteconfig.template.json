@@ -17,13 +17,13 @@
       "valueType": "BOOLEAN"
     },
     "monetization_enabled": {
-      "defaultValue": { "value": "false" },
+      "defaultValue": { "value": "true" },
       "description": "Shows paid plans after store products and receipt validation are production ready.",
       "valueType": "BOOLEAN"
     },
     "quota_enforcement_enabled": {
-      "defaultValue": { "value": "false" },
-      "description": "Enforces the free usage allowance. Current builds use a daily balance. Keep disabled until server-side usage accounting is ready.",
+      "defaultValue": { "value": "true" },
+      "description": "Enforces the free daily allowance after the initial account trial. Keep enabled for the normal 600-minute daily policy; use isolated testing conditions for shorter limits.",
       "valueType": "BOOLEAN"
     },
     "free_trial_days": {
@@ -37,8 +37,8 @@
       "valueType": "NUMBER"
     },
     "free_daily_minutes": {
-      "defaultValue": { "value": "60" },
-      "description": "Daily active listening time for free accounts, including silence while listening remains on. Resets at device local midnight.",
+      "defaultValue": { "value": "600" },
+      "description": "Daily active listening time for free accounts, including silence while listening remains on. Signed-in accounts reset at server midnight in the pinned account time zone; anonymous use follows device local midnight.",
       "valueType": "NUMBER"
     },
     "free_all_signs": {

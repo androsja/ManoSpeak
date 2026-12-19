@@ -5,59 +5,20 @@
   "reference": "docs/references/lsc-manuals/diccionario-basico-lsc-insor-mineducacion.pdf",
   "referencePage": 210,
   "referencePdfPage": 262,
-  "description": "The right hand is open with fingers together and thumb apart, angled across the upper chest. The elbow and wrist remain fixed during repeated small hand rotations toward the opposite side of the chest. The lips press and separate. Contact and orientation require visual review. The hands start at rest below the chest; only the right hand rises. The local hand reference uses thumb extension 66%, wrist roll 13 degrees, elbow rotation -2 degrees, forearm roll 20 degrees and palm roll 25 degrees.",
+  "description": "The right hand is open with fingers together and thumb apart, palm facing up and angled across the upper chest. The clip starts directly at the upper chest and performs repeated small hand rotations toward the opposite side of the chest, ending after the final contact while runtime transitions handle entry from rest or adjacent signs. The lips press and separate. Contact and orientation require visual review. The local hand reference uses thumb extension 66%, wrist roll 0 degrees, elbow rotation -2 degrees, forearm roll -60 degrees and palm roll 0 degrees.",
   "fps": 30,
-  "durationMs": 1700,
+  "durationMs": 1000,
+  "strokes": [
+    {
+      "fromMs": 0,
+      "toMs": 1000
+    }
+  ],
   "coordinateSpace": "normalized-body-x-right-y-down-z-away",
   "keyframes": [
     {
       "ms": 0,
       "rightWrist": [
-        0.2,
-        1.22,
-        -0.12
-      ],
-      "rightElbow": [
-        0.22,
-        0.95,
-        -0.06
-      ],
-      "leftWrist": [
-        0.8,
-        1.22,
-        -0.12
-      ],
-      "leftElbow": [
-        0.78,
-        0.95,
-        -0.06
-      ],
-      "rightDirection": [
-        0,
-        1,
-        0
-      ],
-      "leftDirection": [
-        0,
-        1,
-        0
-      ],
-      "rightAcross": [
-        1,
-        0,
-        0
-      ],
-      "leftAcross": [
-        1,
-        0,
-        0
-      ],
-      "headPitch": 0,
-      "tangentMode": "zero"
-    },
-    {
-      "ms": 350,
-      "rightWrist": [
         0.48,
         0.82,
         -0.52
@@ -90,7 +51,7 @@
       "rightAcross": [
         0,
         0,
-        1
+        -1
       ],
       "leftAcross": [
         1,
@@ -101,7 +62,7 @@
       "tangentMode": "zero"
     },
     {
-      "ms": 500,
+      "ms": 167,
       "rightWrist": [
         0.48,
         0.82,
@@ -135,7 +96,7 @@
       "rightAcross": [
         0,
         0,
-        1
+        -1
       ],
       "leftAcross": [
         1,
@@ -146,7 +107,7 @@
       "tangentMode": "zero"
     },
     {
-      "ms": 700,
+      "ms": 367,
       "rightWrist": [
         0.48,
         0.82,
@@ -180,7 +141,7 @@
       "rightAcross": [
         0,
         0,
-        1
+        -1
       ],
       "leftAcross": [
         1,
@@ -191,7 +152,7 @@
       "tangentMode": "zero"
     },
     {
-      "ms": 900,
+      "ms": 567,
       "rightWrist": [
         0.48,
         0.82,
@@ -225,7 +186,7 @@
       "rightAcross": [
         0,
         0,
-        1
+        -1
       ],
       "leftAcross": [
         1,
@@ -236,7 +197,7 @@
       "tangentMode": "zero"
     },
     {
-      "ms": 1100,
+      "ms": 767,
       "rightWrist": [
         0.48,
         0.82,
@@ -270,7 +231,7 @@
       "rightAcross": [
         0,
         0,
-        1
+        -1
       ],
       "leftAcross": [
         1,
@@ -281,7 +242,7 @@
       "tangentMode": "zero"
     },
     {
-      "ms": 1300,
+      "ms": 1000,
       "rightWrist": [
         0.48,
         0.82,
@@ -315,52 +276,7 @@
       "rightAcross": [
         0,
         0,
-        1
-      ],
-      "leftAcross": [
-        1,
-        0,
-        0
-      ],
-      "headPitch": 0,
-      "tangentMode": "zero"
-    },
-    {
-      "ms": 1700,
-      "rightWrist": [
-        0.2,
-        1.22,
-        -0.12
-      ],
-      "rightElbow": [
-        0.22,
-        0.95,
-        -0.06
-      ],
-      "leftWrist": [
-        0.8,
-        1.22,
-        -0.12
-      ],
-      "leftElbow": [
-        0.78,
-        0.95,
-        -0.06
-      ],
-      "rightDirection": [
-        0,
-        1,
-        0
-      ],
-      "leftDirection": [
-        0,
-        1,
-        0
-      ],
-      "rightAcross": [
-        1,
-        0,
-        0
+        -1
       ],
       "leftAcross": [
         1,
@@ -375,21 +291,21 @@
     {
       "frame": 0,
       "transitionFrames": 0,
-      "smile": 0.08,
-      "mouthOpening": 0,
+      "smile": 0.14,
+      "mouthOpening": 0.05,
       "bend": 0,
       "thumbBend": 0
     },
     {
-      "frame": 12,
-      "transitionFrames": 6,
+      "frame": 5,
+      "transitionFrames": 4,
       "smile": 0.18,
       "mouthOpening": 0.18,
       "bend": 0,
       "thumbBend": 0
     },
     {
-      "frame": 20,
+      "frame": 11,
       "transitionFrames": 4,
       "smile": 0.18,
       "mouthOpening": 0.05,
@@ -397,7 +313,7 @@
       "thumbBend": 0
     },
     {
-      "frame": 27,
+      "frame": 17,
       "transitionFrames": 4,
       "smile": 0.18,
       "mouthOpening": 0.18,
@@ -405,7 +321,7 @@
       "thumbBend": 0
     },
     {
-      "frame": 35,
+      "frame": 23,
       "transitionFrames": 4,
       "smile": 0.18,
       "mouthOpening": 0.05,
@@ -413,17 +329,9 @@
       "thumbBend": 0
     },
     {
-      "frame": 40,
+      "frame": 30,
       "transitionFrames": 4,
-      "smile": 0.18,
-      "mouthOpening": 0.18,
-      "bend": 0,
-      "thumbBend": 0
-    },
-    {
-      "frame": 50,
-      "transitionFrames": 7,
-      "smile": 0.08,
+      "smile": 0.14,
       "mouthOpening": 0,
       "bend": 0,
       "thumbBend": 0
@@ -431,10 +339,10 @@
   ],
   "handReference": {
     "thumbExtension": 0.66,
-    "forearmRollDegrees": 20,
-    "palmRollDegrees": 25,
-    "wristRollDegrees": 13,
+    "forearmRollDegrees": -60,
+    "palmRollDegrees": 0,
+    "wristRollDegrees": 0,
     "elbowRotationDegrees": -2,
-    "referenceFrame": 38
+    "referenceFrame": 29
   }
 }

@@ -1,0 +1,18 @@
+Create a brand-new, premium App Store in-app-purchase promotional artwork for
+the VOZUAL Plus Annual subscription. Use the referenced image only to match its
+deep teal, navy, white, and bright cyan palette; do not reuse its icon
+composition. Square 1024 × 1024 canvas, full bleed, flattened RGB artwork, no
+rounded corners. Center/right: a refined editorial 3D illustration of
+anatomically plausible hands signing in front of a luminous continuous
+circular path with twelve subtle cyan light markers, suggesting year-round
+communication and a full annual cycle. Make the hands clear and natural, with
+five correctly formed fingers per hand and no cropped fingertips. Distinct
+visual concept from a square app icon: atmospheric teal-to-navy depth, gentle
+light and dimensionality, no badge, no app logo, no app icon frame, no
+screenshot, no interface, no calendar numerals, no lettering, no price, no
+claims. Keep the lower-left area visually quiet because the App Store may
+overlay the app icon there. Sophisticated, trustworthy, accessible at small
+display size, polished marketing illustration that accurately represents a
+year of access to VOZUAL Plus.
+
+Palette reference: `vozual-plus-branding-v1-1024.png` (palette only).

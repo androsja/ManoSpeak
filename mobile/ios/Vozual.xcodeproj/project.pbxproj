@@ -23,6 +23,9 @@
 		C0DE9105A001000000000005 /* AVKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C0DE9206A001000000000006 /* AVKit.framework */; };
 		C0DE9106A001000000000006 /* CoreMedia.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C0DE9207A001000000000007 /* CoreMedia.framework */; };
 		C0DE9107A001000000000007 /* CoreVideo.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C0DE9208A001000000000008 /* CoreVideo.framework */; };
+		C0DE9110A001000000000010 /* VozualStoreKitBridge.m in Sources */ = {isa = PBXBuildFile; fileRef = C0DE9211A001000000000011 /* VozualStoreKitBridge.m */; };
+		C0DE9111A001000000000011 /* VozualStoreKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE9210A001000000000010 /* VozualStoreKit.swift */; };
+		C0DE9112A001000000000012 /* SceneDelegate.mm in Sources */ = {isa = PBXBuildFile; fileRef = C0DE9213A001000000000013 /* SceneDelegate.mm */; };
 		C0DEF101A001000000000101 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = C0DEF102A001000000000102 /* GoogleService-Info.plist */; };
 /* End PBXBuildFile section */
 
@@ -64,6 +67,10 @@
 		C0DE9206A001000000000006 /* AVKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AVKit.framework; path = System/Library/Frameworks/AVKit.framework; sourceTree = SDKROOT; };
 		C0DE9207A001000000000007 /* CoreMedia.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreMedia.framework; path = System/Library/Frameworks/CoreMedia.framework; sourceTree = SDKROOT; };
 		C0DE9208A001000000000008 /* CoreVideo.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreVideo.framework; path = System/Library/Frameworks/CoreVideo.framework; sourceTree = SDKROOT; };
+		C0DE9210A001000000000010 /* VozualStoreKit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = VozualStoreKit.swift; path = Vozual/VozualStoreKit.swift; sourceTree = "<group>"; };
+		C0DE9211A001000000000011 /* VozualStoreKitBridge.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; name = VozualStoreKitBridge.m; path = Vozual/VozualStoreKitBridge.m; sourceTree = "<group>"; };
+		C0DE9212A001000000000012 /* SceneDelegate.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = SceneDelegate.h; path = Vozual/SceneDelegate.h; sourceTree = "<group>"; };
+		C0DE9213A001000000000013 /* SceneDelegate.mm */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.objcpp; name = SceneDelegate.mm; path = Vozual/SceneDelegate.mm; sourceTree = "<group>"; };
 		C0DEF102A001000000000102 /* GoogleService-Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = "GoogleService-Info.plist"; path = "Vozual/GoogleService-Info.plist"; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
@@ -115,10 +122,14 @@
 			children = (
 				13B07FAF1A68108700A75B9A /* AppDelegate.h */,
 				13B07FB01A68108700A75B9A /* AppDelegate.mm */,
+				C0DE9212A001000000000012 /* SceneDelegate.h */,
+				C0DE9213A001000000000013 /* SceneDelegate.mm */,
 				C0DE9200A001000000000000 /* VozualSpeechRecognizer.h */,
 				C0DE9201A001000000000001 /* VozualSpeechRecognizer.m */,
 				C0DE9204A001000000000004 /* VozualPictureInPicture.h */,
 				C0DE9205A001000000000005 /* VozualPictureInPicture.m */,
+				C0DE9210A001000000000010 /* VozualStoreKit.swift */,
+				C0DE9211A001000000000011 /* VozualStoreKitBridge.m */,
 				13B07FB51A68108700A75B9A /* Images.xcassets */,
 				13B07FB61A68108700A75B9A /* Info.plist */,
 				C0DEF102A001000000000102 /* GoogleService-Info.plist */,
@@ -223,6 +234,7 @@
 				8D3B2052DA0847B3EDBFB4FF /* [CP] Embed Pods Frameworks */,
 				E7F16E75ACF69384370E5821 /* [CP] Copy Pods Resources */,
 				55C13AD8AAC09716CD5BD775 /* [CP-User] [RNFB] Core Configuration */,
+				12E52A240BE9327825C63572 /* [CP-User] [RNFB] Crashlytics Configuration */,
 			);
 			buildRules = (
 			);
@@ -307,6 +319,20 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "set -e\n\nWITH_ENVIRONMENT=\"$REACT_NATIVE_PATH/scripts/xcode/with-environment.sh\"\nREACT_NATIVE_XCODE=\"$REACT_NATIVE_PATH/scripts/react-native-xcode.sh\"\n\n/bin/sh -c \"$WITH_ENVIRONMENT $REACT_NATIVE_XCODE\"\n";
+		};
+		12E52A240BE9327825C63572 /* [CP-User] [RNFB] Crashlytics Configuration */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+				"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Resources/DWARF/${TARGET_NAME}",
+				"$(BUILT_PRODUCTS_DIR)/$(INFOPLIST_PATH)",
+			);
+			name = "[CP-User] [RNFB] Crashlytics Configuration";
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "#!/usr/bin/env bash\n#\n# Copyright (c) 2016-present Invertase Limited & Contributors\n#\n# Licensed under the Apache License, Version 2.0 (the \"License\");\n# you may not use this library except in compliance with the License.\n# You may obtain a copy of the License at\n#\n#   http://www.apache.org/licenses/LICENSE-2.0\n#\n# Unless required by applicable law or agreed to in writing, software\n# distributed under the License is distributed on an \"AS IS\" BASIS,\n# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.\n# See the License for the specific language governing permissions and\n# limitations under the License.\n#\nset -e\n\nif [[ ${PODS_ROOT} && -f \"${PODS_ROOT}/FirebaseCrashlytics/run\" ]]; then\n  echo \"info: Exec FirebaseCrashlytics Run from Pods\"\n  \"${PODS_ROOT}/FirebaseCrashlytics/run\"\nelif [[ -f \"${PROJECT_DIR}/FirebaseCrashlytics.framework/run\" ]]; then\n  echo \"info: Exec FirebaseCrashlytics Run from framework\"\n  \"${PROJECT_DIR}/FirebaseCrashlytics.framework/run\"\nelse\n  # SPM: upload-symbols is at a known path in the SourcePackages checkout.\n  # BUILD_DIR is typically DerivedData/Project-hash/Build/Products — strip from /Build onward\n  # to get the DerivedData project root where SourcePackages lives.\n  SPM_CRASHLYTICS_DIR=\"${BUILD_DIR%Build/*}SourcePackages/checkouts/firebase-ios-sdk/Crashlytics\"\n  SPM_UPLOAD_SYMBOLS=\"${SPM_CRASHLYTICS_DIR}/upload-symbols\"\n  if [[ -x \"${SPM_UPLOAD_SYMBOLS}\" ]]; then\n    echo \"info: Exec FirebaseCrashlytics upload-symbols from SPM\"\n    \"${SPM_UPLOAD_SYMBOLS}\" -gsp \"${PROJECT_DIR}/GoogleService-Info.plist\" -p ios \"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}\"\n  elif [[ -f \"${SPM_UPLOAD_SYMBOLS}\" ]]; then\n    echo \"info: Exec FirebaseCrashlytics upload-symbols from SPM (chmod +x)\"\n    chmod +x \"${SPM_UPLOAD_SYMBOLS}\"\n    \"${SPM_UPLOAD_SYMBOLS}\" -gsp \"${PROJECT_DIR}/GoogleService-Info.plist\" -p ios \"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}\"\n  else\n    echo \"warning: FirebaseCrashlytics run script not found at CocoaPods, framework, or SPM paths. Skipping dSYM upload.\"\n    echo \"warning: Checked: \\${PODS_ROOT}/FirebaseCrashlytics/run, \\${PROJECT_DIR}/FirebaseCrashlytics.framework/run, ${SPM_UPLOAD_SYMBOLS}\"\n  fi\nfi\n";
 		};
 		55C13AD8AAC09716CD5BD775 /* [CP-User] [RNFB] Core Configuration */ = {
 			isa = PBXShellScriptBuildPhase;
@@ -452,6 +478,9 @@
 				13B07FC11A68108700A75B9A /* main.m in Sources */,
 				C0DE9101A001000000000001 /* VozualSpeechRecognizer.m in Sources */,
 				C0DE9104A001000000000004 /* VozualPictureInPicture.m in Sources */,
+				C0DE9110A001000000000010 /* VozualStoreKitBridge.m in Sources */,
+				C0DE9111A001000000000011 /* VozualStoreKit.swift in Sources */,
+				C0DE9112A001000000000012 /* SceneDelegate.mm in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -525,7 +554,7 @@
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = Vozual/Vozual.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 16;
+				CURRENT_PROJECT_VERSION = 30;
 				DEVELOPMENT_TEAM = 285H7QF84F;
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = Vozual/Info.plist;
@@ -536,7 +565,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.6.0;
+				MARKETING_VERSION = 1.9.0;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",
@@ -549,7 +578,7 @@
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = 1;
+				TARGETED_DEVICE_FAMILY = "1,2";
 				VERSIONING_SYSTEM = "apple-generic";
 			};
 			name = Debug;
@@ -562,7 +591,7 @@
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = Vozual/Vozual.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 16;
+				CURRENT_PROJECT_VERSION = 30;
 				DEVELOPMENT_TEAM = 285H7QF84F;
 				INFOPLIST_FILE = Vozual/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Vozual;
@@ -572,7 +601,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.6.0;
+				MARKETING_VERSION = 1.9.0;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",
@@ -584,7 +613,7 @@
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = 1;
+				TARGETED_DEVICE_FAMILY = "1,2";
 				VERSIONING_SYSTEM = "apple-generic";
 			};
 			name = Release;

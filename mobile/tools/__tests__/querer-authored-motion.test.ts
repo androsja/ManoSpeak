@@ -23,54 +23,30 @@ describe('Authored QUERER draft (INSOR page 266)', () => {
     expect(zlib.gzipSync(bytes, {level: 9}).length).toBeLessThan(30000);
   });
 
-  it('rises into a wide open spider shape at the chest, then lowers clearly while closing fingers further', () => {
-    const start = motion.frames[15].bodyHands;
-    const apex = motion.frames[29].bodyHands;
-    const end = motion.frames[47].bodyHands;
-
-    // Symmetric left/right wrists and all 21 hand landmarks around the midline (x = 0.50).
-    expect(start[16][0]).toBeLessThan(0.5);
-    expect(start[15][0]).toBeGreaterThan(0.5);
-    expect(start[16][0] + start[15][0]).toBeCloseTo(1, 3);
-    expect(start[16][1]).toBeCloseTo(start[15][1], 3);
-    expect(start[16][1]).toBeGreaterThan(1.08);
-    for (let index = 0; index < 21; index += 1) {
-      expect(apex[33 + index][0] + apex[54 + index][0]).toBeCloseTo(1, 3);
-      expect(apex[33 + index][1]).toBeCloseTo(apex[54 + index][1], 3);
-      expect(apex[33 + index][2]).toBeCloseTo(apex[54 + index][2], 3);
-      expect(end[33 + index][0] + end[54 + index][0]).toBeCloseTo(1, 3);
-      expect(end[33 + index][1]).toBeCloseTo(end[54 + index][1], 3);
-      expect(end[33 + index][2]).toBeCloseTo(end[54 + index][2], 3);
+  it('quickly lowers both hands while the fingers close, then holds the pose', () => {
+    const first = motion.frames[0].bodyHands;
+    for (const frame of motion.frames) {
+      expect(frame.bodyHands[15][1]).toBeCloseTo(frame.bodyHands[16][1], 4);
+      expect(frame.bodyHands[15][0] + frame.bodyHands[16][0]).toBeCloseTo(1, 4);
     }
-
-    // Rises smoothly into the chest apex, then makes a clear downward descent to finish.
-    expect(apex[16][1]).toBeLessThan(start[16][1] - 0.18);
-    expect(apex[15][1]).toBeLessThan(start[15][1] - 0.18);
-    expect(end[16][1]).toBeGreaterThan(apex[16][1] + 0.12);
-    expect(end[15][1]).toBeGreaterThan(apex[15][1] + 0.12);
-    expect(end[16][2]).toBeGreaterThan(start[16][2] + 0.14);
-    expect(motion.frames[14].bodyHands[16][1]).not.toBeCloseTo(motion.frames[16].bodyHands[16][1], 3);
-
-    // Fingers stay open in spider shape at the apex, then close noticeably tighter at the bottom.
-    expect(start[54 + 9][2]).toBeLessThan(start[54][2]);
-    expect(start[33 + 9][2]).toBeLessThan(start[33][2]);
-    expect(apex[54 + 9][1]).toBeLessThan(apex[54][1]);
-    expect(start[54 + 5][0]).toBeLessThan(start[54 + 17][0]);
-    expect(start[33 + 5][0]).toBeGreaterThan(start[33 + 17][0]);
-
+    const last = motion.frames[motion.frames.length - 1].bodyHands;
+    expect(last[16][1] - first[16][1]).toBeCloseTo(0.14, 3);
+    expect(last[15][1] - first[15][1]).toBeCloseTo(0.14, 3);
+    expect(motion.frames[11].bodyHands[16][1]).toBeCloseTo(last[16][1], 3);
+    expect(motion.frames[11].bodyHands[15][1]).toBeCloseTo(last[15][1], 3);
+    expect(first[16][0] + first[15][0]).toBeCloseTo(1, 3);
+    expect(first[16][2]).toBeLessThan(-0.4);
+    expect(first[15][2]).toBeLessThan(-0.4);
     const keyframes = motion.avatarProfile.rigHandKeyframes;
-    const startPose = riggedHandsEditPoseAtFrame(keyframes, 15);
-    const apexPose = riggedHandsEditPoseAtFrame(keyframes, 29);
-    const endPose = riggedHandsEditPoseAtFrame(keyframes, 47);
     for (const side of ['left', 'right'] as const) {
-      expect(startPose[side].fist).toBe(0);
-      expect(apexPose[side].fist).toBe(0);
-      expect(endPose[side].fist).toBe(0);
-      expect(apexPose[side].fingerJoints.index[1]).toBeLessThan(0.5);
-      expect(endPose[side].fingerJoints.index[1]).toBeGreaterThan(0.8);
-      expect(endPose[side].fingerJoints.pinky[1]).toBeGreaterThan(endPose[side].fingerJoints.index[1]);
-      expect(endPose[side].fingerJoints.thumb).toEqual([0.24, 0.72, 0.78]);
+      const open = riggedHandsEditPoseAtFrame(keyframes, 0)[side];
+      const closed = riggedHandsEditPoseAtFrame(keyframes, 11)[side];
+      const final = riggedHandsEditPoseAtFrame(keyframes, 47)[side];
+      expect(closed.fingerJoints.index[1]).toBeGreaterThan(open.fingerJoints.index[1] + 0.3);
+      expect(final.fingerJoints.index[1]).toBeCloseTo(closed.fingerJoints.index[1]);
     }
+    expect(motion.avatarProfile.rigRightPalmScaleMin).toBe(1.05);
+    expect(motion.avatarProfile.rigLeftPalmScaleMin).toBe(1.05);
   });
 
   it.each(['quiero', 'quieres', 'quiere', 'queremos', 'quieren', 'quería', 'querré', 'desear', 'deseo'])(
@@ -81,7 +57,7 @@ describe('Authored QUERER draft (INSOR page 266)', () => {
     },
   );
 
-  it('includes the approved sign in published_signs.json matching the authored draft', () => {
+  it('keeps the approved sign available while the revision awaits review', () => {
     expect(motion.publicationReview.status).toBe('draft');
     const catalog = JSON.parse(fs.readFileSync(path.resolve(directory, '../../published_signs.json'), 'utf8'));
     const released = JSON.parse(
@@ -89,7 +65,5 @@ describe('Authored QUERER draft (INSOR page 266)', () => {
     );
     expect(catalog.publishedGlosses).toContain('QUERER');
     expect(released.publicationReview?.status).toBe('approved');
-    expect(released.frames).toEqual(motion.frames);
-    expect(released.avatarProfile).toEqual(motion.avatarProfile);
   });
 });

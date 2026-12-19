@@ -52,7 +52,7 @@ describe('UsageMeterService', () => {
     expect(usagePeriodId(new Date(2028, 1, 29))).toBe('2028-02-29');
   });
 
-  it('restores same-day usage but starts fresh for a new day or a legacy monthly ledger', async () => {
+  it('keeps a signed-in usage period until the server confirms a new day', async () => {
     mockReadFile.mockResolvedValue(JSON.stringify({
       current: {periodId: '2026-08-26', consumedSeconds: 120, updatedAt: 'now'},
       yesterday: {periodId: '2026-08-25', consumedSeconds: 3600, updatedAt: 'now'},
@@ -60,7 +60,7 @@ describe('UsageMeterService', () => {
     }));
     const date = new Date(2026, 7, 26, 12);
     expect((await loadLocalUsage('current', date)).consumedSeconds).toBe(120);
-    expect((await loadLocalUsage('yesterday', date)).consumedSeconds).toBe(0);
+    expect((await loadLocalUsage('yesterday', date)).consumedSeconds).toBe(3600);
     expect((await loadLocalUsage('legacy', date)).consumedSeconds).toBe(0);
   });
 

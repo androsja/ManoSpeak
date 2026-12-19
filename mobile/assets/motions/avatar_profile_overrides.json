@@ -19,40 +19,58 @@
     "rigRightPalmScaleMax": 1
   },
   "AYUDAR": {
+    "activeHand": "right",
     "forceTwoHands": true,
-    "rigLeftHandShape": "thumb-up",
-    "rigRightHandShape": "open-palm",
-    "rigLeftPalmScaleMin": 1,
-    "rigLeftPalmScaleMax": 2.25,
+    "rigArmDepthSpace": "shoulder-relative",
+    "rigRightHandShape": "thumb-up",
+    "rigLeftHandShape": "open-palm",
+    "contactAnchor": "none",
     "rigRightPalmScaleMin": 1,
-    "rigRightPalmScaleMax": 2.25,
+    "rigRightPalmScaleMax": 1.35,
+    "rigLeftPalmScaleMin": 1,
+    "rigLeftPalmScaleMax": 1.35,
     "rigSynchronizedPalmApproach": true,
-    "rigPalmApproachGain": 3,
-    "rigPalmApproachVerticalOffset": 0.22,
-    "rigLeftPalmAxialRollDegrees": -28,
-    "rigRightHandDepthFlip": false,
-    "rigLeftHandFrontDepth": 0.38,
-    "rigRightHandFrontDepth": 0.32,
-    "rigLeftHandDepthScale": 7.2,
-    "rigRightHandDepthScale": 2.2,
-    "rigRightHandTrackingRepair": "locked-palm",
+    "rigPalmApproachGain": 1,
     "rigInterHandContact": {
-      "movingSide": "L",
+      "movingSide": "R",
       "movingLandmarks": [
-        5,
-        9,
-        13,
-        17
+        0
       ],
-      "supportSide": "R",
+      "supportSide": "L",
       "supportLandmarks": [
+        0,
         5,
         9,
         13,
         17
       ],
-      "snap": 1
-    }
+      "snap": 1,
+      "preserveCapturedOffset": false,
+      "startFrame": 0,
+      "endFrame": 54,
+      "fadeFrames": 0,
+      "verticalOffset": 0.23,
+      "horizontalOffset": -0.1
+    },
+    "rigHandKeyframes": [
+      {
+        "frame": 0,
+        "right": {
+          "fist": 1,
+          "thumbExtension": 1
+        }
+      },
+      {
+        "frame": 54,
+        "right": {
+          "fist": 1,
+          "thumbExtension": 1
+        }
+      }
+    ],
+    "rigLeftForearmFollowUpperArmRoll": true,
+    "rigLeftForearmAxialRollDegrees": -90,
+    "rigForearmRollBeforeHand": true
   },
   "AYER": {
     "rigLeftHandDepthLayer": "back",
@@ -1095,109 +1113,6 @@
     "contactStartFrame": 24,
     "contactEndFrame": 35,
     "contactAnchor": "cheek"
-  },
-  "BIEN": {
-    "rigLeftHandShape": "thumb-up",
-    "rigLeftPalmScaleMin": 1,
-    "rigLeftPalmScaleMax": 1,
-    "rigLeftHandDepthScale": 1,
-    "rigLeftForearmFollowUpperArmRoll": true,
-    "rigLeftForearmMinimumScreenLength": 0.42,
-    "rigHandKeyframes": [
-      {
-        "frame": 22,
-        "transitionFrames": 6,
-        "smile": 0.2,
-        "left": {
-          "elbowRotation": 0,
-          "wristPitch": 0,
-          "wristYaw": 0,
-          "wristRoll": 0,
-          "horizontalOffset": 0,
-          "verticalOffset": 0,
-          "depthOffset": 0,
-          "fist": 0,
-          "fingers": {
-            "thumb": 0,
-            "index": 0,
-            "middle": 0,
-            "ring": 0,
-            "pinky": 0
-          },
-          "fingerJoints": {
-            "thumb": [
-              0,
-              0,
-              0
-            ],
-            "index": [
-              0,
-              0,
-              0
-            ],
-            "middle": [
-              0,
-              0,
-              0
-            ],
-            "ring": [
-              0,
-              0,
-              0
-            ],
-            "pinky": [
-              0,
-              0,
-              0
-            ]
-          }
-        },
-        "right": {
-          "elbowRotation": 0,
-          "wristPitch": 0,
-          "wristYaw": 0,
-          "wristRoll": 0,
-          "horizontalOffset": 0,
-          "verticalOffset": 0,
-          "depthOffset": 0,
-          "fist": 0,
-          "fingers": {
-            "thumb": 0,
-            "index": 0,
-            "middle": 0,
-            "ring": 0,
-            "pinky": 0
-          },
-          "fingerJoints": {
-            "thumb": [
-              0,
-              0,
-              0
-            ],
-            "index": [
-              0,
-              0,
-              0
-            ],
-            "middle": [
-              0,
-              0,
-              0
-            ],
-            "ring": [
-              0,
-              0,
-              0
-            ],
-            "pinky": [
-              0,
-              0,
-              0
-            ]
-          }
-        }
-      }
-    ]
   },
   "DESPACIO": {
     "forceTwoHands": true,
@@ -2909,205 +2824,5 @@
         }
       }
     ]
-  },
-  "MAL": {
-    "rigHandKeyframes": [
-      {
-        "frame": 0,
-        "transitionFrames": 6,
-        "smile": 0,
-        "mouthPucker": 0,
-        "mouthOpening": 0,
-        "eyeWidening": 0,
-        "browRaise": 0,
-        "left": {
-          "elbowRotation": 0,
-          "wristPitch": 0,
-          "wristYaw": 0,
-          "wristRoll": 0,
-          "horizontalOffset": 0,
-          "verticalOffset": 0,
-          "depthOffset": 0,
-          "fist": 1,
-          "fingers": {
-            "thumb": 0,
-            "index": 0,
-            "middle": 0,
-            "ring": 0,
-            "pinky": 0
-          },
-          "fingerJoints": {
-            "thumb": [
-              0,
-              0,
-              0
-            ],
-            "index": [
-              0,
-              0,
-              0
-            ],
-            "middle": [
-              0,
-              0,
-              0
-            ],
-            "ring": [
-              0,
-              0,
-              0
-            ],
-            "pinky": [
-              0,
-              0,
-              0
-            ]
-          }
-        },
-        "right": {
-          "elbowRotation": 0,
-          "wristPitch": 0,
-          "wristYaw": 0,
-          "wristRoll": 0,
-          "horizontalOffset": 0,
-          "verticalOffset": 0,
-          "depthOffset": 0,
-          "fist": 0,
-          "fingers": {
-            "thumb": 0,
-            "index": 0,
-            "middle": 0,
-            "ring": 0,
-            "pinky": 0
-          },
-          "fingerJoints": {
-            "thumb": [
-              0,
-              0,
-              0
-            ],
-            "index": [
-              0,
-              0,
-              0
-            ],
-            "middle": [
-              0,
-              0,
-              0
-            ],
-            "ring": [
-              0,
-              0,
-              0
-            ],
-            "pinky": [
-              0,
-              0,
-              0
-            ]
-          }
-        }
-      },
-      {
-        "frame": 35,
-        "transitionFrames": 6,
-        "smile": 0,
-        "mouthPucker": 0,
-        "mouthOpening": 0,
-        "eyeWidening": 0,
-        "browRaise": 0,
-        "left": {
-          "elbowRotation": 0,
-          "wristPitch": 0,
-          "wristYaw": 0,
-          "wristRoll": 0,
-          "horizontalOffset": 0,
-          "verticalOffset": 0,
-          "depthOffset": 0,
-          "fist": 1,
-          "fingers": {
-            "thumb": 0,
-            "index": 0,
-            "middle": 0,
-            "ring": 0,
-            "pinky": 0
-          },
-          "fingerJoints": {
-            "thumb": [
-              0,
-              0,
-              0
-            ],
-            "index": [
-              0,
-              0,
-              0
-            ],
-            "middle": [
-              0,
-              0,
-              0
-            ],
-            "ring": [
-              0,
-              0,
-              0
-            ],
-            "pinky": [
-              0,
-              0,
-              0
-            ]
-          }
-        },
-        "right": {
-          "elbowRotation": 0,
-          "wristPitch": 0,
-          "wristYaw": 0,
-          "wristRoll": 0,
-          "horizontalOffset": 0,
-          "verticalOffset": 0,
-          "depthOffset": 0,
-          "fist": 0,
-          "fingers": {
-            "thumb": 0,
-            "index": 0,
-            "middle": 0,
-            "ring": 0,
-            "pinky": 0
-          },
-          "fingerJoints": {
-            "thumb": [
-              0,
-              0,
-              0
-            ],
-            "index": [
-              0,
-              0,
-              0
-            ],
-            "middle": [
-              0,
-              0,
-              0
-            ],
-            "ring": [
-              0,
-              0,
-              0
-            ],
-            "pinky": [
-              0,
-              0,
-              0
-            ]
-          }
-        }
-      }
-    ],
-    "rigLeftIndexMiddleSpread": 0,
-    "rigLeftForearmAxialRollDegrees": 0
   }
 }

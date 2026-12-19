@@ -58,9 +58,26 @@ use the current candidate and device state recorded in
 
 The bootstrap did not enable checkout or grant store entitlements. Store
 checkout, receipt verification, restoration, and license-tester purchases are
-tracked in the billing handoff. Global monetization and quota flags remain
-disabled. Adding the SDK alone is not a payment test.
+tracked in the billing handoff. Global monetization and quota flags were
+disabled at bootstrap; the current normal policy enables both for the daily
+free allowance. Adding the SDK alone is not a payment test.
 
 ## Dependency audit policy
 
-The release gate rejects every critical advisory and every unreviewed high advisory. The current time-limited exception in `mobile/config/npm-audit-policy.json` covers two `image-size` denial-of-service advisories and the `braces` stack-exhaustion advisory reached through Metro and the React Native CLI build chain. These tools are not packaged in the Android runtime, release inputs are repository-controlled, and npm has no compatible corrected `braces` version as of the recorded review. The exception is restricted to the listed build-time packages, expires automatically on 2026-12-01, and must be reassessed during the security review.
+The release gate rejects every critical advisory and every unreviewed high
+advisory. The December 2, 2026 review removed the previous exceptions and pinned
+patched build-tool dependencies: `cross-spawn` 7.1.0, `image-size` 2.3.0,
+`websocket-driver` 0.8.3, and `ws` 6.2.7/7.5.14 on their existing major branches.
+The persistent `metro+0.87.0.patch` reads image files as buffers for image-size's
+version 2 API. The release bundle build validates that integration. These
+changes retain the existing React Native version. The policy has no allowed
+high/critical advisories and requires re-review by December 16, 2026.
+
+The review used the upstream advisories for
+[cross-spawn](https://github.com/advisories/GHSA-ghv9-86vm-4v8m),
+[image-size JXL/HEIF](https://github.com/advisories/GHSA-5p2g-fcmc-qvqq),
+[image-size ICNS](https://github.com/advisories/GHSA-w3rx-r6r6-pgpr),
+[websocket-driver](https://github.com/advisories/GHSA-v674-7268-hvqh), and
+[ws](https://github.com/advisories/GHSA-37g9-w4hg-h9qr).
+The prior [braces advisory](https://github.com/advisories/GHSA-vfj7-8cjw-p6xm)
+was withdrawn upstream. Release inputs must remain repository-controlled.

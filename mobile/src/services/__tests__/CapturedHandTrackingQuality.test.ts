@@ -64,20 +64,12 @@ describe('captured hand tracking quality', () => {
     expect(hands).toEqual(original);
   });
 
-  it('finds and repairs the captured support-hand failures in AYUDAR', () => {
+  it('keeps the authored AYUDAR support palm stable throughout its approach', () => {
     const motion = require('../../../assets/motions/ayudar.motion.json') as SignMotion;
-    const captured = motion.frames.map(frame => frame.bodyHands.slice(54, 75));
-    const audit = auditCapturedHandTracking(captured);
-    const repaired = repairStablePalmHandLandmarkFrames(captured);
-    const repairedAudit = auditCapturedHandTracking(repaired);
-
-    expect(audit.palmOrientationFlipFrames.length).toBeGreaterThan(0);
-    expect(audit.palmCollapseFrames.length).toBeGreaterThan(0);
-    expect(repairedAudit.palmOrientationFlipFrames).toEqual([]);
-    expect(repairedAudit.palmCollapseFrames).toEqual([]);
-    repaired.forEach((hand, frameIndex) => {
-      expect(hand[0]).toEqual(captured[frameIndex][0]);
-    });
+    const hands = motion.frames.map(frame => frame.bodyHands.slice(33, 54));
+    const audit = auditCapturedHandTracking(hands);
+    expect(audit.palmOrientationFlipFrames).toEqual([]);
+    expect(audit.palmCollapseFrames).toEqual([]);
   });
 
   it('locks an authored support palm while preserving every captured wrist', () => {

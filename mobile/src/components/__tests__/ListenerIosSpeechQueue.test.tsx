@@ -218,6 +218,43 @@ describe('iOS recognized speech playback queue', () => {
     expect(screen.root.findByProps({testID: 'listener-speech-button'}).props.disabled).toBe(false);
   });
 
+  it.each(['google.com', 'apple.com'] as const)('uses the same seven-day trial boundary for %s accounts', async provider => {
+    const createdAt = new Date('2026-08-20T12:00:00Z');
+    jest.setSystemTime(new Date(createdAt.getTime() + 7 * 24 * 60 * 60 * 1000 - 1000));
+    await act(async () => {
+      screen.update(<ListenerScreen
+        account={{uid: `normal-${provider}`, email: null, displayName: null, photoURL: null,
+          createdAt: createdAt.toISOString(), providerIds: [provider]}}
+        accessConfig={{...accessConfig, monetizationEnabled: true, quotaEnforcementEnabled: true}}
+        installedSigns={installedSigns}
+      />);
+    });
+    const compactTime = () => screen.root.findByProps({testID: 'listener-access-time'}).props.children[0];
+    expect(compactTime()).toBe('listener.accessTime.accountTrialShort:listener.accessTime.unitSeconds:1');
+    await act(async () => { jest.advanceTimersByTime(1000); });
+    expect(compactTime()).toBe('listener.accessTime.shortRemaining:listener.accessTime.unitHours:1');
+  });
+
+  it('keeps unsigned use on the daily allowance and opens a separate guide panel without starting checkout', async () => {
+    const manageAccount = jest.fn();
+    await act(async () => {
+      screen.update(<ListenerScreen
+        accessConfig={{...accessConfig, monetizationEnabled: true, quotaEnforcementEnabled: true}}
+        installedSigns={installedSigns} onManageAccount={manageAccount}
+      />);
+    });
+    expect(screen.root.findByProps({testID: 'listener-access-time'}).props.children[0])
+      .toBe('listener.accessTime.shortRemaining:listener.accessTime.unitHours:1');
+    await act(async () => { screen.root.findByProps({testID: 'listener-access-time-button'}).props.onPress(); });
+    await act(async () => { screen.root.findByProps({testID: 'settings-access-guide'}).props.onPress(); });
+    expect(screen.root.findAllByProps({testID: 'access-policy-guide'})).toHaveLength(1);
+    expect(screen.root.findAllByProps({testID: 'settings-plus-action'})).toHaveLength(0);
+    expect(manageAccount).not.toHaveBeenCalled();
+    await act(async () => { screen.root.findByProps({testID: 'settings-access-guide-back'}).props.onPress(); });
+    expect(screen.root.findAllByProps({testID: 'access-policy-guide'})).toHaveLength(0);
+    expect(screen.root.findAllByProps({testID: 'settings-plus-card'})).toHaveLength(1);
+  });
+
   it('shows seconds, charges active listening including silence, pauses on stop and blocks at the test boundary', async () => {
     jest.setSystemTime(new Date(2026, 7, 26, 12));
     const uid = 'quota-test-account';
@@ -412,7 +449,7 @@ describe('iOS recognized speech playback queue', () => {
     }
   });
 
-  it('uses two visible settings tabs and nests account management under Settings without scrolling', async () => {
+  it('uses two visible settings tabs, nests account management under Settings, and scrolls all panels for large text', async () => {
     const gear = screen.root.findByProps({accessibilityLabel: 'listener.openSettings'});
     await act(async () => { gear.props.onPress(); });
 
@@ -422,12 +459,15 @@ describe('iOS recognized speech playback queue', () => {
     expect(screen.root.findAllByProps({testID: 'settings-account-content'})).toHaveLength(0);
     expect(screen.root.findByProps({testID: 'settings-plus-card'}).props.children).toBeDefined();
     expect(screen.root.findByProps({testID: 'settings-tab-plus'}).props.accessibilityState.selected).toBe(true);
-    expect(screen.root.findByProps({testID: 'settings-sheet'}).findAllByType('ScrollView')).toHaveLength(0);
+    const plusScroll = screen.root.findByProps({testID: 'settings-plus-scroll'});
+    expect(plusScroll.props.style).toEqual(expect.objectContaining({flexGrow: 0, flexShrink: 1}));
 
     await act(async () => {
       screen.root.findByProps({testID: 'settings-tab-preferences'}).props.onPress();
     });
     expect(screen.root.findByProps({testID: 'settings-preferences-content'})).toBeDefined();
+    expect(screen.root.findByProps({testID: 'settings-preferences-scroll'}).props.style)
+      .toEqual(expect.objectContaining({flexGrow: 0, flexShrink: 1}));
     expect(screen.root.findByProps({testID: 'settings-tab-preferences'}).props.accessibilityState.selected).toBe(true);
     expect(screen.root.findByProps({testID: 'settings-account-entry'})).toBeDefined();
     expect(screen.root.findAllByProps({testID: 'settings-account-content'})).toHaveLength(0);
@@ -437,6 +477,8 @@ describe('iOS recognized speech playback queue', () => {
     });
     expect(screen.root.findAllByProps({testID: 'settings-preferences-content'})).toHaveLength(0);
     expect(screen.root.findByProps({testID: 'settings-account-content'})).toBeDefined();
+    expect(screen.root.findByProps({testID: 'settings-account-scroll'}).props.style)
+      .toEqual(expect.objectContaining({flexGrow: 0, flexShrink: 1}));
     expect(screen.root.findByProps({testID: 'settings-tab-preferences'}).props.accessibilityState.selected).toBe(true);
     expect(screen.root.findByProps({accessibilityLabel: 'settings.activateAccount'})).toBeDefined();
 
@@ -608,12 +650,10 @@ describe('iOS recognized speech playback queue', () => {
     expect(avatar().props.clip).toBe('PHRASE_WAIT');
   });
 
-  it('plays a settled verb without replaying the preceding greeting', async () => {
+  it('does not play COMER for a settled isolated como after a greeting', async () => {
     await emit('onVozualIosSpeechPartialResults', 'hola como', 1);
     expect(avatar().props.clip).toBe('HOLA');
     await act(async () => { jest.advanceTimersByTime(1200); });
-    await finishSign();
-    expect(avatar().props.clip).toBe('COMER');
     await finishSign();
     expect(avatar().props.clip).toBe('PHRASE_WAIT');
   });
@@ -623,3 +663,4 @@ jest.mock('../../services/AccountUsageService', () => ({
   syncAccountAccess: jest.fn(),
   syncAccountUsage: jest.fn(),
 }));
+jest.mock('../../services/AppleBillingService', () => ({isAppleBillingSupported: false}));

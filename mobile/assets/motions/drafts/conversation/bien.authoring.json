@@ -1,0 +1,26 @@
+{
+  "gloss": "BIEN",
+  "status": "draft",
+  "reference": "docs/references/lsc-manuals/diccionario-basico-lsc-insor-mineducacion.pdf",
+  "referencePage": 473,
+  "referencePdfPage": 525,
+  "visualReference": "Owner-supplied still showing an upright thumb on a closed hand.",
+  "sourcePose": "mobile/assets/motions/drafts/conversation/bien.pose.json",
+  "fps": 30,
+  "durationMs": 900,
+  "handOffset": [-0.05, -0.03, 0],
+  "expression": {
+    "nod": {"fromMs": 200, "toMs": 733, "pitchRadians": 0.1},
+    "smileKeyframes": [
+      {"frame": 0, "smile": 0.45, "mouthOpening": 0.12},
+      {"frame": 12, "transitionFrames": 12, "smile": 0.95, "mouthOpening": 0.38},
+      {"frame": 27, "transitionFrames": 8, "smile": 0.8, "mouthOpening": 0.26}
+    ]
+  },
+  "stroke": {
+    "fromMs": 200,
+    "toMs": 600,
+    "wristDrop": 0.065,
+    "elbowDrop": 0.015
+  }
+}

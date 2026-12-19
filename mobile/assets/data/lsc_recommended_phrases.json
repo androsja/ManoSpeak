@@ -154,14 +154,6 @@
       ]
     },
     {
-      "id": "yo-no-entiendo",
-      "spanish": "Yo no entiendo.",
-      "glossSequence": [
-        "YO",
-        "NO ENTIENDO"
-      ]
-    },
-    {
       "id": "yo-quiero-dinero",
       "spanish": "Yo quiero dinero.",
       "glossSequence": [
@@ -341,6 +333,400 @@
       "glossSequence": [
         "ÉL",
         "APRENDER"
+      ]
+    },
+    {
+      "id": "quiero-preguntar",
+      "spanish": "Quiero hacer una pregunta.",
+      "glossSequence": [
+        "YO",
+        "QUERER",
+        "PREGUNTAR"
+      ]
+    },
+    {
+      "id": "perdon-quiero-preguntar",
+      "spanish": "Perdón, quiero hacer una pregunta.",
+      "glossSequence": [
+        "PERDÓN",
+        "YO",
+        "QUERER",
+        "PREGUNTAR"
+      ]
+    },
+    {
+      "id": "mama-quiero-preguntar",
+      "spanish": "Mamá, quiero hacer una pregunta.",
+      "glossSequence": [
+        "MAMA",
+        "YO",
+        "QUERER",
+        "PREGUNTAR"
+      ]
+    },
+    {
+      "id": "el-quiere-preguntar",
+      "spanish": "Él quiere hacer una pregunta.",
+      "glossSequence": [
+        "ÉL",
+        "QUERER",
+        "PREGUNTAR"
+      ]
+    },
+    {
+      "id": "yo-soy-sordo",
+      "spanish": "Yo soy sordo.",
+      "glossSequence": [
+        "YO",
+        "SORDO"
+      ]
+    },
+    {
+      "id": "el-es-sordo",
+      "spanish": "Él es sordo.",
+      "glossSequence": [
+        "ÉL",
+        "SORDO"
+      ]
+    },
+    {
+      "id": "hola-abuela",
+      "spanish": "Hola, abuela.",
+      "glossSequence": [
+        "HOLA",
+        "ABUELA"
+      ]
+    },
+    {
+      "id": "buenos-dias-abuela",
+      "spanish": "Buenos días, abuela.",
+      "glossSequence": [
+        "BUENOS DÍAS",
+        "ABUELA"
+      ]
+    },
+    {
+      "id": "buenas-tardes-abuela",
+      "spanish": "Buenas tardes, abuela.",
+      "glossSequence": [
+        "BUENAS TARDES",
+        "ABUELA"
+      ]
+    },
+    {
+      "id": "buenas-noches-abuela",
+      "spanish": "Buenas noches, abuela.",
+      "glossSequence": [
+        "BUENAS NOCHES",
+        "ABUELA"
+      ]
+    },
+    {
+      "id": "gracias-abuela",
+      "spanish": "Gracias, abuela.",
+      "glossSequence": [
+        "GRACIAS",
+        "ABUELA"
+      ]
+    },
+    {
+      "id": "perdon-abuela",
+      "spanish": "Perdón, abuela.",
+      "glossSequence": [
+        "PERDÓN",
+        "ABUELA"
+      ]
+    },
+    {
+      "id": "hola-abuelo",
+      "spanish": "Hola, abuelo.",
+      "glossSequence": [
+        "HOLA",
+        "ABUELO"
+      ]
+    },
+    {
+      "id": "buenos-dias-abuelo",
+      "spanish": "Buenos días, abuelo.",
+      "glossSequence": [
+        "BUENOS DÍAS",
+        "ABUELO"
+      ]
+    },
+    {
+      "id": "buenas-tardes-abuelo",
+      "spanish": "Buenas tardes, abuelo.",
+      "glossSequence": [
+        "BUENAS TARDES",
+        "ABUELO"
+      ]
+    },
+    {
+      "id": "buenas-noches-abuelo",
+      "spanish": "Buenas noches, abuelo.",
+      "glossSequence": [
+        "BUENAS NOCHES",
+        "ABUELO"
+      ]
+    },
+    {
+      "id": "gracias-abuelo",
+      "spanish": "Gracias, abuelo.",
+      "glossSequence": [
+        "GRACIAS",
+        "ABUELO"
+      ]
+    },
+    {
+      "id": "perdon-abuelo",
+      "spanish": "Perdón, abuelo.",
+      "glossSequence": [
+        "PERDÓN",
+        "ABUELO"
+      ]
+    },
+    {
+      "id": "perdon-yo-no-entiendo",
+      "spanish": "Perdón, yo no entiendo.",
+      "glossSequence": [
+        "PERDÓN",
+        "YO",
+        "NO ENTIENDO"
+      ]
+    },
+    {
+      "id": "hermana-no-entiendo-quiero-aprender",
+      "spanish": "Hermana, no entiendo. Quiero aprender.",
+      "glossSequence": [
+        "HERMANA",
+        "YO",
+        "NO ENTIENDO",
+        "YO",
+        "QUERER",
+        "APRENDER"
+      ]
+    },
+    {
+      "id": "yo-tambien-quiero-aprender",
+      "spanish": "Yo también quiero aprender.",
+      "glossSequence": [
+        "YO",
+        "TAMBIÉN",
+        "QUERER",
+        "APRENDER"
+      ]
+    },
+    {
+      "id": "yo-tambien-quiero-preguntar",
+      "spanish": "Yo también quiero hacer una pregunta.",
+      "glossSequence": [
+        "YO",
+        "TAMBIÉN",
+        "QUERER",
+        "PREGUNTAR"
+      ]
+    },
+    {
+      "id": "antes-yo-no-entendia-ahora-quiero-aprender",
+      "spanish": "Antes yo no entendía. Ahora quiero aprender.",
+      "glossSequence": [
+        "ANTES",
+        "YO",
+        "NO ENTIENDO",
+        "AHORA",
+        "YO",
+        "QUERER",
+        "APRENDER"
+      ]
+    },
+    {
+      "id": "si-yo-quiero-aprender",
+      "spanish": "Sí, yo quiero aprender.",
+      "glossSequence": [
+        "SÍ",
+        "YO",
+        "QUERER",
+        "APRENDER"
+      ]
+    },
+    {
+      "id": "si-ahora-entiendo-bien",
+      "spanish": "Sí, ahora entiendo bien.",
+      "glossSequence": [
+        "SÍ",
+        "AHORA",
+        "ENTENDER",
+        "BIEN"
+      ]
+    },
+    {
+      "id": "no-gracias-yo-estoy-bien",
+      "spanish": "No, gracias, yo estoy bien.",
+      "glossSequence": [
+        "NO",
+        "GRACIAS",
+        "YO",
+        "BIEN"
+      ]
+    },
+    {
+      "id": "no-gracias-despues-quiero-comer",
+      "spanish": "No, gracias, después quiero comer.",
+      "glossSequence": [
+        "NO",
+        "GRACIAS",
+        "DESPUÉS",
+        "YO",
+        "QUERER",
+        "COMER"
+      ]
+    },
+    {
+      "id": "hoy-quiero-hacer-una-pregunta",
+      "spanish": "Hoy quiero hacer una pregunta.",
+      "glossSequence": [
+        "HOY",
+        "YO",
+        "QUERER",
+        "PREGUNTAR"
+      ]
+    },
+    {
+      "id": "como-quieres-aprender-hoy",
+      "spanish": "¿Cómo quieres aprender hoy?",
+      "glossSequence": [
+        "TÚ",
+        "QUERER",
+        "APRENDER",
+        "HOY",
+        "¿CÓMO?"
+      ]
+    },
+    {
+      "id": "hola-yo-soy-oyente",
+      "spanish": "Hola, yo soy oyente.",
+      "glossSequence": [
+        "HOLA",
+        "YO",
+        "OYENTE"
+      ]
+    },
+    {
+      "id": "yo-soy-oyente-quiero-aprender",
+      "spanish": "Yo soy oyente, quiero aprender.",
+      "glossSequence": [
+        "YO",
+        "OYENTE",
+        "QUERER",
+        "APRENDER"
+      ]
+    },
+    {
+      "id": "mi-hermano-tambien-es-oyente",
+      "spanish": "Mi hermano también es oyente.",
+      "glossSequence": [
+        "YO",
+        "HERMANO",
+        "TAMBIÉN",
+        "OYENTE"
+      ]
+    },
+    {
+      "id": "yo-quiero-ayudar-hoy",
+      "spanish": "Yo quiero ayudar hoy",
+      "glossSequence": [
+        "YO",
+        "QUERER",
+        "AYUDAR",
+        "HOY"
+      ]
+    },
+    {
+      "id": "yo-estoy-aqui-hoy",
+      "spanish": "Yo estoy aquí hoy.",
+      "glossSequence": [
+        "YO",
+        "AQUÍ",
+        "HOY"
+      ]
+    },
+    {
+      "id": "en-marzo-tambien-quiero-preguntar",
+      "spanish": "En marzo también quiero preguntar.",
+      "glossSequence": [
+        "MARZO",
+        "YO",
+        "TAMBIÉN",
+        "QUERER",
+        "PREGUNTAR"
+      ]
+    },
+    {
+      "id": "por-favor-ayudame-en-marzo",
+      "spanish": "Por favor, ayúdame en marzo.",
+      "glossSequence": [
+        "POR FAVOR",
+        "TÚ",
+        "AYUDAR",
+        "YO",
+        "MARZO"
+      ]
+    },
+    {
+      "id": "en-mayo-tambien-quiero-aprender",
+      "spanish": "En mayo también quiero aprender.",
+      "glossSequence": [
+        "MAYO",
+        "YO",
+        "TAMBIÉN",
+        "QUERER",
+        "APRENDER"
+      ]
+    },
+    {
+      "id": "en-julio-tambien-quiero-ayudar",
+      "spanish": "En julio también quiero ayudar.",
+      "glossSequence": [
+        "JULIO",
+        "YO",
+        "TAMBIÉN",
+        "QUERER",
+        "AYUDAR"
+      ]
+    },
+    {
+      "id": "despues-de-marzo-viene-abril",
+      "spanish": "Después de marzo viene abril",
+      "glossSequence": [
+        "MARZO",
+        "DESPUÉS",
+        "ABRIL"
+      ]
+    },
+    {
+      "id": "despues-de-mayo-viene-junio",
+      "spanish": "Después de mayo viene junio",
+      "glossSequence": [
+        "MAYO",
+        "DESPUÉS",
+        "JUNIO"
+      ]
+    },
+    {
+      "id": "mi-mama-esta-alla-ahora",
+      "spanish": "Mi mamá está allá ahora",
+      "glossSequence": [
+        "MAMA",
+        "ALLÁ",
+        "AHORA"
+      ]
+    },
+    {
+      "id": "el-bano-esta-alla",
+      "spanish": "El baño está allá",
+      "glossSequence": [
+        "BAÑO",
+        "ALLÁ"
       ]
     }
   ]

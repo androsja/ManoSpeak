@@ -13,6 +13,12 @@ type UsageLedger = Record<string, UsagePeriod>;
 
 let updateQueue = Promise.resolve<unknown>(undefined);
 
+function isDailyPeriodId(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(`${value}T00:00:00.000Z`);
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
 export function usagePeriodId(date = new Date()): string {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, '0');
@@ -41,8 +47,8 @@ export function applyUsageDelta(
   current: UsagePeriod,
   seconds: number,
   date = new Date(),
+  periodId = usagePeriodId(date),
 ): UsagePeriod {
-  const periodId = usagePeriodId(date);
   const baseSeconds = current.periodId === periodId ? current.consumedSeconds : 0;
   const safeDelta = Number.isFinite(seconds) ? Math.max(0, Math.round(seconds)) : 0;
   return {
@@ -68,6 +74,13 @@ export async function loadLocalUsage(
 ): Promise<UsagePeriod> {
   const ledger = await readLedger();
   const current = ledger[usageAccountId(uid)];
+  // Production accounts keep the last server-confirmed period while offline.
+  // The access-policy sandbox deliberately runs without that server sync, so
+  // its isolated local ledger must still roll over at the next usage day.
+  const isAccessPolicyTestAccount = uid?.startsWith('access-policy-test:') === true;
+  if (uid?.trim() && !isAccessPolicyTestAccount && current && isDailyPeriodId(current.periodId)) {
+    return applyUsageDelta(current, 0, date, current.periodId);
+  }
   if (!current || current.periodId !== usagePeriodId(date)) return emptyUsagePeriod(date);
   return applyUsageDelta(current, 0, date);
 }
@@ -80,7 +93,9 @@ export function mergeRemoteUsage(
 ): Promise<UsagePeriod> {
   const accountId = uid.trim();
   if (!accountId) return Promise.reject(new Error('An account identifier is required.'));
-  if (remote.periodId !== usagePeriodId(date)) return loadLocalUsage(accountId, date);
+  if (!isDailyPeriodId(remote.periodId)) {
+    return Promise.reject(new Error('A server-confirmed usage period is required.'));
+  }
 
   const operation = updateQueue.then(async () => {
     const ledger = await readLedger();
@@ -107,12 +122,13 @@ export function recordActiveListeningSeconds(
   uid: string | null | undefined,
   seconds: number,
   date = new Date(),
+  serverConfirmedPeriodId?: string,
 ): Promise<UsagePeriod> {
   const operation = updateQueue.then(async () => {
     const ledger = await readLedger();
     const accountId = usageAccountId(uid);
     const current = ledger[accountId] ?? emptyUsagePeriod(date);
-    const next = applyUsageDelta(current, seconds, date);
+    const next = applyUsageDelta(current, seconds, date, serverConfirmedPeriodId);
     ledger[accountId] = next;
     await RNFS.writeFile(USAGE_PATH, JSON.stringify(ledger), 'utf8');
     return next;

@@ -17,6 +17,7 @@ import {
 import {ensureAccountProfile, updateSelectedSignLanguage} from './src/services/AccountProfileService';
 import {observePlusEntitlement} from './src/services/AccountAccessService';
 import {isPlayBillingSupported, observePlayPurchaseUpdates, restorePlayPurchases} from './src/services/PlayBillingService';
+import {isAppleBillingSupported, observeApplePurchaseUpdates, syncApplePurchases} from './src/services/AppleBillingService';
 import {SignLanguageLibraryScreen} from './src/components/SignLanguageLibraryScreen';
 import {
   completeSignLanguageSetup,
@@ -30,6 +31,8 @@ import {
   type InstalledSign,
 } from './src/services/SignLanguageService';
 import {I18nProvider} from './src/i18n/I18n';
+import {logBreadcrumb, logScreenBreadcrumb} from './src/services/AnalyticsService';
+import {initializeCrashlytics, recordNonFatalError} from './src/services/CrashlyticsService';
 
 function AppContent() {
   const [accessConfig, setAccessConfig] = useState<AppAccessConfig>(DEFAULT_APP_ACCESS_CONFIG);
@@ -120,7 +123,7 @@ function AppContent() {
       installedPhrasesForSelectedLanguage(),
       hasCompletedSignLanguageSetup(),
     ])
-      .then(async ([installed, phrases, setupComplete]) => {
+      .then(([installed, phrases, setupComplete]) => {
         if (!mounted) return;
         setAvailableSigns(installed);
         setAvailablePhrases(phrases);
@@ -129,10 +132,11 @@ function AppContent() {
         allowJsonReleaseChecks.current = installed.length > 0;
         setInitialLibrarySetup(firstSetup);
         if (firstSetup) {
+          logBreadcrumb('library_opened', {source: 'initial_setup'});
           setLibraryOpen(true);
           return;
         }
-        if (installed.length > 0) await syncJsonRelease();
+        if (installed.length > 0) void syncJsonRelease();
       })
       .catch(() => {
         // Existing local signs remain available while Firebase is offline.
@@ -163,25 +167,42 @@ function AppContent() {
     const unsubscribe = observePlusEntitlement(account.uid, setHasPlusEntitlement);
     let syncing = false;
     const refreshEntitlement = async () => {
-      if (!isPlayBillingSupported || syncing) return;
+      if ((!isPlayBillingSupported && !isAppleBillingSupported) || syncing) return;
       syncing = true;
-      try { await restorePlayPurchases(); }
-      catch { /* Reattempt receipt delivery on the next foreground or restore. */ }
+      try {
+        if (isPlayBillingSupported) await restorePlayPurchases();
+        if (isAppleBillingSupported) await syncApplePurchases();
+      } catch { /* Reattempt receipt delivery on the next foreground or restore. */ }
       finally { syncing = false; }
     };
-    const unsubscribePurchases = observePlayPurchaseUpdates(() => { void refreshEntitlement(); });
+    const unsubscribePlayPurchases = observePlayPurchaseUpdates(() => { void refreshEntitlement(); });
+    const unsubscribeApplePurchases = observeApplePurchaseUpdates(() => { void refreshEntitlement(); });
     const appStateSubscription = AppState.addEventListener('change', nextAppState => {
       if (nextAppState === 'active') void refreshEntitlement();
     });
     void refreshEntitlement();
     return () => {
       unsubscribe();
-      unsubscribePurchases();
+      unsubscribePlayPurchases();
+      unsubscribeApplePurchases();
       appStateSubscription.remove();
     };
   }, [account]);
 
   const activationIsRequired = accessConfig.activationRequired && accountReady && !account;
+  useEffect(() => {
+    initializeCrashlytics();
+  }, []);
+  useEffect(() => {
+    if (!libraryCheckComplete) return;
+    if (libraryOpen) {
+      logScreenBreadcrumb('SignLanguageLibrary');
+    } else if (activationOpen || activationIsRequired) {
+      logScreenBreadcrumb('AccountActivation');
+    } else {
+      logScreenBreadcrumb('Listener');
+    }
+  }, [activationIsRequired, activationOpen, libraryCheckComplete, libraryOpen]);
   if (!libraryCheckComplete) return null;
   if (libraryOpen) {
     return (
@@ -203,6 +224,10 @@ function AppContent() {
                 ]);
                 initialSetupPending.current = false;
                 allowJsonReleaseChecks.current = signs.length > 0;
+                logBreadcrumb('library_setup_completed', {
+                  initial_setup: initialLibrarySetup,
+                  installed_count: signs.length,
+                });
                 setAvailableSigns(signs);
                 setAvailablePhrases(phrases);
                 const pendingJsonCount = statuses.reduce((total, status) => (
@@ -260,7 +285,15 @@ function AppContent() {
           setLibraryOpen(true);
         }}
         onSignOut={() => closeActivationSession()}
-        onDeleteAccount={() => deleteActivationAccount(accessConfig.googleWebClientId)}
+        onDeleteAccount={async () => {
+          try {
+            await deleteActivationAccount(accessConfig.googleWebClientId);
+            logBreadcrumb('account_deleted', {});
+          } catch (error) {
+            recordNonFatalError('auth', error, {stage: 'delete_account'});
+            throw error;
+          }
+        }}
       />
     </SafeAreaView>
   );

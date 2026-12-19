@@ -1,0 +1,736 @@
+{
+  "gloss": "HERMANO",
+  "status": "draft",
+  "language": "lsc-CO",
+  "reference": "docs/references/lsc-manuals/diccionario-basico-lsc-insor-mineducacion.pdf",
+  "referencePage": 208,
+  "referencePdfPage": 260,
+  "sourceCitation": "INSOR and Instituto Caro y Cuervo, Diccionario basico de la Lengua de Senas Colombiana, Ministerio de Educacion Nacional, 2006, HERMANO, printed page 208 (PDF page 260).",
+  "description": "Both hands form configuration 1 with palms down and parallel index fingers pointing forward. At lower chest height, the adjacent indices approach and separate three times. INSOR printed page 208 (PDF page 260); procedural timing and placement await owner visual approval.",
+  "fps": 30,
+  "durationMs": 2400,
+  "coordinateSpace": "normalized-body-x-right-y-down-z-away",
+  "keyframes": [
+    {
+      "ms": 0,
+      "label": "ready-separated",
+      "rightWrist": [
+        0.38,
+        0.92,
+        -0.34
+      ],
+      "leftWrist": [
+        0.62,
+        0.92,
+        -0.34
+      ],
+      "rightElbow": [
+        0.22,
+        1.02,
+        -0.12
+      ],
+      "leftElbow": [
+        0.78,
+        1.02,
+        -0.12
+      ],
+      "rightDirection": [
+        0,
+        0,
+        -1
+      ],
+      "leftDirection": [
+        0,
+        0,
+        -1
+      ],
+      "rightAcross": [
+        1,
+        0,
+        0
+      ],
+      "leftAcross": [
+        1,
+        0,
+        0
+      ],
+      "headPitch": 0
+    },
+    {
+      "ms": 200,
+      "label": "initial-hold",
+      "rightWrist": [
+        0.38,
+        0.92,
+        -0.34
+      ],
+      "leftWrist": [
+        0.62,
+        0.92,
+        -0.34
+      ],
+      "rightElbow": [
+        0.22,
+        1.02,
+        -0.12
+      ],
+      "leftElbow": [
+        0.78,
+        1.02,
+        -0.12
+      ],
+      "rightDirection": [
+        0,
+        0,
+        -1
+      ],
+      "leftDirection": [
+        0,
+        0,
+        -1
+      ],
+      "rightAcross": [
+        1,
+        0,
+        0
+      ],
+      "leftAcross": [
+        1,
+        0,
+        0
+      ],
+      "headPitch": 0
+    },
+    {
+      "ms": 500,
+      "label": "first-approach",
+      "rightWrist": [
+        0.459,
+        0.92,
+        -0.34
+      ],
+      "leftWrist": [
+        0.541,
+        0.92,
+        -0.34
+      ],
+      "rightElbow": [
+        0.22,
+        1.02,
+        -0.12
+      ],
+      "leftElbow": [
+        0.78,
+        1.02,
+        -0.12
+      ],
+      "rightDirection": [
+        0,
+        0,
+        -1
+      ],
+      "leftDirection": [
+        0,
+        0,
+        -1
+      ],
+      "rightAcross": [
+        1,
+        0,
+        0
+      ],
+      "leftAcross": [
+        1,
+        0,
+        0
+      ],
+      "headPitch": 0
+    },
+    {
+      "ms": 600,
+      "label": "first-contact-hold",
+      "rightWrist": [
+        0.459,
+        0.92,
+        -0.34
+      ],
+      "leftWrist": [
+        0.541,
+        0.92,
+        -0.34
+      ],
+      "rightElbow": [
+        0.22,
+        1.02,
+        -0.12
+      ],
+      "leftElbow": [
+        0.78,
+        1.02,
+        -0.12
+      ],
+      "rightDirection": [
+        0,
+        0,
+        -1
+      ],
+      "leftDirection": [
+        0,
+        0,
+        -1
+      ],
+      "rightAcross": [
+        1,
+        0,
+        0
+      ],
+      "leftAcross": [
+        1,
+        0,
+        0
+      ],
+      "headPitch": 0
+    },
+    {
+      "ms": 900,
+      "label": "first-separation",
+      "rightWrist": [
+        0.38,
+        0.92,
+        -0.34
+      ],
+      "leftWrist": [
+        0.62,
+        0.92,
+        -0.34
+      ],
+      "rightElbow": [
+        0.22,
+        1.02,
+        -0.12
+      ],
+      "leftElbow": [
+        0.78,
+        1.02,
+        -0.12
+      ],
+      "rightDirection": [
+        0,
+        0,
+        -1
+      ],
+      "leftDirection": [
+        0,
+        0,
+        -1
+      ],
+      "rightAcross": [
+        1,
+        0,
+        0
+      ],
+      "leftAcross": [
+        1,
+        0,
+        0
+      ],
+      "headPitch": 0
+    },
+    {
+      "ms": 1200,
+      "label": "second-approach",
+      "rightWrist": [
+        0.459,
+        0.92,
+        -0.34
+      ],
+      "leftWrist": [
+        0.541,
+        0.92,
+        -0.34
+      ],
+      "rightElbow": [
+        0.22,
+        1.02,
+        -0.12
+      ],
+      "leftElbow": [
+        0.78,
+        1.02,
+        -0.12
+      ],
+      "rightDirection": [
+        0,
+        0,
+        -1
+      ],
+      "leftDirection": [
+        0,
+        0,
+        -1
+      ],
+      "rightAcross": [
+        1,
+        0,
+        0
+      ],
+      "leftAcross": [
+        1,
+        0,
+        0
+      ],
+      "headPitch": 0
+    },
+    {
+      "ms": 1300,
+      "label": "second-contact-hold",
+      "rightWrist": [
+        0.459,
+        0.92,
+        -0.34
+      ],
+      "leftWrist": [
+        0.541,
+        0.92,
+        -0.34
+      ],
+      "rightElbow": [
+        0.22,
+        1.02,
+        -0.12
+      ],
+      "leftElbow": [
+        0.78,
+        1.02,
+        -0.12
+      ],
+      "rightDirection": [
+        0,
+        0,
+        -1
+      ],
+      "leftDirection": [
+        0,
+        0,
+        -1
+      ],
+      "rightAcross": [
+        1,
+        0,
+        0
+      ],
+      "leftAcross": [
+        1,
+        0,
+        0
+      ],
+      "headPitch": 0
+    },
+    {
+      "ms": 1600,
+      "label": "second-separation",
+      "rightWrist": [
+        0.38,
+        0.92,
+        -0.34
+      ],
+      "leftWrist": [
+        0.62,
+        0.92,
+        -0.34
+      ],
+      "rightElbow": [
+        0.22,
+        1.02,
+        -0.12
+      ],
+      "leftElbow": [
+        0.78,
+        1.02,
+        -0.12
+      ],
+      "rightDirection": [
+        0,
+        0,
+        -1
+      ],
+      "leftDirection": [
+        0,
+        0,
+        -1
+      ],
+      "rightAcross": [
+        1,
+        0,
+        0
+      ],
+      "leftAcross": [
+        1,
+        0,
+        0
+      ],
+      "headPitch": 0
+    },
+    {
+      "ms": 1900,
+      "label": "third-approach",
+      "rightWrist": [
+        0.459,
+        0.92,
+        -0.34
+      ],
+      "leftWrist": [
+        0.541,
+        0.92,
+        -0.34
+      ],
+      "rightElbow": [
+        0.22,
+        1.02,
+        -0.12
+      ],
+      "leftElbow": [
+        0.78,
+        1.02,
+        -0.12
+      ],
+      "rightDirection": [
+        0,
+        0,
+        -1
+      ],
+      "leftDirection": [
+        0,
+        0,
+        -1
+      ],
+      "rightAcross": [
+        1,
+        0,
+        0
+      ],
+      "leftAcross": [
+        1,
+        0,
+        0
+      ],
+      "headPitch": 0
+    },
+    {
+      "ms": 2000,
+      "label": "third-contact-hold",
+      "rightWrist": [
+        0.459,
+        0.92,
+        -0.34
+      ],
+      "leftWrist": [
+        0.541,
+        0.92,
+        -0.34
+      ],
+      "rightElbow": [
+        0.22,
+        1.02,
+        -0.12
+      ],
+      "leftElbow": [
+        0.78,
+        1.02,
+        -0.12
+      ],
+      "rightDirection": [
+        0,
+        0,
+        -1
+      ],
+      "leftDirection": [
+        0,
+        0,
+        -1
+      ],
+      "rightAcross": [
+        1,
+        0,
+        0
+      ],
+      "leftAcross": [
+        1,
+        0,
+        0
+      ],
+      "headPitch": 0
+    },
+    {
+      "ms": 2300,
+      "label": "final-separation",
+      "rightWrist": [
+        0.38,
+        0.92,
+        -0.34
+      ],
+      "leftWrist": [
+        0.62,
+        0.92,
+        -0.34
+      ],
+      "rightElbow": [
+        0.22,
+        1.02,
+        -0.12
+      ],
+      "leftElbow": [
+        0.78,
+        1.02,
+        -0.12
+      ],
+      "rightDirection": [
+        0,
+        0,
+        -1
+      ],
+      "leftDirection": [
+        0,
+        0,
+        -1
+      ],
+      "rightAcross": [
+        1,
+        0,
+        0
+      ],
+      "leftAcross": [
+        1,
+        0,
+        0
+      ],
+      "headPitch": 0
+    },
+    {
+      "ms": 2400,
+      "label": "final-hold",
+      "rightWrist": [
+        0.38,
+        0.92,
+        -0.34
+      ],
+      "leftWrist": [
+        0.62,
+        0.92,
+        -0.34
+      ],
+      "rightElbow": [
+        0.22,
+        1.02,
+        -0.12
+      ],
+      "leftElbow": [
+        0.78,
+        1.02,
+        -0.12
+      ],
+      "rightDirection": [
+        0,
+        0,
+        -1
+      ],
+      "leftDirection": [
+        0,
+        0,
+        -1
+      ],
+      "rightAcross": [
+        1,
+        0,
+        0
+      ],
+      "leftAcross": [
+        1,
+        0,
+        0
+      ],
+      "headPitch": 0
+    }
+  ],
+  "handShape": {
+    "palmScale": 0.9,
+    "thumb": [
+      [
+        0.024,
+        0.016,
+        0
+      ],
+      [
+        0.03,
+        0.038,
+        0.018
+      ],
+      [
+        0.014,
+        0.058,
+        0.028
+      ],
+      [
+        -0.004,
+        0.066,
+        0.026
+      ]
+    ],
+    "fingers": [
+      {
+        "radial": 0.035,
+        "base": 0.032,
+        "lengths": [
+          0.051,
+          0.045,
+          0.032
+        ],
+        "flexionDegrees": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "radial": 0.012,
+        "base": 0.036,
+        "lengths": [
+          0.0546,
+          0.0462,
+          0.0336
+        ],
+        "flexionDegrees": [
+          65,
+          85,
+          45
+        ]
+      },
+      {
+        "radial": -0.012,
+        "base": 0.033,
+        "lengths": [
+          0.04992,
+          0.04224,
+          0.03072
+        ],
+        "flexionDegrees": [
+          65,
+          85,
+          45
+        ]
+      },
+      {
+        "radial": -0.035,
+        "base": 0.028,
+        "lengths": [
+          0.04264,
+          0.03608,
+          0.02624
+        ],
+        "flexionDegrees": [
+          65,
+          85,
+          45
+        ]
+      }
+    ],
+    "rigFingerJoints": {
+      "thumb": [
+        0.45,
+        0.88,
+        0.9
+      ],
+      "index": [
+        0,
+        0,
+        0
+      ],
+      "middle": [
+        0.95,
+        1,
+        0.95
+      ],
+      "ring": [
+        0.95,
+        1,
+        0.95
+      ],
+      "pinky": [
+        0.95,
+        1,
+        0.95
+      ]
+    },
+    "forwardTiltDegrees": 10
+  },
+  "handKeyframes": [
+    {
+      "frame": 0,
+      "transitionFrames": 0,
+      "smile": 0.1
+    },
+    {
+      "frame": 72,
+      "transitionFrames": 0,
+      "smile": 0.1
+    }
+  ],
+  "contactReferences": {
+    "kind": "adjacent-index-sides",
+    "minimumIndexGap": 0.012,
+    "approachFrames": [
+      15,
+      36,
+      57
+    ],
+    "separationFrames": [
+      6,
+      27,
+      48,
+      69
+    ],
+    "faceContact": false
+  },
+  "strokes": [
+    {
+      "fromMs": 200,
+      "toMs": 900
+    },
+    {
+      "fromMs": 900,
+      "toMs": 1600
+    },
+    {
+      "fromMs": 1600,
+      "toMs": 2300
+    }
+  ],
+  "releaseMetadata": {
+    "languageId": "lsc-co",
+    "gloss": "HERMANO",
+    "speechAliases": [
+      "hermano",
+      "hermanos"
+    ],
+    "categories": [
+      "personas_familia"
+    ],
+    "lexicalClass": "noun",
+    "verbType": "none",
+    "requiresSubjectMarker": false,
+    "motionFormat": "legacy-json-v2",
+    "jsonCompression": "gzip",
+    "reviewStatus": "approved"
+  },
+  "ownerVisualReference": {
+    "review": "The owner liked the bilateral movement and requested only a very slight downward tilt to show the finger configuration from the frontal camera.",
+    "handForwardTiltDegrees": 10,
+    "status": "Owner approved the final 10-degree tilted preview and authorized Firebase publication."
+  },
+  "ownerApproval": {
+    "status": "approved",
+    "approvedBy": "project_owner",
+    "approvedAt": "2026-12-02T18:13:20.964Z",
+    "reviewScope": "Project owner visually approved the HERMANO avatar preview, including the final 10-degree downward hand tilt, and explicitly requested Firebase publication in the current conversation. Based on INSOR printed page 208 (PDF page 260). Approval covers the three bilateral index approaches with unchanged wrist paths and timing; this is owner visual approval, not professional linguistic certification."
+  }
+}

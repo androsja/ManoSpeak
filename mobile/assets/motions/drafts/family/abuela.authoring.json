@@ -1,0 +1,848 @@
+{
+  "slug": "abuela",
+  "gloss": "ABUELA",
+  "status": "approved",
+  "language": "lsc-CO",
+  "reference": "docs/references/lsc-manuals/diccionario-basico-lsc-insor-mineducacion.pdf",
+  "referenceCitation": "Instituto Nacional para Sordos and Instituto Caro y Cuervo, Diccionario básico de la Lengua de Señas Colombiana, Ministerio de Educación Nacional, 2006.",
+  "referenceSection": "Sociedad — Familia y relaciones personales — ABUELO entry; owner-described ABUELA variant",
+  "referencePage": 205,
+  "referencePdfPage": 257,
+  "referenceUrl": "https://www.colombiaaprende.edu.co/sites/default/files/files_public/2022-04/Diccionario-lengua-de-senas.pdf#page=257",
+  "description": "The elbow stays planted while the forearm and wrist turn together in two right-to-left sweeps. The gathered fingertips pivot on the lower cheek. The hand then withdraws into a closed A with the thumb upright beside the index finger. Owner visually approved this avatar prototype on 2026-12-16.",
+  "authoringNotes": "The elbow and forearm length were calibrated on the rendered avatar. The wrist follows a constant-radius arc around that elbow during contact. Each 36-degree sweep takes 1.3 seconds with a 0.4-second reset. The four fingertips retain their cheek contact positions while their distal joints turn; the elbow constraint fades as the hand withdraws.",
+  "fps": 30,
+  "durationMs": 4600,
+  "coordinateSpace": "normalized-body-x-right-y-down-z-away",
+  "keyframes": [
+    {
+      "leftWrist": [
+        0.735,
+        1.36,
+        0
+      ],
+      "leftElbow": [
+        0.75,
+        1.07,
+        0
+      ],
+      "leftDirection": [
+        -0.08,
+        0.9968,
+        0
+      ],
+      "leftAcross": [
+        0,
+        0,
+        -1
+      ],
+      "headPitch": 0,
+      "tangentMode": "zero",
+      "ms": 0,
+      "label": "touch-cheek",
+      "rightWrist": [
+        0.302222,
+        0.583213,
+        -0.241532
+      ],
+      "rightElbow": [
+        0.2403,
+        0.821837,
+        -0.369492
+      ],
+      "rightDirection": [
+        0.65,
+        -0.73,
+        0.23
+      ],
+      "rightAcross": [
+        0,
+        -0.82,
+        0.57
+      ]
+    },
+    {
+      "leftWrist": [
+        0.735,
+        1.36,
+        0
+      ],
+      "leftElbow": [
+        0.75,
+        1.07,
+        0
+      ],
+      "leftDirection": [
+        -0.08,
+        0.9968,
+        0
+      ],
+      "leftAcross": [
+        0,
+        0,
+        -1
+      ],
+      "headPitch": 0,
+      "tangentMode": "zero",
+      "ms": 400,
+      "label": "hold-cheek",
+      "rightWrist": [
+        0.302222,
+        0.583213,
+        -0.241532
+      ],
+      "rightElbow": [
+        0.2403,
+        0.821837,
+        -0.369492
+      ],
+      "rightDirection": [
+        0.65,
+        -0.73,
+        0.23
+      ],
+      "rightAcross": [
+        0,
+        -0.82,
+        0.57
+      ]
+    },
+    {
+      "leftWrist": [
+        0.735,
+        1.36,
+        0
+      ],
+      "leftElbow": [
+        0.75,
+        1.07,
+        0
+      ],
+      "leftDirection": [
+        -0.08,
+        0.9968,
+        0
+      ],
+      "leftAcross": [
+        0,
+        0,
+        -1
+      ],
+      "headPitch": 0,
+      "tangentMode": "smooth",
+      "ms": 3400,
+      "label": "settle-on-cheek",
+      "rightWrist": [
+        0.302222,
+        0.583213,
+        -0.241532
+      ],
+      "rightElbow": [
+        0.2403,
+        0.821837,
+        -0.369492
+      ],
+      "rightDirection": [
+        0.65,
+        -0.73,
+        0.23
+      ],
+      "rightAcross": [
+        0,
+        -0.82,
+        0.57
+      ]
+    },
+    {
+      "leftWrist": [
+        0.735,
+        1.36,
+        0
+      ],
+      "leftElbow": [
+        0.75,
+        1.07,
+        0
+      ],
+      "leftDirection": [
+        -0.08,
+        0.9968,
+        0
+      ],
+      "leftAcross": [
+        0,
+        0,
+        -1
+      ],
+      "headPitch": 0,
+      "tangentMode": "zero",
+      "ms": 3500,
+      "label": "hold-cheek-after-pivot",
+      "rightWrist": [
+        0.302222,
+        0.583213,
+        -0.241532
+      ],
+      "rightElbow": [
+        0.2403,
+        0.821837,
+        -0.369492
+      ],
+      "rightDirection": [
+        0.65,
+        -0.73,
+        0.23
+      ],
+      "rightAcross": [
+        0,
+        -0.82,
+        0.57
+      ]
+    },
+    {
+      "leftWrist": [
+        0.735,
+        1.36,
+        0
+      ],
+      "leftElbow": [
+        0.75,
+        1.07,
+        0
+      ],
+      "leftDirection": [
+        -0.08,
+        0.9968,
+        0
+      ],
+      "leftAcross": [
+        0,
+        0,
+        -1
+      ],
+      "headPitch": 0,
+      "tangentMode": "smooth",
+      "ms": 3600,
+      "label": "move-away-from-cheek",
+      "rightWrist": [
+        0.3,
+        0.581,
+        -0.271
+      ],
+      "rightElbow": [
+        0.23526,
+        0.835194,
+        -0.275345
+      ],
+      "rightDirection": [
+        0.65,
+        -0.73,
+        0.23
+      ],
+      "rightAcross": [
+        0,
+        -0.82,
+        0.57
+      ]
+    },
+    {
+      "leftWrist": [
+        0.735,
+        1.36,
+        0
+      ],
+      "leftElbow": [
+        0.75,
+        1.07,
+        0
+      ],
+      "leftDirection": [
+        -0.08,
+        0.9968,
+        0
+      ],
+      "leftAcross": [
+        0,
+        0,
+        -1
+      ],
+      "headPitch": 0,
+      "tangentMode": "smooth",
+      "ms": 3750,
+      "label": "form-a-transition",
+      "rightWrist": [
+        0.289,
+        0.588,
+        -0.335
+      ],
+      "rightElbow": [
+        0.228,
+        0.88,
+        -0.12
+      ],
+      "rightDirection": [
+        0,
+        -0.98,
+        -0.2
+      ],
+      "rightAcross": [
+        0.35,
+        0.12,
+        0.7
+      ]
+    },
+    {
+      "leftWrist": [
+        0.735,
+        1.36,
+        0
+      ],
+      "leftElbow": [
+        0.75,
+        1.07,
+        0
+      ],
+      "leftDirection": [
+        -0.08,
+        0.9968,
+        0
+      ],
+      "leftAcross": [
+        0,
+        0,
+        -1
+      ],
+      "headPitch": 0,
+      "tangentMode": "smooth",
+      "ms": 3900,
+      "label": "approach-a-pose",
+      "rightWrist": [
+        0.306,
+        0.61,
+        -0.339
+      ],
+      "rightElbow": [
+        0.224,
+        0.9,
+        -0.12
+      ],
+      "rightDirection": [
+        0.055,
+        -0.985,
+        -0.12
+      ],
+      "rightAcross": [
+        0.94,
+        0.03,
+        0.32
+      ]
+    },
+    {
+      "leftWrist": [
+        0.735,
+        1.36,
+        0
+      ],
+      "leftElbow": [
+        0.75,
+        1.07,
+        0
+      ],
+      "leftDirection": [
+        -0.08,
+        0.9968,
+        0
+      ],
+      "leftAcross": [
+        0,
+        0,
+        -1
+      ],
+      "headPitch": 0,
+      "tangentMode": "zero",
+      "ms": 4000,
+      "label": "hold-a-beside-cheek",
+      "rightWrist": [
+        0.318,
+        0.624,
+        -0.316
+      ],
+      "rightElbow": [
+        0.22,
+        0.92,
+        -0.12
+      ],
+      "rightDirection": [
+        0.08,
+        -0.985,
+        -0.09
+      ],
+      "rightAcross": [
+        1,
+        0,
+        0.24
+      ]
+    },
+    {
+      "leftWrist": [
+        0.735,
+        1.36,
+        0
+      ],
+      "leftElbow": [
+        0.75,
+        1.07,
+        0
+      ],
+      "leftDirection": [
+        -0.08,
+        0.9968,
+        0
+      ],
+      "leftAcross": [
+        0,
+        0,
+        -1
+      ],
+      "headPitch": 0,
+      "tangentMode": "zero",
+      "ms": 4600,
+      "label": "hold-a-beside-cheek",
+      "rightWrist": [
+        0.318,
+        0.624,
+        -0.316
+      ],
+      "rightElbow": [
+        0.22,
+        0.92,
+        -0.12
+      ],
+      "rightDirection": [
+        0.08,
+        -0.985,
+        -0.09
+      ],
+      "rightAcross": [
+        1,
+        0,
+        0.24
+      ]
+    }
+  ],
+  "handShapes": {
+    "rest": {
+      "thumb": [
+        0.1,
+        0.2,
+        0.2
+      ],
+      "index": [
+        0.15,
+        0.2,
+        0.15
+      ],
+      "middle": [
+        0.2,
+        0.26,
+        0.2
+      ],
+      "ring": [
+        0.24,
+        0.3,
+        0.24
+      ],
+      "pinky": [
+        0.28,
+        0.34,
+        0.28
+      ]
+    },
+    "q": {
+      "thumb": [
+        0,
+        0,
+        0
+      ],
+      "index": [
+        0,
+        0,
+        0
+      ],
+      "middle": [
+        0,
+        0,
+        0
+      ],
+      "ring": [
+        0,
+        0,
+        0
+      ],
+      "pinky": [
+        0,
+        0,
+        0
+      ]
+    },
+    "a": {
+      "thumb": [
+        0,
+        0,
+        0
+      ],
+      "index": [
+        0,
+        0,
+        0
+      ],
+      "middle": [
+        0,
+        0,
+        0
+      ],
+      "ring": [
+        0,
+        0,
+        0
+      ],
+      "pinky": [
+        0,
+        0,
+        0
+      ]
+    },
+    "o": {
+      "thumb": [
+        0.5,
+        0.7,
+        0.65
+      ],
+      "index": [
+        0.65,
+        0.7,
+        0.55
+      ],
+      "middle": [
+        0.65,
+        0.7,
+        0.55
+      ],
+      "ring": [
+        0.65,
+        0.7,
+        0.55
+      ],
+      "pinky": [
+        0.65,
+        0.7,
+        0.55
+      ]
+    }
+  },
+  "handKeyframes": [
+    {
+      "frame": 0,
+      "transitionFrames": 0,
+      "shape": "q",
+      "mouthPucker": 0.35,
+      "mouthOpening": 0.1,
+      "forearmAxialRollDegrees": 24.64
+    },
+    {
+      "frame": 12,
+      "transitionFrames": 0,
+      "shape": "q",
+      "mouthPucker": 0.35,
+      "mouthOpening": 0.1,
+      "forearmAxialRollDegrees": 24.64
+    },
+    {
+      "frame": 51,
+      "transitionFrames": 39,
+      "shape": "q",
+      "mouthPucker": 0.35,
+      "mouthOpening": 0.1,
+      "forearmAxialRollDegrees": 4.48
+    },
+    {
+      "frame": 63,
+      "transitionFrames": 12,
+      "shape": "q",
+      "mouthPucker": 0.35,
+      "mouthOpening": 0.1,
+      "forearmAxialRollDegrees": 24.64
+    },
+    {
+      "frame": 102,
+      "transitionFrames": 39,
+      "shape": "q",
+      "mouthPucker": 0.35,
+      "mouthOpening": 0.1,
+      "forearmAxialRollDegrees": 4.48
+    },
+    {
+      "frame": 124,
+      "transitionFrames": 22,
+      "mouthPucker": 0,
+      "mouthOpening": 0,
+      "shape": "a",
+      "forearmAxialRollDegrees": 0
+    },
+    {
+      "frame": 138,
+      "transitionFrames": 0,
+      "mouthPucker": 0,
+      "mouthOpening": 0,
+      "shape": "a",
+      "forearmAxialRollDegrees": 0
+    }
+  ],
+  "strokes": [
+    {
+      "fromMs": 400,
+      "toMs": 1700
+    },
+    {
+      "fromMs": 2100,
+      "toMs": 3400
+    }
+  ],
+  "releaseMetadata": {
+    "languageId": "lsc-co",
+    "gloss": "ABUELA",
+    "speechAliases": [
+      "abuela",
+      "abuelas"
+    ],
+    "categories": [
+      "personas_familia"
+    ],
+    "lexicalClass": "noun",
+    "verbType": "none",
+    "requiresSubjectMarker": false,
+    "motionFormat": "legacy-json-v2",
+    "jsonCompression": "gzip",
+    "reviewStatus": "approved"
+  },
+  "reviewScope": "The project owner visually approved the current ABUELA avatar motion and explicitly authorized Firebase publication on 2026-12-16. Approval covers two 36-degree right-to-left fingertip sweeps across the cheek with a stationary elbow, wrist and forearm turning together, followed by the closed A with the thumb upright. Based on INSOR printed page 205 (PDF page 257) and owner-provided motion references. This is project-owner prototype approval, not professional linguistic certification.",
+  "ownerReference": {
+    "type": "owner-motion-description-and-reference-images",
+    "description": "The owner specifies an elbow that stays fixed while the wrist and forearm turn together and the fingertips rotate on the cheek during two right-to-left sweeps. The final image shows the closed A with the thumb visible.",
+    "approval": "approved",
+    "approvedBy": "project_owner",
+    "approvedAt": "2026-12-16T09:06:29.000Z"
+  },
+  "rightHandRigCalibration": {
+    "source": "Rendered avatar bone geometry at fixed palm scale 0.88; normalized by runtime scale 3.1.",
+    "model": "vozual_woman_avatar_hands_v4_mobile.glb",
+    "chains": [
+      {
+        "root": [
+          0.023930155013997322,
+          0.025175252668533522,
+          0.010540231386547855
+        ],
+        "lengths": [
+          0.0657001275781693,
+          0.031677189408534055,
+          0.03169078622125901
+        ]
+      },
+      {
+        "root": [
+          0.029497661267263046,
+          0.10632314751375027,
+          0.0025411304424373797
+        ],
+        "lengths": [
+          0.04446656895266913,
+          0.03000253197778554,
+          0.03000834084536102
+        ]
+      },
+      {
+        "root": [
+          0.00864745096080953,
+          0.10467475737101681,
+          -0.002541130442437415
+        ],
+        "lengths": [
+          0.04978503216509456,
+          0.03255991036147271,
+          0.03253727550989267
+        ]
+      },
+      {
+        "root": [
+          -0.009817030847389665,
+          0.10099239380430144,
+          -0.0004795173568390351
+        ],
+        "lengths": [
+          0.04669746766102133,
+          0.02854596308280142,
+          0.028598279712202954
+        ]
+      },
+      {
+        "root": [
+          -0.02832808138068295,
+          0.09961363740498357,
+          0.00047951735683902165
+        ],
+        "lengths": [
+          0.033636515760521395,
+          0.018013926858797043,
+          0.018031565570406673
+        ]
+      }
+    ],
+    "concaveThumbTip": [
+      0.044,
+      0.062,
+      0.104
+    ],
+    "concaveFingertips": [
+      [
+        0.036,
+        0.114,
+        0.0612
+      ],
+      [
+        0.012,
+        0.116,
+        0.0558
+      ],
+      [
+        -0.012,
+        0.11,
+        0.0568
+      ],
+      [
+        -0.036,
+        0.1,
+        0.061
+      ]
+    ],
+    "modelSha256": "f51d54dfe0149ec45155b9bddbfcccbb28f6bc1b52c04c0a4e7ec0371f2b2fdd"
+  },
+  "pinchTarget": [
+    0,
+    0.151,
+    0.062
+  ],
+  "pinchTipOffsets": [
+    [
+      -0.01231,
+      -0.03187,
+      -0.0379
+    ],
+    [
+      -0.01959,
+      0.00565,
+      -0.02597
+    ],
+    [
+      -0.03401,
+      0.00668,
+      -0.02281
+    ],
+    [
+      -0.03173,
+      0.0001,
+      -0.01011
+    ],
+    [
+      -0.00617,
+      0.01062,
+      -0.00684
+    ]
+  ],
+  "finalHandShape": {
+    "curl": 1,
+    "gather": 0,
+    "pinch": 1,
+    "fingerJointAngles": [
+      91,
+      98,
+      65
+    ]
+  },
+  "contactStartFrame": 0,
+  "contactEndFrame": 105,
+  "finalPinchTarget": [
+    0,
+    0.096,
+    0.037
+  ],
+  "finalTipOffsets": [
+    [
+      0.064,
+      0.031,
+      -0.023
+    ],
+    [
+      0.029,
+      0,
+      0
+    ],
+    [
+      0.009,
+      0.004,
+      -0.004
+    ],
+    [
+      -0.011,
+      0.006,
+      -0.008
+    ],
+    [
+      -0.025,
+      0.01,
+      -0.01
+    ]
+  ],
+  "finalHandStartFrame": 108,
+  "finalHandTransitionFrames": 15,
+  "cheekHandShape": {
+    "curl": 0.25,
+    "gather": 1,
+    "pinch": 1
+  },
+  "rigContactSnap": 0,
+  "cheekFingertipSlope": 0.08,
+  "rightForearmAxialRollDegrees": 45,
+  "cheekWristTurnKeyframes": [
+    {
+      "frame": 0,
+      "degrees": -44
+    },
+    {
+      "frame": 12,
+      "degrees": -44
+    },
+    {
+      "frame": 51,
+      "degrees": -8
+    },
+    {
+      "frame": 63,
+      "degrees": -44
+    },
+    {
+      "frame": 102,
+      "degrees": -8
+    },
+    {
+      "frame": 105,
+      "degrees": -8
+    },
+    {
+      "frame": 117,
+      "degrees": 0
+    }
+  ],
+  "cheekWristFollow": 0.85,
+  "cheekForearmLength": 0.29105510096922904
+}

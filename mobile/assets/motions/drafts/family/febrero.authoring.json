@@ -1,0 +1,92 @@
+{
+  "gloss": "FEBRERO",
+  "status": "draft",
+  "language": "lsc-CO",
+  "reference": "docs/references/lsc-manuals/diccionario-basico-lsc-insor-mineducacion.pdf",
+  "referenceCitation": "Instituto Nacional para Sordos (INSOR) & Instituto Caro y Cuervo. (2006). Diccionario básico de la Lengua de Señas Colombiana. Ministerio de Educación Nacional.",
+  "referenceSection": "Tiempo — Meses del año — FEBRERO",
+  "referencePage": 135,
+  "pdfPage": 187,
+  "referenceUrl": "https://www.colombiaaprende.edu.co/sites/default/files/files_public/2022-04/Diccionario-lengua-de-senas.pdf#page=187",
+  "visualReference": "Owner-supplied reference stills on 2026-12-02: the right hand holds configuration 'F' with the palm continuously facing forward (no axial rotation on its own axis) and moves laterally side-to-side beside the cheek/shoulder.",
+  "description": "The right hand holds the LSC 'F' configuration beside the right side of the lower face with the palm facing forward and translates smoothly side-to-side without rotating on its own axis. The left arm rests relaxed at the side.",
+  "authoringNote": "INSOR: FEBRERO, printed page 135 (PDF page 187), plus Annex 3 'F', printed page 573 (PDF page 625), and owner-supplied stills on 2026-12-02 showing lateral side-to-side translation rather than axial wrist rotation. Hand landmarks preserve native avatar segment lengths at 1.0 palm scale. After a 200 ms center hold, the wrist translates horizontally back and forth in the frontal plane while keeping the palm facing forward (wristYaw = 0, forearmAxialRollDegrees = 0). Draft pending owner visual review.",
+  "fps": 30,
+  "durationMs": 1400,
+  "coordinateSpace": "normalized-body-x-right-y-down-z-away",
+  "restPose": {
+    "leftElbow": [0.75, 1.07, 0],
+    "leftWrist": [0.735, 1.36, 0]
+  },
+  "keyframes": [
+    {"ms": 0, "rightWrist": [0.285, 0.685, -0.27], "rightElbow": [0.27, 0.976, -0.27], "tiltDegrees": 0},
+    {"ms": 200, "rightWrist": [0.285, 0.685, -0.27], "rightElbow": [0.27, 0.976, -0.27], "tiltDegrees": 0},
+    {"ms": 367, "rightWrist": [0.245, 0.689, -0.27], "rightElbow": [0.26, 0.976, -0.27], "tiltDegrees": -7},
+    {"ms": 533, "rightWrist": [0.325, 0.686, -0.27], "rightElbow": [0.28, 0.976, -0.27], "tiltDegrees": 4},
+    {"ms": 700, "rightWrist": [0.245, 0.689, -0.27], "rightElbow": [0.26, 0.976, -0.27], "tiltDegrees": -7},
+    {"ms": 867, "rightWrist": [0.325, 0.686, -0.27], "rightElbow": [0.28, 0.976, -0.27], "tiltDegrees": 4},
+    {"ms": 1033, "rightWrist": [0.245, 0.689, -0.27], "rightElbow": [0.26, 0.976, -0.27], "tiltDegrees": -7},
+    {"ms": 1200, "rightWrist": [0.325, 0.686, -0.27], "rightElbow": [0.28, 0.976, -0.27], "tiltDegrees": 4},
+    {"ms": 1400, "rightWrist": [0.285, 0.685, -0.27], "rightElbow": [0.27, 0.976, -0.27], "tiltDegrees": 0}
+  ],
+  "motion": {
+    "activeHand": "right",
+    "handshape": "F",
+    "thumbExtension": 1,
+    "movementType": "lateral-translation",
+    "wristYawDegrees": 0,
+    "forearmRollDegrees": 0,
+    "oscillationCount": 3,
+    "handDepthOffset": 0,
+    "initialHoldMs": 200
+  },
+  "handPose": {
+    "sourceModel": "mobile/assets/models/vozual_woman_avatar_hands_v4.glb",
+    "coordinateSpace": "wrist-relative-x-index-y-down-z-away",
+    "palmScale": 1,
+    "jointRotationsDegrees": {
+      "thumb": [
+        [21, 14, -9],
+        [16, 0, 0],
+        [10, 0, 0]
+      ],
+      "index": [
+        [0, 0, 0],
+        [0, 0, 0],
+        [0, 0, 0]
+      ],
+      "middle": [
+        [50, 0, 0],
+        [95, 0, 0],
+        [65, 0, 0]
+      ],
+      "ring": [
+        [52, 0, 0],
+        [96, 0, 0],
+        [66, 0, 0]
+      ],
+      "pinky": [
+        [54, 0, 0],
+        [98, 0, 0],
+        [68, 0, 0]
+      ]
+    }
+  },
+  "handshapeReference": {
+    "referencePage": 573,
+    "pdfPage": 625,
+    "section": "Annex 3 — Manual alphabet — F"
+  },
+  "releaseMetadata": {
+    "languageId": "lsc-co",
+    "gloss": "FEBRERO",
+    "speechAliases": ["febrero"],
+    "categories": ["tiempo_lugares"],
+    "lexicalClass": "noun",
+    "verbType": "none",
+    "requiresSubjectMarker": false,
+    "motionFormat": "legacy-json-v2",
+    "jsonCompression": "gzip",
+    "reviewStatus": "draft"
+  }
+}

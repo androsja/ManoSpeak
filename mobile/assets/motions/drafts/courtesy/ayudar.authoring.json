@@ -1,0 +1,269 @@
+{
+  "gloss": "AYUDAR",
+  "status": "draft",
+  "language": "lsc-CO",
+  "reference": "docs/references/lsc-manuals/diccionario-basico-lsc-insor-mineducacion.pdf",
+  "referenceCitation": "INSOR and Instituto Caro y Cuervo, Diccionario básico de la lengua de señas colombiana, Ministerio de Educación Nacional, 2006, printed page 243, PDF page 295.",
+  "referencePage": 243,
+  "referencePdfPage": 295,
+  "description": "The right hand forms a fist with the thumb upright, resting its lower edge on the open left palm as shown in the owner reference. Both hands stay together and move toward the camera, appearing larger.",
+  "authoringNotes": "Hand choice, placement, timing and distance are procedural approximations awaiting owner visual review. This is the neutral direction; directional meanings depend on context.",
+  "fps": 30,
+  "durationMs": 1800,
+  "strokes": [
+    {
+      "fromMs": 400,
+      "toMs": 1100
+    }
+  ],
+  "avatarProfile": {
+    "activeHand": "right",
+    "forceTwoHands": true,
+    "rigArmDepthSpace": "shoulder-relative",
+    "rigRightHandShape": "thumb-up",
+    "rigLeftHandShape": "open-palm",
+    "contactAnchor": "none",
+    "rigRightPalmScaleMin": 1,
+    "rigRightPalmScaleMax": 1.35,
+    "rigLeftPalmScaleMin": 1,
+    "rigLeftPalmScaleMax": 1.35,
+    "rigSynchronizedPalmApproach": true,
+    "rigPalmApproachGain": 1,
+    "rigInterHandContact": {
+      "movingSide": "R",
+      "movingLandmarks": [
+        0
+      ],
+      "supportSide": "L",
+      "supportLandmarks": [
+        0,
+        5,
+        9,
+        13,
+        17
+      ],
+      "snap": 1,
+      "preserveCapturedOffset": false,
+      "startFrame": 0,
+      "endFrame": 54,
+      "fadeFrames": 0,
+      "verticalOffset": 0.23,
+      "horizontalOffset": -0.1
+    },
+    "rigHandKeyframes": [
+      {
+        "frame": 0,
+        "right": {
+          "fist": 1,
+          "thumbExtension": 1
+        }
+      },
+      {
+        "frame": 54,
+        "right": {
+          "fist": 1,
+          "thumbExtension": 1
+        }
+      }
+    ],
+    "rigLeftForearmFollowUpperArmRoll": true,
+    "rigLeftForearmAxialRollDegrees": -90,
+    "rigForearmRollBeforeHand": true
+  },
+  "keyframes": [
+    {
+      "ms": 0,
+      "label": "hands-together",
+      "rightWrist": [
+        0.47,
+        0.795,
+        -0.49
+      ],
+      "rightElbow": [
+        0.15,
+        0.825,
+        -0.18
+      ],
+      "leftWrist": [
+        0.58,
+        0.88,
+        -0.37
+      ],
+      "leftElbow": [
+        0.85,
+        1.02,
+        -0.18
+      ],
+      "rightDirection": [
+        0,
+        0,
+        -1
+      ],
+      "rightAcross": [
+        0,
+        -1,
+        0
+      ],
+      "leftDirection": [
+        -1,
+        0,
+        0
+      ],
+      "leftAcross": [
+        0,
+        -0.3,
+        0.95
+      ],
+      "headPitch": 0,
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 400,
+      "label": "start-hold",
+      "rightWrist": [
+        0.47,
+        0.795,
+        -0.49
+      ],
+      "rightElbow": [
+        0.15,
+        0.825,
+        -0.18
+      ],
+      "leftWrist": [
+        0.58,
+        0.88,
+        -0.37
+      ],
+      "leftElbow": [
+        0.85,
+        1.02,
+        -0.18
+      ],
+      "rightDirection": [
+        0,
+        0,
+        -1
+      ],
+      "rightAcross": [
+        0,
+        -1,
+        0
+      ],
+      "leftDirection": [
+        -1,
+        0,
+        0
+      ],
+      "leftAcross": [
+        0,
+        -0.3,
+        0.95
+      ],
+      "headPitch": 0,
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 1100,
+      "label": "hands-forward",
+      "rightWrist": [
+        0.47,
+        0.795,
+        -0.71
+      ],
+      "rightElbow": [
+        0.15,
+        0.825,
+        -0.27
+      ],
+      "leftWrist": [
+        0.58,
+        0.88,
+        -0.59
+      ],
+      "leftElbow": [
+        0.85,
+        1.02,
+        -0.27
+      ],
+      "rightDirection": [
+        0,
+        0,
+        -1
+      ],
+      "rightAcross": [
+        0,
+        -1,
+        0
+      ],
+      "leftDirection": [
+        -1,
+        0,
+        0
+      ],
+      "leftAcross": [
+        0,
+        -0.3,
+        0.95
+      ],
+      "headPitch": 0,
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 1800,
+      "label": "finish-hold",
+      "rightWrist": [
+        0.47,
+        0.795,
+        -0.71
+      ],
+      "rightElbow": [
+        0.15,
+        0.825,
+        -0.27
+      ],
+      "leftWrist": [
+        0.58,
+        0.88,
+        -0.59
+      ],
+      "leftElbow": [
+        0.85,
+        1.02,
+        -0.27
+      ],
+      "rightDirection": [
+        0,
+        0,
+        -1
+      ],
+      "rightAcross": [
+        0,
+        -1,
+        0
+      ],
+      "leftDirection": [
+        -1,
+        0,
+        0
+      ],
+      "leftAcross": [
+        0,
+        -0.3,
+        0.95
+      ],
+      "headPitch": 0,
+      "tangentMode": "zero"
+    }
+  ],
+  "ownerVisualReference": {
+    "source": "Owner-provided reference image and motion description, 2026-12-17",
+    "description": "Initial pose: right fist with thumb up rests on the horizontal open left palm at chest height. Both hands move toward the camera together and appear larger.",
+    "approval": "Pending visual review of this draft."
+  },
+  "approachScale": {
+    "startFrame": 12,
+    "endFrame": 33,
+    "endScale": 1.3
+  }
+}

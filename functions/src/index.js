@@ -5,7 +5,10 @@ import {onRequest} from 'firebase-functions/v2/https';
 import {onMessagePublished} from 'firebase-functions/v2/pubsub';
 import {onSchedule} from 'firebase-functions/v2/scheduler';
 import {onDocumentDeleted} from 'firebase-functions/v2/firestore';
+import {readFileSync} from 'node:fs';
+import {Environment, SignedDataVerifier} from '@apple/app-store-server-library';
 import {GoogleAuth} from 'google-auth-library';
+import {defineString} from 'firebase-functions/params';
 import {createAccountAccessHandler} from './account-access.js';
 import {
   accountHash, PACKAGE_NAME, paymentActionRequired, PRODUCT_ID, PurchaseError,
@@ -13,9 +16,24 @@ import {
 } from './play-policy.js';
 import {processPurchase} from './purchase-processor.js';
 import {createPurchaseStore} from './purchase-store.js';
+import {
+  createRetentionOfferTargeter, QA_RETENTION_OFFER_API_PATH, QA_RETENTION_OFFER_ID,
+} from './retention-offer-targeting.js';
+import {
+  APPLE_BUNDLE_ID, decodeUntrustedEnvironment, verifiedAppleTransaction,
+} from './apple-policy.js';
+import {createApplePurchaseStore} from './apple-store.js';
+import {
+  createAppleBillingHandler, createAppleNotificationsHandler,
+} from './apple-billing-handlers.js';
 
 initializeApp();
 const db = getFirestore();
+const appleAppId = defineString('APPLE_APP_ID', {default: ''});
+const appleRootCertificates = [
+  readFileSync(new URL('./apple-roots/AppleRootCA-G2.cer', import.meta.url)),
+  readFileSync(new URL('./apple-roots/AppleRootCA-G3.cer', import.meta.url)),
+];
 const auth = new GoogleAuth({scopes: ['https://www.googleapis.com/auth/androidpublisher']});
 const options = {
   region: 'us-central1',
@@ -39,15 +57,69 @@ async function playRequest(path, data) {
   } catch (error) {
     // Gaxios errors may include receipt URLs and authorization headers.
     const status = error?.response?.status;
-    console.error('Play API request failed:', Number.isInteger(status) ? status : 'network');
+    const apiError = error?.response?.data?.error;
+    const operation = path.includes(':activateOfferTargeting') ? 'offer-targeting'
+      : path.endsWith(':activate') ? 'offer-activate'
+        : path.includes('/offers/') ? 'offer-read' : 'subscription';
+    const reasons = Array.isArray(apiError?.errors)
+      ? apiError.errors.map(item => item?.reason).filter(value => typeof value === 'string'
+        && /^[A-Za-z_]+$/.test(value)).join(',') : '';
+    const rawMessage = typeof apiError?.message === 'string' ? apiError.message : '';
+    const token = path.match(/^purchases\/subscriptionsv2\/tokens\/([^:]+):activateOfferTargeting$/)?.[1];
+    const safeMessage = rawMessage
+      .replaceAll(token ? decodeURIComponent(token) : '\0', '[redacted]')
+      .replace(/[A-Za-z0-9._:-]{40,}/g, '[redacted]')
+      .slice(0, 180);
+    console.error('Play API request failed:', operation,
+      Number.isInteger(status) ? status : 'network',
+      typeof apiError?.status === 'string' ? apiError.status : 'unknown', reasons || 'unknown',
+      safeMessage || 'no-message');
     throw new PurchaseError('verification-unavailable', 503);
   }
 }
 
 const {claim: claimPurchase, store: storePurchase} = createPurchaseStore(db);
+const appleStore = createApplePurchaseStore(db);
 
 export const accountAccess = onRequest({...options, invoker: 'public', cors: false},
   createAccountAccessHandler({auth: getAuth(), db}));
+
+function appleVerifier(environment) {
+  const mode = environment === 'Sandbox' ? Environment.SANDBOX : Environment.PRODUCTION;
+  const configuredAppId = appleAppId.value();
+  const appId = mode === Environment.PRODUCTION && configuredAppId ? Number(configuredAppId) : undefined;
+  return new SignedDataVerifier(appleRootCertificates, true, mode, APPLE_BUNDLE_ID, appId);
+}
+
+async function decodeAppleTransaction(signedTransaction) {
+  const environment = decodeUntrustedEnvironment(signedTransaction);
+  const transaction = await appleVerifier(environment).verifyAndDecodeTransaction(signedTransaction);
+  return {environment, transaction};
+}
+
+async function appleRollout() {
+  const config = (await db.doc('billingRollout/appleAppStore').get()).data();
+  return config?.checkoutEnabled === true;
+}
+
+export const appleBilling = onRequest(
+  {...options, invoker: 'public', cors: false},
+  createAppleBillingHandler({
+    auth: getAuth(),
+    db,
+    appleStore,
+    decodeAppleTransaction,
+    appleRollout,
+  }),
+);
+
+export const appleBillingNotifications = onRequest(
+  {...options, invoker: 'public', cors: false},
+  createAppleNotificationsHandler({
+    appleStore,
+    appleVerifier,
+  }),
+);
 
 const verifyAndSync = (uid, token) => processPurchase(uid, token, {
   readPurchase: value => playRequest(`purchases/subscriptionsv2/tokens/${encodeURIComponent(value)}`),
@@ -55,6 +127,28 @@ const verifyAndSync = (uid, token) => processPurchase(uid, token, {
   acknowledge: value => playRequest(`purchases/subscriptions/${PRODUCT_ID}/tokens/${encodeURIComponent(value)}:acknowledge`, {}),
   store: storePurchase,
 });
+const targetQaRetentionOffer = createRetentionOfferTargeter({
+  readPurchase: token => playRequest(`purchases/subscriptionsv2/tokens/${encodeURIComponent(token)}`),
+  readOffer: () => playRequest(QA_RETENTION_OFFER_API_PATH),
+  activate: (token, offerId) => playRequest(
+    `purchases/subscriptionsv2/tokens/${encodeURIComponent(token)}:activateOfferTargeting`, {offerId}),
+  reportContext: context => console.info('Play QA offer context:', JSON.stringify(context)),
+});
+
+async function maybeTargetQaRetentionOffer(uid, token) {
+  try {
+    const config = (await db.doc('billingRollout/googlePlay').get()).data();
+    const targeted = await targetQaRetentionOffer({
+      enabled: config?.retentionOfferTargetingTestEnabled === true, uid, token,
+    });
+    if (targeted) console.info('Play QA retention offer targeting verified.');
+    return targeted;
+  } catch {
+    // A QA offer failure never changes a successfully verified purchase.
+    console.error('Play QA retention offer targeting failed; purchase remains verified.');
+    return false;
+  }
+}
 
 async function refreshLatestPlaySubscription(uid) {
   const records = await purchases.where('uid', '==', uid).get();
@@ -68,7 +162,9 @@ async function refreshLatestPlaySubscription(uid) {
   catch {
     // Keep the last server-verified access and let RTDN/hourly refresh retry.
     console.error('Play status refresh failed; cached verified status retained.');
+    return;
   }
+  await maybeTargetQaRetentionOffer(uid, current.purchaseToken);
 }
 
 async function rollout() {
@@ -95,11 +191,14 @@ export const playBilling = onRequest({...options, invoker: 'public', cors: false
       await refreshLatestPlaySubscription(uid);
       const access = (await db.doc(`access/${uid}`).get()).data();
       const currentPlan = access?.plan === 'plus'
+        && access.provider === 'google-play'
         && access.entitlementExpiresAt?.toMillis() > Date.now()
         && ['monthly', 'annual'].includes(access.basePlanId)
         ? access.basePlanId : null;
       const needsPaymentAction = paymentActionRequired(access?.subscriptionState);
-      const enabled = await rollout();
+      const enabled = await rollout() && !(access?.plan === 'plus'
+        && access.entitlementExpiresAt?.toMillis() > Date.now()
+        && access.provider === 'apple-app-store');
       if (enabled) {
         // Fail before checkout if the deployed identity cannot access Play.
         const catalog = await playRequest(`subscriptions/${PRODUCT_ID}`);
@@ -116,7 +215,8 @@ export const playBilling = onRequest({...options, invoker: 'public', cors: false
     // Verification/restoration remains available when new checkout is disabled.
     const token = validateToken(req.body.purchaseToken);
     const result = await verifyAndSync(uid, token);
-    res.json(result);
+    const retentionOfferTargeted = await maybeTargetQaRetentionOffer(uid, token);
+    res.json({...result, retentionOfferTargeted});
   } catch (error) {
     // Never log request bodies, purchase tokens, OAuth responses, or user IDs.
     const known = error instanceof PurchaseError;
@@ -137,6 +237,7 @@ export const playBillingNotifications = onMessagePublished({
   try { await getAuth().getUser(record.data().uid); }
   catch (error) { if (error.code === 'auth/user-not-found') return; throw error; }
   await verifyAndSync(record.data().uid, token);
+  await maybeTargetQaRetentionOffer(record.data().uid, token);
 });
 
 export const refreshPlaySubscriptions = onSchedule({
@@ -160,3 +261,7 @@ export const deletePlayAccountData = onDocumentDeleted({
   for (const record of records.docs) writer.delete(record.ref);
   await writer.close();
 });
+
+export const deleteAppleAccountData = onDocumentDeleted({
+  ...options, document: 'users/{uid}', retry: true,
+}, async event => appleStore.deleteAccount(event.params.uid));

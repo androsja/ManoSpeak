@@ -73,7 +73,6 @@ import {
   type CapturedFaceCalibration,
 } from '../src/services/AvatarMotionPresentation';
 import {
-  coarticulateSignMotion,
   PHRASE_COAST_TO_REST_RATIO,
   PHRASE_CONTINUATION_GRACE_MS,
   signPlaybackRange,
@@ -201,6 +200,8 @@ type AvatarProfile = {
   rigRightForearmFollowUpperArmRoll?: boolean;
   rigLeftForearmAxialRollDegrees?: number;
   rigRightForearmAxialRollDegrees?: number;
+  /** Apply animated roll before solving the authored shoulder-relative hand. */
+  rigForearmRollBeforeHand?: boolean;
   /** Adds a small lateral gap between the index and middle MCPs. */
   rigLeftIndexMiddleSpread?: number;
   rigRightIndexMiddleSpread?: number;
@@ -236,7 +237,15 @@ type KinematicRuntimePlan = {
 
 declare global {
   interface Window {
-    playVozualClip: (clip: string, playbackId: number, playbackSpeed?: number, continuePhrase?: boolean) => void;
+    playVozualClip: (
+      clip: string,
+      playbackId: number,
+      playbackSpeed?: number,
+      continuePhrase?: boolean,
+      hasQueuedFollower?: boolean,
+    ) => void;
+    preloadVozualClip?: (clip: string) => boolean;
+    setVozualHasQueuedFollower?: (playbackId: number, hasFollower: boolean) => boolean;
     playVozualKinematicPlan: (plan: KinematicRuntimePlan, playbackId: number, playbackSpeed?: number) => boolean;
     installVozualMotionBase64: (
       clip: string,
@@ -341,7 +350,7 @@ window.fetch = (input: RequestInfo | URL, init?: RequestInit) => {
 };
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color('#202A38');
+scene.background = new THREE.Color('#68786E');
 // The WebGL loop starts immediately, before motions and the rigged character
 // have finished loading. Keep every scene object hidden until the initial rest
 // pose is ready; otherwise Three.js briefly paints zero-position geometry as
@@ -871,6 +880,7 @@ let returnStartedAt = 0;
 let returnDurationSeconds = RETURN_TO_REST_SECONDS;
 let activeArmBindings: ArmBinding[] | undefined;
 let activeRestReference: MotionFrame | undefined;
+let activeSourceMotion: Motion | undefined;
 let activeFaceReference: Point[] | undefined;
 let activeFaceCalibration: CapturedFaceCalibration | undefined;
 // Captured fingers are meaningful while a sign is playing. Once the avatar is
@@ -2127,7 +2137,7 @@ function applyCapturedRiggedFace(frame: MotionFrame) {
 
 /** Applies face controls authored in Vozual Editor after the captured facial pose. */
 function applyRiggedFacialEdit(face: RiggedFacialEdit) {
-  if (face.eyeWidening > 0) {
+  if (Math.abs(face.eyeWidening) > 0.0001) {
     widenRiggedEye('L', face.eyeWidening);
     widenRiggedEye('R', face.eyeWidening);
   }
@@ -2232,7 +2242,7 @@ function applyRiggedFacialEdit(face: RiggedFacialEdit) {
       ));
     });
   }
-  if (face.browRaise > 0) {
+  if (Math.abs(face.browRaise) > 0.0001) {
     riggedLeftInnerBrowBones.forEach(name => {
       offsetRiggedBoneInWorld(name, new THREE.Vector3(0, 0.035 * face.browRaise, 0));
     });
@@ -2988,7 +2998,9 @@ function applyRiggedHandEditPose(
   const hasAnimatedForearmRoll = activeProfile?.rigHandKeyframes?.some(keyframe => (
     keyframe[handName]?.forearmAxialRollDegrees !== undefined
   ));
-  if (hasAnimatedForearmRoll) applyProfileForearmAxialRoll(side, pose.forearmAxialRollDegrees);
+  if (hasAnimatedForearmRoll && !activeProfile?.rigForearmRollBeforeHand) {
+    applyProfileForearmAxialRoll(side, pose.forearmAxialRollDegrees);
+  }
   riggedAvatar?.updateMatrixWorld(true);
 }
 
@@ -3446,6 +3458,9 @@ function driveRiggedHand(
     const positionArm = () => {
       solveRiggedArm(side, actualShoulder, wristScreenTarget.clone(), elbowScreenTarget, lengths.upper, lengths.lower);
       applyProfileForearmAxialRoll(side);
+      if (activeProfile?.rigForearmRollBeforeHand) {
+        applyProfileForearmAxialRoll(side, handEditorPose.forearmAxialRollDegrees);
+      }
       if (driveCapturedHandPose && valid(hand[0])) driveRiggedPalmAndFingers(side, hand, handBone);
       else restoreRiggedHandPose(side);
     };
@@ -4591,6 +4606,7 @@ function retargetMotion(motion: Motion): Motion {
   // preserves the geometry visible in VOZUAL's diagnostic points.
   const retargetFace = retargetBody;
   return {
+    ...motion,
     fps: motion.fps,
     frames: motion.frames.map(frame => {
       const headOrientation = frame.headOrientation ?? capturedHeadOrientation(frame.face);
@@ -4618,6 +4634,7 @@ function makeSingleHandMotion(motion: Motion, activeArmIndex: number): Motion {
     ));
   }
   return {
+    ...motion,
     fps: motion.fps,
     frames: motion.frames.map(frame => {
       const bodyHands = frame.bodyHands.map(copyPoint);
@@ -4987,10 +5004,12 @@ function playClip(
   playbackId: number,
   playbackSpeed = 1,
   continuePhrase = false,
+  hasQueuedFollower = false,
 ) {
   activeKinematicPlan = undefined;
   activeKinematicReferenceHands = undefined;
   if (clip === 'PHRASE_WAIT') {
+    activeSourceMotion = undefined;
     activeMotion = undefined;
     pendingMotion = undefined;
     transitionStart = undefined;
@@ -5019,6 +5038,7 @@ function playClip(
     activePointingRiggedHandShape = false;
     activeAnatomicalRiggedHandShape = false;
     activeFrameIndex = -1;
+    activeSourceMotion = undefined;
     activeMotion = undefined;
     activePalmApproachMotion = undefined;
     pendingMotion = undefined;
@@ -5045,24 +5065,16 @@ function playClip(
   const motion = motions.get(clip.toUpperCase());
   if (!motion) return;
   markMotionUsed(clip.toUpperCase());
-  const playbackRange = signPlaybackRange(motion);
+  activeSourceMotion = motion;
+  const playbackRange = signPlaybackRange(motion, {trimTrailingReturn: hasQueuedFollower});
   const startFrame = continuePhrase ? playbackRange.continuationStartFrame : 0;
   const endFrame = Math.max(startFrame, playbackRange.endFrame);
   const previousFrame = displayedFrame;
-  const previousBindings = previousFrame
-    ? activeArmBindings ?? bindHandsToArms(previousFrame)
-    : [];
   const targetBindings = bindingsForMotion(motion);
-  const playbackMotion = continuePhrase && previousFrame
-    ? coarticulateSignMotion(
-      motion,
-      previousFrame,
-      startFrame,
-      endFrame,
-      previousBindings,
-      targetBindings,
-    )
-    : motion;
+  // Start every sign from its authored frames. Translating the first frames to
+  // match the previous sign can distort coordinated two-hand signs such as
+  // QUERER. The short transition below already connects the visible poses.
+  const playbackMotion = motion;
   riggedHandsAtRest = false;
   activeProfile = avatarProfiles.get(clip.toUpperCase());
   activeRiggedHandPresentations = {
@@ -5159,19 +5171,28 @@ function requestClip(
   playbackId: number,
   playbackSpeed = 1,
   continuePhrase = false,
+  hasQueuedFollower = false,
 ) {
   const requestId = ++latestPlaybackRequest;
   if (clip === 'IDLE' || clip === 'PHRASE_WAIT') {
-    playClip(clip, playbackId, playbackSpeed, continuePhrase);
+    playClip(clip, playbackId, playbackSpeed, continuePhrase, hasQueuedFollower);
     return;
   }
   const normalizedClip = clip.trim().toUpperCase();
-  const startLegacyPlayback = () => ensureMotion(normalizedClip).then(() => {
-    // Loading is asynchronous. Do not let an older request replace a newer
-    // word that arrived while its asset was being decoded.
-    if (requestId !== latestPlaybackRequest) return;
-    playClip(normalizedClip, playbackId, playbackSpeed, continuePhrase);
-  });
+  const startLegacyPlayback = () => {
+    // When a clip was already pre-decoded during queue preloading, start it
+    // synchronously without adding an async Promise boundary between signs.
+    if (motions.has(normalizedClip)) {
+      playClip(normalizedClip, playbackId, playbackSpeed, continuePhrase, hasQueuedFollower);
+      return Promise.resolve();
+    }
+    return ensureMotion(normalizedClip).then(() => {
+      // Loading is asynchronous. Do not let an older request replace a newer
+      // word that arrived while its asset was being decoded.
+      if (requestId !== latestPlaybackRequest) return;
+      playClip(normalizedClip, playbackId, playbackSpeed, continuePhrase, hasQueuedFollower);
+    });
+  };
   // Downloaded or injected motions take precedence over local authoring plans
   // that may still be present in a development build.
   const useInstalledMotion = installedMotionDocuments.has(normalizedClip) || installedMotionBytes.has(normalizedClip);
@@ -5196,6 +5217,29 @@ function requestClip(
 }
 
 window.playVozualClip = requestClip;
+
+window.preloadVozualClip = (clip: string) => {
+  const normalizedClip = clip.trim().toUpperCase();
+  if (!normalizedClip || normalizedClip === 'IDLE' || normalizedClip === 'PHRASE_WAIT') return false;
+  if (motions.has(normalizedClip)) {
+    markMotionUsed(normalizedClip);
+    return true;
+  }
+  ensureMotion(normalizedClip).catch(() => undefined);
+  return true;
+};
+
+window.setVozualHasQueuedFollower = (playbackId: number, hasFollower: boolean) => {
+  if (playbackId !== activePlaybackId || !activeSourceMotion) return false;
+  const range = signPlaybackRange(activeSourceMotion, {trimTrailingReturn: hasFollower});
+  const updatedEnd = Math.max(activeStartFrame, range.endFrame);
+  if (pendingMotion) {
+    pendingMotionEndFrame = updatedEnd;
+  } else if (activeMotion && !ended) {
+    activeEndFrame = Math.max(Math.max(0, activeFrameIndex), updatedEnd);
+  }
+  return true;
+};
 
 window.playVozualKinematicPlan = (plan, playbackId, playbackSpeed = 1) => {
   if (

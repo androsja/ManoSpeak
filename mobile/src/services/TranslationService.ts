@@ -4,6 +4,7 @@ import LSC_DICTIONARY from '../../assets/data/lsc_dictionary.json';
 
 import { Platform } from 'react-native';
 import RNFS from 'react-native-fs';
+import { recordNonFatalError } from './CrashlyticsService';
 
 type LscDictionary = Record<string, string>;
 const LSC_DICT = LSC_DICTIONARY as LscDictionary;
@@ -28,6 +29,7 @@ export class TranslationService {
       this.isModelLoaded = true;
     } catch (err) {
       console.error('[TranslationService] Failed to load PhonSSM ONNX model', err);
+      recordNonFatalError('onnx_ml', err, {stage: 'load_phonssm_model', platform: Platform.OS});
       throw err;
     }
   }

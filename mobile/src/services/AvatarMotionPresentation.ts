@@ -173,9 +173,9 @@ export type RiggedHandEditKeyframe = {
   mouthPucker?: number;
   /** Opens the mouth vertically without changing its horizontal shape. */
   mouthOpening?: number;
-  /** Opens both eyes slightly wider than the captured resting expression. */
+  /** Widens or narrows both eyes relative to the captured resting expression. */
   eyeWidening?: number;
-  /** Lifts both inner eyebrows for an authored non-manual marker. */
+  /** Moves both inner eyebrows up or down for an authored non-manual marker. */
   browRaise?: number;
   left?: RiggedHandEditPoseInput;
   right?: RiggedHandEditPoseInput;
@@ -313,8 +313,8 @@ export function normalizeRiggedHandEditKeyframes(
       smile: boundedEditValue(keyframe.smile, 0, 1),
       mouthPucker: boundedEditValue(keyframe.mouthPucker, 0, 1),
       mouthOpening: boundedEditValue(keyframe.mouthOpening, 0, 1),
-      eyeWidening: boundedEditValue(keyframe.eyeWidening, 0, 1),
-      browRaise: boundedEditValue(keyframe.browRaise, 0, 1),
+      eyeWidening: boundedEditValue(keyframe.eyeWidening, -1, 1),
+      browRaise: boundedEditValue(keyframe.browRaise, -1, 1),
       left: normalizedRiggedHandEditPose(keyframe.left),
       right: normalizedRiggedHandEditPose(keyframe.right),
     });

@@ -204,6 +204,30 @@ describe('VoiceCommandService', () => {
     expect(extractKnownSpeechWords('como estas como estas', installed)).toEqual(['¿CÓMO ESTÁS?', '¿CÓMO ESTÁS?']);
   });
 
+  it('distinguishes unaccented questions, eating, comparisons and roles in context', () => {
+    const vocabulary = [
+      {gloss: 'COMER', aliases: ['como', 'comer']},
+      {gloss: '¿CÓMO?', aliases: ['como', 'cómo']},
+      {gloss: '¿CÓMO ESTÁS?', aliases: ['como estas']},
+    ];
+    for (const question of ['como hago', 'como puedo hacerlo', 'dime como funciona']) {
+      expect(extractKnownSpeechWords(question, vocabulary)).toEqual(['¿CÓMO?']);
+    }
+    expect(extractKnownSpeechWords('yo como arroz', vocabulary)).toEqual(['COMER']);
+    expect(extractKnownSpeechWords('como', vocabulary)).toEqual(['¿CÓMO?']);
+    expect(extractKnownSpeechWords('cmo', vocabulary)).toEqual(['¿CÓMO?']);
+    expect(extractKnownSpeechWords('yo cmo', vocabulary)).toEqual(['COMER']);
+    expect(extractKnownSpeechWords('cmo estas', vocabulary)).toEqual(['¿CÓMO ESTÁS?']);
+    expect(extractKnownSpeechWords('yo como', vocabulary)).toEqual(['COMER']);
+    expect(extractKnownSpeechWords('como', [{gloss: 'COMER', aliases: ['como']}])).toEqual([]);
+    expect(extractKnownSpeechWords('como arroz', vocabulary)).toEqual(['COMER']);
+    expect(extractKnownSpeechWords('trabajo como profesora', vocabulary)).toEqual([]);
+    expect(extractKnownSpeechWords('corro como tu', vocabulary)).toEqual([]);
+    expect(extractKnownSpeechWords('como estas', vocabulary)).toEqual(['¿CÓMO ESTÁS?']);
+    expect(extractKnownSpeechWords('yo como estas manzanas', vocabulary)).toEqual(['COMER']);
+    expect(extractKnownSpeechWords('como hago', [{gloss: 'COMER', aliases: ['como']}])).toEqual([]);
+  });
+
   it('holds an ambiguous prefix across recognition fragments without delaying an explicit verb', () => {
     const vocabulary = [{gloss: 'COMER', aliases: ['como']}];
     expect(splitContextualSpeech('hola como', vocabulary)).toEqual({ready: 'hola', pending: 'como'});

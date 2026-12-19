@@ -1,5 +1,10 @@
+import {riggedHandsEditPoseAtFrame} from '../../src/services/AvatarMotionPresentation';
+import {parseJsonMotionDocument} from '../../src/services/JsonMotionLoader';
+
 const fs = require('fs') as typeof import('fs');
 const path = require('path') as typeof import('path');
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const {motionFor} = require('../generate-lsc-number-motion-drafts.cjs');
 
 const NUMBER_DRAFTS = path.resolve(__dirname, '../../assets/motions/drafts/numbers');
 const AUTHORING_CATALOG = path.join(NUMBER_DRAFTS, 'number-motion-authoring.json');
@@ -27,8 +32,9 @@ function readAuthoringEntry(gloss: string): {movement?: NumberMovementPlan} {
 
 function readMotion(gloss: string): {
   avatarProfile: {
-    rigLeftFingerStates: Record<string, string>;
-    rigLeftFingerSplayDegrees?: number;
+    rigRightFingerStates: Record<string, string>;
+    rigRightFingerSplayDegrees?: number;
+    rigHandKeyframes?: Parameters<typeof riggedHandsEditPoseAtFrame>[0];
   };
   semantic: {
     gloss: string;
@@ -182,5 +188,25 @@ describe('LSC number motion drafts', () => {
       pages: '94-96',
     });
     expect(motion.semantic.movementPresentationNote).toMatch(/extends and flex down 2 times/);
+  });
+
+  it('starts DIEZ in the raised right-hand pose and keeps all three wrist turns', () => {
+    const draft = readMotion('DIEZ');
+    const entry = readAuthoringEntry('DIEZ');
+    const rebuilt = motionFor(entry, undefined, {activeHand: 'right'});
+    expect(JSON.stringify(rebuilt)).toBe(JSON.stringify(draft));
+    const {frames} = parseJsonMotionDocument(draft);
+    expect(frames).toHaveLength(78);
+
+    const first = frames[0].bodyHands;
+    expect(first[14]).toEqual([0.18, 0.75, -0.02]);
+    expect(first[16]).toEqual([0.23, 0.58, -0.04]);
+    expect(riggedHandsEditPoseAtFrame(draft.avatarProfile.rigHandKeyframes, 0).right)
+      .toMatchObject({elbowRotation: 12, wristRoll: -21});
+    expect(frames[6].bodyHands).toEqual(first);
+    for (const peak of [14, 34, 54]) {
+      expect(frames[peak].bodyHands[58]).not.toEqual(first[58]);
+      expect(frames[peak + 8].bodyHands).toEqual(first);
+    }
   });
 });

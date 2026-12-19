@@ -49,8 +49,10 @@ describe('AppAccessConfigService', () => {
     expect(DEFAULT_APP_ACCESS_CONFIG.pipRequiresPlus).toBe(true);
   });
 
-  it('provides 60 daily minutes by default', () => {
-    expect(DEFAULT_APP_ACCESS_CONFIG.freeDailyMinutes).toBe(60);
+  it('enforces the normal 600-minute daily allowance by default', () => {
+    expect(DEFAULT_APP_ACCESS_CONFIG.monetizationEnabled).toBe(true);
+    expect(DEFAULT_APP_ACCESS_CONFIG.quotaEnforcementEnabled).toBe(true);
+    expect(DEFAULT_APP_ACCESS_CONFIG.freeDailyMinutes).toBe(600);
     expect(DEFAULT_APP_ACCESS_CONFIG.freeUsageMeasurement).toBe('active_listening_seconds');
   });
 
@@ -71,7 +73,9 @@ describe('AppAccessConfigService', () => {
 
   it('keeps the repository Remote Config template consistent with the daily allowance and disabled floating window', () => {
     const template = JSON.parse(readFileSync(join(__dirname, '../../../../remoteconfig.template.json'), 'utf8'));
-    expect(template.parameters.free_daily_minutes.defaultValue.value).toBe('60');
+    expect(template.parameters.free_daily_minutes.defaultValue.value).toBe('600');
+    expect(template.parameters.monetization_enabled.defaultValue.value).toBe('true');
+    expect(template.parameters.quota_enforcement_enabled.defaultValue.value).toBe('true');
     expect(template.conditions).toEqual([]);
     expect(template.parameters.free_trial_minutes).toBeUndefined();
     expect(template.parameters.free_usage_measurement.defaultValue.value).toBe('active_listening_seconds');

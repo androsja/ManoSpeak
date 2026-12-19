@@ -38,12 +38,12 @@ export const DEFAULT_APP_ACCESS_CONFIG: AppAccessConfig = {
   // account creation remains optional while activationRequired is false.
   googleAuthEnabled: true,
   appleAuthEnabled: true,
-  monetizationEnabled: false,
-  quotaEnforcementEnabled: false,
+  monetizationEnabled: true,
+  quotaEnforcementEnabled: true,
   accessPolicyTestMode: false,
   freeTrialMinutes: 0,
   freeTrialDays: 7,
-  freeDailyMinutes: 60,
+  freeDailyMinutes: 600,
   freeAllSigns: true,
   // Availability and account access are independent: Remote Config rolls a
   // feature out on both platforms, while a verified entitlement unlocks it.

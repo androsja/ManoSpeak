@@ -18,6 +18,11 @@ jest.mock('../../services/PlayBillingService', () => ({
   restorePlayPurchases: jest.fn(), switchPlayPlan: jest.fn(),
   playBillingErrorCode: () => 'purchase-cancelled',
 }));
+jest.mock('../../services/AppleBillingService', () => ({
+  getAppleBillingStatus: jest.fn(), getApplePlans: jest.fn(), purchaseApplePlan: jest.fn(),
+  restoreApplePurchases: jest.fn(), switchApplePlan: jest.fn(),
+  appleBillingErrorCode: () => 'purchase-cancelled',
+}));
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -111,6 +116,23 @@ it('requires sign-in before attempting a store purchase', async () => {
   expect(signIn).toHaveBeenCalled();
   expect(close).toHaveBeenCalled();
   expect(purchasePlayPlan).not.toHaveBeenCalled();
+  await act(async () => tree.unmount());
+});
+
+it('opens and closes the access explanation without starting a purchase or changing plans', async () => {
+  let tree: any;
+  const signIn = jest.fn();
+  await act(async () => {
+    tree = create(<PlayBillingSheet visible active={false} freeTrialDays={7} freeDailyMinutes={60} onClose={jest.fn()} onSignIn={signIn} />);
+  });
+  expect(tree.root.findAllByProps({testID: 'access-policy-guide'})).toHaveLength(0);
+  await act(async () => { tree.root.findByProps({testID: 'billing-access-guide'}).props.onPress(); });
+  expect(tree.root.findAllByProps({testID: 'access-policy-guide'})).toHaveLength(1);
+  expect(purchasePlayPlan).not.toHaveBeenCalled();
+  expect(switchPlayPlan).not.toHaveBeenCalled();
+  expect(signIn).not.toHaveBeenCalled();
+  await act(async () => { tree.root.findByProps({testID: 'billing-access-guide'}).props.onPress(); });
+  expect(tree.root.findAllByProps({testID: 'access-policy-guide'})).toHaveLength(0);
   await act(async () => tree.unmount());
 });
 

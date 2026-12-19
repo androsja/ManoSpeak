@@ -224,25 +224,15 @@ describe('avatar motion presentation', () => {
     expect(presentation!.rightMouthCornerRaise).toBe(0);
   });
 
-  it('preserves the smile held throughout the BIEN recording', () => {
-    const motion = require('../../../assets/motions/bien.motion.json') as SignMotion;
-    const calibration = capturedFaceCalibration(motion);
-    const presentations = motion.frames
-      .map(frame => capturedFacePresentation(
-        frame.face,
-        motion.frames[0].face,
-        calibration,
-      ))
-      .filter((value): value is NonNullable<typeof value> => value != null);
-    const averageSmile = presentations.reduce((sum, presentation) => (
-      sum + (
-        presentation.leftMouthCornerRaise
-        + presentation.rightMouthCornerRaise
-      ) / 2
-    ), 0) / presentations.length;
+  it('keeps the authored BIEN smile visible throughout the motion', () => {
+    const motion = require('../../../assets/motions/bien.motion.json');
+    const keyframes = motion.avatarProfile.rigHandKeyframes;
+    const smiles = Array.from({length: motion.frames.length}, (_, frame) =>
+      riggedSmileEditAtFrame(keyframes, frame),
+    );
 
-    expect(presentations).toHaveLength(motion.frames.length);
-    expect(averageSmile).toBeGreaterThan(0.5);
+    expect(Math.min(...smiles)).toBeGreaterThan(0.4);
+    expect(Math.max(...smiles)).toBeGreaterThan(0.9);
   });
 
   it('calibrates mouth motion from the least-open frame instead of frame zero', () => {
@@ -421,6 +411,8 @@ describe('avatar motion presentation', () => {
       browRaise: 0.24,
     }];
 
+    expect(riggedFacialEditAtFrame([{frame: 0, browRaise: -0.8}], 0).browRaise).toBe(-0.8);
+    expect(riggedFacialEditAtFrame([{frame: 0, eyeWidening: -0.45}], 0).eyeWidening).toBe(-0.45);
     expect(riggedFacialEditAtFrame(keyframes, 3)).toEqual({
       smile: 0,
       mouthPucker: 0,
@@ -560,33 +552,17 @@ describe('avatar motion presentation', () => {
     const motion = require('../../../assets/motions/ayudar.motion.json') as SignMotion;
     const profile = profiles.AYUDAR;
 
-    expect(profile.rigLeftHandShape).toBe('thumb-up');
-    expect(profile.rigRightHandShape).toBe('open-palm');
-    expect(profile.rigLeftPalmScaleMin).toBe(1);
-    expect(profile.rigLeftPalmScaleMax).toBe(2.25);
-    expect(profile.rigRightPalmScaleMin).toBe(1);
-    expect(profile.rigRightPalmScaleMax).toBe(2.25);
-    expect(profile.rigSynchronizedPalmApproach).toBe(true);
-    expect(profile.rigPalmApproachGain).toBe(3);
-    expect(profile.rigPalmApproachVerticalOffset).toBe(0.22);
-    expect(profile.rigLeftPalmAxialRollDegrees).toBe(-28);
-    const approachHands = motion.frames.map(frame => frame.bodyHands.slice(33, 54));
+    expect(profile).toEqual((motion as SignMotion & {avatarProfile: unknown}).avatarProfile);
+    expect(profile).toMatchObject({
+      rigRightHandShape: 'thumb-up', rigLeftHandShape: 'open-palm',
+      rigSynchronizedPalmApproach: true,
+      rigInterHandContact: {movingSide: 'R', supportSide: 'L', snap: 1},
+    });
+    const approachHands = motion.frames.map(frame => frame.bodyHands.slice(54, 75));
     expect(riggedApproachPalmScaleEnvelope(
-      approachHands,
-      motion.frames.length - 1,
-      profile.rigLeftPalmScaleMin,
-      profile.rigLeftPalmScaleMax,
-      profile.rigPalmApproachGain,
-    )).toBeGreaterThan(2.1);
-    expect(profile.rigRightHandDepthFlip).toBe(false);
-    expect(profile.rigRightHandTrackingRepair).toBe('locked-palm');
-    expect(profile.rigInterHandContact).toEqual(expect.objectContaining({
-      movingSide: 'L',
-      movingLandmarks: [5, 9, 13, 17],
-      supportSide: 'R',
-      supportLandmarks: [5, 9, 13, 17],
-      snap: 1,
-    }));
+      approachHands, motion.frames.length - 1,
+      profile.rigRightPalmScaleMin, profile.rigRightPalmScaleMax, profile.rigPalmApproachGain,
+    )).toBeGreaterThan(1.2);
   });
 
   it('preserves the recorded non-manual expression in HAMBRE', () => {

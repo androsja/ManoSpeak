@@ -29,20 +29,16 @@ describe('compact sign motion', () => {
     const overrides = require('../../../assets/motions/avatar_profile_overrides.json');
     expect(overrides.AYUDAR).toEqual(expect.objectContaining({
       forceTwoHands: true,
-      rigLeftHandShape: 'thumb-up',
-      rigRightHandShape: 'open-palm',
+      rigLeftHandShape: 'open-palm',
+      rigRightHandShape: 'thumb-up',
       rigSynchronizedPalmApproach: true,
-      rigPalmApproachGain: 3,
-      rigPalmApproachVerticalOffset: 0.22,
-      rigLeftPalmAxialRollDegrees: -28,
-      rigRightHandDepthFlip: false,
-      rigRightHandTrackingRepair: 'locked-palm',
+      rigPalmApproachGain: 1,
     }));
     expect(overrides.AYUDAR.rigInterHandContact).toEqual(expect.objectContaining({
-      movingSide: 'L',
-      movingLandmarks: [5, 9, 13, 17],
-      supportSide: 'R',
-      supportLandmarks: [5, 9, 13, 17],
+      movingSide: 'R',
+      movingLandmarks: [0],
+      supportSide: 'L',
+      supportLandmarks: [0, 5, 9, 13, 17],
       snap: 1,
     }));
   });
@@ -167,14 +163,14 @@ describe('compact sign motion', () => {
     expect(source.avatarProfile.activeHand).toBe('left');
   });
 
-  it('keeps BIEN as a compact fist with only its captured thumb exposed', () => {
+  it('keeps BIEN as an authored fist with the thumb extended', () => {
     const overrides = require('../../../assets/motions/avatar_profile_overrides.json');
     const source = require('../../../assets/motions/bien.motion.json');
-    expect(overrides.BIEN).toEqual(expect.objectContaining({
+    expect(overrides.BIEN).toBeUndefined();
+    expect(source.avatarProfile).toEqual(expect.objectContaining({
       rigLeftHandShape: 'thumb-up',
       rigLeftPalmScaleMin: 1,
       rigLeftPalmScaleMax: 1,
-      rigLeftHandDepthScale: 1,
       rigLeftForearmFollowUpperArmRoll: true,
       rigLeftForearmMinimumScreenLength: 0.42,
     }));

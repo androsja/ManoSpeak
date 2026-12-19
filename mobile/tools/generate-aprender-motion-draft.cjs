@@ -87,11 +87,13 @@ function calibratedHand(shape, calibration, pinchTarget, tipOffsets) {
             : [[0.8, 0.6, 0.15], [0.3, 0.9, 0.2], [-0.2, 0.95, 0.2]][joint],
         );
       } else {
-        bend += [35, 55, 25][joint] * shape.curl * Math.PI / 180;
+        const jointAngle = shape.fingerJointAngles?.[joint] ?? [35, 55, 25][joint] * shape.curl;
+        bend += jointAngle * Math.PI / 180;
         direction = [0, Math.cos(bend), Math.sin(bend)];
       }
       points.push(points[joint].map((value, axis) => value + direction[axis] * length));
     });
+    if (finger !== 0 && shape.fingerJointAngles) return points;
     const startTarget = finger === 0 && calibration.concaveThumbTip
       ? calibration.concaveThumbTip
       : finger > 0 && calibration.concaveFingertips
@@ -251,4 +253,4 @@ if (require.main === module) {
   console.log(`APRENDER: ${motion.frames.length} authored frames; local draft.`);
 }
 
-module.exports = {buildMotion};
+module.exports = {buildMotion, authoredHand};

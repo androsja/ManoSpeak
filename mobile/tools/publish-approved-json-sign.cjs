@@ -3,6 +3,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const {createHash, randomBytes} = require('node:crypto');
 const {spawnSync} = require('node:child_process');
 const {isDeepStrictEqual} = require('node:util');
 const {buildPublishedSigns} = require('./build-published-signs');
@@ -11,17 +12,25 @@ const {createJsonReleaseClient} = require('./json-release-client.cjs');
 
 const MOBILE_ROOT = path.resolve(__dirname, '..');
 const MOTIONS = path.join(MOBILE_ROOT, 'assets/motions');
-const REPORTS = path.join(MOBILE_ROOT, 'build/json-publications');
+const ARCHIVE_ROOT = process.env.VOZUAL_FIREBASE_ARCHIVE_DIR
+  ? path.resolve(process.env.VOZUAL_FIREBASE_ARCHIVE_DIR)
+  : path.resolve(MOBILE_ROOT, '../..', 'Vozual-Firebase-Backups');
+// Keep publication candidates, release backups, and database backups separate.
+const REPORTS = path.join(ARCHIVE_ROOT, PROJECT_ID, 'publication-staging');
+const RELEASE_BACKUPS = path.join(ARCHIVE_ROOT, PROJECT_ID, 'json-release-backups');
+const MAX_JSON_RELEASE_BACKUPS = 10;
+const BACKUP_EVERY_SIGNS = 20;
 const readJson = file => JSON.parse(fs.readFileSync(file, 'utf8'));
 const writeJson = (file, value) => fs.writeFileSync(file, `${JSON.stringify(value, null, 2)}\n`);
 const normalize = value => String(value).trim().normalize('NFC').toLocaleUpperCase('es-CO');
 
 function parseArguments(argv) {
-  const options = {glosses: [], dryRun: false, verifyOnly: false, help: false};
+  const options = {glosses: [], dryRun: false, verifyOnly: false, backupOnly: false, help: false};
   for (let index = 0; index < argv.length; index++) {
     const argument = argv[index];
     if (argument === '--dry-run') options.dryRun = true;
     else if (argument === '--verify-only') options.verifyOnly = true;
+    else if (argument === '--backup-only') options.backupOnly = true;
     else if (argument === '--help') options.help = true;
     else if (argument === '--gloss') {
       const gloss = argv[++index];
@@ -33,8 +42,11 @@ function parseArguments(argv) {
   options.glosses = Array.from(new Set(options.glosses.map(normalize)));
   if (options.glosses.some(gloss => !gloss || /[/\\]/.test(gloss)
       || Array.from(gloss).some(character => character.charCodeAt(0) < 32))) throw new Error('Invalid sign gloss.');
-  if (!options.help && !options.verifyOnly && options.glosses.length === 0) throw new Error('Specify an approved sign, for example: npm run publish:sign -- ENERO');
+  if (!options.help && !options.verifyOnly && !options.backupOnly && options.glosses.length === 0) throw new Error('Specify an approved sign, for example: npm run publish:sign -- ENERO');
   if (options.verifyOnly && options.dryRun) throw new Error('Use either --verify-only or --dry-run.');
+  if (options.backupOnly && (options.verifyOnly || options.dryRun || options.glosses.length > 0)) {
+    throw new Error('--backup-only cannot be combined with publication, verification, dry-run, or gloss arguments.');
+  }
   return options;
 }
 
@@ -97,6 +109,34 @@ function sameSign(left, right) {
     .every(key => isDeepStrictEqual(left[key], right[key]));
 }
 
+function backupCadenceProgress(reportsRoot) {
+  const publications = new Map();
+  let backedUpSigns = 0;
+  for (const entry of fs.readdirSync(reportsRoot, {withFileTypes: true})) {
+    if (!entry.isDirectory() || !entry.name.startsWith('run-')) continue;
+    const directory = path.join(reportsRoot, entry.name);
+    const publicationPath = path.join(directory, 'publication.json');
+    if (fs.existsSync(publicationPath)) {
+      const publication = readJson(publicationPath);
+      // Older publications predate the owner's request to start a new count.
+      if (publication.published === true && Array.isArray(publication.countedGlosses)) {
+        publications.set(publication.releasePath, new Set(publication.countedGlosses).size);
+      }
+    }
+    const checkpointPath = path.join(directory, 'backup-cadence.json');
+    if (fs.existsSync(checkpointPath)) {
+      const checkpoint = readJson(checkpointPath);
+      if (!Number.isSafeInteger(checkpoint.backedUpSigns) || checkpoint.backedUpSigns < 0) {
+        throw new Error(`Invalid backup cadence checkpoint: ${checkpointPath}`);
+      }
+      backedUpSigns = Math.max(backedUpSigns, checkpoint.backedUpSigns);
+    }
+  }
+  const publishedSigns = [...publications.values()].reduce((sum, count) => sum + count, 0);
+  if (backedUpSigns > publishedSigns) throw new Error('Publication history is missing for the backup cadence. Restore the publication-staging evidence.');
+  return {interval: BACKUP_EVERY_SIGNS, publishedSigns, signsSinceBackup: publishedSigns - backedUpSigns};
+}
+
 function mergePhrases(active, local, glosses, selectedGlosses) {
   const result = [...active];
   const ids = new Set(active.map(phrase => phrase.id));
@@ -108,6 +148,121 @@ function mergePhrases(active, local, glosses, selectedGlosses) {
     }
   }
   return result;
+}
+
+function pruneOldReleaseBackups(backupRoot, preserveDirectory, maximum = MAX_JSON_RELEASE_BACKUPS) {
+  if (!Number.isSafeInteger(maximum) || maximum < 1) throw new Error('The JSON backup retention limit must be at least one.');
+  const backups = [];
+  for (const entry of fs.readdirSync(backupRoot, {withFileTypes: true})) {
+    if (entry.name.startsWith('.incomplete-') || !entry.isDirectory()) continue;
+    const directory = path.join(backupRoot, entry.name);
+    const manifestPath = path.join(directory, 'backup-manifest.json');
+    if (!fs.existsSync(manifestPath)) {
+      throw new Error(`Unrecognized folder in JSON release backup directory; refusing cleanup: ${directory}`);
+    }
+    const backupManifest = readJson(manifestPath);
+    const capturedAt = Date.parse(backupManifest.capturedAtUtc);
+    if (backupManifest.schema !== 'vozual.sign-json-release-backup'
+        || backupManifest.projectId !== PROJECT_ID || !Number.isFinite(capturedAt)
+        || !Array.isArray(backupManifest.files)) {
+      throw new Error(`Invalid JSON release backup manifest; refusing cleanup: ${manifestPath}`);
+    }
+    backups.push({directory, capturedAt});
+  }
+
+  const preserved = path.resolve(preserveDirectory);
+  const toRemove = backups.filter(backup => path.resolve(backup.directory) !== preserved)
+    .sort((left, right) => left.capturedAt - right.capturedAt)
+    .slice(0, Math.max(0, backups.length - maximum));
+  for (const backup of toRemove) fs.rmSync(backup.directory, {recursive: true, force: false});
+  return toRemove.map(backup => backup.directory);
+}
+
+function createActiveReleaseBackup(snapshot, downloaded, backupRoot = RELEASE_BACKUPS) {
+  const manifest = snapshot?.manifest;
+  if (!manifest?.releaseId || !Array.isArray(manifest.signs) || !Array.isArray(manifest.phrases)
+      || !Array.isArray(downloaded) || downloaded.length !== manifest.signs.length) {
+    throw new Error('Cannot back up an incomplete active JSON release.');
+  }
+
+  const downloadedByGloss = new Map(downloaded.map(sign => [sign.metadata?.gloss, sign]));
+  if (downloadedByGloss.size !== manifest.signs.length
+      || manifest.signs.some(sign => !downloadedByGloss.has(sign.gloss))) {
+    throw new Error('Downloaded JSON signs do not match the active release manifest.');
+  }
+
+  fs.mkdirSync(backupRoot, {recursive: true, mode: 0o700});
+  fs.chmodSync(backupRoot, 0o700);
+  const temporaryDirectory = fs.mkdtempSync(path.join(backupRoot, '.incomplete-'));
+  fs.chmodSync(temporaryDirectory, 0o700);
+  const files = [];
+
+  const save = (relativePath, value) => {
+    if (path.isAbsolute(relativePath) || relativePath.split(path.sep).includes('..')) {
+      throw new Error('Invalid path while writing the local JSON release backup.');
+    }
+    const destination = path.join(temporaryDirectory, relativePath);
+    fs.mkdirSync(path.dirname(destination), {recursive: true, mode: 0o700});
+    const bytes = Buffer.isBuffer(value) ? value : Buffer.from(value);
+    fs.writeFileSync(destination, bytes, {flag: 'wx', mode: 0o600});
+    const savedBytes = fs.readFileSync(destination);
+    if (!savedBytes.equals(bytes)) throw new Error(`Local backup verification failed: ${relativePath}.`);
+    files.push({path: relativePath.split(path.sep).join('/'), sizeBytes: savedBytes.length,
+      sha256: createHash('sha256').update(savedBytes).digest('hex')});
+  };
+
+  try {
+    save('pointer.json', `${JSON.stringify(snapshot.pointer, null, 2)}\n`);
+    save('manifest.json', `${JSON.stringify(manifest, null, 2)}\n`);
+    const signs = manifest.signs.map(metadata => {
+      const downloadedSign = downloadedByGloss.get(metadata.gloss);
+      const filename = metadata.assetName;
+      if (!Buffer.isBuffer(downloadedSign.bytes) || typeof filename !== 'string'
+          || path.basename(filename) !== filename || !/^[A-Za-z0-9._-]+\.motion\.json$/.test(filename)) {
+        throw new Error(`Invalid motion file in active release: ${metadata.gloss}.`);
+      }
+      save(path.join('motions', filename), downloadedSign.bytes);
+      return {id: metadata.id, data: metadata};
+    });
+    save('catalog.json', `${JSON.stringify({
+      signs,
+      phrases: manifest.phrases.map(phrase => ({id: phrase.id, data: phrase})),
+    }, null, 2)}\n`);
+
+    for (const file of files) {
+      const bytes = fs.readFileSync(path.join(temporaryDirectory, file.path));
+      if (bytes.length !== file.sizeBytes || createHash('sha256').update(bytes).digest('hex') !== file.sha256) {
+        throw new Error(`Local backup checksum mismatch: ${file.path}.`);
+      }
+    }
+
+    const capturedAt = new Date().toISOString();
+    const backupManifest = {
+      schema: 'vozual.sign-json-release-backup',
+      formatVersion: 1,
+      projectId: PROJECT_ID,
+      capturedAtUtc: capturedAt,
+      activeReleaseId: manifest.releaseId,
+      activeReleaseVersion: manifest.version,
+      activePointerUpdateTime: snapshot.pointer?.updateTime ?? null,
+      signs: manifest.signs.length,
+      phrases: manifest.phrases.length,
+      files,
+    };
+    save('backup-manifest.json', `${JSON.stringify(backupManifest, null, 2)}\n`);
+
+    const timestamp = capturedAt.replace(/[:.]/g, '-');
+    const backupDirectory = path.join(backupRoot,
+      `${timestamp}-${manifest.releaseId}-${randomBytes(4).toString('hex')}`);
+    fs.renameSync(temporaryDirectory, backupDirectory);
+    const prunedBackups = pruneOldReleaseBackups(backupRoot, backupDirectory);
+    return {directory: backupDirectory, releaseId: manifest.releaseId,
+      version: manifest.version, signs: manifest.signs.length, phrases: manifest.phrases.length,
+      files: files.length, prunedBackups};
+  } catch (error) {
+    fs.rmSync(temporaryDirectory, {recursive: true, force: true});
+    throw error;
+  }
 }
 
 function stageRelease(snapshot, downloaded, local, selectedGlosses, version, directory) {
@@ -170,11 +325,29 @@ async function publishApprovedSigns(options, dependencies = {}) {
   const client = dependencies.client ?? createJsonReleaseClient({getToken});
   const root = dependencies.reportsRoot ?? REPORTS;
   fs.mkdirSync(root, {recursive: true});
+  fs.chmodSync(root, 0o700);
   const directory = fs.mkdtempSync(path.join(root, 'run-'));
   function finish(result) {
     const summary = {...result, projectId: PROJECT_ID, glosses: options.glosses, evidenceDirectory: directory};
     writeJson(path.join(directory, 'result.json'), summary);
     return summary;
+  }
+  async function backUpIfDue(snapshot, force = false) {
+    const progress = backupCadenceProgress(root);
+    if (!force && progress.signsSinceBackup < BACKUP_EVERY_SIGNS) return progress;
+    log(`Backing up ${snapshot.manifest.releaseId} after ${progress.signsSinceBackup} sign publications...`);
+    const downloaded = await client.download(snapshot.manifest);
+    await client.assertActive(snapshot);
+    const backup = createActiveReleaseBackup(snapshot, downloaded, dependencies.backupRoot ?? RELEASE_BACKUPS);
+    await client.assertActive(snapshot);
+    writeJson(path.join(directory, 'backup-cadence.json'), {
+      backedUpSigns: progress.publishedSigns,
+      releaseId: snapshot.manifest.releaseId,
+      backupDirectory: backup.directory,
+    });
+    log(`Saved verified active-release backup to ${backup.directory}`);
+    if (backup.prunedBackups.length) log(`Retention removed ${backup.prunedBackups.length} older JSON release backup(s).`);
+    return {...progress, signsSinceBackup: 0, backup};
   }
   try {
     const snapshot = await client.active();
@@ -188,17 +361,24 @@ async function publishApprovedSigns(options, dependencies = {}) {
       await client.assertActive(snapshot);
       return finish({status: 'verified', ...verification});
     }
+    if (options.backupOnly) {
+      const progress = await backUpIfDue(snapshot, true);
+      return finish({status: 'backup-created', ...progress.backup});
+    }
     const local = localLoader(options.glosses);
     const availableGlosses = Array.from(new Set([...snapshot.manifest.signs.map(sign => sign.gloss), ...options.glosses]));
     const phrases = mergePhrases(snapshot.manifest.phrases, local.phrases, availableGlosses, options.glosses);
+    dependencies.checkReview?.({snapshot, local, phrases});
     const unchanged = phrases.length === snapshot.manifest.phrases.length
       && local.signs.every(sign => sameSign(sign.metadata, snapshot.manifest.signs.find(item => item.gloss === sign.metadata.gloss)));
     if (unchanged) {
       log('Requested signs are already current; verifying without creating a release.');
       const verification = await client.verify(snapshot.manifest, options.glosses);
       await client.assertActive(snapshot);
-      return finish({status: 'already-current', ...verification});
+      const backupCadence = await backUpIfDue(snapshot);
+      return finish({status: 'already-current', ...verification, backupCadence});
     }
+    if (!options.dryRun) await backUpIfDue(snapshot);
     validate(directory, log);
     const checked = localLoader(options.glosses);
     if (!isDeepStrictEqual(checked.signs.map(sign => sign.metadata), local.signs.map(sign => sign.metadata))
@@ -212,6 +392,9 @@ async function publishApprovedSigns(options, dependencies = {}) {
     writeJson(path.join(directory, 'dry-run-manifest.json'), staged.release.manifest);
     await client.assertActive(snapshot);
     if (options.dryRun) return finish({status: 'dry-run', releaseId: staged.release.manifest.releaseId, version, signs: staged.glosses.length, phrases: staged.release.phrases.length});
+    const countedGlosses = local.signs.filter(sign => !sameSign(sign.metadata,
+      snapshot.manifest.signs.find(previous => previous.gloss === sign.metadata.gloss)))
+      .map(sign => sign.metadata.gloss);
     log(`Uploading ${staged.release.manifest.releaseId} (${staged.glosses.length} signs)...`);
     await publisher(staged.release.manifest.releaseId, version, staged.glosses, false, {
       ...staged.inputs,
@@ -222,14 +405,16 @@ async function publishApprovedSigns(options, dependencies = {}) {
         const verification = await client.verify(uploaded.manifest, uploaded.manifest.signs.map(sign => sign.gloss));
         writeJson(path.join(directory, 'verified-before-activation.json'), verification);
       },
-      onPublished: summary => writeJson(path.join(directory, 'publication.json'), summary),
+      onPublished: summary => writeJson(path.join(directory, 'publication.json'), {...summary, countedGlosses}),
     });
     const active = await client.active();
     if (active.manifest.releaseId !== staged.release.manifest.releaseId) throw new Error('The published release is no longer active; inspect the saved evidence.');
     log('Verifying the active pointer and downloaded JSON...');
     const verification = await client.verify(staged.release.manifest, options.glosses);
     await client.assertActive(active);
-    return finish({status: 'published', ...verification});
+    const backupCadence = await backUpIfDue(active);
+    log(`Backup cadence: ${backupCadence.signsSinceBackup}/${BACKUP_EVERY_SIGNS} changed or new signs.`);
+    return finish({status: 'published', ...verification, backupCadence});
   } catch (error) {
     writeJson(path.join(directory, 'error.json'), {message: error.message, at: new Date().toISOString()});
     throw new Error(`${error.message}\nEvidence: ${directory}`, {cause: error});
@@ -240,7 +425,7 @@ if (require.main === module) {
   (async () => {
     const options = parseArguments(process.argv.slice(2));
     if (options.help) {
-      process.stdout.write('Usage: npm run publish:sign -- GLOSS [GLOSS ...] [--dry-run]\n       npm run publish:sign -- --verify-only [GLOSS ...]\nRequires recorded owner approval and gcloud credentials. Publishes by default; --dry-run never writes to Firebase.\n');
+      process.stdout.write('Usage: npm run publish:sign -- GLOSS [GLOSS ...] [--dry-run]\n       npm run publish:sign -- --backup-only\n       npm run publish:sign -- --verify-only [GLOSS ...]\nRequires recorded owner approval and gcloud credentials for publishing. The active release is backed up after every 20 new or changed sign publications. --backup-only saves an immediate backup and resets the interval.\n');
       return;
     }
     const project = readJson(path.join(MOBILE_ROOT, '../.firebaserc')).projects.default;
@@ -250,4 +435,4 @@ if (require.main === module) {
   })().catch(error => { process.stderr.write(`${error.message}\n`); process.exitCode = 1; });
 }
 
-module.exports = {assertApproved, chooseVersion, loadLocal, mergePhrases, parseArguments, publishApprovedSigns, sameSign, stageRelease};
+module.exports = {assertApproved, backupCadenceProgress, chooseVersion, createActiveReleaseBackup, loadLocal, mergePhrases, parseArguments, pruneOldReleaseBackups, publishApprovedSigns, sameSign, stageRelease};

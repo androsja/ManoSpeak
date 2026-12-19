@@ -24,7 +24,7 @@ The app has deliberate network features and must not claim to be entirely networ
 | Google Play Billing and the purchase-verification function | Play purchase tokens, product/base-plan identifiers, subscription state and expiry, and an obfuscated VOZUAL account hash. Google processes payment details; VOZUAL never receives card numbers. |
 | Firebase Hosting | Public privacy and account-deletion pages; the hosting provider processes request IP addresses for delivery and abuse prevention. |
 
-The app does not include Firebase Analytics, Crashlytics, advertising SDKs or cross-app tracking. Remote Config must never contain secrets, paid entitlements, raw receipts, audio, transcripts or per-user balances.
+The app uses Google Analytics for Firebase and Firebase Crashlytics solely for privacy-safe feature/screen breadcrumbs (`AnalyticsService`) and fatal/non-fatal diagnostics (`CrashlyticsService`) with Advertising ID (`AD_ID`), IDFA, ad personalization, and ad storage disabled, and still excludes advertising SDKs and cross-app tracking. Analytics and Crashlytics parameters/attributes must never contain audio, transcripts, camera frames/landmarks, emails, UIDs, or raw receipts; Remote Config must never contain secrets, paid entitlements, raw receipts, audio, transcripts or per-user balances.
 
 ## 3. Optional account data
 
@@ -65,7 +65,7 @@ Support must verify ownership without requesting passwords, one-time codes or ac
 
 ## 6. Engineering requirements
 
-- Do not add analytics, advertising, telemetry or remote logging without a new data inventory, consent analysis and security review.
+- Keep analytics and crash reporting strictly limited to the allowlisted non-PII breadcrumbs and non-fatal error areas documented in `AnalyticsService.ts`, `CrashlyticsService.ts`, `hosting/privacidad.html`, `docs/ANDROID_DATA_SAFETY.md`, and `docs/SECURITY.md`; do not add advertising SDKs, cross-app tracking, or new telemetry fields without updating the data inventory, privacy policy, and store disclosures.
 - Never log audio, transcripts, identity tokens, account identifiers or private deletion-request content.
 - Keep signing keys, service accounts and passwords outside git. OAuth client IDs and Firebase mobile configuration identify the project but do not authorize administrative access; they still belong only in the platform configuration locations.
 - Request microphone, camera and notification permissions only at the user action that needs them. Do not request storage or contact access.

@@ -1,0 +1,477 @@
+{
+  "gloss": "TÍO",
+  "status": "draft",
+  "language": "lsc-CO",
+  "reference": "docs/references/lsc-manuals/diccionario-basico-lsc-insor-mineducacion.pdf",
+  "referenceCitation": "Instituto Nacional para Sordos (INSOR) & Instituto Caro y Cuervo. (2006). Diccionario básico de la Lengua de Señas Colombiana. Ministerio de Educación Nacional.",
+  "referenceSection": "Sociedad — Familia y relaciones personales — TÍO",
+  "referencePage": 216,
+  "referencePdfPage": 268,
+  "referenceUrl": "https://www.colombiaaprende.edu.co/sites/default/files/files_public/2022-04/Diccionario-lengua-de-senas.pdf#page=268",
+  "description": "Both hands form configuration '1' with index fingers extended and palms angled inward. At mid-upper chest height, the stationary left index stays slightly inclined while the right index pad repeatedly taps down-and-inward onto the left index tip three times before both arms return smoothly to rest.",
+  "authoringNotes": "Procedural timing, wrist coordinates, chest clearance, three-tap cadence, and mild neutral smile are draft parameters pending owner visual review against INSOR printed page 216 (PDF page 268).",
+  "fps": 30,
+  "durationMs": 2400,
+  "coordinateSpace": "normalized-body-x-right-y-down-z-away",
+  "contactTarget": [
+    0.495,
+    0.815,
+    -0.43
+  ],
+  "contactPadFraction": 0.48,
+  "contactPadOffset": [
+    0.002,
+    -0.011,
+    -0.005
+  ],
+  "restPose": {
+    "rightWrist": [
+      0.265,
+      1.36,
+      0
+    ],
+    "rightElbow": [
+      0.25,
+      1.07,
+      0
+    ],
+    "leftWrist": [
+      0.735,
+      1.36,
+      0
+    ],
+    "leftElbow": [
+      0.75,
+      1.07,
+      0
+    ],
+    "rightDirection": [
+      0.08,
+      0.9968,
+      0
+    ],
+    "rightAcross": [
+      0,
+      0,
+      -1
+    ],
+    "leftDirection": [
+      -0.08,
+      0.9968,
+      0
+    ],
+    "leftAcross": [
+      0,
+      0,
+      -1
+    ]
+  },
+  "leftSigningPose": {
+    "direction": [
+      -0.89,
+      -0.44,
+      -0.06
+    ],
+    "across": [
+      0.3,
+      -0.78,
+      0.55
+    ],
+    "elbow": [
+      0.76,
+      1.03,
+      -0.18
+    ]
+  },
+  "rightTapCycle": {
+    "contactDirection": [
+      0.77,
+      -0.63,
+      -0.06
+    ],
+    "contactAcross": [
+      -0.36,
+      -0.68,
+      0.64
+    ],
+    "contactElbow": [
+      0.23,
+      1.03,
+      -0.18
+    ],
+    "liftDirection": [
+      0.65,
+      -0.75,
+      -0.08
+    ],
+    "liftAcross": [
+      -0.46,
+      -0.63,
+      0.63
+    ],
+    "liftElbow": [
+      0.22,
+      1.02,
+      -0.17
+    ],
+    "liftOffset": [
+      -0.024,
+      -0.036,
+      -0.01
+    ]
+  },
+  "timeline": [
+    {
+      "ms": 0,
+      "label": "rest-start",
+      "phase": "rest",
+      "curl": 0
+    },
+    {
+      "ms": 133,
+      "label": "rest-hold",
+      "phase": "rest",
+      "curl": 0
+    },
+    {
+      "ms": 467,
+      "label": "ready-lift",
+      "phase": "lift",
+      "curl": 1
+    },
+    {
+      "ms": 633,
+      "label": "tap-1-contact",
+      "phase": "contact",
+      "curl": 1
+    },
+    {
+      "ms": 733,
+      "label": "tap-1-hold",
+      "phase": "contact",
+      "curl": 1
+    },
+    {
+      "ms": 933,
+      "label": "tap-1-lift",
+      "phase": "lift",
+      "curl": 1
+    },
+    {
+      "ms": 1100,
+      "label": "tap-2-contact",
+      "phase": "contact",
+      "curl": 1
+    },
+    {
+      "ms": 1200,
+      "label": "tap-2-hold",
+      "phase": "contact",
+      "curl": 1
+    },
+    {
+      "ms": 1400,
+      "label": "tap-2-lift",
+      "phase": "lift",
+      "curl": 1
+    },
+    {
+      "ms": 1567,
+      "label": "tap-3-contact",
+      "phase": "contact",
+      "curl": 1
+    },
+    {
+      "ms": 1733,
+      "label": "tap-3-hold",
+      "phase": "contact",
+      "curl": 1
+    },
+    {
+      "ms": 2267,
+      "label": "return-rest",
+      "phase": "rest",
+      "curl": 0
+    },
+    {
+      "ms": 2400,
+      "label": "rest-end",
+      "phase": "rest",
+      "curl": 0
+    }
+  ],
+  "strokes": [
+    {
+      "fromMs": 467,
+      "toMs": 733
+    },
+    {
+      "fromMs": 933,
+      "toMs": 1200
+    },
+    {
+      "fromMs": 1400,
+      "toMs": 1733
+    }
+  ],
+  "handShape": {
+    "palmScale": 0.94,
+    "thumb": {
+      "cmc": [
+        0.0272,
+        0.02859,
+        0.01199
+      ],
+      "lengths": [
+        0.0747,
+        0.036,
+        0.036
+      ],
+      "restDirections": [
+        [
+          0.6854,
+          0.7087,
+          0.1653
+        ],
+        [
+          0.3426,
+          0.9381,
+          0.0531
+        ],
+        [
+          0.3426,
+          0.9381,
+          0.0531
+        ]
+      ],
+      "oneDirections": [
+        [
+          0.2784,
+          0.8761,
+          0.3927
+        ],
+        [
+          -0.556,
+          0.625,
+          0.548
+        ],
+        [
+          -0.78,
+          0.35,
+          0.52
+        ]
+      ]
+    },
+    "fingers": [
+      {
+        "name": "index",
+        "mcp": [
+          0.03351,
+          0.12084,
+          0.00289
+        ],
+        "lengths": [
+          0.05051,
+          0.03409,
+          0.03409
+        ],
+        "restFlexionDegrees": [
+          10,
+          14,
+          10
+        ],
+        "oneFlexionDegrees": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "middle",
+        "mcp": [
+          0.00983,
+          0.11893,
+          -0.00289
+        ],
+        "lengths": [
+          0.05659,
+          0.03702,
+          0.03702
+        ],
+        "restFlexionDegrees": [
+          12,
+          16,
+          12
+        ],
+        "oneFlexionDegrees": [
+          68,
+          88,
+          72
+        ]
+      },
+      {
+        "name": "ring",
+        "mcp": [
+          -0.01116,
+          0.11476,
+          -0.00055
+        ],
+        "lengths": [
+          0.05305,
+          0.03253,
+          0.03253
+        ],
+        "restFlexionDegrees": [
+          15,
+          20,
+          15
+        ],
+        "oneFlexionDegrees": [
+          70,
+          90,
+          74
+        ]
+      },
+      {
+        "name": "pinky",
+        "mcp": [
+          -0.03218,
+          0.11318,
+          0.00055
+        ],
+        "lengths": [
+          0.03823,
+          0.02052,
+          0.02052
+        ],
+        "restFlexionDegrees": [
+          18,
+          24,
+          18
+        ],
+        "oneFlexionDegrees": [
+          72,
+          92,
+          76
+        ]
+      }
+    ],
+    "rigRestFingerJoints": {
+      "thumb": [
+        0.1,
+        0.2,
+        0.2
+      ],
+      "index": [
+        0.15,
+        0.2,
+        0.15
+      ],
+      "middle": [
+        0.2,
+        0.26,
+        0.2
+      ],
+      "ring": [
+        0.24,
+        0.3,
+        0.24
+      ],
+      "pinky": [
+        0.28,
+        0.34,
+        0.28
+      ]
+    },
+    "rigOneFingerJoints": {
+      "thumb": [
+        0.55,
+        0.9,
+        0.9
+      ],
+      "index": [
+        0,
+        0,
+        0
+      ],
+      "middle": [
+        0.95,
+        1,
+        0.95
+      ],
+      "ring": [
+        0.95,
+        1,
+        0.95
+      ],
+      "pinky": [
+        0.95,
+        1,
+        0.95
+      ]
+    }
+  },
+  "handKeyframes": [
+    {
+      "frame": 0,
+      "transitionFrames": 0,
+      "smile": 0.08,
+      "shape": "rest"
+    },
+    {
+      "frame": 4,
+      "transitionFrames": 3,
+      "smile": 0.08,
+      "shape": "rest"
+    },
+    {
+      "frame": 13,
+      "transitionFrames": 9,
+      "smile": 0.14,
+      "shape": "one"
+    },
+    {
+      "frame": 52,
+      "transitionFrames": 4,
+      "smile": 0.14,
+      "shape": "one"
+    },
+    {
+      "frame": 67,
+      "transitionFrames": 12,
+      "smile": 0.08,
+      "shape": "rest"
+    },
+    {
+      "frame": 72,
+      "transitionFrames": 3,
+      "smile": 0.08,
+      "shape": "rest"
+    }
+  ],
+  "releaseMetadata": {
+    "languageId": "lsc-co",
+    "gloss": "TÍO",
+    "speechAliases": [
+      "tío",
+      "tio",
+      "tíos",
+      "tios"
+    ],
+    "categories": [
+      "personas_familia"
+    ],
+    "lexicalClass": "noun",
+    "verbType": "none",
+    "requiresSubjectMarker": false,
+    "motionFormat": "legacy-json-v2",
+    "jsonCompression": "gzip",
+    "reviewStatus": "approved"
+  },
+  "ownerApproval": {
+    "status": "approved",
+    "approvedBy": "project_owner",
+    "approvedAt": "2026-12-02T18:17:49.074Z",
+    "reviewScope": "The project owner explicitly requested Firebase publication of the current saved TÍO draft in the current conversation. Approval covers the existing three right-index-pad taps onto the slightly inclined left index and the reviewed draft profile, based on INSOR printed page 216 (PDF page 268). This is project-owner approval, not professional linguistic certification."
+  }
+}

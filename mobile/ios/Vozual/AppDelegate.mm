@@ -12,6 +12,8 @@
   self.dependencyProvider = [RCTAppDependencyProvider new];
   self.moduleName = @"Vozual";
   self.initialProps = @{};
+  self.vozualLaunchOptions = launchOptions;
+  self.automaticallyLoadReactNativeWindow = NO;
 
   return [super application:application didFinishLaunchingWithOptions:launchOptions];
 }

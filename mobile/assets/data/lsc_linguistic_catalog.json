@@ -120,6 +120,202 @@
       }
     },
     {
+      "id": "ahora",
+      "gloss": "AHORA",
+      "categories": [
+        "tiempo_lugares"
+      ],
+      "lexicalClass": "temporal_adverb",
+      "spanish": {
+        "lemmas": [
+          "ahora"
+        ],
+        "synonyms": [],
+        "forms": [],
+        "overrideDefaults": true
+      },
+      "lsc": {
+        "verbType": "none",
+        "requiresSubjectMarker": false
+      },
+      "motion": {
+        "clip": "AHORA",
+        "published": true
+      },
+      "review": {
+        "status": "approved",
+        "regionalVariants": [],
+        "ownerApproval": {
+          "status": "approved",
+          "approvedBy": "project_owner",
+          "approvedAt": "2026-12-16T21:32:33.217Z"
+        },
+        "publicationStatus": "owner-approved-prototype",
+        "reviewScope": "The project owner visually approved the AHORA avatar draft and requested Firebase publication on December 16, 2026. Approval covers the bilateral Y handshapes, raised start and synchronized down-up-down movement from the owner references, the wrist alignment, and the gentle closed-mouth smile. The handshape and downward stroke are documented in INSOR printed page 142 (PDF page 194)."
+      }
+    },
+    {
+      "id": "antes",
+      "gloss": "ANTES",
+      "categories": [
+        "tiempo_lugares"
+      ],
+      "lexicalClass": "temporal_adverb",
+      "spanish": {
+        "lemmas": [
+          "antes"
+        ],
+        "synonyms": [],
+        "forms": [],
+        "overrideDefaults": true
+      },
+      "lsc": {
+        "verbType": "none",
+        "requiresSubjectMarker": false
+      },
+      "motion": {
+        "clip": "ANTES",
+        "published": true
+      },
+      "review": {
+        "status": "approved",
+        "regionalVariants": [],
+        "ownerApproval": {
+          "status": "approved",
+          "approvedBy": "project_owner",
+          "approvedAt": "2026-12-17T15:16:32.892Z"
+        },
+        "publicationStatus": "owner-approved-prototype",
+        "reviewScope": "The project owner visually approved the revised ANTES draft and explicitly requested Firebase publication. Approval covers the forward-facing finger direction with an edge-on right hand, the anatomically aligned thumbs and support wrist, and the stroke from the back of the left hand toward its elbow. Reference: INSOR printed page 142 (PDF page 194) and owner-provided stills."
+      }
+    },
+    {
+      "id": "como",
+      "gloss": "¿CÓMO?",
+      "categories": [
+        "preguntas"
+      ],
+      "lexicalClass": "adverb",
+      "spanish": {
+        "lemmas": [
+          "cómo"
+        ],
+        "synonyms": [
+          "¿cómo?"
+        ],
+        "forms": [
+          {
+            "text": "cómo"
+          },
+          {
+            "text": "¿cómo?"
+          }
+        ],
+        "overrideDefaults": false
+      },
+      "lsc": {
+        "verbType": "none",
+        "requiresSubjectMarker": false
+      },
+      "motion": {
+        "clip": "¿CÓMO?",
+        "published": true
+      },
+      "review": {
+        "status": "approved",
+        "regionalVariants": [],
+        "ownerApproval": {
+          "status": "approved",
+          "approvedBy": "project_owner",
+          "approvedAt": "2026-12-17T17:07:11.631Z"
+        },
+        "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool.",
+        "publicationStatus": "owner-approved-prototype"
+      }
+    },
+    {
+      "id": "abuela",
+      "gloss": "ABUELA",
+      "categories": [
+        "personas_familia"
+      ],
+      "lexicalClass": "noun",
+      "spanish": {
+        "lemmas": [
+          "abuela"
+        ],
+        "synonyms": [],
+        "forms": [
+          {
+            "text": "abuela"
+          },
+          {
+            "text": "abuelas"
+          }
+        ]
+      },
+      "lsc": {
+        "verbType": "none",
+        "requiresSubjectMarker": false
+      },
+      "motion": {
+        "clip": "ABUELA",
+        "published": true
+      },
+      "review": {
+        "status": "approved",
+        "regionalVariants": [],
+        "ownerApproval": {
+          "status": "approved",
+          "approvedBy": "project_owner",
+          "approvedAt": "2026-12-16T09:06:29.000Z"
+        },
+        "publicationStatus": "owner-approved-prototype",
+        "reviewScope": "The project owner visually approved the current ABUELA avatar motion and explicitly authorized Firebase publication on 2026-12-16. Approval covers two 36-degree right-to-left fingertip sweeps across the cheek with a stationary elbow, wrist and forearm turning together, followed by the closed A with the thumb upright. Based on INSOR printed page 205 (PDF page 257) and owner-provided motion references. This is project-owner prototype approval, not professional linguistic certification."
+      }
+    },
+    {
+      "id": "abuelo",
+      "gloss": "ABUELO",
+      "categories": [
+        "personas_familia"
+      ],
+      "lexicalClass": "noun",
+      "spanish": {
+        "lemmas": [
+          "abuelo"
+        ],
+        "synonyms": [],
+        "forms": [
+          {
+            "text": "abuelo"
+          },
+          {
+            "text": "abuelos"
+          }
+        ]
+      },
+      "lsc": {
+        "verbType": "none",
+        "requiresSubjectMarker": false
+      },
+      "motion": {
+        "clip": "ABUELO",
+        "published": true
+      },
+      "review": {
+        "status": "approved",
+        "regionalVariants": [],
+        "ownerApproval": {
+          "status": "approved",
+          "approvedBy": "project_owner",
+          "approvedAt": "2026-12-16T16:56:05.117Z"
+        },
+        "publicationStatus": "owner-approved-prototype",
+        "reviewScope": "The project owner visually approved the ABUELO avatar motion and explicitly authorized Firebase publication on 2026-12-16. Approval covers the fixed-elbow cheek sweeps and the revised front-facing O with the thumb below the gathered fingers. The cheek contact is based on INSOR printed page 205 (PDF page 257), and the final O follows the owner-provided reference image."
+      }
+    },
+    {
       "id": "adios",
       "gloss": "ADIÓS",
       "categories": [
@@ -237,8 +433,10 @@
         "ownerApproval": {
           "status": "approved",
           "approvedBy": "project_owner",
-          "approvedAt": "2026-09-01T00:34:59+00:00"
-        }
+          "approvedAt": "2026-12-18T14:44:07.706Z"
+        },
+        "publicationStatus": "owner-approved-prototype",
+        "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool."
       }
     },
     {
@@ -282,6 +480,152 @@
           "approvedBy": "project_owner",
           "approvedAt": "2026-08-28T16:27:17+00:00"
         }
+      }
+    },
+    {
+      "id": "aprender",
+      "gloss": "APRENDER",
+      "categories": [
+        "verbos_acciones",
+        "educacion"
+      ],
+      "lexicalClass": "verb",
+      "spanish": {
+        "lemmas": [
+          "aprender"
+        ],
+        "synonyms": [],
+        "forms": [
+          {
+            "text": "aprendo"
+          },
+          {
+            "text": "aprendes"
+          },
+          {
+            "text": "aprende"
+          },
+          {
+            "text": "aprendemos"
+          },
+          {
+            "text": "aprendéis"
+          },
+          {
+            "text": "aprenden"
+          },
+          {
+            "text": "aprendiendo"
+          },
+          {
+            "text": "aprendido"
+          },
+          {
+            "text": "aprendida"
+          },
+          {
+            "text": "aprendí"
+          },
+          {
+            "text": "aprendiste"
+          },
+          {
+            "text": "aprendió"
+          },
+          {
+            "text": "aprendimos"
+          },
+          {
+            "text": "aprendisteis"
+          },
+          {
+            "text": "aprendieron"
+          },
+          {
+            "text": "aprendía"
+          },
+          {
+            "text": "aprendías"
+          },
+          {
+            "text": "aprendíamos"
+          },
+          {
+            "text": "aprendíais"
+          },
+          {
+            "text": "aprendían"
+          },
+          {
+            "text": "aprenderé"
+          },
+          {
+            "text": "aprenderás"
+          },
+          {
+            "text": "aprenderá"
+          },
+          {
+            "text": "aprenderemos"
+          },
+          {
+            "text": "aprenderéis"
+          },
+          {
+            "text": "aprenderán"
+          },
+          {
+            "text": "aprendería"
+          },
+          {
+            "text": "aprenderías"
+          },
+          {
+            "text": "aprenderíamos"
+          },
+          {
+            "text": "aprenderíais"
+          },
+          {
+            "text": "aprenderían"
+          },
+          {
+            "text": "aprenda"
+          },
+          {
+            "text": "aprendas"
+          },
+          {
+            "text": "aprendamos"
+          },
+          {
+            "text": "aprendáis"
+          },
+          {
+            "text": "aprendan"
+          }
+        ]
+      },
+      "lsc": {
+        "verbType": "plain",
+        "requiresSubjectMarker": true
+      },
+      "motion": {
+        "clip": "APRENDER",
+        "published": true
+      },
+      "review": {
+        "status": "approved",
+        "regionalVariants": [],
+        "ownerApproval": {
+          "status": "approved",
+          "approvedBy": "project_owner",
+          "approvedAt": "2026-11-28T23:43:14.922Z",
+          "reviewedAt": "2026-11-28T23:43:14.922Z",
+          "reviewFingerprint": "1eeec9c57daa3f86246eead44dab088f821f5d3ef5d5105cde4761c8d4bd2e55"
+        },
+        "publicationStatus": "owner-approved-prototype",
+        "reviewScope": "Project owner visually approved the corrected APRENDER avatar preview and requested Firebase publication in the current conversation. Based on INSOR printed page 115 / PDF page 167 and Q configuration on printed page LI / PDF page 51. Approval covers the compact beak with planar finger flexion and opposing thumb, the existing opening and 43-frame timeline; it is owner visual approval, not professional linguistic certification."
       }
     },
     {
@@ -445,8 +789,10 @@
         "ownerApproval": {
           "status": "approved",
           "approvedBy": "project_owner",
-          "approvedAt": "2026-08-28T17:18:30+00:00"
-        }
+          "approvedAt": "2026-12-18T02:28:58.424Z"
+        },
+        "publicationStatus": "owner-approved-prototype",
+        "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool."
       }
     },
     {
@@ -483,10 +829,10 @@
         "ownerApproval": {
           "status": "approved",
           "approvedBy": "project_owner",
-          "approvedAt": "2026-09-23T23:53:43+00:00",
-          "reviewFingerprint": "755aa5d3c6e5c848a4405db073d086377f0d7a137c2d71f8738304fff8a7e800",
-          "reviewedAt": "2026-09-23T23:53:43+00:00"
-        }
+          "approvedAt": "2026-12-18T14:47:58.879Z"
+        },
+        "publicationStatus": "owner-approved-prototype",
+        "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool."
       }
     },
     {
@@ -519,8 +865,9 @@
         "ownerApproval": {
           "status": "approved",
           "approvedBy": "project_owner",
-          "approvedAt": "2026-08-28T15:10:15+00:00"
-        }
+          "approvedAt": "2026-12-01T04:59:43.765Z"
+        },
+        "reviewScope": "Owner approved the BIEN preview with a thumbs-up, a short downward stroke, a broad smile and a slight nod, based on INSOR printed page 473 and the owner-supplied image."
       }
     },
     {
@@ -1065,6 +1412,48 @@
       }
     },
     {
+      "id": "con_gusto",
+      "gloss": "CON GUSTO",
+      "categories": [
+        "saludos_cortesia"
+      ],
+      "lexicalClass": "fixed_expression",
+      "spanish": {
+        "lemmas": [
+          "con gusto"
+        ],
+        "synonyms": [
+          "con mucho gusto"
+        ],
+        "forms": [
+          {
+            "text": "con gusto"
+          },
+          {
+            "text": "con mucho gusto"
+          }
+        ]
+      },
+      "lsc": {
+        "verbType": "none",
+        "requiresSubjectMarker": false
+      },
+      "motion": {
+        "clip": "CON GUSTO",
+        "published": true
+      },
+      "review": {
+        "status": "approved",
+        "regionalVariants": [],
+        "ownerApproval": {
+          "status": "approved",
+          "approvedBy": "project_owner",
+          "approvedAt": "2026-12-02T06:19:00.726Z"
+        },
+        "reviewScope": "Owner visually approved CON GUSTO and explicitly authorized Firebase publication on 2026-12-02. Right open hand over the opposite chest moving forward to palm up with slight head inclination; owner-supplied still and INSOR printed page 488, PDF page 540."
+      }
+    },
+    {
       "id": "cuándo",
       "gloss": "CUÁNDO",
       "categories": [
@@ -1212,6 +1601,41 @@
       }
     },
     {
+      "id": "despues",
+      "gloss": "DESPUÉS",
+      "categories": [
+        "tiempo_lugares"
+      ],
+      "lexicalClass": "temporal_adverb",
+      "spanish": {
+        "lemmas": [
+          "después"
+        ],
+        "synonyms": [],
+        "forms": [],
+        "overrideDefaults": true
+      },
+      "lsc": {
+        "verbType": "none",
+        "requiresSubjectMarker": false
+      },
+      "motion": {
+        "clip": "DESPUÉS",
+        "published": true
+      },
+      "review": {
+        "status": "approved",
+        "regionalVariants": [],
+        "ownerApproval": {
+          "status": "approved",
+          "approvedBy": "project_owner",
+          "approvedAt": "2026-12-17T01:14:07.798Z"
+        },
+        "publicationStatus": "owner-approved-prototype",
+        "reviewScope": "The project owner visually approved the DESPUÉS avatar draft and requested Firebase publication. Approval covers the six owner-provided poses in the supplied order, from the low palm-down start through the raised turn and the lower palm-up finish. The one-handed form is documented in INSOR printed page 145 (PDF page 197)."
+      }
+    },
+    {
       "id": "diez",
       "gloss": "DIEZ",
       "categories": [
@@ -1246,10 +1670,10 @@
         "ownerApproval": {
           "status": "approved",
           "approvedBy": "project_owner",
-          "approvedAt": "2026-11-23T19:43:40Z"
+          "approvedAt": "2026-12-17T13:57:03.502Z"
         },
         "publicationStatus": "owner-approved-prototype",
-        "reviewScope": "Project owner approved this avatar prototype against the cited dictionary description. It has not been professionally validated by Deaf LSC or regional reviewers."
+        "reviewScope": "The project owner approved and requested publication of the DIEZ avatar revision. The right hand starts raised beside the face in the supplied reference pose, and the motion retains the three wrist turns. Source: INSOR and Ministry of Education, Diccionario Básico de la Lengua de Señas Colombiana, printed page 158."
       }
     },
     {
@@ -1463,6 +1887,46 @@
       }
     },
     {
+      "id": "enero",
+      "gloss": "ENERO",
+      "categories": [
+        "tiempo_lugares"
+      ],
+      "lexicalClass": "noun",
+      "spanish": {
+        "lemmas": [
+          "enero"
+        ],
+        "synonyms": [],
+        "forms": [
+          {
+            "text": "enero"
+          }
+        ]
+      },
+      "lsc": {
+        "verbType": "none",
+        "requiresSubjectMarker": false
+      },
+      "motion": {
+        "clip": "ENERO",
+        "published": true
+      },
+      "review": {
+        "status": "approved",
+        "regionalVariants": [],
+        "ownerApproval": {
+          "status": "approved",
+          "approvedBy": "project_owner",
+          "approvedAt": "2026-11-29T19:29:16.284Z",
+          "reviewedAt": "2026-11-29T19:29:16.284Z",
+          "reviewFingerprint": "beaebe27b02cbb5bcd56af7d86f3d25b0dc0ec54b25e1e7dd57a0db2b420328a"
+        },
+        "publicationStatus": "owner-approved-prototype",
+        "reviewScope": "The project owner visually approved the final ENERO avatar preview (\"quedó perfecto\") and explicitly requested Firebase publication in this conversation. Approval covers the E handshape, visible thumbnail, native hand scale, aligned wrist, placement beside the lower face, resting left arm, initial hold, wrist yaw and forearm rotation. References: INSOR printed page 135 / PDF page 187, E configuration on printed page 573 / PDF page 625, and owner-provided photographs. This is owner visual approval, not professional linguistic certification."
+      }
+    },
+    {
       "id": "enojado",
       "gloss": "ENOJADO",
       "categories": [
@@ -1498,6 +1962,41 @@
       "review": {
         "status": "approved",
         "regionalVariants": []
+      }
+    },
+    {
+      "id": "entender",
+      "gloss": "ENTENDER",
+      "categories": [
+        "verbos_acciones"
+      ],
+      "lexicalClass": "verb",
+      "spanish": {
+        "lemmas": [
+          "entender"
+        ],
+        "synonyms": [],
+        "forms": [],
+        "overrideDefaults": true
+      },
+      "lsc": {
+        "verbType": "plain",
+        "requiresSubjectMarker": false
+      },
+      "motion": {
+        "clip": "ENTENDER",
+        "published": true
+      },
+      "review": {
+        "status": "approved",
+        "regionalVariants": [],
+        "ownerApproval": {
+          "status": "approved",
+          "approvedBy": "project_owner",
+          "approvedAt": "2026-12-16T17:46:00.013Z"
+        },
+        "publicationStatus": "owner-approved-prototype",
+        "reviewScope": "The project owner visually approved the ENTENDER avatar motion and authorized Firebase publication on December 16, 2026. Approval covers the right hand held in profile beside the temple, three rises of the index with two returns to the fist, and the final raised hold. The repeated index motion and hand angle follow owner-provided reference images and instructions, informed by INSOR printed page 118 (PDF page 170)."
       }
     },
     {
@@ -2163,6 +2662,48 @@
       }
     },
     {
+      "id": "hermana",
+      "gloss": "HERMANA",
+      "categories": [
+        "personas_familia"
+      ],
+      "lexicalClass": "noun",
+      "spanish": {
+        "lemmas": [
+          "hermana"
+        ],
+        "synonyms": [],
+        "forms": [
+          {
+            "text": "hermana"
+          },
+          {
+            "text": "hermanas"
+          }
+        ],
+        "overrideDefaults": true
+      },
+      "lsc": {
+        "verbType": "none",
+        "requiresSubjectMarker": false
+      },
+      "motion": {
+        "clip": "HERMANA",
+        "published": true
+      },
+      "review": {
+        "status": "approved",
+        "regionalVariants": [],
+        "ownerApproval": {
+          "status": "approved",
+          "approvedBy": "project_owner",
+          "approvedAt": "2026-12-16T17:20:27.426Z"
+        },
+        "publicationStatus": "owner-approved-prototype",
+        "reviewScope": "The project owner visually approved the HERMANA avatar motion and explicitly authorized Firebase publication on December 16, 2026. The approval covers the three bilateral index approaches reused from HERMANO and the raised palm-forward A at the end. The base movement follows INSOR printed page 208 (PDF page 260) and the final fist follows the owner-provided HERMANA still."
+      }
+    },
+    {
       "id": "hermano",
       "gloss": "HERMANO",
       "categories": [
@@ -2170,7 +2711,9 @@
       ],
       "lexicalClass": "noun",
       "spanish": {
-        "lemmas": [],
+        "lemmas": [
+          "hermano"
+        ],
         "synonyms": [],
         "forms": [
           {
@@ -2189,7 +2732,14 @@
       },
       "review": {
         "status": "approved",
-        "regionalVariants": []
+        "regionalVariants": [],
+        "ownerApproval": {
+          "status": "approved",
+          "approvedBy": "project_owner",
+          "approvedAt": "2026-12-02T18:13:20.964Z"
+        },
+        "publicationStatus": "owner-approved-prototype",
+        "reviewScope": "Project owner visually approved the HERMANO avatar preview, including the final 10-degree downward hand tilt, and explicitly requested Firebase publication in the current conversation. Based on INSOR printed page 208 (PDF page 260). Approval covers the three bilateral index approaches with unchanged wrist paths and timing; this is owner visual approval, not professional linguistic certification."
       }
     },
     {
@@ -2285,7 +2835,14 @@
       },
       "review": {
         "status": "approved",
-        "regionalVariants": []
+        "regionalVariants": [],
+        "ownerApproval": {
+          "status": "approved",
+          "approvedBy": "project_owner",
+          "approvedAt": "2026-12-17T19:05:06.861Z"
+        },
+        "publicationStatus": "owner-approved-prototype",
+        "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool."
       }
     },
     {
@@ -2621,10 +3178,9 @@
         "ownerApproval": {
           "status": "approved",
           "approvedBy": "project_owner",
-          "approvedAt": "2026-10-15T01:53:44+00:00",
-          "reviewFingerprint": "cade1c082cd2578813504e03beffe4fe393117fe616fb6051c2c43ba8a79dc37",
-          "reviewedAt": "2026-10-15T01:53:44+00:00"
-        }
+          "approvedAt": "2026-12-01T05:09:26.132Z"
+        },
+        "reviewScope": "Owner approved the MAL preview with the corrected forearm rotation, a sad expression, and a single thumbs-down stroke, based on INSOR printed page 475."
       }
     },
     {
@@ -2671,9 +3227,10 @@
         "ownerApproval": {
           "status": "approved",
           "approvedBy": "project_owner",
-          "approvedAt": "2026-11-28T04:58:10.121725+00:00",
-          "reviewedAt": "2026-11-28T04:58:10.121725+00:00"
-        }
+          "approvedAt": "2026-12-18T18:40:37.398Z"
+        },
+        "publicationStatus": "owner-approved-prototype",
+        "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool."
       }
     },
     {
@@ -2703,6 +3260,79 @@
       "review": {
         "status": "approved",
         "regionalVariants": []
+      }
+    },
+    {
+      "id": "marzo",
+      "gloss": "MARZO",
+      "categories": [
+        "tiempo_lugares"
+      ],
+      "lexicalClass": "noun",
+      "spanish": {
+        "lemmas": [
+          "marzo"
+        ],
+        "synonyms": [],
+        "forms": [
+          {
+            "text": "marzo"
+          }
+        ]
+      },
+      "lsc": {
+        "verbType": "none",
+        "requiresSubjectMarker": false
+      },
+      "motion": {
+        "clip": "MARZO",
+        "published": true
+      },
+      "review": {
+        "status": "approved",
+        "regionalVariants": [],
+        "ownerApproval": {
+          "status": "approved",
+          "approvedBy": "project_owner",
+          "approvedAt": "2026-12-18T08:23:42.851Z"
+        },
+        "publicationStatus": "owner-approved-prototype",
+        "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool."
+      }
+    },
+    {
+      "id": "mas-o-menos",
+      "gloss": "MÁS O MENOS",
+      "categories": [
+        "conversacion_cotidiana"
+      ],
+      "lexicalClass": "adverb",
+      "spanish": {
+        "lemmas": [
+          "más o menos"
+        ],
+        "synonyms": [
+          "aproximadamente"
+        ],
+        "forms": []
+      },
+      "lsc": {
+        "verbType": "none",
+        "requiresSubjectMarker": false
+      },
+      "motion": {
+        "clip": "MÁS O MENOS",
+        "published": true
+      },
+      "review": {
+        "status": "approved",
+        "regionalVariants": [],
+        "ownerApproval": {
+          "status": "approved",
+          "approvedBy": "project_owner",
+          "approvedAt": "2026-12-02T00:04:43.602Z"
+        },
+        "reviewScope": "The owner approved the open-hand axial rotation with a fixed wrist, alternating palm-up and palm-down half-turns and a slight head tilt. Based on the owner-provided movement description and INSOR printed page 476 (PDF page 528)."
       }
     },
     {
@@ -2979,7 +3609,8 @@
           {
             "text": "no"
           }
-        ]
+        ],
+        "overrideDefaults": true
       },
       "lsc": {
         "verbType": "none",
@@ -2990,8 +3621,15 @@
         "published": true
       },
       "review": {
-        "status": "legacy_approved",
-        "regionalVariants": []
+        "status": "approved",
+        "regionalVariants": [],
+        "ownerApproval": {
+          "status": "approved",
+          "approvedBy": "project_owner",
+          "approvedAt": "2026-12-17T15:37:29.427Z"
+        },
+        "publicationStatus": "owner-approved-prototype",
+        "reviewScope": "The project owner visually approved the NO avatar draft and authorized Firebase publication on December 17, 2026. Approval covers the raised right hand at 1.18 palm scale with index and middle opened in an upright-forward V against the forward-medially extended thumb, three closures onto the thumb pad, rounded lips, and side-to-side head shake, informed by INSOR printed page 452 (PDF page 504), SignWriting 2023 page 89 (PDF page 103), and the owner reference photo supplied on 2026-12-17."
       }
     },
     {
@@ -3206,7 +3844,8 @@
           {
             "text": "no comprendí nada"
           }
-        ]
+        ],
+        "overrideDefaults": true
       },
       "lsc": {
         "verbType": "none",
@@ -3223,7 +3862,9 @@
           "status": "approved",
           "approvedBy": "project_owner",
           "approvedAt": "2026-09-01T00:12:10+00:00"
-        }
+        },
+        "publicationStatus": "owner-approved-prototype",
+        "reviewScope": "Promotes the existing owner-approved NO ENTIENDO recording (owner approval dated September 1, 2026) through the immutable Firebase JSON release. The owner requested publication on December 16, 2026. The recording frames and avatar profile are preserved exactly."
       }
     },
     {
@@ -3259,6 +3900,86 @@
       }
     },
     {
+      "id": "nueve",
+      "gloss": "NUEVE",
+      "categories": [
+        "numeros_cantidades"
+      ],
+      "lexicalClass": "numeral",
+      "spanish": {
+        "lemmas": [],
+        "synonyms": [],
+        "forms": [
+          {
+            "text": "nueve"
+          },
+          {
+            "text": "9"
+          }
+        ],
+        "overrideDefaults": false
+      },
+      "lsc": {
+        "verbType": "none",
+        "requiresSubjectMarker": false
+      },
+      "motion": {
+        "clip": "NUEVE",
+        "published": true
+      },
+      "review": {
+        "status": "approved",
+        "regionalVariants": [],
+        "ownerApproval": {
+          "status": "approved",
+          "approvedBy": "project_owner",
+          "approvedAt": "2026-11-22T00:00:00.000Z"
+        },
+        "publicationStatus": "owner-approved-prototype",
+        "reviewScope": "Project owner authorized publication of this avatar prototype from the cited dictionary description. It has not been professionally validated by Deaf LSC or regional reviewers."
+      }
+    },
+    {
+      "id": "ocho",
+      "gloss": "OCHO",
+      "categories": [
+        "numeros_cantidades"
+      ],
+      "lexicalClass": "numeral",
+      "spanish": {
+        "lemmas": [],
+        "synonyms": [],
+        "forms": [
+          {
+            "text": "ocho"
+          },
+          {
+            "text": "8"
+          }
+        ],
+        "overrideDefaults": false
+      },
+      "lsc": {
+        "verbType": "none",
+        "requiresSubjectMarker": false
+      },
+      "motion": {
+        "clip": "OCHO",
+        "published": true
+      },
+      "review": {
+        "status": "approved",
+        "regionalVariants": [],
+        "ownerApproval": {
+          "status": "approved",
+          "approvedBy": "project_owner",
+          "approvedAt": "2026-11-22T00:00:00.000Z"
+        },
+        "publicationStatus": "owner-approved-prototype",
+        "reviewScope": "Project owner authorized publication of this avatar prototype from the cited dictionary description. It has not been professionally validated by Deaf LSC or regional reviewers."
+      }
+    },
+    {
       "id": "oyente",
       "gloss": "OYENTE",
       "categories": [
@@ -3288,7 +4009,14 @@
       },
       "review": {
         "status": "approved",
-        "regionalVariants": []
+        "regionalVariants": [],
+        "ownerApproval": {
+          "status": "approved",
+          "approvedBy": "project_owner",
+          "approvedAt": "2026-12-17T17:48:35.122Z"
+        },
+        "publicationStatus": "owner-approved-prototype",
+        "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool."
       }
     },
     {
@@ -3920,7 +4648,8 @@
           "por favor"
         ],
         "synonyms": [
-          "porfa"
+          "porfa",
+          "de favor"
         ],
         "forms": [
           {
@@ -3928,6 +4657,9 @@
           },
           {
             "text": "porfa"
+          },
+          {
+            "text": "de favor"
           }
         ]
       },
@@ -3940,8 +4672,14 @@
         "published": true
       },
       "review": {
-        "status": "legacy_approved",
-        "regionalVariants": []
+        "status": "approved",
+        "regionalVariants": [],
+        "ownerApproval": {
+          "status": "approved",
+          "approvedBy": "project_owner",
+          "approvedAt": "2026-12-02T03:22:38.947Z"
+        },
+        "reviewScope": "Owner approved the POR FAVOR preview and authorized Firebase publication (INSOR printed page 491, PDF page 543): right-hand compact fist facing palm-back tracing two frontal counter-clockwise circles over the chest while the left arm rests at the side."
       }
     },
     {
@@ -3982,7 +4720,12 @@
       "lexicalClass": "verb",
       "spanish": {
         "lemmas": [],
-        "synonyms": [],
+        "synonyms": [
+          "hacer una pregunta",
+          "formular una pregunta",
+          "hacer preguntas",
+          "formular preguntas"
+        ],
         "forms": [
           {
             "text": "pregunto"
@@ -4066,6 +4809,27 @@
             "text": "preguntarían"
           },
           {
+            "text": "pregunte"
+          },
+          {
+            "text": "preguntes"
+          },
+          {
+            "text": "preguntemos"
+          },
+          {
+            "text": "preguntéis"
+          },
+          {
+            "text": "pregunten"
+          },
+          {
+            "text": "preguntando"
+          },
+          {
+            "text": "preguntado"
+          },
+          {
             "text": "preguntar"
           }
         ]
@@ -4080,7 +4844,13 @@
       },
       "review": {
         "status": "approved",
-        "regionalVariants": []
+        "regionalVariants": [],
+        "ownerApproval": {
+          "status": "approved",
+          "approvedBy": "project_owner",
+          "approvedAt": "2026-12-01T04:53:17Z"
+        },
+        "reviewScope": "The owner approved the revised PREGUNTAR animation: index contact at the chin, a forward reach farther from the face, and a fully extended index at the end."
       }
     },
     {
@@ -4291,11 +5061,10 @@
         "ownerApproval": {
           "status": "approved",
           "approvedBy": "project_owner",
-          "approvedAt": "2026-11-28T03:30:13.040Z",
-          "reviewFingerprint": "b54726d692460057bedce96fa2da688b07cd76c5a32f2e5f78224f25dbbe17df",
-          "reviewedAt": "2026-11-28T03:30:13.040Z"
+          "approvedAt": "2026-12-17T18:14:09.593Z"
         },
-        "reviewScope": "Owner visual approval of the authored JSON preview based on INSOR page 266 (open-spider-to-downward-close QUERER)."
+        "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool.",
+        "publicationStatus": "owner-approved-prototype"
       }
     },
     {
@@ -4763,9 +5532,7 @@
         "lemmas": [
           "sí"
         ],
-        "synonyms": [
-          "si"
-        ],
+        "synonyms": [],
         "forms": [
           {
             "text": "sí"
@@ -4773,7 +5540,8 @@
           {
             "text": "si"
           }
-        ]
+        ],
+        "overrideDefaults": true
       },
       "lsc": {
         "verbType": "none",
@@ -4784,8 +5552,55 @@
         "published": true
       },
       "review": {
-        "status": "legacy_approved",
-        "regionalVariants": []
+        "status": "approved",
+        "regionalVariants": [],
+        "ownerApproval": {
+          "status": "approved",
+          "approvedBy": "project_owner",
+          "approvedAt": "2026-12-17T15:37:29.427Z"
+        },
+        "publicationStatus": "owner-approved-prototype",
+        "reviewScope": "The project owner visually approved the SÍ avatar draft and authorized Firebase publication on December 17, 2026. Approval covers the raised right fist at 1.08 palm scale with palm facing forward, three downward wrist flexions, and three synchronized affirmative head nods, informed by INSOR printed page 458 (PDF page 510)."
+      }
+    },
+    {
+      "id": "siete",
+      "gloss": "SIETE",
+      "categories": [
+        "numeros_cantidades"
+      ],
+      "lexicalClass": "numeral",
+      "spanish": {
+        "lemmas": [],
+        "synonyms": [],
+        "forms": [
+          {
+            "text": "siete"
+          },
+          {
+            "text": "7"
+          }
+        ],
+        "overrideDefaults": false
+      },
+      "lsc": {
+        "verbType": "none",
+        "requiresSubjectMarker": false
+      },
+      "motion": {
+        "clip": "SIETE",
+        "published": true
+      },
+      "review": {
+        "status": "approved",
+        "regionalVariants": [],
+        "ownerApproval": {
+          "status": "approved",
+          "approvedBy": "project_owner",
+          "approvedAt": "2026-11-22T00:00:00.000Z"
+        },
+        "publicationStatus": "owner-approved-prototype",
+        "reviewScope": "Project owner authorized publication of this avatar prototype from the cited dictionary description. It has not been professionally validated by Deaf LSC or regional reviewers."
       }
     },
     {
@@ -4823,7 +5638,48 @@
       },
       "review": {
         "status": "approved",
-        "regionalVariants": []
+        "regionalVariants": [],
+        "ownerApproval": {
+          "status": "approved",
+          "approvedBy": "project_owner",
+          "approvedAt": "2026-12-01T04:48:53.983Z"
+        },
+        "reviewScope": "Owner approved publication of the revised SORDO preview after reviewing the ear-to-chin motion based on INSOR printed page 470."
+      }
+    },
+    {
+      "id": "tambien",
+      "gloss": "TAMBIÉN",
+      "categories": [
+        "conversacion_cotidiana"
+      ],
+      "lexicalClass": "adverb",
+      "spanish": {
+        "lemmas": [
+          "también"
+        ],
+        "synonyms": [],
+        "forms": [],
+        "overrideDefaults": true
+      },
+      "lsc": {
+        "verbType": "none",
+        "requiresSubjectMarker": false
+      },
+      "motion": {
+        "clip": "TAMBIÉN",
+        "published": true
+      },
+      "review": {
+        "status": "approved",
+        "regionalVariants": [],
+        "ownerApproval": {
+          "status": "approved",
+          "approvedBy": "project_owner",
+          "approvedAt": "2026-12-17T01:33:12.190Z"
+        },
+        "publicationStatus": "owner-approved-prototype",
+        "reviewScope": "The project owner visually approved the TAMBIÉN avatar draft and authorized Firebase publication. Approval covers both hands in configuration 1 and the diagonal, upright, and downward index poses in the three owner-provided stills. The simultaneous descent follows INSOR printed page 460 (PDF page 512)."
       }
     },
     {
@@ -4944,6 +5800,50 @@
       "review": {
         "status": "legacy_approved",
         "regionalVariants": []
+      }
+    },
+    {
+      "id": "tio",
+      "gloss": "TÍO",
+      "categories": [
+        "personas_familia"
+      ],
+      "lexicalClass": "noun",
+      "spanish": {
+        "lemmas": [
+          "tío"
+        ],
+        "synonyms": [],
+        "forms": [
+          {
+            "text": "tio"
+          },
+          {
+            "text": "tíos"
+          },
+          {
+            "text": "tios"
+          }
+        ]
+      },
+      "lsc": {
+        "verbType": "none",
+        "requiresSubjectMarker": false
+      },
+      "motion": {
+        "clip": "TÍO",
+        "published": true
+      },
+      "review": {
+        "status": "approved",
+        "regionalVariants": [],
+        "ownerApproval": {
+          "status": "approved",
+          "approvedBy": "project_owner",
+          "approvedAt": "2026-12-02T18:17:49.074Z"
+        },
+        "publicationStatus": "owner-approved-prototype",
+        "reviewScope": "The project owner explicitly requested Firebase publication of the current saved TÍO draft in the current conversation. Approval covers the existing three right-index-pad taps onto the slightly inclined left index and the reviewed draft profile, based on INSOR printed page 216 (PDF page 268). This is project-owner approval, not professional linguistic certification."
       }
     },
     {
@@ -5764,255 +6664,33 @@
       }
     },
     {
-      "id": "siete",
-      "gloss": "SIETE",
+      "id": "aqui",
+      "gloss": "AQUÍ",
       "categories": [
-        "numeros_cantidades"
+        "tiempo_lugares"
       ],
-      "lexicalClass": "numeral",
-      "spanish": {
-        "lemmas": [],
-        "synonyms": [],
-        "forms": [
-          {
-            "text": "siete"
-          },
-          {
-            "text": "7"
-          }
-        ],
-        "overrideDefaults": false
-      },
-      "lsc": {
-        "verbType": "none",
-        "requiresSubjectMarker": false
-      },
-      "motion": {
-        "clip": "SIETE",
-        "published": true
-      },
-      "review": {
-        "status": "approved",
-        "regionalVariants": [],
-        "ownerApproval": {
-          "status": "approved",
-          "approvedBy": "project_owner",
-          "approvedAt": "2026-11-22T00:00:00.000Z"
-        },
-        "publicationStatus": "owner-approved-prototype",
-        "reviewScope": "Project owner authorized publication of this avatar prototype from the cited dictionary description. It has not been professionally validated by Deaf LSC or regional reviewers."
-      }
-    },
-    {
-      "id": "ocho",
-      "gloss": "OCHO",
-      "categories": [
-        "numeros_cantidades"
-      ],
-      "lexicalClass": "numeral",
-      "spanish": {
-        "lemmas": [],
-        "synonyms": [],
-        "forms": [
-          {
-            "text": "ocho"
-          },
-          {
-            "text": "8"
-          }
-        ],
-        "overrideDefaults": false
-      },
-      "lsc": {
-        "verbType": "none",
-        "requiresSubjectMarker": false
-      },
-      "motion": {
-        "clip": "OCHO",
-        "published": true
-      },
-      "review": {
-        "status": "approved",
-        "regionalVariants": [],
-        "ownerApproval": {
-          "status": "approved",
-          "approvedBy": "project_owner",
-          "approvedAt": "2026-11-22T00:00:00.000Z"
-        },
-        "publicationStatus": "owner-approved-prototype",
-        "reviewScope": "Project owner authorized publication of this avatar prototype from the cited dictionary description. It has not been professionally validated by Deaf LSC or regional reviewers."
-      }
-    },
-    {
-      "id": "nueve",
-      "gloss": "NUEVE",
-      "categories": [
-        "numeros_cantidades"
-      ],
-      "lexicalClass": "numeral",
-      "spanish": {
-        "lemmas": [],
-        "synonyms": [],
-        "forms": [
-          {
-            "text": "nueve"
-          },
-          {
-            "text": "9"
-          }
-        ],
-        "overrideDefaults": false
-      },
-      "lsc": {
-        "verbType": "none",
-        "requiresSubjectMarker": false
-      },
-      "motion": {
-        "clip": "NUEVE",
-        "published": true
-      },
-      "review": {
-        "status": "approved",
-        "regionalVariants": [],
-        "ownerApproval": {
-          "status": "approved",
-          "approvedBy": "project_owner",
-          "approvedAt": "2026-11-22T00:00:00.000Z"
-        },
-        "publicationStatus": "owner-approved-prototype",
-        "reviewScope": "Project owner authorized publication of this avatar prototype from the cited dictionary description. It has not been professionally validated by Deaf LSC or regional reviewers."
-      }
-    },
-    {
-      "id": "aprender",
-      "gloss": "APRENDER",
-      "categories": [
-        "verbos_acciones",
-        "educacion"
-      ],
-      "lexicalClass": "verb",
+      "lexicalClass": "adverb",
       "spanish": {
         "lemmas": [
-          "aprender"
+          "aquí"
         ],
         "synonyms": [],
         "forms": [
           {
-            "text": "aprendo"
+            "text": "aquí"
           },
           {
-            "text": "aprendes"
-          },
-          {
-            "text": "aprende"
-          },
-          {
-            "text": "aprendemos"
-          },
-          {
-            "text": "aprendéis"
-          },
-          {
-            "text": "aprenden"
-          },
-          {
-            "text": "aprendiendo"
-          },
-          {
-            "text": "aprendido"
-          },
-          {
-            "text": "aprendida"
-          },
-          {
-            "text": "aprendí"
-          },
-          {
-            "text": "aprendiste"
-          },
-          {
-            "text": "aprendió"
-          },
-          {
-            "text": "aprendimos"
-          },
-          {
-            "text": "aprendisteis"
-          },
-          {
-            "text": "aprendieron"
-          },
-          {
-            "text": "aprendía"
-          },
-          {
-            "text": "aprendías"
-          },
-          {
-            "text": "aprendíamos"
-          },
-          {
-            "text": "aprendíais"
-          },
-          {
-            "text": "aprendían"
-          },
-          {
-            "text": "aprenderé"
-          },
-          {
-            "text": "aprenderás"
-          },
-          {
-            "text": "aprenderá"
-          },
-          {
-            "text": "aprenderemos"
-          },
-          {
-            "text": "aprenderéis"
-          },
-          {
-            "text": "aprenderán"
-          },
-          {
-            "text": "aprendería"
-          },
-          {
-            "text": "aprenderías"
-          },
-          {
-            "text": "aprenderíamos"
-          },
-          {
-            "text": "aprenderíais"
-          },
-          {
-            "text": "aprenderían"
-          },
-          {
-            "text": "aprenda"
-          },
-          {
-            "text": "aprendas"
-          },
-          {
-            "text": "aprendamos"
-          },
-          {
-            "text": "aprendáis"
-          },
-          {
-            "text": "aprendan"
+            "text": "aqui"
           }
-        ]
+        ],
+        "overrideDefaults": true
       },
       "lsc": {
-        "verbType": "plain",
-        "requiresSubjectMarker": true
+        "verbType": "none",
+        "requiresSubjectMarker": false
       },
       "motion": {
-        "clip": "APRENDER",
+        "clip": "AQUÍ",
         "published": true
       },
       "review": {
@@ -6021,38 +6699,37 @@
         "ownerApproval": {
           "status": "approved",
           "approvedBy": "project_owner",
-          "approvedAt": "2026-11-28T23:43:14.922Z",
-          "reviewedAt": "2026-11-28T23:43:14.922Z",
-          "reviewFingerprint": "1eeec9c57daa3f86246eead44dab088f821f5d3ef5d5105cde4761c8d4bd2e55"
+          "approvedAt": "2026-12-18T03:18:48.327Z"
         },
         "publicationStatus": "owner-approved-prototype",
-        "reviewScope": "Project owner visually approved the corrected APRENDER avatar preview and requested Firebase publication in the current conversation. Based on INSOR printed page 115 / PDF page 167 and Q configuration on printed page LI / PDF page 51. Approval covers the compact beak with planar finger flexion and opposing thumb, the existing opening and 43-frame timeline; it is owner visual approval, not professional linguistic certification."
+        "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool."
       }
     },
     {
-      "id": "enero",
-      "gloss": "ENERO",
+      "id": "mayo",
+      "gloss": "MAYO",
       "categories": [
         "tiempo_lugares"
       ],
       "lexicalClass": "noun",
       "spanish": {
         "lemmas": [
-          "enero"
+          "mayo"
         ],
         "synonyms": [],
         "forms": [
           {
-            "text": "enero"
+            "text": "mayo"
           }
-        ]
+        ],
+        "overrideDefaults": true
       },
       "lsc": {
         "verbType": "none",
         "requiresSubjectMarker": false
       },
       "motion": {
-        "clip": "ENERO",
+        "clip": "MAYO",
         "published": true
       },
       "review": {
@@ -6061,12 +6738,127 @@
         "ownerApproval": {
           "status": "approved",
           "approvedBy": "project_owner",
-          "approvedAt": "2026-11-29T19:29:16.284Z",
-          "reviewedAt": "2026-11-29T19:29:16.284Z",
-          "reviewFingerprint": "beaebe27b02cbb5bcd56af7d86f3d25b0dc0ec54b25e1e7dd57a0db2b420328a"
+          "approvedAt": "2026-12-18T08:54:53.690Z"
         },
         "publicationStatus": "owner-approved-prototype",
-        "reviewScope": "The project owner visually approved the final ENERO avatar preview (\"quedó perfecto\") and explicitly requested Firebase publication in this conversation. Approval covers the E handshape, visible thumbnail, native hand scale, aligned wrist, placement beside the lower face, resting left arm, initial hold, wrist yaw and forearm rotation. References: INSOR printed page 135 / PDF page 187, E configuration on printed page 573 / PDF page 625, and owner-provided photographs. This is owner visual approval, not professional linguistic certification."
+        "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool."
+      }
+    },
+    {
+      "id": "julio",
+      "gloss": "JULIO",
+      "categories": [
+        "tiempo_lugares"
+      ],
+      "lexicalClass": "noun",
+      "spanish": {
+        "lemmas": [
+          "julio"
+        ],
+        "synonyms": [],
+        "forms": [
+          {
+            "text": "julio"
+          }
+        ],
+        "overrideDefaults": true
+      },
+      "lsc": {
+        "verbType": "none",
+        "requiresSubjectMarker": false
+      },
+      "motion": {
+        "clip": "JULIO",
+        "published": true
+      },
+      "review": {
+        "status": "approved",
+        "regionalVariants": [],
+        "ownerApproval": {
+          "status": "approved",
+          "approvedBy": "project_owner",
+          "approvedAt": "2026-12-18T09:02:44.139Z"
+        },
+        "publicationStatus": "owner-approved-prototype",
+        "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool."
+      }
+    },
+    {
+      "id": "abril",
+      "gloss": "ABRIL",
+      "categories": [
+        "tiempo_lugares"
+      ],
+      "lexicalClass": "noun",
+      "spanish": {
+        "lemmas": [
+          "abril"
+        ],
+        "synonyms": [],
+        "forms": [
+          {
+            "text": "abril"
+          }
+        ],
+        "overrideDefaults": true
+      },
+      "lsc": {
+        "verbType": "none",
+        "requiresSubjectMarker": false
+      },
+      "motion": {
+        "clip": "ABRIL",
+        "published": true
+      },
+      "review": {
+        "status": "approved",
+        "regionalVariants": [],
+        "ownerApproval": {
+          "status": "approved",
+          "approvedBy": "project_owner",
+          "approvedAt": "2026-12-18T12:47:09.084Z"
+        },
+        "publicationStatus": "owner-approved-prototype",
+        "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool."
+      }
+    },
+    {
+      "id": "junio",
+      "gloss": "JUNIO",
+      "categories": [
+        "tiempo_lugares"
+      ],
+      "lexicalClass": "noun",
+      "spanish": {
+        "lemmas": [
+          "junio"
+        ],
+        "synonyms": [],
+        "forms": [
+          {
+            "text": "junio"
+          }
+        ],
+        "overrideDefaults": true
+      },
+      "lsc": {
+        "verbType": "none",
+        "requiresSubjectMarker": false
+      },
+      "motion": {
+        "clip": "JUNIO",
+        "published": true
+      },
+      "review": {
+        "status": "approved",
+        "regionalVariants": [],
+        "ownerApproval": {
+          "status": "approved",
+          "approvedBy": "project_owner",
+          "approvedAt": "2026-12-18T13:33:22.461Z"
+        },
+        "publicationStatus": "owner-approved-prototype",
+        "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool."
       }
     }
   ]

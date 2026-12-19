@@ -17,19 +17,30 @@ VOZUAL uses Firebase for account activation and remotely controlled rollout. Sto
 
 The canonical defaults live in `remoteconfig.template.json` and in the mobile fallback service. Keep both representations synchronized.
 
+The owner requires the normal free plan to enforce 600 minutes of active
+listening per day. Both `monetization_enabled` and `quota_enforcement_enabled`
+default to `true` in the template and mobile fallback. Keep the existing initial
+trial and verified Plus exemption. Shorter testing values belong to explicitly
+scoped testing conditions. Removing a testing condition must restore the normal
+enabled daily limit.
+
 Remote Config may change feature availability and presentation. It must not contain secrets, authoritative balances, raw receipts, audio, transcripts or per-user data. Store prices must come from StoreKit and Google Play Billing rather than a remotely entered string.
 
 `continuous_mode_enabled` and `picture_in_picture_enabled` are shared Android/iOS rollout switches. `continuous_mode_requires_plus` and `pip_requires_plus` define whether those rolled-out features require a verified Plus entitlement. A rollout switch never grants paid access by itself.
 
 `free_daily_minutes` controls the free daily allowance; its repository default
-is 60 minutes of active listening per local calendar day, including silence
+is 600 minutes of active listening per local calendar day, including silence
 while listening remains on. Android and iOS read the same Remote Config value,
 and user-facing allowance text must use that
 loaded value. Current builds do not read `free_monthly_minutes`; that parameter
-remains for compatibility with older builds. The local preview uses `YYYY-MM-DD`
-period identifiers, renews at the device's local midnight, and refreshes when the
-app resumes. Previous monthly usage does not carry into the new daily balance.
-Unused daily minutes do not accumulate.
+remains for compatibility with older builds. Signed-in accounts use `YYYY-MM-DD`
+period identifiers calculated by `accountAccess` from server time and the first
+valid IANA time zone sent by a compatible app version, pinned on the account.
+The app refreshes
+the canonical period when it resumes and at the server-provided reset time. A
+phone clock or later time-zone change cannot create a new account period.
+Anonymous usage remains local to the device. Previous monthly usage does not
+carry into a new daily balance. Unused daily minutes do not accumulate.
 
 ### Daily usage measurement rule
 
@@ -49,9 +60,9 @@ multi-minute balance as a raw number of seconds.
 
 `free_trial_days` defaults to 7 and is loaded by the shared Android/iOS Remote
 Config client. Account activation, Settings, and the Plus sheet read this value
-for their free-account policy copy. The current app does not yet grant or expire
-the trial, so the local preview copy must not be treated as proof that the policy
-is active in production.
+for their free-account policy copy. The listener calculates trial expiry from
+the account's saved trial anchor. After the trial expires, the daily allowance
+applies unless the account has a verified active Plus entitlement.
 
 Picture-in-Picture is currently disabled: `picture_in_picture_enabled = false`
 in both Remote Config and mobile fallback defaults. Plus does not override a
@@ -81,6 +92,7 @@ from Firebase Authentication's account creation time, plus subscription state:
 {
   "plan": "free",
   "trialStartedAt": "timestamp copied from Auth account creation time",
+  "usageTimeZone": "America/Bogota, pinned from the first compatible access sync",
   "entitlementExpiresAt": null,
   "entitlementSource": null
 }
@@ -90,7 +102,7 @@ from Firebase Authentication's account creation time, plus subscription state:
 
 ```json
 {
-  "periodId": "local YYYY-MM-DD",
+  "periodId": "server-calculated YYYY-MM-DD in the account's pinned time zone",
   "consumedSeconds": 0,
   "updatedAt": "server timestamp"
 }
@@ -98,25 +110,33 @@ from Firebase Authentication's account creation time, plus subscription state:
 
 The mobile client may read its own access and usage documents. Only trusted
 Cloud Functions may change paid entitlements, the trial anchor, or saved usage.
-`accountAccess` merges the local listening total with the server total using the
-larger value, so reinstalling the app cannot reset the same account's balance.
-The app still applies the quota locally; this sync endpoint does not make a
-tamper-resistant server quota decision.
+`accountAccess` calculates the current period from server time, ignores a client
+period claim that does not match that period, and merges same-period listening
+totals using the larger value. Reinstalling the app cannot reset the same
+account's balance, and changing the device clock cannot advance its period. The
+app still applies the quota locally and reports listening seconds; the endpoint
+does not independently measure active sessions or enforce the quota ceiling.
 
 ## Privacy boundary
 
-VOZUAL keeps microphone audio, speech transcripts and landmark animation data on device by default. Usage sync sends only the account UID from the verified token, local day identifier and listening-seconds total, never spoken content.
+VOZUAL keeps microphone audio, speech transcripts and landmark animation data on device by default. Usage sync sends only the account UID from the verified token, a claimed period identifier, the device's IANA time zone on first access, and the listening-seconds total, never spoken content.
 
 Account deletion is fail-closed and ordered: provider reauthentication, Firestore profile/access/usage deletion with a server-write barrier, local account-scoped usage removal, and finally Firebase Authentication deletion. If cloud deletion cannot be confirmed, the account remains active and the user is directed to the public deletion-request page. Firestore rules allow an owner to delete these account documents without allowing client entitlement creation or updates.
 
 ## Current implementation state
 
 - Google and Apple authentication are connected to Firebase Authentication, with persisted sessions and explicit sign-out.
+- iOS subscription source now uses StoreKit 2 with server verification of
+  Apple-signed transactions and App Store Server Notifications V2. Apple
+  checkout remains disabled until the owner completes App Store Connect
+  products, paid agreement, tax/banking setup, notification URLs, backend
+  deployment and the private rollout switch. See
+  [iOS App Store billing handoff](IOS_APP_STORE_BILLING_HANDOFF.md).
 - Settings includes direct account deletion plus public privacy and deletion-request links. The activation screen exposes the privacy policy before sign-in.
 - The app synchronizes the signed-in user's profile on a best-effort basis. A Firestore outage or missing database never blocks local translation.
-- The mobile app keeps a daily, account-scoped usage cache in its private document directory and synchronizes it with `accountAccess` at account startup, every 30 seconds while listening, and when listening stops. It measures active listening-session seconds, including silence, and never sends audio or transcript content. Settings explains that **DETENER ESCUCHA** pauses the balance. The balance renews at local midnight.
-- `accountAccess` authenticates the Firebase UID, saves the account's immutable Auth creation time as `access/{uid}.trialStartedAt`, and stores a monotonic daily listening total in `usage/{uid}/periods/{periodId}`. Reinstalling with the same account therefore reuses the same trial start and restores today's saved usage. The client uses `free_trial_days` to calculate the seven-day window.
-- The client applies the trial and daily quota when both Remote Config rollout flags are enabled. The backend currently persists the anchor and usage but does not decide or enforce the quota independently. Server-authoritative expiry and usage enforcement remain future work before treating this as abuse-resistant.
+- The mobile app keeps a daily, account-scoped usage cache in its private document directory and synchronizes it with `accountAccess` at account startup, every 30 seconds while listening, and when listening stops. It measures active listening-session seconds with a monotonic clock, including silence, and never sends audio or transcript content. Settings explains that **DETENER ESCUCHA** pauses the balance. Signed-in account balances renew at midnight in the time zone pinned by the server.
+- `accountAccess` authenticates the Firebase UID, saves the account's immutable Auth creation time as `access/{uid}.trialStartedAt`, pins its usage time zone, and stores a monotonic daily listening total in `usage/{uid}/periods/{periodId}`. It calculates the period from server time and ignores client period IDs that do not match. Reinstalling with the same account therefore reuses the same trial start and restores the canonical day's saved usage. The client uses `free_trial_days` to calculate the seven-day window.
+- The client applies the trial and daily quota when both Remote Config rollout flags are enabled. The backend now prevents device-clock changes from advancing a signed-in account's period, but it still trusts reported listening seconds and does not independently enforce the quota ceiling. Server-authoritative trial expiry and session accounting remain future work before treating the policy as fully abuse-resistant.
 - Android has a local-only access-policy test build. Its test clock and usage ledger prove the client UI transition, but do not create a trusted account trial or authoritative quota.
 - The mobile app reads the signed-in user's server-owned `access/{uid}` document and unlocks Plus only while `plan` is `plus` and `entitlementExpiresAt` is in the future.
 - The settings screen shows the free-account policy using `free_trial_days` and `free_daily_minutes`, plus measured minutes when the daily quota is active. It does not enforce a quota while `monetization_enabled` or `quota_enforcement_enabled` is false.
@@ -127,13 +147,13 @@ Account deletion is fail-closed and ordered: provider reauthentication, Firestor
   preview directly.
 - `firestore.rules` permits account owners to read their access and usage records but reserves all updates for trusted backend code. These rules must be deployed only after a Firestore location is selected.
 
-The local usage cache is not a billing ledger and must never unlock or revoke a paid entitlement. Google Play and validated store transactions remain the source of Plus entitlements.
+The local usage cache is not a billing ledger and must never unlock or revoke a paid entitlement. Google Play and Apple purchase verification remain the source of Plus entitlements.
 
 Before production quota enforcement can resist client tampering, the trusted
-backend must evaluate trial expiry, define an authoritative day boundary,
-validate usage independently of the device clock, and enforce the translation
-block at zero. The current account sync prevents a reinstall from resetting
-usage, but it still trusts the app's reported listening seconds.
+backend must evaluate trial expiry and independently account for active
+listening sessions and enforce the translation block at zero. The canonical
+server day boundary now resists clock changes, while the server still trusts the
+app's reported listening seconds.
 
 ## Local access-policy test build
 
@@ -176,16 +196,20 @@ See [local simulator validation](VOZUAL_PLUS_SANDBOX_VALIDATION.md) for the phys
 Production-like testing must use the stores' official sandboxes rather than invented credit-card numbers:
 
 - **Android:** create the subscription products in Google Play Console, add the tester as a license tester and install the app through an internal or closed test track. Google Play then offers test payment methods that never create a real charge.
-- **iOS:** create matching subscriptions in App Store Connect and use a Sandbox Apple Account, or use an Xcode StoreKit configuration for fully local purchase scenarios. StoreKit sandbox transactions never charge the tester.
+- **iOS:** the source includes StoreKit 2 and Apple-signed backend verification.
+  Configure the products and server notifications in App Store Connect, deploy
+  the backend, and use a Sandbox Apple Account on a device or a TestFlight build
+  for store-backed testing. StoreKit configuration files remain local-only
+  transaction simulations and do not validate App Store services.
 
 The product identifiers, entitlement names and billing periods must match across both stores. Localized price strings shown in release builds must always come from Google Play Billing or StoreKit. Firebase Remote Config controls rollout and feature gates, but it must not supply a price or declare that a user has paid.
 
 ## Safe rollout
 
-1. Keep `activation_required`, `monetization_enabled` and `quota_enforcement_enabled` disabled.
+1. Keep the normal 600-minute policy enabled with `monetization_enabled` and `quota_enforcement_enabled`. Account activation remains optional through `activation_required`.
 2. Test Google and Apple activation on physical devices.
 3. Select the Firestore location, create the database and deploy `firestore.rules`.
 4. Validate store receipts and daily usage accounting.
 5. Enable activation for internal testers, then for a small percentage of production users.
 6. Deploy and verify the public privacy/deletion site and the owner-delete Firestore rules.
-7. Enable monetization only after purchase restoration and account deletion pass end-to-end tests.
+7. Use the separate server-side store checkout switches to control purchase availability while validating restoration and account deletion.

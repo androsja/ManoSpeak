@@ -176,7 +176,7 @@ function buildMotion(recipe) {
       source: 'procedural-keyframes',
       recipe: 'mama.authoring.json',
       referencePage: 210,
-      strokes: [{fromMs: 500, toMs: 1300}],
+      strokes: recipe.strokes ?? [{fromMs: 500, toMs: 1300}],
     },
     avatarProfile: {
       activeHand: 'right',

@@ -12,6 +12,7 @@ export function normalizeSpeech(text: string): string {
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/\bcmo\b/g, 'como')
     .replace(/\b([1-5])\b/g, (_match, digit: string) => DIGIT_TO_SPANISH_NUMBER[digit])
     .replace(/\s+/g, ' ')
     .trim();
@@ -164,6 +165,13 @@ function speechCandidates(knownWords: SpeechVocabulary): SpeechCandidate[] {
   if (!candidates.some(candidate => candidate.tokens.join(' ') === 'como estas')) {
     candidates.push({canonical: '¿CÓMO ESTÁS?', tokens: ['como', 'estas'], playable: false});
   }
+  // "como" is also the first-person form of COMER. Keep the standalone
+  // question word unavailable until its reviewed sign is installed, but let
+  // the contextual matcher below reserve "cómo haces" for that meaning.
+  if (!candidates.some(candidate => candidate.canonical === '¿CÓMO?'
+    && candidate.tokens.join(' ') === 'como')) {
+    candidates.push({canonical: '¿CÓMO?', tokens: ['como'], playable: false});
+  }
   return candidates.sort((first, second) => second.tokens.length - first.tokens.length);
 }
 
@@ -184,11 +192,75 @@ export function splitContextualSpeech(text: string, knownWords: SpeechVocabulary
   return {ready: text, pending: ''};
 }
 
+type ComoMeaning = 'question' | 'eating' | 'other';
+
+const COMO_QUESTION_FOLLOWERS = new Set([
+  'hago', 'haces', 'hace', 'hacemos', 'hacen', 'hacer',
+  'puedo', 'puedes', 'puede', 'podemos', 'pueden',
+  'debo', 'debes', 'debe', 'debemos', 'deben',
+  'quiero', 'quieres', 'quiere', 'queremos', 'quieren',
+  'se', 'sabes', 'sabe', 'sabemos', 'saben',
+  'estas', 'esta', 'estan', 'eres', 'es', 'son',
+  'llego', 'llegas', 'llega', 'funciona', 'usar', 'digo',
+]);
+const COMO_COMPARISON_FOLLOWERS = new Set([
+  'tu', 'usted', 'ustedes', 'el', 'ella', 'ellos', 'ellas', 'nosotros',
+  'mi', 'mis', 'tuya', 'mio', 'si', 'siempre', 'antes',
+]);
+const COMO_ROLE_PREDECESSORS = new Set([
+  'trabajo', 'trabaja', 'trabajas', 'trabajamos', 'trabajan', 'trabaje',
+  'actuo', 'actua', 'actuan', 'sirve', 'sirven', 'uso', 'usa', 'usamos',
+  'conocido', 'conocida', 'considerado', 'considerada',
+]);
+
+/** Classifies only cues visible in the transcript; speech recognition may omit punctuation. */
+export function comoMeanings(text: string): Map<number, ComoMeaning> {
+  const meanings = new Map<number, ComoMeaning>();
+  const tokens = normalizeSpeech(text).split(' ').filter(Boolean);
+  const rawWords = /[A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9]+/g;
+  let tokenIndex = 0;
+  for (const match of text.matchAll(rawWords)) {
+    const rawWord = match[0];
+    const wordTokens = normalizeSpeech(rawWord).split(' ').filter(Boolean);
+    if (wordTokens[0] === 'como') {
+      const before = text.slice(0, match.index);
+      const after = text.slice((match.index ?? 0) + rawWord.length);
+      const previous = tokens[tokenIndex - 1];
+      const next = tokens[tokenIndex + 1];
+      const accented = rawWord.toLocaleLowerCase('es-CO').includes('ó');
+      const standaloneQuestion = /¿\s*$/.test(before) && /^\s*\?/.test(after);
+      let meaning: ComoMeaning;
+      if (accented || standaloneQuestion) meaning = 'question';
+      else if (previous === 'yo') meaning = 'eating';
+      else if (COMO_ROLE_PREDECESSORS.has(previous) || COMO_COMPARISON_FOLLOWERS.has(next)) meaning = 'other';
+      else if (!next) meaning = 'question';
+      else if (COMO_QUESTION_FOLLOWERS.has(next)) meaning = 'question';
+      else meaning = 'eating';
+      meanings.set(tokenIndex, meaning);
+    }
+    tokenIndex += wordTokens.length;
+  }
+  return meanings;
+}
+
+export function allowsComoCandidate(text: string, index: number, canonical: string): boolean {
+  const meaning = comoMeanings(text).get(index);
+  if (canonical === 'COMER') return meaning === 'eating';
+  if (canonical === '¿CÓMO?') return meaning === 'question';
+  if (canonical === '¿CÓMO ESTÁS?') {
+    return normalizeSpeech(text).split(' ')[index - 1] !== 'yo' && meaning !== 'other';
+  }
+  return true;
+}
+
 function speechMatchTokenCount(text: string, candidates: readonly SpeechCandidate[]): number {
   const spokenTokens = normalizeSpeech(text).split(' ').filter(Boolean);
+  const questionHowPositions = comoMeanings(text);
   let tokenCount = 0;
   for (let index = 0; index < spokenTokens.length;) {
-    const match = candidates.find(candidate => matchesSpeechCandidate(spokenTokens, index, candidate));
+    const match = candidates.find(candidate => matchesSpeechCandidate(
+      spokenTokens, index, candidate, questionHowPositions,
+    ));
     if (!match) {
       index += 1;
       continue;
@@ -203,8 +275,15 @@ function matchesSpeechCandidate(
   tokens: readonly string[],
   index: number,
   candidate: SpeechCandidate,
+  questionHowPositions: ReadonlyMap<number, ComoMeaning> = new Map(),
 ): boolean {
-  if (candidate.tokens.join(' ') === 'como estas' && tokens[index - 1] === 'yo') return false;
+  if (candidate.tokens.join(' ') === 'como estas'
+      && (tokens[index - 1] === 'yo' || questionHowPositions.get(index) === 'other')) return false;
+  if (candidate.tokens.join(' ') === 'como') {
+    const meaning = questionHowPositions.get(index);
+    if (candidate.canonical === 'COMER' && meaning !== 'eating') return false;
+    if (candidate.canonical === '¿CÓMO?' && meaning !== 'question') return false;
+  }
   return candidate.tokens.every((token, offset) => tokens[index + offset] === token);
 }
 
@@ -214,10 +293,13 @@ export function extractKnownSpeechWords(
 ): string[] {
   const candidates = speechCandidates(knownWords);
   const spokenTokens = normalizeSpeech(text).split(' ').filter(Boolean);
+  const questionHowPositions = comoMeanings(text);
   const matches: string[] = [];
 
   for (let index = 0; index < spokenTokens.length;) {
-    const match = candidates.find(candidate => matchesSpeechCandidate(spokenTokens, index, candidate));
+    const match = candidates.find(candidate => matchesSpeechCandidate(
+      spokenTokens, index, candidate, questionHowPositions,
+    ));
     if (!match) {
       index += 1;
       continue;
@@ -251,13 +333,17 @@ export function extractTimedSpeechMatches(
   )) return undefined;
   // Apple can publish provisional words before it supplies audio timing.
   if (segments.every(segment => segment.timestamp === 0 && segment.duration === 0)) return undefined;
+  const fullText = segments.map(segment => segment.text).join(' ');
+  const questionHowPositions = comoMeanings(fullText);
   const tokens = segments.flatMap(segment => normalizeSpeech(segment.text)
     .split(' ').filter(Boolean).map(token => ({token, segment})));
   const candidates = speechCandidates(knownWords);
   const matches: TimedSpeechMatch[] = [];
   const spokenTokens = tokens.map(token => token.token);
   for (let index = 0; index < tokens.length;) {
-    const match = candidates.find(candidate => matchesSpeechCandidate(spokenTokens, index, candidate));
+    const match = candidates.find(candidate => matchesSpeechCandidate(
+      spokenTokens, index, candidate, questionHowPositions,
+    ));
     if (!match) {
       index += 1;
       continue;
@@ -303,9 +389,8 @@ export function shouldDeferPartialSpeechMatch(
 
 /**
  * A final phrase must resolve an exact alias even when it is also the prefix
- * of a longer expression. For example, "como" must play COMER after the
- * person finishes the phrase; only continuous recognition can wait briefly
- * for a possible follow-up such as "cómo estás".
+ * of a longer expression. Continuous recognition can wait briefly for a
+ * possible follow-up such as "cómo estás".
  */
 export function shouldDeferSpeechMatch(
   text: string,

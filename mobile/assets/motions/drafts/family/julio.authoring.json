@@ -1,0 +1,142 @@
+{
+  "gloss": "JULIO",
+  "status": "draft",
+  "language": "lsc-CO",
+  "categories": ["tiempo_lugares"],
+  "lexicalClass": "noun",
+  "reference": "docs/references/lsc-manuals/diccionario-basico-lsc-insor-mineducacion.pdf",
+  "referenceCitation": "Instituto Nacional para Sordos (INSOR) & Instituto Caro y Cuervo. (2006). Diccionario básico de la Lengua de Señas Colombiana. Ministerio de Educación Nacional.",
+  "referenceSection": "Tiempo — Meses del año — JULIO",
+  "referencePage": 137,
+  "referencePdfPage": 189,
+  "referenceUrl": "https://www.colombiaaprende.edu.co/sites/default/files/files_public/2022-04/Diccionario-lengua-de-senas.pdf#page=189",
+  "handshapeReference": {
+    "referencePage": 573,
+    "referencePdfPage": 625,
+    "section": "Anexo 3 — Alfabeto manual — L"
+  },
+  "ownerVisualReference": "Two owner-supplied reference stills (2026-12-18) plus screenshot feedback on thumb-web distortion and hand scale/placement: start in compact L with the palm forward, thumb horizontal below the chin, and index resting beside the right side of the nose; then extend straight forward at face height.",
+  "description": "The right hand begins in a compact 'L' configuration with the palm facing forward, the horizontal thumb below the chin, and the inner edge of the inward-angled index finger resting beside the right side of the nose; it then extends straight forward and slightly outward at face height until reaching its forward-extended 'L' finish. The left arm rests relaxed at the side.",
+  "authoringNotes": "Poses the GLB hand bones directly (following enero/febrero/marzo) so DEF-thumb.01.R stays naturally anchored in the palm without stretching the thenar web or pulling the sleeve cuff. Palm scale starts compact at 0.76 beside the nose and grows smoothly to 0.92 as the hand advances forward toward the viewer.",
+  "fps": 30,
+  "durationMs": 1200,
+  "coordinateSpace": "normalized-body-x-right-y-down-z-away",
+  "leftRest": {
+    "leftWrist": [0.735, 1.36, 0],
+    "leftElbow": [0.75, 1.07, 0],
+    "leftDirection": [-0.08, 0.9968, 0],
+    "leftAcross": [0, 0, -1]
+  },
+  "handPose": {
+    "sourceModel": "mobile/assets/models/vozual_woman_avatar_hands_v4.glb",
+    "palmScaleMin": 0.76,
+    "palmScaleMax": 0.92,
+    "jointRotationsDegrees": {
+      "thumb": [
+        [-12, 15, 12],
+        [-34, 8, 20],
+        [-14, 0, 6]
+      ],
+      "index": [
+        [0, 0, 0],
+        [0, 0, 0],
+        [0, 0, 0]
+      ],
+      "middle": [
+        [74, 0, 0],
+        [102, 0, 0],
+        [72, 0, 0]
+      ],
+      "ring": [
+        [76, 0, 0],
+        [104, 0, 0],
+        [74, 0, 0]
+      ],
+      "pinky": [
+        [78, 0, 0],
+        [106, 0, 0],
+        [76, 0, 0]
+      ]
+    }
+  },
+  "extensionTiming": {
+    "startFrame": 10,
+    "endFrame": 24
+  },
+  "keyframes": [
+    {
+      "ms": 0,
+      "label": "nose-contact-start",
+      "rightWrist": [0.392, 0.584, -0.245],
+      "rightElbow": [0.195, 0.855, -0.275],
+      "rightDirection": [0.28, -0.96, 0.04],
+      "rightAcross": [0.95, 0.27, 0.14],
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 333.3333333333333,
+      "label": "nose-contact-hold",
+      "rightWrist": [0.392, 0.584, -0.245],
+      "rightElbow": [0.195, 0.855, -0.275],
+      "rightDirection": [0.28, -0.96, 0.04],
+      "rightAcross": [0.95, 0.27, 0.14],
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 800,
+      "label": "forward-extended-end",
+      "rightWrist": [0.295, 0.578, -0.475],
+      "rightElbow": [0.215, 0.795, -0.355],
+      "rightDirection": [0.1, -0.994, -0.04],
+      "rightAcross": [0.99, 0.1, 0.05],
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 1200,
+      "label": "hold-forward-extended",
+      "rightWrist": [0.295, 0.578, -0.475],
+      "rightElbow": [0.215, 0.795, -0.355],
+      "rightDirection": [0.1, -0.994, -0.04],
+      "rightAcross": [0.99, 0.1, 0.05],
+      "tangentMode": "zero"
+    }
+  ],
+  "facialKeyframes": [
+    {
+      "frame": 0,
+      "transitionFrames": 0,
+      "smile": 0.06,
+      "rightForearmAxialRollDegrees": -90
+    },
+    {
+      "frame": 10,
+      "transitionFrames": 0,
+      "smile": 0.06,
+      "rightForearmAxialRollDegrees": -90
+    },
+    {
+      "frame": 24,
+      "transitionFrames": 14,
+      "smile": 0.06,
+      "rightForearmAxialRollDegrees": -25
+    },
+    {
+      "frame": 36,
+      "transitionFrames": 0,
+      "smile": 0.06,
+      "rightForearmAxialRollDegrees": -25
+    }
+  ],
+  "releaseMetadata": {
+    "languageId": "lsc-co",
+    "gloss": "JULIO",
+    "speechAliases": ["julio"],
+    "categories": ["tiempo_lugares"],
+    "lexicalClass": "noun",
+    "verbType": "none",
+    "requiresSubjectMarker": false,
+    "motionFormat": "legacy-json-v2",
+    "jsonCompression": "gzip",
+    "reviewStatus": "draft"
+  }
+}

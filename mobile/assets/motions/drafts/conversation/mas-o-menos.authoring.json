@@ -1,0 +1,41 @@
+{
+  "gloss": "MÁS O MENOS",
+  "status": "draft",
+  "language": "lsc-CO",
+  "reference": "docs/references/lsc-manuals/diccionario-basico-lsc-insor-mineducacion.pdf",
+  "referencePage": 476,
+  "referencePdfPage": 528,
+  "referenceUrl": "https://www.colombiaaprende.edu.co/sites/default/files/files_public/2022-04/Diccionario-lengua-de-senas.pdf#page=528",
+  "description": "The open dominant hand holds all five fingers extended and separated, initially with its little-finger edge down and fingertips forward. It stays in place and alternates palm-up and palm-down orientations through axial half-turns. The head tilts slightly to one side.",
+  "ownerReference": "The project owner clarified that the hand rotates about its own longitudinal axis through up to 180 degrees of alternating pronation and supination, without spatial displacement. The palm alternately faces up and down several times.",
+  "fps": 30,
+  "durationMs": 1500,
+  "coordinateSpace": "normalized-body-x-right-y-down-z-away",
+  "fixedPose": {
+    "rightWrist": [0.355, 0.875, -0.37],
+    "rightElbow": [0.24, 1.04, -0.13],
+    "rightDirection": [0.16, 0.24, -0.958]
+  },
+  "rightAcross": [0, -1, 0],
+  "restingArm": {
+    "leftWrist": [0.79, 1.36, -0.14],
+    "leftElbow": [0.75, 1.04, -0.06],
+    "leftDirection": [0.12, 0.96, -0.24],
+    "leftAcross": [0, -0.24, 0.97]
+  },
+  "keyframes": [
+    {"frame": 0, "axialRollDegrees": 0},
+    {"frame": 4, "axialRollDegrees": 0},
+    {"frame": 10, "axialRollDegrees": 90},
+    {"frame": 20, "axialRollDegrees": -90},
+    {"frame": 30, "axialRollDegrees": 90},
+    {"frame": 40, "axialRollDegrees": -90},
+    {"frame": 45, "axialRollDegrees": 0}
+  ],
+  "headTilt": {
+    "radians": 0.13,
+    "settleFrame": 9,
+    "releaseFrame": 33
+  },
+  "speechAliases": ["más o menos", "aproximadamente"]
+}

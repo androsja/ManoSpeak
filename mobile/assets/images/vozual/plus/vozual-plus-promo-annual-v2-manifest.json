@@ -1,0 +1,24 @@
+{
+  "assetId": "vozual-plus-promo-annual",
+  "version": 2,
+  "status": "superseded-by-logo-led-pair",
+  "intendedUse": "App Store promotional image for VOZUAL Plus Annual",
+  "publicationStatus": "not-uploaded-to-app-store-connect",
+  "supersededBy": "vozual-plus-appstore-annual-v1-1024.png",
+  "generationTool": "built-in image_gen",
+  "sourceReference": "vozual-plus-branding-v1-1024.png (palette reference only)",
+  "prompt": "GENERATION_PROMPT_ANNUAL_V2.txt",
+  "files": [
+    {
+      "file": "vozual-plus-promo-annual-v2-1024.png",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 1248629,
+      "bitDepth": 8,
+      "pngColorType": 2,
+      "colorSpace": "RGB",
+      "dpi": 72,
+      "sha256": "9b0d124eef21d6bfa35f4dec483c84a675136f99da3dd91a29f14720b1098b10"
+    }
+  ]
+}

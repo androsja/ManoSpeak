@@ -4,9 +4,16 @@ import type {UsagePeriod} from './UsageMeterService';
 export type AccountUsageState = {
   trialStartedAt: number;
   serverTime: number;
+  nextResetAt: number;
+  usageTimeZone: string;
   usage: UsagePeriod;
 };
-type AccountUsageSyncState = {serverTime: number; usage: UsagePeriod};
+type AccountUsageSyncState = {
+  serverTime: number;
+  nextResetAt: number;
+  usageTimeZone: string;
+  usage: UsagePeriod;
+};
 
 const ENDPOINT = 'https://us-central1-vozual-lsc-prod.cloudfunctions.net/accountAccess';
 
@@ -26,6 +33,12 @@ async function serverSync<T extends AccountUsageSyncState>(
   }
 
   const token = await getIdToken(user);
+  let timeZone = 'UTC';
+  try {
+    timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+  } catch {
+    // The server pins UTC when the platform cannot provide an IANA time zone.
+  }
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 15000);
   try {
@@ -36,6 +49,7 @@ async function serverSync<T extends AccountUsageSyncState>(
         action,
         periodId: period.periodId,
         consumedSeconds: period.consumedSeconds,
+        timeZone,
       }),
       signal: controller.signal,
     });
@@ -49,7 +63,9 @@ async function serverSync<T extends AccountUsageSyncState>(
       throw new AccountUsageError('sign-in-required');
     }
     if (!Number.isFinite(result.serverTime)
-        || result.usage?.periodId !== period.periodId
+        || !Number.isFinite(result.nextResetAt)
+        || typeof result.usageTimeZone !== 'string'
+        || !/^\d{4}-\d{2}-\d{2}$/.test(result.usage?.periodId)
         || !Number.isSafeInteger(result.usage?.consumedSeconds)) {
       throw new AccountUsageError('account-state-unavailable');
     }

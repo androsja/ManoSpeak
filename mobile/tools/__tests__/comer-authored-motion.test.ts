@@ -40,7 +40,7 @@ describe('Authored COMER and planned release aliases', () => {
 
   it.each(['como', 'comes', 'comí', 'comimos', 'comeré', 'comeríamos', 'comiendo', 'comido', 'comida', 'coman', 'cómete'])(
     'resolves the downloaded speech alias %s to COMER', form => {
-      const plan = resolveInstalledSignPlan(form, [recipe.releaseMetadata]);
+      const plan = resolveInstalledSignPlan(form === 'como' ? 'yo como' : form, [recipe.releaseMetadata]);
       expect(plan.tokens.map(token => token.gloss)).toEqual(['COMER']);
     },
   );

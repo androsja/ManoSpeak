@@ -1,13 +1,23 @@
-import React, {useEffect, useState} from 'react';
-import {ActivityIndicator, Linking, Modal, Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
+import React, {useEffect, useRef, useState} from 'react';
+import {ActivityIndicator, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
 import {useI18n} from '../i18n/I18n';
 import {
   getPlayBillingStatus, getPlayPlans, playBillingErrorCode, purchasePlayPlan,
   restorePlayPurchases, switchPlayPlan,
   type PlayAccess, type PlayPlan,
 } from '../services/PlayBillingService';
-import {VOZUAL_PRIVACY_POLICY_URL} from '../services/PrivacyPolicyService';
+import {
+  appleBillingErrorCode, getAppleBillingStatus, getApplePlans, purchaseApplePlan,
+  restoreApplePurchases, switchApplePlan,
+} from '../services/AppleBillingService';
+import {
+  VOZUAL_APPLE_TERMS_OF_USE_URL,
+  VOZUAL_PRIVACY_POLICY_URL,
+} from '../services/PrivacyPolicyService';
 import {formatAccessDuration} from '../services/AccessTimeFormatter';
+import {logBreadcrumb, logScreenBreadcrumb} from '../services/AnalyticsService';
+import {recordNonFatalError} from '../services/CrashlyticsService';
+import {AccessPolicyGuide} from './AccessPolicyGuide';
 
 type Props = {
   visible: boolean;
@@ -17,12 +27,20 @@ type Props = {
   freeTrialDays: number;
   freeDailyMinutes: number;
   accessPolicyTestMode?: boolean;
+  quotaEnabled?: boolean;
   onClose: () => void;
   onSignIn: () => void;
 };
 const MANAGE_URL = 'https://play.google.com/store/account/subscriptions?sku=vozual_plus&package=com.androsja.vozual';
+const isApple = Platform?.OS === 'ios';
+const manageUrl = isApple ? 'https://apps.apple.com/account/subscriptions' : MANAGE_URL;
+const loadPlans = isApple ? getApplePlans : getPlayPlans;
+const loadStatus = isApple ? getAppleBillingStatus : getPlayBillingStatus;
+const buyPlan = isApple ? purchaseApplePlan : purchasePlayPlan;
+const restorePurchases = isApple ? restoreApplePurchases : restorePlayPurchases;
+const changePlan = isApple ? switchApplePlan : switchPlayPlan;
 
-export function PlayBillingSheet({visible, uid, active, freeTrialMinutes = 0, freeTrialDays, freeDailyMinutes, accessPolicyTestMode = false, onClose, onSignIn}: Props) {
+export function PlayBillingSheet({visible, uid, active, freeTrialMinutes = 0, freeTrialDays, freeDailyMinutes, accessPolicyTestMode = false, quotaEnabled = true, onClose, onSignIn}: Props) {
   const {t} = useI18n();
   const [plans, setPlans] = useState<PlayPlan[]>([]);
   const [loading, setLoading] = useState(false);
@@ -31,32 +49,59 @@ export function PlayBillingSheet({visible, uid, active, freeTrialMinutes = 0, fr
   const [reload, setReload] = useState(0);
   const [currentPlan, setCurrentPlan] = useState<PlayPlan['id'] | null>(null);
   const [paymentActionRequired, setPaymentActionRequired] = useState(false);
+  const [showAccessGuide, setShowAccessGuide] = useState(false);
+  const prevActiveRef = useRef(active);
+  const busyRef = useRef(false);
+  const activeDroppedDuringRunRef = useRef(false);
+  const feedbackKindRef = useRef<'none' | 'success' | 'inactive' | 'error'>('none');
+  const setTrackedFeedback = (
+    message: string,
+    kind: 'none' | 'success' | 'inactive' | 'error',
+  ) => {
+    feedbackKindRef.current = kind;
+    setFeedback(message);
+  };
   useEffect(() => {
     if (!visible) return undefined;
+    logScreenBreadcrumb('VozualPlus');
     let mounted = true;
-    setFeedback('');
+    setTrackedFeedback('', 'none');
+    setShowAccessGuide(false);
     setPlans([]);
     setLoading(true);
-    getPlayPlans().then(result => {
+    const unavailableKey = isApple ? 'appleBilling.productsUnavailable' : 'playBilling.productsUnavailable';
+    loadPlans().then(result => {
       if (!mounted) return;
       setPlans(result);
-      if (result.length === 0) setFeedback(t('playBilling.productsUnavailable'));
-    }).catch(() => {
-      if (mounted) setFeedback(t('playBilling.productsUnavailable'));
+      if (result.length === 0) setTrackedFeedback(t(unavailableKey), 'error');
+    }).catch((error: unknown) => {
+      recordNonFatalError('billing', error, {
+        stage: 'load_plans',
+        platform: Platform?.OS ?? 'unknown',
+      });
+      if (mounted) setTrackedFeedback(t(unavailableKey), 'error');
     }).finally(() => { if (mounted) setLoading(false); });
     return () => { mounted = false; };
   }, [visible, uid, reload, t]);
 
   useEffect(() => {
+    const wasActive = prevActiveRef.current;
+    prevActiveRef.current = active;
+    if (busyRef.current && wasActive && !active) {
+      activeDroppedDuringRunRef.current = true;
+    }
     if (!visible || !active || !uid) {
-      if (!active) setFeedback('');
+      if (!active) setTrackedFeedback('', 'none');
       setCurrentPlan(null);
       setPaymentActionRequired(false);
       return undefined;
     }
+    if (!wasActive && (feedbackKindRef.current === 'inactive' || feedbackKindRef.current === 'error')) {
+      setTrackedFeedback('', 'none');
+    }
     let mounted = true;
     setPaymentActionRequired(false);
-    getPlayBillingStatus().then(status => {
+    loadStatus().then(status => {
       if (mounted) {
         setCurrentPlan(status.currentPlan);
         setPaymentActionRequired(status.paymentActionRequired);
@@ -70,27 +115,92 @@ export function PlayBillingSheet({visible, uid, active, freeTrialMinutes = 0, fr
     return () => { mounted = false; };
   }, [visible, active, uid]);
 
-  const run = async (operation: () => Promise<PlayAccess>,
-    successKey: 'playBilling.activated' | 'playBilling.planChangeVerified' = 'playBilling.activated') => {
+  const refreshPlanStatus = async (fallbackPlan?: PlayPlan['id']) => {
+    const status = await loadStatus().catch(() => null);
+    if (status) {
+      setCurrentPlan(status.currentPlan);
+      setPaymentActionRequired(status.paymentActionRequired);
+      return;
+    }
+    if (fallbackPlan) setCurrentPlan(fallbackPlan);
+  };
+
+  const run = async (
+    operation: () => Promise<PlayAccess>,
+    successKey: 'playBilling.activated' | 'playBilling.planChangeVerified' | 'appleBilling.planChangeVerified' = 'playBilling.activated',
+    analyticsMeta?: {kind: 'purchase'; planId: string} | {kind: 'restore'},
+  ) => {
     if (busy) return;
     if (!uid) { onClose(); onSignIn(); return; }
+    activeDroppedDuringRunRef.current = false;
+    busyRef.current = true;
     setBusy(true);
-    setFeedback(t('playBilling.verifying'));
+    setTrackedFeedback(t(isApple ? 'appleBilling.verifying' : 'playBilling.verifying'), 'none');
     try {
       const result = await operation();
-      setFeedback(t(result.active ? successKey
-        : result.pending ? 'playBilling.pending' : 'playBilling.noPurchases'));
+      if (analyticsMeta?.kind === 'purchase') {
+        logBreadcrumb('plus_purchase_result', {
+          plan_id: analyticsMeta.planId,
+          outcome: result.active ? 'completed' : result.pending ? 'pending' : 'error',
+        });
+      } else if (analyticsMeta?.kind === 'restore') {
+        logBreadcrumb('plus_restore_result', {
+          outcome: result.active ? 'restored' : result.pending ? 'pending' : 'empty',
+        });
+      }
+      if (result.active) {
+        if (activeDroppedDuringRunRef.current) {
+          setTrackedFeedback('', 'none');
+        } else {
+          setTrackedFeedback(t(successKey), 'success');
+        }
+      } else {
+        setTrackedFeedback(
+          t(result.pending ? (isApple ? 'appleBilling.pending' : 'playBilling.pending')
+            : isApple ? 'appleBilling.noPurchases' : 'playBilling.noPurchases'),
+          'inactive',
+        );
+      }
     } catch (error) {
-      const code = playBillingErrorCode(error);
-      setFeedback(t(code === 'purchase-cancelled' ? 'playBilling.cancelled'
-        : code === 'purchase-account-mismatch' ? 'playBilling.accountMismatch'
-          : code === 'checkout-unavailable' ? 'playBilling.checkoutUnavailable'
-            : code === 'sign-in-required' ? 'playBilling.signIn'
-              : code === 'verification-unavailable' ? 'playBilling.verificationUnavailable'
-                : 'playBilling.failed'));
-    } finally { setBusy(false); }
+      const code = isApple ? appleBillingErrorCode(error) : playBillingErrorCode(error);
+      if (code !== 'purchase-cancelled') {
+        recordNonFatalError('billing', error, {
+          stage: analyticsMeta?.kind ?? 'billing_action',
+          code,
+          ...(analyticsMeta?.kind === 'purchase' ? {plan_id: analyticsMeta.planId} : {}),
+        });
+      }
+      if (analyticsMeta?.kind === 'purchase') {
+        logBreadcrumb('plus_purchase_result', {
+          plan_id: analyticsMeta.planId,
+          outcome: code === 'purchase-cancelled' ? 'cancelled' : 'error',
+        });
+      } else if (analyticsMeta?.kind === 'restore') {
+        logBreadcrumb('plus_restore_result', {outcome: 'error'});
+      }
+      const errorKeys = isApple ? {
+        cancelled: 'appleBilling.cancelled', mismatch: 'appleBilling.accountMismatch',
+        checkout: 'appleBilling.checkoutUnavailable', signIn: 'appleBilling.signIn',
+        verify: 'appleBilling.verificationUnavailable', failed: 'appleBilling.failed',
+      } as const : {
+        cancelled: 'playBilling.cancelled', mismatch: 'playBilling.accountMismatch',
+        checkout: 'playBilling.checkoutUnavailable', signIn: 'playBilling.signIn',
+        verify: 'playBilling.verificationUnavailable', failed: 'playBilling.failed',
+      } as const;
+      setTrackedFeedback(t(code === 'purchase-cancelled' ? errorKeys.cancelled
+        : code === 'purchase-account-mismatch' ? errorKeys.mismatch
+          : code === 'checkout-unavailable' ? errorKeys.checkout
+            : code === 'sign-in-required' ? errorKeys.signIn
+              : code === 'verification-unavailable' ? errorKeys.verify
+                : errorKeys.failed), 'error');
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
+    }
   };
-  const availablePlans = active ? plans.filter(plan => currentPlan && plan.id !== currentPlan) : plans;
+  const availablePlans = active
+    ? currentPlan ? plans.filter(plan => plan.id !== currentPlan) : []
+    : plans;
 
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={() => { if (!busy) onClose(); }}>
@@ -98,13 +208,15 @@ export function PlayBillingSheet({visible, uid, active, freeTrialMinutes = 0, fr
         <ScrollView style={styles.sheet} contentContainerStyle={styles.content}>
           <View style={styles.header}>
             <Text style={styles.title}>VOZUAL Plus</Text>
-            <Pressable accessibilityRole="button" accessibilityLabel={t('playBilling.close')} disabled={busy} onPress={onClose} hitSlop={12}>
+            <Pressable accessibilityRole="button" accessibilityLabel={t('playBilling.close')} disabled={busy} onPress={onClose} style={styles.closeButton}>
               <Text style={styles.close}>×</Text>
             </Pressable>
           </View>
           <Text style={styles.detail}>{t('plus.unlimitedBenefit')}</Text>
           <Text style={styles.notice}>
-            {t(accessPolicyTestMode ? 'playBilling.trialAndQuotaTest' : 'playBilling.trialAndQuota', {
+            {t(accessPolicyTestMode ? 'playBilling.trialAndQuotaTest'
+              : !quotaEnabled ? 'accessGuide.unlimitedDetail'
+                : freeTrialDays > 0 ? 'playBilling.trialAndQuota' : 'accessGuide.dailyTitle', {
               trialDays: freeTrialDays,
               trialMinutes: freeTrialMinutes,
               minutes: freeDailyMinutes,
@@ -114,42 +226,80 @@ export function PlayBillingSheet({visible, uid, active, freeTrialMinutes = 0, fr
           {paymentActionRequired && (
             <View accessibilityRole="alert" style={styles.paymentIssue}>
               <Text style={styles.paymentIssueTitle}>{t('playBilling.paymentActionRequiredTitle')}</Text>
-              <Text style={styles.paymentIssueText}>{t('playBilling.paymentActionRequired')}</Text>
-              <Pressable accessibilityRole="link" onPress={() => { void Linking.openURL(MANAGE_URL).catch(() => undefined); }}>
-                <Text style={styles.paymentIssueLink}>{t('playBilling.updatePaymentMethod')}</Text>
+              <Text style={styles.paymentIssueText}>{t(isApple ? 'appleBilling.paymentActionRequired' : 'playBilling.paymentActionRequired')}</Text>
+              <Pressable accessibilityRole="link" onPress={() => { void Linking.openURL(manageUrl).catch(() => undefined); }} style={styles.linkButton}>
+                <Text style={styles.paymentIssueLink}>{t(isApple ? 'appleBilling.updatePaymentMethod' : 'playBilling.updatePaymentMethod')}</Text>
               </Pressable>
             </View>
           )}
           {active && <Text style={styles.active}>{t('playBilling.active')}</Text>}
+          {active && !currentPlan && <Text style={styles.detail}>{t('playBilling.manageOnOriginalStore')}</Text>}
           {active && currentPlan && <Text style={styles.detail}>{t('playBilling.currentPlan', {
             plan: t(currentPlan === 'annual' ? 'playBilling.annual' : 'playBilling.monthly'),
           })}</Text>}
           {loading && <ActivityIndicator color="#69DDD9" />}
           {availablePlans.map(plan => (
                 <Pressable key={plan.id} accessibilityRole="button" disabled={busy || loading}
-                  onPress={() => { void run(async () => {
-                    const result = active ? await switchPlayPlan(plan.id) : await purchasePlayPlan(plan.id);
-                    if (active && result.active) setCurrentPlan(plan.id);
-                    return result;
-                  }, active ? 'playBilling.planChangeVerified' : 'playBilling.activated'); }} style={[styles.plan, busy && styles.disabled]}>
+                  onPress={() => {
+                    logBreadcrumb('plus_plan_selected', {
+                      plan_id: plan.id,
+                      action: active ? 'switch' : 'purchase',
+                    });
+                    void run(async () => {
+                      const result = active ? await changePlan(plan.id) : await buyPlan(plan.id);
+                      if (active && result.active) await refreshPlanStatus(plan.id);
+                      return result;
+                    }, active ? (isApple ? 'appleBilling.planChangeVerified' : 'playBilling.planChangeVerified') : 'playBilling.activated', {
+                      kind: 'purchase',
+                      planId: plan.id,
+                    });
+                  }} style={[styles.plan, busy && styles.disabled]}>
                   <Text style={styles.planName}>{active ? t('playBilling.changePlan') : t(plan.id === 'annual' ? 'playBilling.annual' : 'playBilling.monthly')}</Text>
                   {active && <Text style={styles.planName}>{t(plan.id === 'annual' ? 'playBilling.annual' : 'playBilling.monthly')}</Text>}
                   <Text style={styles.price}>{plan.price} · {t(plan.id === 'annual' ? 'playBilling.perYear' : 'playBilling.perMonth')}</Text>
                 </Pressable>
           ))}
-          {!loading && plans.length === 0 && <Pressable accessibilityRole="button" onPress={() => setReload(value => value + 1)}><Text style={styles.link}>{t('playBilling.retry')}</Text></Pressable>}
-          {availablePlans.length > 0 && <Text style={styles.legal}>{t(active ? 'playBilling.planChangeTerms' : 'playBilling.renewal')}</Text>}
+          {!loading && plans.length === 0 && <Pressable accessibilityRole="button" onPress={() => setReload(value => value + 1)} style={styles.linkButton}><Text style={styles.link}>{t('playBilling.retry')}</Text></Pressable>}
+          {availablePlans.length > 0 && <Text style={styles.legal}>{t(isApple
+            ? active ? 'appleBilling.planChangeTerms' : 'appleBilling.renewal'
+            : active ? 'playBilling.planChangeTerms' : 'playBilling.renewal')}</Text>}
           {busy && <ActivityIndicator color="#69DDD9" />}
           {!!feedback && <Text accessibilityLiveRegion="polite" style={styles.feedback}>{feedback}</Text>}
-          <Pressable accessibilityRole="button" disabled={busy} onPress={() => { void run(restorePlayPurchases); }}>
+          <Pressable accessibilityRole="button" disabled={busy} style={styles.linkButton} onPress={() => {
+            void run(async () => {
+              const result = await restorePurchases();
+              if (active && result.active) await refreshPlanStatus();
+              return result;
+            }, 'playBilling.activated', {kind: 'restore'});
+          }}>
             <Text style={styles.link}>{t('playBilling.restore')}</Text>
           </Pressable>
-          <Pressable accessibilityRole="link" onPress={() => { void Linking.openURL(MANAGE_URL).catch(() => undefined); }}>
+          <Pressable accessibilityRole="link" onPress={() => { void Linking.openURL(manageUrl).catch(() => undefined); }} style={styles.linkButton}>
             <Text style={styles.link}>{t('playBilling.manage')}</Text>
           </Pressable>
-          <Pressable accessibilityRole="link" onPress={() => { void Linking.openURL(VOZUAL_PRIVACY_POLICY_URL).catch(() => undefined); }}>
+          <Pressable accessibilityRole="button" testID="billing-access-guide"
+            disabled={busy} accessibilityState={{expanded: showAccessGuide}}
+            onPress={() => {
+              setShowAccessGuide(value => {
+                const next = !value;
+                if (next) logScreenBreadcrumb('AccessPolicyGuide');
+                return next;
+              });
+            }} style={styles.guideButton}>
+            <Text style={styles.guideLink}>{t(showAccessGuide ? 'accessGuide.close' : 'accessGuide.open')}</Text>
+          </Pressable>
+          {showAccessGuide && <AccessPolicyGuide config={{
+            monetizationEnabled: quotaEnabled, quotaEnforcementEnabled: quotaEnabled,
+            accessPolicyTestMode, freeTrialDays, freeTrialMinutes, freeDailyMinutes,
+          }} />}
+          <Pressable accessibilityRole="link" onPress={() => { void Linking.openURL(VOZUAL_PRIVACY_POLICY_URL).catch(() => undefined); }} style={styles.linkButton}>
             <Text style={styles.link}>{t('activation.privacyPolicy')}</Text>
           </Pressable>
+          {isApple && (
+            <Pressable accessibilityRole="link" onPress={() => { void Linking.openURL(VOZUAL_APPLE_TERMS_OF_USE_URL).catch(() => undefined); }} style={styles.linkButton}>
+              <Text style={styles.link}>{t('appleBilling.termsOfUse')}</Text>
+            </Pressable>
+          )}
         </ScrollView>
       </View>
     </Modal>
@@ -157,24 +307,28 @@ export function PlayBillingSheet({visible, uid, active, freeTrialMinutes = 0, fr
 }
 
 const styles = StyleSheet.create({
-  overlay: {flex: 1, backgroundColor: '#0009', justifyContent: 'flex-end'},
-  sheet: {maxHeight: '85%', flexGrow: 0, backgroundColor: '#102337', borderTopLeftRadius: 24, borderTopRightRadius: 24},
-  content: {padding: 24, paddingBottom: 36, gap: 14},
+  overlay: {flex: 1, alignItems: 'center', backgroundColor: '#0009', justifyContent: 'flex-end', paddingHorizontal: 12},
+  sheet: {width: '100%', maxWidth: 640, maxHeight: '85%', flexGrow: 0, backgroundColor: '#102337', borderTopLeftRadius: 24, borderTopRightRadius: 24, borderBottomLeftRadius: 24, borderBottomRightRadius: 24},
+  content: {width: '100%', maxWidth: 640, alignSelf: 'center', padding: 24, paddingBottom: 36, gap: 14},
   header: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between'},
+  closeButton: {minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center'},
   title: {color: '#F7F9FC', fontSize: 24, fontWeight: '800'},
   close: {color: '#F7F9FC', fontSize: 30},
   detail: {color: '#D5E5EE', fontSize: 15, lineHeight: 22},
   notice: {color: '#FFE2A3', fontSize: 13, lineHeight: 20},
+  guideButton: {minHeight: 44, justifyContent: 'center'},
+  guideLink: {color: '#8DE8DE', fontSize: 14, fontWeight: '800', textDecorationLine: 'underline'},
   paymentIssue: {padding: 14, borderRadius: 12, borderWidth: 1, borderColor: '#E6A23C', backgroundColor: '#3A2E1B', gap: 8},
   paymentIssueTitle: {color: '#FFE2A3', fontSize: 16, fontWeight: '800'},
   paymentIssueText: {color: '#FFF4DC', fontSize: 14, lineHeight: 21},
-  paymentIssueLink: {color: '#FFE2A3', fontSize: 15, fontWeight: '800', paddingVertical: 8},
+  paymentIssueLink: {color: '#FFE2A3', fontSize: 15, fontWeight: '800', paddingVertical: 12},
   active: {color: '#69DDD9', fontSize: 18, fontWeight: '700'},
-  plan: {padding: 16, borderColor: '#69DDD9', borderWidth: 1, borderRadius: 14, gap: 6},
+  plan: {minHeight: 64, justifyContent: 'center', padding: 16, borderColor: '#69DDD9', borderWidth: 1, borderRadius: 14, gap: 6},
   planName: {color: '#F7F9FC', fontSize: 16, fontWeight: '700'},
   price: {color: '#69DDD9', fontSize: 18, fontWeight: '800'},
   disabled: {opacity: 0.5},
   legal: {color: '#B0C5D5', fontSize: 12, lineHeight: 18},
   feedback: {color: '#F7F9FC', lineHeight: 21},
+  linkButton: {minHeight: 44, justifyContent: 'center'},
   link: {color: '#69DDD9', textAlign: 'center', fontWeight: '700', paddingVertical: 8},
 });

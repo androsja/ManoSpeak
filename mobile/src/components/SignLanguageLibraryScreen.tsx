@@ -29,6 +29,8 @@ import {
 import {playableLscPhraseSuggestions} from '../services/LscPhraseAssetCatalogService';
 import {ensureAndroidSpeechModel} from '../services/AndroidSpeechModelService';
 import {type TranslationKey, type TranslationValues, useI18n} from '../i18n/I18n';
+import {logBreadcrumb, logScreenBreadcrumb} from '../services/AnalyticsService';
+import {recordNonFatalError} from '../services/CrashlyticsService';
 
 type Props = {
   initialSetup: boolean;
@@ -479,7 +481,39 @@ export function SignLanguageLibraryScreen({initialSetup, onContinue, onSelectedL
     }
   }, []);
 
-  const install = async (language: SignLanguageStatus) => {
+  const confirmInitialDownload = useCallback((
+    language: SignLanguageStatus,
+    sizeBytes: number,
+    itemCount: number,
+    onConfirm: () => void,
+  ) => {
+    if (!initialSetup || Platform.OS !== 'ios') {
+      onConfirm();
+      return;
+    }
+
+    Alert.alert(
+      t('library.downloadPrompt.title'),
+      t('library.downloadPrompt.detail', {
+        language: language.name,
+        count: itemCount,
+        size: megabytes(sizeBytes),
+      }),
+      [
+        {text: t('library.downloadPrompt.later'), style: 'cancel'},
+        {text: t('library.downloadPrompt.confirm'), onPress: onConfirm},
+      ],
+      {cancelable: true},
+    );
+  }, [initialSetup, t]);
+
+  const performInstall = async (language: SignLanguageStatus) => {
+    const isUpdate = !initialSetup && language.installedSignCount > 0;
+    logBreadcrumb('library_download_started', {
+      language_id: language.id,
+      is_update: isUpdate,
+      pending_count: language.pendingSigns.length,
+    });
     setActiveLanguageId(language.id);
     setActiveSignId('');
     setProgress(0);
@@ -509,6 +543,12 @@ export function SignLanguageLibraryScreen({initialSetup, onContinue, onSelectedL
         // The local selection remains usable while the account profile syncs later.
       }
       await load();
+      logBreadcrumb('library_download_completed', {
+        language_id: language.id,
+        is_update: isUpdate,
+        installed_count: Math.min(language.signs.length, language.installedSignCount + changed),
+        success: true,
+      });
       if (initialSetup) {
         onContinue(await listVersionedJsonReleaseLanguages());
         return;
@@ -517,7 +557,18 @@ export function SignLanguageLibraryScreen({initialSetup, onContinue, onSelectedL
         t('library.updated.title'),
         t('library.updated.detail', {count: changed, language: language.name}),
       );
-    } catch {
+    } catch (downloadError) {
+      recordNonFatalError('sign_download', downloadError, {
+        language_id: language.id,
+        is_update: isUpdate,
+        pending_count: language.pendingSigns.length,
+      });
+      logBreadcrumb('library_download_completed', {
+        language_id: language.id,
+        is_update: isUpdate,
+        installed_count: language.installedSignCount,
+        success: false,
+      });
       Alert.alert(t('library.downloadError.title'), t('library.downloadError.detail'));
     } finally {
       setActiveLanguageId('');
@@ -531,21 +582,31 @@ export function SignLanguageLibraryScreen({initialSetup, onContinue, onSelectedL
     }
   };
 
-  const installOneSign = async (language: SignLanguageStatus, sign: PublishedSign) => {
-    if (!language.pendingSigns.some(pending => pending.id === sign.id)) return;
+  const install = (language: SignLanguageStatus) => {
+    confirmInitialDownload(
+      language,
+      language.pendingSizeBytes || language.totalSizeBytes,
+      language.pendingSigns.length,
+      () => { performInstall(language); },
+    );
+  };
+
+  const performInstallOneSign = async (
+    language: SignLanguageStatus,
+    selectedSignStatus: SignLanguageStatus,
+    sign: PublishedSign,
+  ) => {
+    const isUpdate = language.installedSignCount > 0;
+    logBreadcrumb('library_download_started', {
+      language_id: language.id,
+      is_update: isUpdate,
+      pending_count: 1,
+    });
     setActiveLanguageId(language.id);
     setActiveSignId(sign.id);
     setProgress(0);
     setInstallDetail(undefined);
     try {
-      const selectedSignStatus: SignLanguageStatus = {
-        ...language,
-        pendingSigns: language.pendingSigns.filter(pending => pending.id === sign.id),
-        removedSigns: [],
-        pendingPhrases: [],
-        removedPhrases: [],
-        pendingSizeBytes: sign.compressedSizeBytes ?? sign.sizeBytes,
-      };
       await installSignLanguageChanges(selectedSignStatus, handleInstallProgress);
       try {
         await onSelectedLanguageChange?.(language.id);
@@ -553,6 +614,12 @@ export function SignLanguageLibraryScreen({initialSetup, onContinue, onSelectedL
         // The local selection remains usable while the account profile syncs later.
       }
       await load();
+      logBreadcrumb('library_download_completed', {
+        language_id: language.id,
+        is_update: isUpdate,
+        installed_count: Math.min(language.signs.length, language.installedSignCount + 1),
+        success: true,
+      });
       if (initialSetup) {
         onContinue(await listVersionedJsonReleaseLanguages());
         return;
@@ -562,6 +629,16 @@ export function SignLanguageLibraryScreen({initialSetup, onContinue, onSelectedL
         t('library.updated.detail', {count: 1, language: language.name}),
       );
     } catch (downloadError) {
+      recordNonFatalError('sign_download', downloadError, {
+        language_id: language.id,
+        sign_id: sign.id,
+      });
+      logBreadcrumb('library_download_completed', {
+        language_id: language.id,
+        is_update: isUpdate,
+        installed_count: language.installedSignCount,
+        success: false,
+      });
       console.error(`Failed to download sign ${sign.gloss}`, downloadError);
       Alert.alert(t('library.downloadError.title'), t('library.downloadError.detail'));
     } finally {
@@ -572,16 +649,36 @@ export function SignLanguageLibraryScreen({initialSetup, onContinue, onSelectedL
     }
   };
 
+  const installOneSign = async (language: SignLanguageStatus, sign: PublishedSign) => {
+    if (!language.pendingSigns.some(pending => pending.id === sign.id)) return;
+    const selectedSignStatus: SignLanguageStatus = {
+      ...language,
+      pendingSigns: language.pendingSigns.filter(pending => pending.id === sign.id),
+      removedSigns: [],
+      pendingPhrases: [],
+      removedPhrases: [],
+      pendingSizeBytes: sign.compressedSizeBytes ?? sign.sizeBytes,
+    };
+    confirmInitialDownload(
+      selectedSignStatus,
+      selectedSignStatus.pendingSizeBytes,
+      1,
+      () => { performInstallOneSign(language, selectedSignStatus, sign); },
+    );
+  };
+
   const select = async (language: SignLanguageStatus) => {
     try {
       await selectSignLanguage(language.id);
+      logBreadcrumb('library_language_selected', {language_id: language.id});
       try {
         await onSelectedLanguageChange?.(language.id);
       } catch {
         // The local selection remains usable while the account profile syncs later.
       }
       await load();
-    } catch {
+    } catch (selectError) {
+      recordNonFatalError('sign_library', selectError, {language_id: language.id});
       Alert.alert(t('library.selectError.title'), t('library.selectError.detail'));
     }
   };
@@ -590,6 +687,11 @@ export function SignLanguageLibraryScreen({initialSetup, onContinue, onSelectedL
   const isSkipping = initialSetup && !hasInstalledSigns;
 
   const openCatalog = (language: SignLanguageStatus) => {
+    logBreadcrumb('library_catalog_opened', {
+      language_id: language.id,
+      installed_count: language.installedSignCount,
+    });
+    logScreenBreadcrumb('SignLanguageCatalog');
     setSearch('');
     setCategory(ALL_CATEGORIES);
     setVisibleLimit(CATALOG_PAGE_SIZE);
@@ -668,7 +770,10 @@ export function SignLanguageLibraryScreen({initialSetup, onContinue, onSelectedL
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('library.backLabel')}
-          onPress={() => setCatalogLanguageId('')}
+          onPress={() => {
+            logScreenBreadcrumb('SignLanguageLibrary');
+            setCatalogLanguageId('');
+          }}
           style={styles.backButton}
         >
           <Text style={styles.backButtonText}>{t('library.back')}</Text>
@@ -762,23 +867,28 @@ export function SignLanguageLibraryScreen({initialSetup, onContinue, onSelectedL
 
   return (
     <View style={styles.container}>
-      <Text style={styles.brand}>VOZUAL</Text>
-      <Text style={styles.title}>
-        {initialSetup ? t('library.initialTitle') : t('library.title')}
-      </Text>
-      <Text style={styles.description}>
-        {t('library.description')}
-      </Text>
-
-      {loading ? <ActivityIndicator color="#38BDF8" size="large" /> : null}
-      {error ? <Text style={styles.error}>{error}</Text> : null}
-      {!loading && !error && languages.length === 0 ? (
-        <Text style={styles.empty}>
-          {t('library.empty.catalog')}
+      <ScrollView
+        contentContainerStyle={styles.initialContent}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator
+      >
+        <Text style={styles.brand}>VOZUAL</Text>
+        <Text style={styles.title}>
+          {initialSetup ? t('library.initialTitle') : t('library.title')}
         </Text>
-      ) : null}
+        <Text style={styles.description}>
+          {t('library.description')}
+        </Text>
 
-      {languages.map(language => {
+        {loading ? <ActivityIndicator color="#38BDF8" size="large" /> : null}
+        {error ? <Text style={styles.error}>{error}</Text> : null}
+        {!loading && !error && languages.length === 0 ? (
+          <Text style={styles.empty}>
+            {t('library.empty.catalog')}
+          </Text>
+        ) : null}
+
+        {languages.map(language => {
         const downloading = activeLanguageId === language.id;
         const unavailable = language.signs.length === 0 && language.installedSignCount === 0;
         const current = language.selected && language.installedSignCount > 0 && language.changeCount === 0;
@@ -857,9 +967,9 @@ export function SignLanguageLibraryScreen({initialSetup, onContinue, onSelectedL
             </TouchableOpacity>
           </View>
         );
-      })}
+        })}
 
-      {!loading && !error && languages.length > 0 ? (
+        {!loading && !error && languages.length > 0 ? (
         <View style={styles.suggestionCard}>
           <Text style={styles.suggestionEyebrow}>{t('library.tryPhrase')}</Text>
           <Text style={styles.suggestionPhrase}>“{possiblePhrase}”</Text>
@@ -867,27 +977,34 @@ export function SignLanguageLibraryScreen({initialSetup, onContinue, onSelectedL
           <TouchableOpacity
             accessibilityRole="button"
             accessibilityLabel={t('library.nextPhraseLabel')}
-            onPress={() => setSuggestionIndex(index => index + 1)}
+            onPress={() => {
+              const activeLangId = (languages.find(candidate => candidate.selected) ?? languages[0])?.id ?? 'lsc-co';
+              logBreadcrumb('library_phrase_cycled', {language_id: activeLangId});
+              setSuggestionIndex(index => index + 1);
+            }}
             style={styles.suggestionButton}
           >
             <Text style={styles.suggestionButtonText}>{t('library.nextPhrase')}</Text>
           </TouchableOpacity>
         </View>
-      ) : null}
-      <TouchableOpacity
-        style={isSkipping ? styles.skipButton : styles.continueButton}
-        onPress={() => onContinue(languages)}
-      >
-        <Text style={isSkipping ? styles.skipText : styles.continueText}>
-          {isSkipping ? t('library.skip') : initialSetup ? t('library.continue') : t('library.close')}
-        </Text>
-      </TouchableOpacity>
+        ) : null}
+        <TouchableOpacity
+          accessibilityRole="button"
+          style={isSkipping ? styles.skipButton : styles.continueButton}
+          onPress={() => onContinue(languages)}
+        >
+          <Text style={isSkipping ? styles.skipText : styles.continueText}>
+            {isSkipping ? t('library.skip') : initialSetup ? t('library.continue') : t('library.close')}
+          </Text>
+        </TouchableOpacity>
+      </ScrollView>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {flex: 1, backgroundColor: '#0F172A', padding: 24, paddingTop: 48},
+  container: {flex: 1, alignSelf: 'center', width: '100%', maxWidth: 1024, backgroundColor: '#0F172A', padding: 24, paddingTop: 48},
+  initialContent: {flexGrow: 1, width: '100%', maxWidth: 760, alignSelf: 'center'},
   brand: {color: '#38BDF8', fontSize: 15, fontWeight: '900', letterSpacing: 4, marginBottom: 18},
   title: {color: '#F8FAFC', fontSize: 28, fontWeight: '800', marginBottom: 12},
   description: {color: '#CBD5E1', fontSize: 16, lineHeight: 23, marginBottom: 28},
@@ -927,23 +1044,23 @@ const styles = StyleSheet.create({
   glossPillActive: {backgroundColor: '#12364A', borderColor: '#16D9D1'},
   glossPillText: {color: '#94A3B8', fontSize: 11, fontWeight: '700'},
   glossPillTextActive: {color: '#E0F2FE', fontWeight: '800'},
-  action: {backgroundColor: '#0284C7', borderRadius: 10, paddingHorizontal: 14, paddingVertical: 11},
+  action: {minHeight: 44, alignItems: 'center', justifyContent: 'center', backgroundColor: '#0284C7', borderRadius: 10, paddingHorizontal: 14, paddingVertical: 11},
   disabled: {backgroundColor: '#475569'},
   actionText: {color: '#FFFFFF', fontSize: 12, fontWeight: '900'},
-  signAction: {alignItems: 'center', backgroundColor: '#0284C7', borderRadius: 10, justifyContent: 'center', marginLeft: 10, minHeight: 42, paddingHorizontal: 12, minWidth: 100},
-  signActionText: {color: '#FFFFFF', fontSize: 11, fontWeight: '900', textAlign: 'center'},
-  catalogButton: {alignItems: 'center', borderColor: '#38BDF8', borderRadius: 10, borderWidth: 1, marginTop: 14, padding: 11},
+  signAction: {alignItems: 'center', backgroundColor: '#0284C7', borderRadius: 10, justifyContent: 'center', marginLeft: 10, minHeight: 44, paddingHorizontal: 12, minWidth: 100},
+  signActionText: {color: '#FFFFFF', fontSize: 12, fontWeight: '900', textAlign: 'center'},
+  catalogButton: {minHeight: 44, alignItems: 'center', justifyContent: 'center', borderColor: '#38BDF8', borderRadius: 10, borderWidth: 1, marginTop: 14, padding: 11},
   catalogButtonDisabled: {borderColor: '#475569', opacity: 0.65},
-  catalogButtonText: {color: '#7DD3FC', fontSize: 12, fontWeight: '900'},
-  backButton: {alignSelf: 'flex-start', marginBottom: 14, paddingVertical: 4},
+  catalogButtonText: {color: '#7DD3FC', fontSize: 13, fontWeight: '900'},
+  backButton: {alignSelf: 'flex-start', minWidth: 44, minHeight: 44, justifyContent: 'center', marginBottom: 8, paddingHorizontal: 8},
   backButtonText: {color: '#7DD3FC', fontSize: 13, fontWeight: '900'},
   catalogTitle: {color: '#F8FAFC', fontSize: 26, fontWeight: '800'},
   catalogSummary: {color: '#94A3B8', fontSize: 14, lineHeight: 20, marginTop: 7},
   reviewNotice: {color: '#FBBF24', fontSize: 12, lineHeight: 18, marginTop: 8},
   searchInput: {backgroundColor: '#1E293B', borderColor: '#334155', borderRadius: 12, borderWidth: 1, color: '#F8FAFC', fontSize: 16, marginTop: 20, paddingHorizontal: 15, paddingVertical: 13},
-  filterScroller: {flexGrow: 0, marginTop: 10, maxHeight: 42},
+  filterScroller: {flexGrow: 0, marginTop: 10, maxHeight: 50},
   filters: {alignItems: 'center', gap: 8, paddingRight: 12},
-  filterChip: {alignItems: 'center', alignSelf: 'center', backgroundColor: '#1E293B', borderColor: '#334155', borderRadius: 18, borderWidth: 1, height: 36, justifyContent: 'center', paddingHorizontal: 13},
+  filterChip: {alignItems: 'center', alignSelf: 'center', backgroundColor: '#1E293B', borderColor: '#334155', borderRadius: 22, borderWidth: 1, minHeight: 44, justifyContent: 'center', paddingHorizontal: 15},
   filterChipSelected: {backgroundColor: '#155E75', borderColor: '#38BDF8'},
   filterChipText: {color: '#94A3B8', fontSize: 11, fontWeight: '800'},
   filterChipTextSelected: {color: '#E0F2FE'},
@@ -965,12 +1082,12 @@ const styles = StyleSheet.create({
   suggestionEyebrow: {color: '#38BDF8', fontSize: 11, fontWeight: '900', letterSpacing: 1},
   suggestionPhrase: {color: '#F8FAFC', fontSize: 20, fontWeight: '800', marginTop: 9},
   suggestionHint: {color: '#94A3B8', fontSize: 12, marginTop: 6},
-  suggestionButton: {alignSelf: 'flex-start', borderColor: '#38BDF8', borderRadius: 9, borderWidth: 1, marginTop: 12, paddingHorizontal: 12, paddingVertical: 8},
-  suggestionButtonText: {color: '#7DD3FC', fontSize: 11, fontWeight: '900'},
+  suggestionButton: {alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center', borderColor: '#38BDF8', borderRadius: 9, borderWidth: 1, marginTop: 12, paddingHorizontal: 12, paddingVertical: 8},
+  suggestionButtonText: {color: '#7DD3FC', fontSize: 12, fontWeight: '900'},
   secondary: {alignItems: 'center', borderColor: '#38BDF8', borderRadius: 12, borderWidth: 1, padding: 14},
   secondaryText: {color: '#38BDF8', fontWeight: '800'},
-  continueButton: {alignItems: 'center', backgroundColor: '#F8FAFC', borderRadius: 12, marginTop: 'auto', padding: 16},
+  continueButton: {minHeight: 48, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F8FAFC', borderRadius: 12, marginTop: 'auto', padding: 16},
   continueText: {color: '#0F172A', fontWeight: '900'},
-  skipButton: {alignItems: 'center', marginTop: 'auto', padding: 16},
+  skipButton: {minHeight: 48, alignItems: 'center', justifyContent: 'center', marginTop: 'auto', padding: 12},
   skipText: {color: '#CBD5E1', fontWeight: '800'},
 });

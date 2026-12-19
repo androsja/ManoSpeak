@@ -16,6 +16,7 @@ $RNFirebaseDisableSPM = true
 # generated compatibility headers without adding dynamic runtime frameworks.
 use_frameworks! :linkage => :static
 $RNFirebaseAsStaticFramework = true
+$RNFirebaseAnalyticsWithoutAdIdSupport = true
 
 # VOZUAL uses the microphone recognizer, not VisionCamera frame processors.
 # Disabling this optional extension avoids the legacy RCTCxxBridge installer

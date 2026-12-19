@@ -15,7 +15,10 @@ Welcome to the **Vozual** repository. This file serves as the main entry point a
 | [PERFORMANCE.md](file:///Users/jflorezgaleano/Documents/JulianFlorez/TraductorSeñas/docs/PERFORMANCE.md) | Mobile execution metrics (30+ FPS, <15MB model footprint, <100ms latency). |
 | [DESIGN.md](file:///Users/jflorezgaleano/Documents/JulianFlorez/TraductorSeñas/docs/DESIGN.md) | Vocal synthesis modulation (TTS) and UI translation presentation. |
 | [FIREBASE_ACTIVATION_AND_MONETIZATION.md](docs/FIREBASE_ACTIVATION_AND_MONETIZATION.md) | Accounts, access policy, Google Play billing, rollout and monetization boundaries. |
+| [FIREBASE_BACKUPS.md](docs/FIREBASE_BACKUPS.md) | Local Firebase data backups and JSON release archives after every 20 sign publications. |
 | [ANDROID_INTERNAL_BILLING_HANDOFF.md](docs/ANDROID_INTERNAL_BILLING_HANDOFF.md) | Latest Google Play internal billing status, device evidence and remaining sandbox cases. |
+| [IOS_APP_STORE_BILLING_HANDOFF.md](docs/IOS_APP_STORE_BILLING_HANDOFF.md) | iOS StoreKit implementation contract and owner-led App Store Connect/Sandbox setup. |
+| [iOS billing test plan](pruebas/ios/TEST_PLAN.md) | Xcode, App Store Sandbox, TestFlight, and backend test cases with execution status. |
 | [VOZUAL_PLUS_SANDBOX_VALIDATION.md](docs/VOZUAL_PLUS_SANDBOX_VALIDATION.md) | Earlier development simulator scenarios; not evidence of real store billing. |
 | [AI_AGENT_ONBOARDING.md](file:///Users/jflorezgaleano/Documents/JulianFlorez/TraductorSeñas/docs/docs/AI_AGENT_ONBOARDING.md) | Quickstart guide for setting up environments and making first commits. |
 | [AI_AGENT_COLLAB.md](file:///Users/jflorezgaleano/Documents/JulianFlorez/TraductorSeñas/docs/docs/AI_AGENT_COLLAB.md) | Rules on concurrency, handoffs, and avoiding conflicts. |
@@ -48,6 +51,7 @@ TraductorSeñas/ (Vozual root)
 3. **Validation Gates:** Before proposing a change as complete, you must run the validation commands for the relevant modules. Never commit code that breaks linting, type checks, or unit tests.
 4. **Gitignored Areas:** Never commit to or track files inside `.dwp/` or `tmp/` folders. These are runtime/scratch workspaces.
 5. **No Placeholders:** Never write `<your code here>` or `TODO: add tests`. Propose stub implementations or ask the user directly if requirements are unclear.
+6. **Token Budget Guard:** The owner works on a limited plan. Before any step that is likely to consume many tokens, stop and warn the owner first, following section 9.
 
 ## 4. Motion Formats and Firebase Publication
 
@@ -57,6 +61,8 @@ TraductorSeñas/ (Vozual root)
 - Voice playback is limited to signs in the user's installed library. When a recognized word does not animate, check the active Firebase JSON release manifest and the device's installed-sign list before diagnosing speech recognition.
 - `motionFormat: "legacy-json-v2"` names the JSON document schema accepted by the runtime; it does not mean that the sign was fetched through the legacy Firebase publication route.
 - After owner approval has been recorded and the reviewed motion promoted, use `npm --prefix mobile run publish:sign -- "GLOSS"`. This is the standard JSON publication command. Reuse it instead of writing temporary auth, version-selection, chunk-upload, or hash-verification scripts.
+- When the owner asks Codex, Claude, or Antigravity to publish a sign from an editable draft, use `npm --prefix mobile run publish:draft -- "GLOSS"`. In an agent session, pass the exact Spanish recommendation with `--phrase` and its comma-separated LSC glosses with `--sequence`. Run with `--preview` to report the aliases, exact phrase IDs and sequences, and projected phrase count. Use `--approved` only after the owner has visually approved the draft, explicitly approved the phrase and its sequence, and authorized Firebase publication. The command promotes the reviewed sources and calls the standard JSON publisher. A request to pause publication takes precedence.
+- For phrase-only publication, use `npm --prefix mobile run publish:phrase -- "SPANISH PHRASE" --sequence "GLOSS, GLOSS"`. Preview the exact phrase and sequence with `--preview`, and use `--approved` after explicit owner approval and publication authorization. Every gloss must exist in the active JSON release.
 
 ## 5. Quick Commands
 
@@ -69,6 +75,7 @@ TraductorSeñas/ (Vozual root)
 | Run Linter | `npm run lint` | ESLint checks |
 | Run Typecheck | `npm run typecheck` | `tsc --noEmit` |
 | Publish Approved JSON Sign | `npm run publish:sign -- "ENERO"` | Runs validation, preserves live signs/phrases, publishes and verifies |
+| Publish a Reviewed Draft | `npm run publish:draft -- "GLOSS"` | Reviews aliases and phrases, records approval, promotes the draft and runs the JSON publisher |
 | Verify Active JSON Release | `npm run publish:sign -- --verify-only` | Reads the JSON release and pointer; no publication |
 
 ### Machine Learning Module (`ml/`)
@@ -103,8 +110,12 @@ Follow this end-to-end workflow whenever creating, refining, or publishing a Col
    - Never treat a draft as approved or publish it to Firebase without explicit owner approval.
 
 4. **Promote the Approved Sign and Validate Locally:**
+   - Use `publish:draft` for the draft-to-Firebase workflow. Its preview performs no local promotion or Firebase writes. The fields below describe the asset contract and the workflow for already promoted signs.
    - Write the approved motion to `mobile/assets/motions/<gloss_lowercase>.motion.json` with `publicationReview.status = "approved"`.
    - Update `mobile/assets/data/lsc_linguistic_catalog.json` (`review.status = "approved"`, `ownerApproval`, `synonyms`, `forms`), `mobile/assets/motions/published_signs.json`, `mobile/assets/motions/avatar_profile_overrides.json` (if runtime profile overrides are needed), and `mobile/assets/data/lsc_recommended_phrases.json` (when adding reviewed phrases).
+   - Before every Firebase sign publication, inspect the catalog entry's lemma, synonyms and forms, then verify the staged `speechAliases`. Include approved singular/plural and spelling variants in `forms`; add synonyms only when they are source-supported or explicitly reviewed by the owner. Do not assume that a related or affectionate term (for example, a diminutive) is an approved synonym or maps to the same LSC sign. Tell the owner which aliases the release will carry and call out any candidate variants that are not included.
+   - For each newly published sign, include at least one new recommended phrase containing its gloss in the same Firebase release. Use at least four words in the Spanish recommendation. Review its ordered LSC gloss sequence, verify that every required gloss will be playable in the release, and obtain explicit owner approval of the phrase and sequence before adding it to `lsc_recommended_phrases.json`.
+   - Also inspect `lsc_recommended_phrases.json` for reviewed local phrases containing the selected gloss and compare them with the active release's phrase IDs/count before publication. The publisher automatically adds eligible local phrases containing a requested gloss, so report the exact new phrase IDs (or explicitly say there are none and existing phrases will only be retained). Never create or publish a phrase without a reviewed gloss sequence and owner approval of that phrase. Do not claim that a new word produced a new phrase unless the release manifest confirms it.
    - The publication command in step 5 runs the full validation suite automatically. For local validation without publication, the equivalent gate is:
      ```bash
      npm run build:published-signs && npm run audit:avatar-signs && npm run verify:release-assets && npm test -- --runInBand && npm run typecheck && npm run lint
@@ -115,10 +126,10 @@ Follow this end-to-end workflow whenever creating, refining, or publishing a Col
      ```bash
      npm --prefix mobile run publish:sign -- "ENERO"
      ```
-   - `mobile/tools/publish-approved-json-sign.cjs` rejects missing approval, builds and validates the local assets, retains the full active set of JSON signs and existing phrases, selects the next unused immutable release version, records a dry-run manifest, uploads through the existing JSON publisher, verifies every uploaded JSON and fallback chunk before activation, conditionally updates the pointer, and verifies the active release again. Unrequested local motion changes are not published. Existing phrases are preserved; new local phrases using a requested sign can be added.
+   - `mobile/tools/publish-approved-json-sign.cjs` rejects missing approval, builds and validates the local assets, retains the full active set of JSON signs and existing phrases, selects the next unused immutable release version, records a dry-run manifest, uploads through the existing JSON publisher, verifies every uploaded JSON and fallback chunk before activation, conditionally updates the pointer, and verifies the active release again. Unrequested local motion changes are not published. Existing phrases are preserved; eligible local phrases containing a requested sign can be added. Before running it, inspect and report the exact phrase additions and speech aliases as required in step 4; afterward, verify the publication evidence confirms the expected sign, aliases, phrase count and phrase IDs.
    - Pass several quoted glosses to publish them together. Repeating the command for unchanged signs verifies the active release without creating another version.
-   - For an optional rehearsal, add `--dry-run` (no Firebase writes). For read-only verification, run `npm --prefix mobile run publish:sign -- --verify-only "ENERO"`, or omit the gloss to verify the full active release.
-   - Logs, staged JSON, manifests and verification results are written under ignored `mobile/build/json-publications/run-*/`. Read the final result or the failing gate's log instead of reproducing the workflow manually. Node 24 LTS and authorized `gcloud` credentials are required for publication.
+   - For an optional rehearsal, add `--dry-run` (no Firebase writes). To save the current active sign JSON release locally without publishing, run `npm --prefix mobile run publish:sign -- --backup-only`. For read-only verification, run `npm --prefix mobile run publish:sign -- --verify-only "ENERO"`, or omit the gloss to verify the full active release.
+   - The owner requested a backup after every 20 new or changed sign publications, starting with MÁS O MENOS on December 1, 2026. The standard publisher counts successfully activated sign changes in `publication-staging/run-*/publication.json`. Phrase-only releases, unchanged signs, verification and dry runs do not advance the count. On reaching 20, it archives the complete active release to `../Vozual-Firebase-Backups/vozual-lsc-prod/json-release-backups/` and records the checkpoint in `backup-cadence.json`. Keep the publication evidence because it stores the durable counter. A failed due backup is retried on the next publication invocation, including an unchanged-sign retry. `--backup-only` creates an immediate backup and resets the interval. The publisher keeps the 10 newest completed backup folders. Each backup directory is restricted to the local user. See `docs/FIREBASE_BACKUPS.md` for archive scope and recovery. `VOZUAL_FIREBASE_ARCHIVE_DIR` overrides the archive root. Node 24 LTS and authorized `gcloud` credentials are required for publication.
    - The older `verify:published-signs` / `status:published-signs` commands query the legacy `signs` collection and must not be used to assess a JSON release. The low-level `publish-json-motion-release.cjs` remains available for deliberate release-wide maintenance; routine approved-sign publication uses `publish:sign`.
 
 ## 7. Persistent Brand Assets
@@ -129,8 +140,59 @@ Follow this end-to-end workflow whenever creating, refining, or publishing a Col
 
 ## 8. VOZUAL Plus Billing Test Status
 
+- The normal free plan must enforce 600 minutes of active listening per day after
+  the existing initial trial, with verified Plus exempt. Keep both
+  `monetization_enabled` and `quota_enforcement_enabled` enabled in Remote Config
+  and mobile fallback defaults. Historical test cleanup restored these switches
+  to false. That historical state is superseded by the owner's correction.
+  Removing testing conditions must restore the normal enabled limit. Store
+  checkout availability uses its separate server-side billing rollout switch.
+
 - `CLAUDE.md` is a symlink to this `AGENTS.md`; update this file when shared agent context changes.
+- The current Android production release is 1.6.12 (code 23), archived at `mobile/build/releases/vozual-1.6.12-internal-23.aab` (107,067,059 bytes; SHA-256 `fcaa92787cac001b9ffccffec1c3446f1a754003773f689164b03bafcfb37b66`). The full release gate passed on December 2 with 1,007 tests, TypeScript, ESLint, dependency policy, native lint/build, upload signature, two ABIs and 16 KB validation. It includes the illustrated guide and normal enabled 7-day/60-minute defaults and is not an access-test build. Play delivery to the Mi 9T was reconfirmed at `2026-12-02T15:39:49Z` after accepting the internal invitation and refreshing the Play Store cache; the earlier clean reinstall/active-restore run was code 22. Code 23 launch, Settings guide navigation, localized plan prices, and empty Restore passed; earlier license-test purchases are recorded in the Android handoff. An owner-provided Play Console screenshot confirms production version 23 (1.6.12) is active, available in 20 countries/regions, with 59 downloads; it shows publication on December 2 at 11:06. Remote Config version 21 removed the isolated zero-day/one-minute condition and verified both enforcement flags true, 7 trial days and 60 daily minutes. The device still had cached 60-second copy and needs an eligible fetch/relaunch before normal-policy display is confirmed. Retention testing is owner-deferred and its targeting switch remains off. The dependency policy now has no high/critical exceptions and is reviewed through December 16; see `docs/ANDROID_RELEASE_BUILD.md`. Preserve the Metro image-buffer compatibility patch.
+- On December 2, the normal-policy current source with the illustrated access guide was installed locally on the connected Xiaomi Mi 9T (Android 10), as version 1.6.11 (code 22), ARM64 APK. The owner explicitly authorized removing its differently signed Play installation first. Launch showed the avatar, 32 installed signs, and `1 h` without sign-in; the microphone permission prompt and further UI/quota review were left to the owner. This local install is not Play delivery or new purchase evidence. See the Android handoff for its APK hash and pending checks; the prior AAB does not contain this guide.
 - Billing status and evidence live in `docs/ANDROID_INTERNAL_BILLING_HANDOFF.md`. Keep store-verified results separate from local simulator and automated test results.
+- On December 2, the owner accepted promoting Android 1.6.12 (23) with the real-payment check deferred and said they would perform the production promotion. The owner-provided Google Play Console screenshot now confirms version 23 (1.6.12) active in Production, with 20 countries/regions and 59 downloads. No real charge has been verified. Keep the optional retention targeting disabled.
 - Android offers two Google Play subscription products: `vozual_plus` base plan `monthly` (`P1M`) and `annual` (`P1Y`). The app must display localized Play prices and let Google Play explain the timing and price of a plan change before the tester confirms it.
-- The connected Pixel 10a has the local signed access-test APK `1.6.9-access-test` (version code 20) installed; it is not Play-delivered. The regular source and signed AAB candidate are version 1.6.9 (version code 20). The full Android release gate passed, and the final bundle with generated avatar runtime assets passed JAR signature verification and `bundletool validate`: `mobile/android/app/build/outputs/bundle/release/app-release.aab` (84,466,206 bytes, SHA-256 `980b058fb580185a6271acca61fef0e859adb5e0bed07c88664bf99a28950968`). It has not been uploaded. Firebase Remote Config is restored to 7 trial days and 60 daily minutes, with global monetization and quota enforcement disabled. Time balances use seconds only at 60 seconds or less, then minutes, hours and days. The access-test build enables its local test policy independently. Keep store-verified results separate from this local build. Payment-recovery source remains unverified in a Play-delivered build; see the handoff for deployment and upload status.
+- The connected Pixel 10a has the local signed access-test APK `1.6.9-access-test` (version code 20) installed; it is not Play-delivered. The regular source and signed AAB candidate are version 1.6.9 (version code 20). The full Android release gate passed, and the final bundle with generated avatar runtime assets passed JAR signature verification and `bundletool validate`: `mobile/android/app/build/outputs/bundle/release/app-release.aab` (84,466,206 bytes, SHA-256 `980b058fb580185a6271acca61fef0e859adb5e0bed07c88664bf99a28950968`). It has not been uploaded. The normal Firebase Remote Config policy keeps 7 initial trial days and 60 daily minutes, with monetization and quota enforcement enabled as required by the owner. Time balances use seconds only at 60 seconds or less, then minutes, hours and days. The access-test build enables its local test policy independently. Keep store-verified results separate from this local build. Payment-recovery source remains unverified in a Play-delivered build; see the handoff for deployment and upload status.
 - Continue the sandbox matrix from the handoff before any production rollout: pending payment for a new purchase, restore after reinstall/on another device, account mismatch, and grace-period end/account hold. Cancellation-through-expiry and automatic entitlement removal have now been validated with the license tester.
+
+## 9. Token Budget Guard
+
+The owner uses a limited usage plan (Claude Pro). Agents must help the owner notice expensive work early, so the owner can stop it in time.
+
+**Before** starting any of the actions below, pause and warn the owner in Spanish, then wait for an explicit "sí" / "continúa" before proceeding. Use this format:
+
+> ⚠️ **Aviso de consumo:** <qué voy a hacer> puede consumir muchos tokens porque <motivo>. Si seguimos, puede gastar una parte importante de tu límite. Alternativa más barata: <opción>. ¿Continúo?
+
+High-consumption triggers:
+
+1. Reading PDF pages (especially the LSC manuals in `docs/references/lsc-manuals/`) without an exact page number, or reading more than 3 pages at once.
+2. Reading or printing whole large files: motion JSON with landmark frames, `lsc_linguistic_catalog.json`, `lsc_dictionary.json`, `package-lock.json`, build logs, or any file over ~500 lines when only a section is needed.
+3. Running the full validation gate (`npm test -- --runInBand`, `lint`, `typecheck`, `publish:sign`) more than once per sign, or running it without filtering the output to failures.
+4. A fourth (or later) visual adjustment round on the same sign in the same session.
+5. Broad repository searches, spawning subagents, or starting workflows.
+6. Repeating a failing command or fix approach for the third time.
+7. A session that is already long (several signs or many iterations): suggest `/clear` before starting the next sign.
+8. Suggesting or switching to Fable 5.2, which also consumes extra usage credits.
+
+Also, during work that is already running, warn the owner as soon as the work turns out larger than expected (for example, more files or more iterations than planned) instead of silently continuing.
+
+Cheaper defaults that need no warning: targeted reads with line ranges, `grep` before `Read`, tests scoped to the sign (`npm test -- <slug>`), and output piped through `tail`/`grep` to show only failures.
+
+## 10. Telemetry, Crashlytics, and Store Disclosure Rules
+
+- **Installed telemetry:**
+  - **Firebase Analytics** (`@react-native-firebase/analytics`) via `mobile/src/services/AnalyticsService.ts` (`logScreenBreadcrumb`, `logBreadcrumb`, `analyticsDurationBucket`) for anonymous/authenticated product usage and screen-flow breadcrumbs.
+  - **Firebase Crashlytics** (`@react-native-firebase/crashlytics`) via `mobile/src/services/CrashlyticsService.ts` (`initializeCrashlytics`, `logCrashlyticsBreadcrumb`, `setCrashlyticsContext`, `recordNonFatalError`) for fatal crashes, unhandled JS/promise errors, and categorized non-fatal issues (`app_init`, `sign_library`, `sign_download`, `avatar_playback`, `speech_recognition`, `billing`, `auth`, `remote_config`, `usage_sync`, `onnx_ml`).
+  - `AnalyticsService.ts` automatically mirrors sanitized screen views and breadcrumbs into Crashlytics logs and `current_screen` context so crash/non-fatal reports include the preceding user flow.
+- **Privacy & non-advertising guardrails (enforced by `mobile/src/services/__tests__/AccountPrivacyContract.test.ts`):**
+  - Android removes `com.google.android.gms.permission.AD_ID` (`tools:node="remove"`) and sets `google_analytics_adid_collection_enabled` and `google_analytics_default_allow_ad_personalization_signals` to `false` in `mobile/android/app/src/main/AndroidManifest.xml`.
+  - iOS sets `$RNFirebaseAnalyticsWithoutAdIdSupport = true` in `mobile/ios/Podfile` (no IDFA / `IdentitySupport`), and root `firebase.json` enables Crashlytics collection/chaining for iOS/Android.
+  - Advertising SDKs (`react-native-google-mobile-ads`) and cross-app tracking remain strictly forbidden.
+  - Never log audio, transcripts, recognized/searched Spanish phrases, camera frames/landmarks, emails, UIDs, display names, tokens, or receipts in Analytics or Crashlytics; never call `setUserId` with personal account IDs. Route all new events or error reports through `AnalyticsService.ts` and `CrashlyticsService.ts`.
+- **Store & Hosting release requirements (must be completed by the owner before shipping a new store build):**
+  - Deploy `hosting/privacidad.html` (`firebase deploy --only hosting`) so the live privacy policy reflects Firebase Analytics and Crashlytics without advertising IDs.
+  - Update **Google Play Console → Data safety** against `docs/ANDROID_DATA_SAFETY.md` to declare `App interactions`, `Device or other IDs`, `Crash logs`, and `Diagnostics` (no `AD_ID`, no ad sharing/selling).
+  - Update **App Store Connect → App Privacy** to declare non-tracking Usage Data and Diagnostics / Crash Data before submitting an iOS build with these SDKs.
+  - Whenever telemetry fields or SDKs change, update `hosting/privacidad.html`, `docs/ANDROID_DATA_SAFETY.md`, `docs/SECURITY.md`, and `AccountPrivacyContract.test.ts` in the same change.

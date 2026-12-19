@@ -1,0 +1,566 @@
+{
+  "gloss": "ABRIL",
+  "status": "draft",
+  "language": "lsc-CO",
+  "reference": "docs/references/lsc-manuals/diccionario-basico-lsc-insor-mineducacion.pdf",
+  "referenceCitation": "Instituto Nacional para Sordos (INSOR) and Instituto Caro y Cuervo. (2006). Diccionario básico de la Lengua de Señas Colombiana. Ministerio de Educación Nacional.",
+  "referenceSection": "Tiempo — Meses del año — ABRIL",
+  "referencePage": 136,
+  "referencePdfPage": 188,
+  "referenceUrl": "https://www.colombiaaprende.edu.co/sites/default/files/files_public/2022-04/Diccionario-lengua-de-senas.pdf#page=188",
+  "signWritingReference": "docs/references/lsc-manuals/diccionario-lsc-signwriting-2023.pdf (printed page 69, PDF page 83, Jesús — cross-referenced by INSOR p. 136).",
+  "description": "At upper chest height, both hands stay upright in open 5 configurations with fingers extended and spread, palms facing each other. Each middle finger bends straight inward from the knuckle to touch the opposite open palm while the remaining fingers stay extended upright, alternating smoothly for two right-left cycles.",
+  "authoringNotes": "INSOR printed page 136 (PDF page 188), SignWriting 2023 (Jesús, p. 69 / PDF p. 83), and owner-provided 2026-12-18 reference stills: both hands stay upright with thumb, index, ring, and pinky extended while only the middle finger flexes straight inward (~85 deg at the MCP) to touch the opposite palm. Uses native 1.0 palm scale and fanned 5 fingers.",
+  "fps": 30,
+  "durationMs": 2400,
+  "coordinateSpace": "normalized-body-x-right-y-down-z-away",
+  "keyframes": [
+    {
+      "ms": 0,
+      "label": "ready",
+      "rightWrist": [
+        0.39,
+        0.86,
+        -0.29
+      ],
+      "rightElbow": [
+        0.27,
+        1.03,
+        -0.15
+      ],
+      "leftWrist": [
+        0.61,
+        0.86,
+        -0.29
+      ],
+      "leftElbow": [
+        0.73,
+        1.03,
+        -0.15
+      ],
+      "rightDirection": [
+        -0.08,
+        -0.995,
+        -0.04
+      ],
+      "leftDirection": [
+        0.08,
+        -0.995,
+        -0.04
+      ],
+      "rightAcross": [
+        0.35,
+        0,
+        0.935
+      ],
+      "leftAcross": [
+        0.35,
+        0,
+        -0.935
+      ],
+      "headPitch": 0,
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 200,
+      "label": "ready-hold",
+      "rightWrist": [
+        0.39,
+        0.86,
+        -0.29
+      ],
+      "rightElbow": [
+        0.27,
+        1.03,
+        -0.15
+      ],
+      "leftWrist": [
+        0.61,
+        0.86,
+        -0.29
+      ],
+      "leftElbow": [
+        0.73,
+        1.03,
+        -0.15
+      ],
+      "rightDirection": [
+        -0.08,
+        -0.995,
+        -0.04
+      ],
+      "leftDirection": [
+        0.08,
+        -0.995,
+        -0.04
+      ],
+      "rightAcross": [
+        0.35,
+        0,
+        0.935
+      ],
+      "leftAcross": [
+        0.35,
+        0,
+        -0.935
+      ],
+      "headPitch": 0,
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 500,
+      "label": "right-tap-1",
+      "rightWrist": [
+        0.46,
+        0.861,
+        -0.32
+      ],
+      "rightElbow": [
+        0.31,
+        1.025,
+        -0.16
+      ],
+      "leftWrist": [
+        0.6,
+        0.843,
+        -0.28
+      ],
+      "leftElbow": [
+        0.74,
+        1.005,
+        -0.15
+      ],
+      "rightDirection": [
+        0.04,
+        -0.998,
+        -0.04
+      ],
+      "leftDirection": [
+        0.16,
+        -0.985,
+        -0.04
+      ],
+      "rightAcross": [
+        0.18,
+        0,
+        0.984
+      ],
+      "leftAcross": [
+        0.46,
+        0,
+        -0.89
+      ],
+      "headPitch": 0,
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 700,
+      "label": "release-1",
+      "rightWrist": [
+        0.395,
+        0.86,
+        -0.295
+      ],
+      "rightElbow": [
+        0.27,
+        1.03,
+        -0.15
+      ],
+      "leftWrist": [
+        0.605,
+        0.86,
+        -0.295
+      ],
+      "leftElbow": [
+        0.73,
+        1.03,
+        -0.15
+      ],
+      "rightDirection": [
+        -0.06,
+        -0.995,
+        -0.04
+      ],
+      "leftDirection": [
+        0.06,
+        -0.995,
+        -0.04
+      ],
+      "rightAcross": [
+        0.35,
+        0,
+        0.935
+      ],
+      "leftAcross": [
+        0.35,
+        0,
+        -0.935
+      ],
+      "headPitch": 0
+    },
+    {
+      "ms": 900,
+      "label": "left-tap-1",
+      "rightWrist": [
+        0.4,
+        0.843,
+        -0.28
+      ],
+      "rightElbow": [
+        0.26,
+        1.005,
+        -0.15
+      ],
+      "leftWrist": [
+        0.54,
+        0.861,
+        -0.32
+      ],
+      "leftElbow": [
+        0.69,
+        1.025,
+        -0.16
+      ],
+      "rightDirection": [
+        -0.16,
+        -0.985,
+        -0.04
+      ],
+      "leftDirection": [
+        -0.04,
+        -0.998,
+        -0.04
+      ],
+      "rightAcross": [
+        0.46,
+        0,
+        0.89
+      ],
+      "leftAcross": [
+        0.18,
+        0,
+        -0.984
+      ],
+      "headPitch": 0,
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 1100,
+      "label": "release-2",
+      "rightWrist": [
+        0.395,
+        0.86,
+        -0.295
+      ],
+      "rightElbow": [
+        0.27,
+        1.03,
+        -0.15
+      ],
+      "leftWrist": [
+        0.605,
+        0.86,
+        -0.295
+      ],
+      "leftElbow": [
+        0.73,
+        1.03,
+        -0.15
+      ],
+      "rightDirection": [
+        -0.06,
+        -0.995,
+        -0.04
+      ],
+      "leftDirection": [
+        0.06,
+        -0.995,
+        -0.04
+      ],
+      "rightAcross": [
+        0.35,
+        0,
+        0.935
+      ],
+      "leftAcross": [
+        0.35,
+        0,
+        -0.935
+      ],
+      "headPitch": 0
+    },
+    {
+      "ms": 1300,
+      "label": "right-tap-2",
+      "rightWrist": [
+        0.46,
+        0.861,
+        -0.32
+      ],
+      "rightElbow": [
+        0.31,
+        1.025,
+        -0.16
+      ],
+      "leftWrist": [
+        0.6,
+        0.843,
+        -0.28
+      ],
+      "leftElbow": [
+        0.74,
+        1.005,
+        -0.15
+      ],
+      "rightDirection": [
+        0.04,
+        -0.998,
+        -0.04
+      ],
+      "leftDirection": [
+        0.16,
+        -0.985,
+        -0.04
+      ],
+      "rightAcross": [
+        0.18,
+        0,
+        0.984
+      ],
+      "leftAcross": [
+        0.46,
+        0,
+        -0.89
+      ],
+      "headPitch": 0,
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 1500,
+      "label": "release-3",
+      "rightWrist": [
+        0.395,
+        0.86,
+        -0.295
+      ],
+      "rightElbow": [
+        0.27,
+        1.03,
+        -0.15
+      ],
+      "leftWrist": [
+        0.605,
+        0.86,
+        -0.295
+      ],
+      "leftElbow": [
+        0.73,
+        1.03,
+        -0.15
+      ],
+      "rightDirection": [
+        -0.06,
+        -0.995,
+        -0.04
+      ],
+      "leftDirection": [
+        0.06,
+        -0.995,
+        -0.04
+      ],
+      "rightAcross": [
+        0.35,
+        0,
+        0.935
+      ],
+      "leftAcross": [
+        0.35,
+        0,
+        -0.935
+      ],
+      "headPitch": 0
+    },
+    {
+      "ms": 1700,
+      "label": "left-tap-2",
+      "rightWrist": [
+        0.4,
+        0.843,
+        -0.28
+      ],
+      "rightElbow": [
+        0.26,
+        1.005,
+        -0.15
+      ],
+      "leftWrist": [
+        0.54,
+        0.861,
+        -0.32
+      ],
+      "leftElbow": [
+        0.69,
+        1.025,
+        -0.16
+      ],
+      "rightDirection": [
+        -0.16,
+        -0.985,
+        -0.04
+      ],
+      "leftDirection": [
+        -0.04,
+        -0.998,
+        -0.04
+      ],
+      "rightAcross": [
+        0.46,
+        0,
+        0.89
+      ],
+      "leftAcross": [
+        0.18,
+        0,
+        -0.984
+      ],
+      "headPitch": 0,
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 2000,
+      "label": "return-ready",
+      "rightWrist": [
+        0.39,
+        0.86,
+        -0.29
+      ],
+      "rightElbow": [
+        0.27,
+        1.03,
+        -0.15
+      ],
+      "leftWrist": [
+        0.61,
+        0.86,
+        -0.29
+      ],
+      "leftElbow": [
+        0.73,
+        1.03,
+        -0.15
+      ],
+      "rightDirection": [
+        -0.08,
+        -0.995,
+        -0.04
+      ],
+      "leftDirection": [
+        0.08,
+        -0.995,
+        -0.04
+      ],
+      "rightAcross": [
+        0.35,
+        0,
+        0.935
+      ],
+      "leftAcross": [
+        0.35,
+        0,
+        -0.935
+      ],
+      "headPitch": 0,
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 2400,
+      "label": "end",
+      "rightWrist": [
+        0.39,
+        0.86,
+        -0.29
+      ],
+      "rightElbow": [
+        0.27,
+        1.03,
+        -0.15
+      ],
+      "leftWrist": [
+        0.61,
+        0.86,
+        -0.29
+      ],
+      "leftElbow": [
+        0.73,
+        1.03,
+        -0.15
+      ],
+      "rightDirection": [
+        -0.08,
+        -0.995,
+        -0.04
+      ],
+      "leftDirection": [
+        0.08,
+        -0.995,
+        -0.04
+      ],
+      "rightAcross": [
+        0.35,
+        0,
+        0.935
+      ],
+      "leftAcross": [
+        0.35,
+        0,
+        -0.935
+      ],
+      "headPitch": 0,
+      "tangentMode": "zero"
+    }
+  ],
+  "strokes": [
+    {
+      "fromMs": 300,
+      "toMs": 1900,
+      "count": 4,
+      "description": "Two alternating right-left middle-finger taps on the opposite open palm."
+    }
+  ],
+  "releaseMetadata": {
+    "languageId": "lsc-co",
+    "gloss": "ABRIL",
+    "speechAliases": [
+      "abril"
+    ],
+    "categories": [
+      "tiempo_meses"
+    ],
+    "lexicalClass": "noun",
+    "verbType": "none",
+    "requiresSubjectMarker": false,
+    "motionFormat": "legacy-json-v2",
+    "jsonCompression": "gzip",
+    "reviewStatus": "draft"
+  },
+  "tapTransitionFrames": 5,
+  "tapBendDegrees": 85,
+  "taps": [
+    {
+      "ms": 500,
+      "activeHand": "right"
+    },
+    {
+      "ms": 900,
+      "activeHand": "left"
+    },
+    {
+      "ms": 1300,
+      "activeHand": "right"
+    },
+    {
+      "ms": 1700,
+      "activeHand": "left"
+    }
+  ]
+}

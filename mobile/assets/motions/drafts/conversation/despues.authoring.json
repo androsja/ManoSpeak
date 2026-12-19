@@ -1,0 +1,331 @@
+{
+  "gloss": "DESPUÉS",
+  "status": "draft",
+  "language": "lsc-CO",
+  "reference": "docs/references/lsc-manuals/diccionario-basico-lsc-insor-mineducacion.pdf",
+  "referenceCitation": "Instituto Nacional para Sordos and Instituto Caro y Cuervo, Diccionario básico de la Lengua de Señas Colombiana, Ministerio de Educación Nacional, 2006, DESPUÉS.",
+  "referencePage": 145,
+  "referencePdfPage": 197,
+  "referenceUrl": "https://www.colombiaaprende.edu.co/sites/default/files/files_public/2022-04/Diccionario-lengua-de-senas.pdf#page=197",
+  "description": "The right hand starts low and flat with the palm down, lifts beside the torso, then turns upright near the side of the face. It settles slightly lower and forward with the palm up. The left hand stays at rest.",
+  "fps": 30,
+  "durationMs": 1500,
+  "keyframes": [
+    {
+      "ms": 0,
+      "label": "start-low-palm-down",
+      "rightWrist": [
+        0.333,
+        0.966,
+        -0.184
+      ],
+      "rightElbow": [
+        0.197,
+        1.054,
+        -0.018
+      ],
+      "rightDirection": [
+        0.926,
+        0.107,
+        -0.362
+      ],
+      "rightAcross": [
+        0.31,
+        0,
+        0.95
+      ],
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 200,
+      "label": "begin-lift",
+      "rightWrist": [
+        0.333,
+        0.966,
+        -0.184
+      ],
+      "rightElbow": [
+        0.197,
+        1.054,
+        -0.018
+      ],
+      "rightDirection": [
+        0.926,
+        0.107,
+        -0.362
+      ],
+      "rightAcross": [
+        0.31,
+        0,
+        0.95
+      ],
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 366.6666666666667,
+      "label": "lift-toward-shoulder",
+      "rightWrist": [
+        0.323,
+        0.814,
+        -0.227
+      ],
+      "rightElbow": [
+        0.197,
+        1.018,
+        -0.022
+      ],
+      "rightDirection": [
+        0.94,
+        0.32,
+        -0.1
+      ],
+      "rightAcross": [
+        0.04,
+        -0.55,
+        0.83
+      ]
+    },
+    {
+      "ms": 533.3333333333334,
+      "label": "hand-beside-lower-face",
+      "rightWrist": [
+        0.305,
+        0.626,
+        -0.262
+      ],
+      "rightElbow": [
+        0.207,
+        0.967,
+        -0.031
+      ],
+      "rightDirection": [
+        0.86,
+        0.47,
+        -0.17
+      ],
+      "rightAcross": [
+        0.45,
+        -0.87,
+        -0.18
+      ]
+    },
+    {
+      "ms": 700,
+      "label": "rotate-fingers-up",
+      "rightWrist": [
+        0.297,
+        0.601,
+        -0.299
+      ],
+      "rightElbow": [
+        0.218,
+        0.941,
+        -0.044
+      ],
+      "rightDirection": [
+        0.34,
+        -0.94,
+        -0.04
+      ],
+      "rightAcross": [
+        -0.94,
+        -0.34,
+        0.05
+      ]
+    },
+    {
+      "ms": 866.6666666666666,
+      "label": "hold-hand-upright-for-turn",
+      "rightWrist": [
+        0.334,
+        0.612,
+        -0.338
+      ],
+      "rightElbow": [
+        0.229,
+        0.938,
+        -0.057
+      ],
+      "rightDirection": [
+        -0.18,
+        -0.97,
+        -0.15
+      ],
+      "rightAcross": [
+        -0.978,
+        0.18,
+        0.12
+      ]
+    },
+    {
+      "ms": 1100,
+      "label": "finish-outward-palm-up",
+      "rightWrist": [
+        0.379,
+        0.705,
+        -0.42
+      ],
+      "rightElbow": [
+        0.236,
+        0.965,
+        -0.072
+      ],
+      "rightDirection": [
+        -0.44,
+        -0.32,
+        -0.839
+      ],
+      "rightAcross": [
+        -0.885,
+        0,
+        0.465
+      ],
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 1500,
+      "label": "hold-palm-up",
+      "rightWrist": [
+        0.379,
+        0.705,
+        -0.42
+      ],
+      "rightElbow": [
+        0.236,
+        0.965,
+        -0.072
+      ],
+      "rightDirection": [
+        -0.44,
+        -0.32,
+        -0.839
+      ],
+      "rightAcross": [
+        -0.885,
+        0,
+        0.465
+      ],
+      "tangentMode": "zero"
+    }
+  ],
+  "leftRest": {
+    "leftWrist": [
+      0.735,
+      1.36,
+      0
+    ],
+    "leftElbow": [
+      0.75,
+      1.07,
+      0
+    ],
+    "leftDirection": [
+      -0.08,
+      0.9968,
+      0
+    ],
+    "leftAcross": [
+      0,
+      0,
+      -1
+    ]
+  },
+  "calibrationRecipe": "family/abuela.authoring.json",
+  "openFingerJointAngles": [
+    5,
+    7,
+    3
+  ],
+  "handKeyframes": [
+    {
+      "frame": 0,
+      "transitionFrames": 0,
+      "forearmAxialRollDegrees": -44
+    },
+    {
+      "frame": 6,
+      "transitionFrames": 6,
+      "forearmAxialRollDegrees": -44
+    },
+    {
+      "frame": 11,
+      "transitionFrames": 5,
+      "forearmAxialRollDegrees": -22
+    },
+    {
+      "frame": 16,
+      "transitionFrames": 5,
+      "forearmAxialRollDegrees": 4
+    },
+    {
+      "frame": 21,
+      "transitionFrames": 5,
+      "forearmAxialRollDegrees": 30
+    },
+    {
+      "frame": 26,
+      "transitionFrames": 5,
+      "forearmAxialRollDegrees": 50
+    },
+    {
+      "frame": 33,
+      "transitionFrames": 7,
+      "forearmAxialRollDegrees": 74
+    },
+    {
+      "frame": 45,
+      "transitionFrames": 12,
+      "forearmAxialRollDegrees": 74
+    }
+  ],
+  "strokes": [
+    {
+      "fromMs": 200,
+      "toMs": 1100
+    }
+  ],
+  "releaseMetadata": {
+    "speechAliases": [
+      "después"
+    ],
+    "reviewStatus": "approved"
+  },
+  "openThumbTarget": [
+    0.106,
+    0.113,
+    0.008
+  ],
+  "ownerVisualReference": "Six owner-provided stills labeled Después, in the supplied order: low flat hand, initial lift, bent hand beside the lower face, turn upward, upright open hand, then a lower palm-up finish. Still images guide the poses; frame timings and depth are approximated.",
+  "referencePoseFrames": [
+    {
+      "frame": 0,
+      "label": "start-low-palm-down"
+    },
+    {
+      "frame": 11,
+      "label": "lift-toward-shoulder"
+    },
+    {
+      "frame": 16,
+      "label": "hand-beside-lower-face"
+    },
+    {
+      "frame": 21,
+      "label": "rotate-fingers-up"
+    },
+    {
+      "frame": 26,
+      "label": "hold-hand-upright-for-turn"
+    },
+    {
+      "frame": 33,
+      "label": "finish-outward-palm-up"
+    }
+  ],
+  "ownerApproval": {
+    "status": "approved",
+    "approvedBy": "project_owner",
+    "approvedAt": "2026-12-17T01:14:07.798Z",
+    "scope": "The project owner visually approved the DESPUÉS avatar draft and requested Firebase publication. Approval covers the six owner-provided poses in the supplied order, from the low palm-down start through the raised turn and the lower palm-up finish. The one-handed form is documented in INSOR printed page 145 (PDF page 197)."
+  }
+}

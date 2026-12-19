@@ -1,0 +1,222 @@
+{
+  "gloss": "AHORA",
+  "status": "draft",
+  "language": "lsc-CO",
+  "reference": "docs/references/lsc-manuals/diccionario-basico-lsc-insor-mineducacion.pdf",
+  "referenceCitation": "Instituto Nacional para Sordos and Instituto Caro y Cuervo, Diccionario básico de la Lengua de Señas Colombiana, Ministerio de Educación Nacional, 2006, AHORA.",
+  "referencePage": 142,
+  "referencePdfPage": 194,
+  "referenceUrl": "https://www.colombiaaprende.edu.co/sites/default/files/files_public/2022-04/Diccionario-lengua-de-senas.pdf#page=194",
+  "description": "Both hands begin at chest height in configuration Y. The thumbs angle up and outward, the little fingers angle toward one another, and the three middle fingers remain folded. Both wrists descend to the waist, rise back to the chest, and descend together again.",
+  "fps": 30,
+  "durationMs": 1500,
+  "rightAcross": [
+    -0.88,
+    -0.47,
+    0
+  ],
+  "keyframes": [
+    {
+      "ms": 0,
+      "label": "start-at-chest",
+      "rightWrist": [
+        0.332,
+        0.818,
+        -0.32
+      ],
+      "rightElbow": [
+        0.252,
+        1.092,
+        -0.053
+      ],
+      "rightDirection": [
+        0.45,
+        -0.89,
+        -0.09
+      ]
+    },
+    {
+      "ms": 200,
+      "label": "begin-first-descent",
+      "rightWrist": [
+        0.332,
+        0.818,
+        -0.32
+      ],
+      "rightElbow": [
+        0.252,
+        1.092,
+        -0.053
+      ],
+      "rightDirection": [
+        0.45,
+        -0.89,
+        -0.09
+      ]
+    },
+    {
+      "ms": 500,
+      "label": "first-return-to-waist",
+      "rightWrist": [
+        0.332,
+        1.1,
+        -0.384
+      ],
+      "rightElbow": [
+        0.251,
+        1.126,
+        -0.01
+      ],
+      "rightDirection": [
+        0.4,
+        -0.65,
+        -0.64
+      ]
+    },
+    {
+      "ms": 800,
+      "label": "rise-back-to-chest",
+      "rightWrist": [
+        0.332,
+        0.818,
+        -0.32
+      ],
+      "rightElbow": [
+        0.252,
+        1.092,
+        -0.053
+      ],
+      "rightDirection": [
+        0.45,
+        -0.89,
+        -0.09
+      ]
+    },
+    {
+      "ms": 1100,
+      "label": "finish-at-waist",
+      "rightWrist": [
+        0.332,
+        1.1,
+        -0.384
+      ],
+      "rightElbow": [
+        0.251,
+        1.126,
+        -0.01
+      ],
+      "rightDirection": [
+        0.4,
+        -0.65,
+        -0.64
+      ]
+    },
+    {
+      "ms": 1500,
+      "label": "hold-at-waist",
+      "rightWrist": [
+        0.332,
+        1.1,
+        -0.384
+      ],
+      "rightElbow": [
+        0.251,
+        1.126,
+        -0.01
+      ],
+      "rightDirection": [
+        0.4,
+        -0.65,
+        -0.64
+      ]
+    }
+  ],
+  "calibrationRecipe": "family/abuela.authoring.json",
+  "handshape": {
+    "fingerJointAngles": [
+      72,
+      104,
+      62
+    ],
+    "thumbDirections": [
+      [
+        0.7,
+        0.7,
+        0.12
+      ],
+      [
+        0.75,
+        0.66,
+        0.03
+      ],
+      [
+        0.73,
+        0.68,
+        -0.02
+      ]
+    ],
+    "littleFingerDirections": [
+      [
+        -0.49,
+        0.87,
+        0
+      ],
+      [
+        -0.52,
+        0.85,
+        0.05
+      ],
+      [
+        -0.47,
+        0.87,
+        0.12
+      ]
+    ]
+  },
+  "strokes": [
+    {
+      "fromMs": 200,
+      "toMs": 500
+    },
+    {
+      "fromMs": 800,
+      "toMs": 1100
+    }
+  ],
+  "releaseMetadata": {
+    "speechAliases": [
+      "ahora"
+    ],
+    "reviewStatus": "approved"
+  },
+  "ownerVisualReference": "The owner-provided photographs show the Y handshape with thumbs angled up and outward, little fingers pointing diagonally toward one another, and the backs of both hands facing the viewer. The owner specified starting with both hands already raised, then lowering, lifting, and lowering both hands again.",
+  "rightForearmAxialRollDegrees": 80,
+  "facialKeyframes": [
+    {
+      "frame": 0,
+      "transitionFrames": 0,
+      "smile": 0.1
+    },
+    {
+      "frame": 15,
+      "transitionFrames": 9,
+      "smile": 0.24
+    },
+    {
+      "frame": 33,
+      "transitionFrames": 0,
+      "smile": 0.24
+    },
+    {
+      "frame": 45,
+      "transitionFrames": 12,
+      "smile": 0.1
+    }
+  ],
+  "ownerApproval": {
+    "status": "approved",
+    "approvedBy": "project_owner",
+    "approvedAt": "2026-12-16T21:32:33.217Z",
+    "scope": "The project owner visually approved the AHORA avatar draft and requested Firebase publication on December 16, 2026. Approval covers the bilateral Y handshapes, raised start and synchronized down-up-down movement from the owner references, the wrist alignment, and the gentle closed-mouth smile. The handshape and downward stroke are documented in INSOR printed page 142 (PDF page 194)."
+  }
+}

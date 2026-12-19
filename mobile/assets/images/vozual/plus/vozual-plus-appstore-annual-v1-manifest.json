@@ -1,0 +1,23 @@
+{
+  "assetId": "vozual-plus-appstore-annual",
+  "version": 1,
+  "status": "generated-for-owner-review",
+  "intendedUse": "App Store promotional image for VOZUAL Plus Annual",
+  "publicationStatus": "not-uploaded-to-app-store-connect",
+  "generationTool": "built-in image_gen",
+  "sourceReference": "vozual-plus-branding-v1-1024.png",
+  "prompt": "GENERATION_PROMPT_APPSTORE_ANNUAL_V1.txt",
+  "files": [
+    {
+      "file": "vozual-plus-appstore-annual-v1-1024.png",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 1051750,
+      "bitDepth": 8,
+      "pngColorType": 2,
+      "colorSpace": "RGB",
+      "dpi": 72,
+      "sha256": "5ee93c74b3f131f563e43045291b91adb9c1d17f20afadff690d78b6f55a4593"
+    }
+  ]
+}

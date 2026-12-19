@@ -1,0 +1,499 @@
+{
+  "gloss": "ALLÁ",
+  "status": "draft",
+  "language": "lsc-CO",
+  "reference": "docs/references/lsc-manuals/diccionario-basico-lsc-insor-mineducacion.pdf",
+  "referenceCitation": "Instituto Nacional para Sordos and Instituto Caro y Cuervo, Diccionario básico de la Lengua de Señas Colombiana, Ministerio de Educación Nacional, 2006, ALLÁ, printed page 127 (PDF page 179).",
+  "referencePage": 127,
+  "referencePdfPage": 179,
+  "referenceUrl": "https://www.colombiaaprende.edu.co/sites/default/files/files_public/2022-04/Diccionario-lengua-de-senas.pdf#page=179",
+  "description": "The right hand rises high beside, and clearly separated from, the head. The index points diagonally upward and toward the signer's right, away from the viewer, while the head turns to follow the indicated place. The hand advances to the distant place and the sign ends on this raised point at about 742 ms without lowering the hand. It reuses the index-pointing handshape and arm style of the existing ÉL draft. The lips form a small rounded U as in the owner-provided visual reference.",
+  "ownerVisualReference": "The owner clarified with the latest comparison that the hand must remain outside the hairline, beside the head, as in the second photo. The head turns toward the referenced place, and the index directs into signing space toward the signer's right and upward rather than toward the viewer. The terminal pose is the owner's local VOZUAL reference at approximately 742 ms, frame 22, with the hand still raised; do not add a lowering return after it. Keep the lips rounded like the Spanish U. The owner also requested using the existing ÉL hand style while raising the hand more. INSOR describes ALLÁ as handshape 1 moving forward to indicate a place, with lips stretched and the body inclined forward; the owner-provided reference defines this draft's head turn, elevated hand position, and index direction. Update (owner, 2026-12-18): after reaching the raised point, the hand pulls back slightly and returns to the same final pose, like an emphatic 'over there' gesture. The final pose is unchanged. Update (owner, 2026-12-18): the hand oscillates forward/back at the wrist with the elbow still, growing in amplitude; the index points toward the horizon, where the avatar looks, at the final pose.",
+  "fps": 30,
+  "durationMs": 697,
+  "coordinateSpace": "normalized-body-x-right-y-down-z-away",
+  "keyframes": [
+    {
+      "ms": 0,
+      "label": "start-hand-raised",
+      "rightWrist": [
+        0.19,
+        0.34,
+        -0.32
+      ],
+      "rightElbow": [
+        0.1,
+        0.78,
+        -0.13
+      ],
+      "leftWrist": [
+        0.79,
+        1.36,
+        -0.14
+      ],
+      "leftElbow": [
+        0.75,
+        1.04,
+        -0.06
+      ],
+      "rightDirection": [
+        -0.4,
+        -0.9,
+        -0.15
+      ],
+      "rightAcross": [
+        0.35,
+        0,
+        -0.94
+      ],
+      "headYaw": -0.22,
+      "leftDirection": [
+        0.12,
+        0.96,
+        -0.24
+      ],
+      "leftAcross": [
+        0,
+        -0.24,
+        0.97
+      ],
+      "headPitch": -0.07,
+      "tangentMode": "smooth"
+    },
+    {
+      "ms": 67,
+      "label": "elbow-locked-from-here",
+      "rightWrist": [
+        0.19,
+        0.3313,
+        -0.3633
+      ],
+      "rightElbow": [
+        0.1043,
+        0.7757,
+        -0.1387
+      ],
+      "leftWrist": [
+        0.79,
+        1.36,
+        -0.14
+      ],
+      "leftElbow": [
+        0.75,
+        1.04,
+        -0.06
+      ],
+      "rightDirection": [
+        -0.443,
+        -0.865,
+        -0.235
+      ],
+      "rightAcross": [
+        0.35,
+        0.0,
+        -0.94
+      ],
+      "headYaw": -0.2633,
+      "leftDirection": [
+        0.12,
+        0.96,
+        -0.24
+      ],
+      "leftAcross": [
+        0,
+        -0.24,
+        0.97
+      ],
+      "headPitch": -0.0917,
+      "tangentMode": "smooth"
+    },
+    {
+      "ms": 157,
+      "label": "wrist-forward-1",
+      "rightWrist": [
+        0.2,
+        0.4156,
+        -0.48
+      ],
+      "rightElbow": [
+        0.1043,
+        0.7757,
+        -0.1387
+      ],
+      "leftWrist": [
+        0.79,
+        1.36,
+        -0.14
+      ],
+      "leftElbow": [
+        0.75,
+        1.04,
+        -0.06
+      ],
+      "rightDirection": [
+        -0.505,
+        -0.601,
+        -0.619
+      ],
+      "rightAcross": [
+        0.35,
+        0,
+        -0.94
+      ],
+      "headYaw": -0.32,
+      "leftDirection": [
+        0.12,
+        0.96,
+        -0.24
+      ],
+      "leftAcross": [
+        0,
+        -0.24,
+        0.97
+      ],
+      "headPitch": -0.12,
+      "tangentMode": "smooth"
+    },
+    {
+      "ms": 237,
+      "label": "wrist-back-1",
+      "rightWrist": [
+        0.2,
+        0.4156,
+        -0.48
+      ],
+      "rightElbow": [
+        0.1043,
+        0.7757,
+        -0.1387
+      ],
+      "leftWrist": [
+        0.79,
+        1.36,
+        -0.14
+      ],
+      "leftElbow": [
+        0.75,
+        1.04,
+        -0.06
+      ],
+      "rightDirection": [
+        -0.466,
+        -0.821,
+        -0.329
+      ],
+      "rightAcross": [
+        0.35,
+        0,
+        -0.94
+      ],
+      "headYaw": -0.32,
+      "leftDirection": [
+        0.12,
+        0.96,
+        -0.24
+      ],
+      "leftAcross": [
+        0,
+        -0.24,
+        0.97
+      ],
+      "headPitch": -0.12,
+      "tangentMode": "smooth"
+    },
+    {
+      "ms": 327,
+      "label": "wrist-forward-2",
+      "rightWrist": [
+        0.2,
+        0.4156,
+        -0.48
+      ],
+      "rightElbow": [
+        0.1043,
+        0.7757,
+        -0.1387
+      ],
+      "leftWrist": [
+        0.79,
+        1.36,
+        -0.14
+      ],
+      "leftElbow": [
+        0.75,
+        1.04,
+        -0.06
+      ],
+      "rightDirection": [
+        -0.492,
+        -0.398,
+        -0.774
+      ],
+      "rightAcross": [
+        0.35,
+        0,
+        -0.94
+      ],
+      "headYaw": -0.32,
+      "leftDirection": [
+        0.12,
+        0.96,
+        -0.24
+      ],
+      "leftAcross": [
+        0,
+        -0.24,
+        0.97
+      ],
+      "headPitch": -0.12,
+      "tangentMode": "smooth"
+    },
+    {
+      "ms": 417,
+      "label": "wrist-back-2",
+      "rightWrist": [
+        0.2,
+        0.4156,
+        -0.48
+      ],
+      "rightElbow": [
+        0.1043,
+        0.7757,
+        -0.1387
+      ],
+      "leftWrist": [
+        0.79,
+        1.36,
+        -0.14
+      ],
+      "leftElbow": [
+        0.75,
+        1.04,
+        -0.06
+      ],
+      "rightDirection": [
+        -0.455,
+        -0.845,
+        -0.281
+      ],
+      "rightAcross": [
+        0.35,
+        0,
+        -0.94
+      ],
+      "headYaw": -0.32,
+      "leftDirection": [
+        0.12,
+        0.96,
+        -0.24
+      ],
+      "leftAcross": [
+        0,
+        -0.24,
+        0.97
+      ],
+      "headPitch": -0.12,
+      "tangentMode": "smooth"
+    },
+    {
+      "ms": 507,
+      "label": "wrist-forward-3-most",
+      "rightWrist": [
+        0.2,
+        0.4156,
+        -0.48
+      ],
+      "rightElbow": [
+        0.1043,
+        0.7757,
+        -0.1387
+      ],
+      "leftWrist": [
+        0.79,
+        1.36,
+        -0.14
+      ],
+      "leftElbow": [
+        0.75,
+        1.04,
+        -0.06
+      ],
+      "rightDirection": [
+        -0.453,
+        -0.194,
+        -0.87
+      ],
+      "rightAcross": [
+        0.35,
+        0,
+        -0.94
+      ],
+      "headYaw": -0.32,
+      "leftDirection": [
+        0.12,
+        0.96,
+        -0.24
+      ],
+      "leftAcross": [
+        0,
+        -0.24,
+        0.97
+      ],
+      "headPitch": -0.12,
+      "tangentMode": "smooth"
+    },
+    {
+      "ms": 597,
+      "label": "wrist-back-3-most",
+      "rightWrist": [
+        0.2,
+        0.4156,
+        -0.48
+      ],
+      "rightElbow": [
+        0.1043,
+        0.7757,
+        -0.1387
+      ],
+      "leftWrist": [
+        0.79,
+        1.36,
+        -0.14
+      ],
+      "leftElbow": [
+        0.75,
+        1.04,
+        -0.06
+      ],
+      "rightDirection": [
+        -0.443,
+        -0.865,
+        -0.235
+      ],
+      "rightAcross": [
+        0.35,
+        0,
+        -0.94
+      ],
+      "headYaw": -0.32,
+      "leftDirection": [
+        0.12,
+        0.96,
+        -0.24
+      ],
+      "leftAcross": [
+        0,
+        -0.24,
+        0.97
+      ],
+      "headPitch": -0.12,
+      "tangentMode": "smooth"
+    },
+    {
+      "ms": 697,
+      "label": "settle-point-at-horizon",
+      "rightWrist": [
+        0.2,
+        0.4156,
+        -0.48
+      ],
+      "rightElbow": [
+        0.1043,
+        0.7757,
+        -0.1387
+      ],
+      "leftWrist": [
+        0.79,
+        1.36,
+        -0.14
+      ],
+      "leftElbow": [
+        0.75,
+        1.04,
+        -0.06
+      ],
+      "rightDirection": [
+        -0.428,
+        -0.102,
+        -0.898
+      ],
+      "rightAcross": [
+        0.35,
+        0,
+        -0.94
+      ],
+      "headYaw": -0.32,
+      "leftDirection": [
+        0.12,
+        0.96,
+        -0.24
+      ],
+      "leftAcross": [
+        0,
+        -0.24,
+        0.97
+      ],
+      "headPitch": -0.12,
+      "tangentMode": "zero"
+    }
+  ],
+  "handKeyframes": [
+    {
+      "frame": 0,
+      "transitionFrames": 1,
+      "smile": 0,
+      "mouthPucker": 0.7,
+      "mouthOpening": 0.22,
+      "eyeWidening": 0.04,
+      "indexBend": 0,
+      "fistBend": 1,
+      "thumbBend": 1
+    },
+    {
+      "frame": 13,
+      "transitionFrames": 8,
+      "smile": 0,
+      "mouthPucker": 0.7,
+      "mouthOpening": 0.22,
+      "eyeWidening": 0.04,
+      "indexBend": 0,
+      "fistBend": 1,
+      "thumbBend": 1
+    },
+    {
+      "frame": 21,
+      "transitionFrames": 8,
+      "smile": 0,
+      "mouthPucker": 0.7,
+      "mouthOpening": 0.22,
+      "eyeWidening": 0.04,
+      "indexBend": 0,
+      "fistBend": 1,
+      "thumbBend": 1
+    }
+  ],
+  "releaseMetadata": {
+    "languageId": "lsc-co",
+    "gloss": "ALLÁ",
+    "speechAliases": [
+      "allá",
+      "alla"
+    ],
+    "categories": [
+      "expresiones_espacio"
+    ],
+    "lexicalClass": "adverb",
+    "verbType": "none",
+    "requiresSubjectMarker": false,
+    "motionFormat": "legacy-json-v2",
+    "jsonCompression": "gzip",
+    "reviewStatus": "draft"
+  },
+  "strokes": [
+    {
+      "fromMs": 67,
+      "toMs": 697
+    }
+  ],
+  "ownerApproval": null
+}

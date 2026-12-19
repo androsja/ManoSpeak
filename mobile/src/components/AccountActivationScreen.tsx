@@ -11,16 +11,20 @@ import {
 } from 'react-native';
 import type {AppAccessConfig} from '../services/AppAccessConfigService';
 import {
-  activateWithApple,
-  activateWithGoogle,
-} from '../services/ActivationService';
-import {
   activationErrorDetails,
   messageForActivationError,
 } from '../services/ActivationErrorMessage';
+import {
+  ActivationCancelledError,
+  activateWithApple,
+  activateWithGoogle,
+} from '../services/ActivationService';
+import {logBreadcrumb} from '../services/AnalyticsService';
+import {recordNonFatalError} from '../services/CrashlyticsService';
 import {VOZUAL_PRIVACY_POLICY_URL} from '../services/PrivacyPolicyService';
 import {formatAccessDuration} from '../services/AccessTimeFormatter';
 import {useI18n} from '../i18n/I18n';
+import {AccessPolicyGuide} from './AccessPolicyGuide';
 
 type AccountActivationScreenProps = {
   config: AppAccessConfig;
@@ -38,21 +42,32 @@ export function AccountActivationScreen({
   const {t} = useI18n();
   const [workingProvider, setWorkingProvider] = useState<'google' | 'apple' | null>(null);
   const [errorMessage, setErrorMessage] = useState('');
+  const [showAccessGuide, setShowAccessGuide] = useState(false);
+  const limitsEnabled = config.monetizationEnabled && config.quotaEnforcementEnabled;
   const hasProvider = config.googleAuthEnabled
     || (Platform.OS === 'ios' && config.appleAuthEnabled);
 
   const activate = async (provider: 'google' | 'apple') => {
     setWorkingProvider(provider);
     setErrorMessage('');
+    logBreadcrumb('account_signin_started', {provider});
     try {
       if (provider === 'google') {
         await activateWithGoogle(config.googleWebClientId);
       } else {
         await activateWithApple();
       }
+      logBreadcrumb('account_signin_result', {provider, outcome: 'success'});
       onClose(true);
     } catch (error) {
       const details = activationErrorDetails(error);
+      if (!(error instanceof ActivationCancelledError)) {
+        recordNonFatalError('auth', error, {provider, code: details.code});
+      }
+      logBreadcrumb('account_signin_result', {
+        provider,
+        outcome: error instanceof ActivationCancelledError ? 'cancelled' : 'error',
+      });
       console.warn('[VOZUAL activation]', {
         provider,
         code: details.code,
@@ -79,13 +94,22 @@ export function AccountActivationScreen({
         <Text style={styles.description}>
           {t(config.accessPolicyTestMode
             ? 'activation.accessTestDescription'
-            : forPlus ? 'activation.plusDescription' : 'activation.description', {
+            : forPlus ? 'activation.plusDescription'
+              : !limitsEnabled ? 'activation.unlimitedDescription'
+                : config.freeTrialDays > 0 ? 'activation.description' : 'activation.dailyDescription', {
             trialDays: config.freeTrialDays,
             trialMinutes: config.freeTrialMinutes,
             dailyMinutes: config.freeDailyMinutes,
             dailyTime: formatAccessDuration(config.freeDailyMinutes * 60, t),
           })}
         </Text>
+
+        <Pressable accessibilityRole="button" testID="activation-access-guide"
+          accessibilityState={{expanded: showAccessGuide}}
+          onPress={() => setShowAccessGuide(value => !value)} style={styles.guideButton}>
+          <Text style={styles.guideButtonText}>{t(showAccessGuide ? 'accessGuide.close' : 'accessGuide.open')}</Text>
+        </Pressable>
+        {showAccessGuide && <View style={styles.guide}><AccessPolicyGuide config={config} /></View>}
 
         {config.googleAuthEnabled && (
           <Pressable
@@ -127,15 +151,22 @@ export function AccountActivationScreen({
         {!!errorMessage && <Text style={styles.error}>{errorMessage}</Text>}
 
         {canClose && (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('activation.useWithoutAccountLabel')}
-            disabled={workingProvider !== null}
-            onPress={() => onClose(false)}
-            style={styles.closeButton}
-          >
-            <Text style={styles.closeButtonText}>{t('activation.useWithoutAccount')}</Text>
-          </Pressable>
+          <View>
+            {limitsEnabled && !config.accessPolicyTestMode && (
+              <Text style={styles.guestAllowance}>{t('activation.guestAllowance', {
+                dailyTime: formatAccessDuration(config.freeDailyMinutes * 60, t),
+              })}</Text>
+            )}
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('activation.useWithoutAccountLabel')}
+              disabled={workingProvider !== null}
+              onPress={() => onClose(false)}
+              style={styles.closeButton}
+            >
+              <Text style={styles.closeButtonText}>{t('activation.useWithoutAccount')}</Text>
+            </Pressable>
+          </View>
         )}
 
         <Text style={styles.privacy}>
@@ -161,6 +192,9 @@ export function AccountActivationScreen({
 const styles = StyleSheet.create({
   container: {
     flexGrow: 1,
+    width: '100%',
+    maxWidth: 760,
+    alignSelf: 'center',
     justifyContent: 'center',
     paddingHorizontal: 24,
     paddingVertical: 32,
@@ -174,6 +208,10 @@ const styles = StyleSheet.create({
   icon: {color: '#07111F', fontSize: 27, fontWeight: '900'},
   title: {color: '#F7F9FC', fontSize: 26, fontWeight: '900', marginTop: 18},
   description: {color: '#A9B8C9', fontSize: 16, lineHeight: 24, marginTop: 10, marginBottom: 24},
+  guideButton: {minHeight: 44, justifyContent: 'center', marginBottom: 12},
+  guideButtonText: {color: '#8DE8DE', fontSize: 14, fontWeight: '800', textDecorationLine: 'underline'},
+  guide: {marginBottom: 20},
+  guestAllowance: {color: '#C4D1DE', fontSize: 13, lineHeight: 19, marginTop: 12},
   providerButton: {height: 54, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: '#69DDD9', marginBottom: 12},
   providerButtonText: {color: '#07111F', fontSize: 14, fontWeight: '900', letterSpacing: 0.4},
   appleButton: {height: 54, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: '#020812', marginBottom: 12, borderWidth: 1, borderColor: '#52677E'},

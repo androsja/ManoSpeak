@@ -1,0 +1,17 @@
+Create the paired App Store promotional artwork for VOZUAL Plus Monthly, using
+the referenced VOZUAL Plus artwork as the exact brand-mark reference. Preserve
+its recognizable white stylized signing hand, cyan sound waves, small cyan plus
+badge, and deep teal/blue palette. Recompose the mark as part of a premium
+full-bleed illustration, not as a rounded-square app icon: remove any tile/frame
+shape around it, keep it clear and recognizable near the center, and build an
+elegant circular 12-part time cycle around it with exactly one segment brightly
+illuminated and the other eleven subtle, communicating one month at a time.
+Monthly plan artwork. Ensure this is visibly distinct from a matching annual
+companion where all twelve segments are illuminated. Refined dimensional
+editorial graphic, strong contrast and legibility at small size, tasteful
+teal/cyan glow, not cluttered. Leave lower-left area visually quiet for Apple's
+app-icon overlay. Square 1024x1024, full bleed, RGB PNG, flattened, no rounded
+corners. No words, numbers, price, calendar text, screenshots, UI, new logo,
+extra symbols, or unrelated objects.
+
+Exact brand-mark reference: `vozual-plus-branding-v1-1024.png`.

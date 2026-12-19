@@ -1,0 +1,653 @@
+{
+  "gloss": "OYENTE",
+  "status": "draft",
+  "language": "lsc-CO",
+  "reference": "docs/references/lsc-manuals/diccionario-basico-lsc-insor-mineducacion.pdf",
+  "referenceCitation": "Instituto Nacional para Sordos and Instituto Caro y Cuervo, Diccionario básico de la Lengua de Señas Colombiana, Ministerio de Educación Nacional, 2006, OYENTE.",
+  "referencePage": 469,
+  "referencePdfPage": 521,
+  "referenceUrl": "https://www.colombiaaprende.edu.co/sites/default/files/files_public/2022-04/Diccionario-lengua-de-senas.pdf#page=521",
+  "secondaryReference": "docs/references/lsc-manuals/diccionario-lsc-signwriting-2023.pdf",
+  "secondaryReferencePage": 96,
+  "secondaryReferencePdfPage": 110,
+  "ownerVisualReference": "Four owner-supplied sequential stills (2026-12-17) showing (1) right index pointing horizontally-inward at the right ear, (2) palm turning sideways-inward while forming the circular F pinch beside the ear, (3) forearm rotating 3/4 forward as middle/ring/pinky extend upright, and (4) full forward-facing F finish further outward to the right.",
+  "description": "The right hand begins at the right ear in the 1 configuration with the index finger pointing directly at the ear, then turns sideways into a circular F pinch while moving outward to the right in an undulatory wave and rotating forward with middle, ring, and pinky extended.",
+  "fps": 30,
+  "durationMs": 2400,
+  "coordinateSpace": "normalized-body-x-right-y-down-z-away",
+  "calibrationRecipe": "family/abuela.authoring.json",
+  "keyframes": [
+    {
+      "ms": 0,
+      "label": "still1-point-index-at-ear",
+      "rightWrist": [
+        0.18,
+        0.465,
+        -0.255
+      ],
+      "rightElbow": [
+        0.02,
+        0.69,
+        -0.14
+      ],
+      "rightDirection": [
+        0.86,
+        0.04,
+        0.5
+      ],
+      "rightAcross": [
+        -0.46,
+        -0.55,
+        0.69
+      ],
+      "leftWrist": [
+        0.735,
+        1.36,
+        0
+      ],
+      "leftElbow": [
+        0.75,
+        1.07,
+        0
+      ],
+      "leftDirection": [
+        -0.08,
+        0.9968,
+        0
+      ],
+      "leftAcross": [
+        0,
+        0,
+        -1
+      ],
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 200,
+      "label": "hold-index-at-ear",
+      "rightWrist": [
+        0.18,
+        0.465,
+        -0.255
+      ],
+      "rightElbow": [
+        0.02,
+        0.69,
+        -0.14
+      ],
+      "rightDirection": [
+        0.86,
+        0.04,
+        0.5
+      ],
+      "rightAcross": [
+        -0.46,
+        -0.55,
+        0.69
+      ],
+      "leftWrist": [
+        0.735,
+        1.36,
+        0
+      ],
+      "leftElbow": [
+        0.75,
+        1.07,
+        0
+      ],
+      "leftDirection": [
+        -0.08,
+        0.9968,
+        0
+      ],
+      "leftAcross": [
+        0,
+        0,
+        -1
+      ],
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 333,
+      "label": "rotate-wrist-transition",
+      "rightWrist": [
+        0.18,
+        0.5,
+        -0.23
+      ],
+      "rightElbow": [
+        0.05,
+        0.76,
+        -0.14
+      ],
+      "rightDirection": [
+        0.58,
+        -0.76,
+        0.22
+      ],
+      "rightAcross": [
+        -0.02,
+        -0.26,
+        0.96
+      ],
+      "leftWrist": [
+        0.735,
+        1.36,
+        0
+      ],
+      "leftElbow": [
+        0.75,
+        1.07,
+        0
+      ],
+      "leftDirection": [
+        -0.08,
+        0.9968,
+        0
+      ],
+      "leftAcross": [
+        0,
+        0,
+        -1
+      ]
+    },
+    {
+      "ms": 467,
+      "label": "still2-sideways-o-near-ear",
+      "rightWrist": [
+        0.165,
+        0.535,
+        -0.22
+      ],
+      "rightElbow": [
+        0.055,
+        0.79,
+        -0.13
+      ],
+      "rightDirection": [
+        0.28,
+        -0.95,
+        -0.1
+      ],
+      "rightAcross": [
+        0.41,
+        0.02,
+        0.91
+      ],
+      "leftWrist": [
+        0.735,
+        1.36,
+        0
+      ],
+      "leftElbow": [
+        0.75,
+        1.07,
+        0
+      ],
+      "leftDirection": [
+        -0.08,
+        0.9968,
+        0
+      ],
+      "leftAcross": [
+        0,
+        0,
+        -1
+      ]
+    },
+    {
+      "ms": 733,
+      "label": "still3-wave-crest-open-f",
+      "rightWrist": [
+        0.15,
+        0.515,
+        -0.245
+      ],
+      "rightElbow": [
+        0.085,
+        0.79,
+        -0.12
+      ],
+      "rightDirection": [
+        -0.02,
+        -0.98,
+        -0.14
+      ],
+      "rightAcross": [
+        0.92,
+        -0.06,
+        0.38
+      ],
+      "leftWrist": [
+        0.735,
+        1.36,
+        0
+      ],
+      "leftElbow": [
+        0.75,
+        1.07,
+        0
+      ],
+      "leftDirection": [
+        -0.08,
+        0.9968,
+        0
+      ],
+      "leftAcross": [
+        0,
+        0,
+        -1
+      ]
+    },
+    {
+      "ms": 1033,
+      "label": "wave-dip-2",
+      "rightWrist": [
+        0.12,
+        0.605,
+        -0.255
+      ],
+      "rightElbow": [
+        0.105,
+        0.855,
+        -0.115
+      ],
+      "rightDirection": [
+        -0.06,
+        -0.97,
+        -0.22
+      ],
+      "rightAcross": [
+        0.97,
+        -0.07,
+        0.21
+      ],
+      "leftWrist": [
+        0.735,
+        1.36,
+        0
+      ],
+      "leftElbow": [
+        0.75,
+        1.07,
+        0
+      ],
+      "leftDirection": [
+        -0.08,
+        0.9968,
+        0
+      ],
+      "leftAcross": [
+        0,
+        0,
+        -1
+      ]
+    },
+    {
+      "ms": 1333,
+      "label": "wave-crest-2",
+      "rightWrist": [
+        0.09,
+        0.535,
+        -0.26
+      ],
+      "rightElbow": [
+        0.095,
+        0.825,
+        -0.115
+      ],
+      "rightDirection": [
+        -0.05,
+        -0.98,
+        -0.15
+      ],
+      "rightAcross": [
+        0.97,
+        -0.07,
+        0.21
+      ],
+      "leftWrist": [
+        0.735,
+        1.36,
+        0
+      ],
+      "leftElbow": [
+        0.75,
+        1.07,
+        0
+      ],
+      "leftDirection": [
+        -0.08,
+        0.9968,
+        0
+      ],
+      "leftAcross": [
+        0,
+        0,
+        -1
+      ]
+    },
+    {
+      "ms": 1600,
+      "label": "wave-dip-3",
+      "rightWrist": [
+        0.065,
+        0.615,
+        -0.265
+      ],
+      "rightElbow": [
+        0.09,
+        0.86,
+        -0.115
+      ],
+      "rightDirection": [
+        -0.08,
+        -0.95,
+        -0.26
+      ],
+      "rightAcross": [
+        0.97,
+        -0.07,
+        0.21
+      ],
+      "leftWrist": [
+        0.735,
+        1.36,
+        0
+      ],
+      "leftElbow": [
+        0.75,
+        1.07,
+        0
+      ],
+      "leftDirection": [
+        -0.08,
+        0.9968,
+        0
+      ],
+      "leftAcross": [
+        0,
+        0,
+        -1
+      ]
+    },
+    {
+      "ms": 1867,
+      "label": "wave-crest-3",
+      "rightWrist": [
+        0.04,
+        0.53,
+        -0.265
+      ],
+      "rightElbow": [
+        0.08,
+        0.825,
+        -0.115
+      ],
+      "rightDirection": [
+        -0.05,
+        -0.98,
+        -0.15
+      ],
+      "rightAcross": [
+        0.97,
+        -0.07,
+        0.21
+      ],
+      "leftWrist": [
+        0.735,
+        1.36,
+        0
+      ],
+      "leftElbow": [
+        0.75,
+        1.07,
+        0
+      ],
+      "leftDirection": [
+        -0.08,
+        0.9968,
+        0
+      ],
+      "leftAcross": [
+        0,
+        0,
+        -1
+      ]
+    },
+    {
+      "ms": 2133,
+      "label": "wave-dip-4",
+      "rightWrist": [
+        0.018,
+        0.615,
+        -0.265
+      ],
+      "rightElbow": [
+        0.075,
+        0.86,
+        -0.115
+      ],
+      "rightDirection": [
+        -0.08,
+        -0.95,
+        -0.26
+      ],
+      "rightAcross": [
+        0.97,
+        -0.07,
+        0.21
+      ],
+      "leftWrist": [
+        0.735,
+        1.36,
+        0
+      ],
+      "leftElbow": [
+        0.75,
+        1.07,
+        0
+      ],
+      "leftDirection": [
+        -0.08,
+        0.9968,
+        0
+      ],
+      "leftAcross": [
+        0,
+        0,
+        -1
+      ]
+    },
+    {
+      "ms": 2367,
+      "label": "still4-outward-forward-f",
+      "rightWrist": [
+        0.0,
+        0.545,
+        -0.265
+      ],
+      "rightElbow": [
+        0.07,
+        0.83,
+        -0.115
+      ],
+      "rightDirection": [
+        -0.06,
+        -0.98,
+        -0.16
+      ],
+      "rightAcross": [
+        0.97,
+        -0.07,
+        0.21
+      ],
+      "leftWrist": [
+        0.735,
+        1.36,
+        0
+      ],
+      "leftElbow": [
+        0.75,
+        1.07,
+        0
+      ],
+      "leftDirection": [
+        -0.08,
+        0.9968,
+        0
+      ],
+      "leftAcross": [
+        0,
+        0,
+        -1
+      ],
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 2400,
+      "label": "hold-final-f",
+      "rightWrist": [
+        0.0,
+        0.545,
+        -0.265
+      ],
+      "rightElbow": [
+        0.07,
+        0.83,
+        -0.115
+      ],
+      "rightDirection": [
+        -0.06,
+        -0.98,
+        -0.16
+      ],
+      "rightAcross": [
+        0.97,
+        -0.07,
+        0.21
+      ],
+      "leftWrist": [
+        0.735,
+        1.36,
+        0
+      ],
+      "leftElbow": [
+        0.75,
+        1.07,
+        0
+      ],
+      "leftDirection": [
+        -0.08,
+        0.9968,
+        0
+      ],
+      "leftAcross": [
+        0,
+        0,
+        -1
+      ],
+      "tangentMode": "zero"
+    }
+  ],
+  "handshape": {
+    "foldedThreeJointAngles": [
+      92,
+      102,
+      68
+    ],
+    "extendedThreeJointAngles": [
+      3,
+      5,
+      3
+    ],
+    "extendedThreeSplayDegrees": [
+      0,
+      5,
+      10
+    ],
+    "indexStartTarget": [
+      0.0295,
+      0.2108,
+      0.0025
+    ],
+    "thumbStartTarget": [
+      0.014,
+      0.085,
+      0.064
+    ],
+    "pinchTargets": {
+      "thumb": [
+        0.036,
+        0.134,
+        0.056
+      ],
+      "index": [
+        0.036,
+        0.14,
+        0.055
+      ]
+    }
+  },
+  "morphKeyframes": [
+    {
+      "frame": 0,
+      "morph": 0
+    },
+    {
+      "frame": 6,
+      "morph": 0
+    },
+    {
+      "frame": 14,
+      "morph": 1
+    },
+    {
+      "frame": 72,
+      "morph": 1
+    }
+  ],
+  "threeMorphKeyframes": [
+    {
+      "frame": 0,
+      "morph": 0
+    },
+    {
+      "frame": 6,
+      "morph": 0
+    },
+    {
+      "frame": 14,
+      "morph": 0.48
+    },
+    {
+      "frame": 22,
+      "morph": 1
+    },
+    {
+      "frame": 72,
+      "morph": 1
+    }
+  ],
+  "facialKeyframes": [
+    {
+      "frame": 0,
+      "transitionFrames": 0,
+      "smile": 0.04,
+      "browRaise": 0.08
+    },
+    {
+      "frame": 72,
+      "transitionFrames": 0,
+      "smile": 0.04,
+      "browRaise": 0.08
+    }
+  ],
+  "releaseMetadata": {
+    "speechAliases": [
+      "oyente",
+      "oyentes"
+    ],
+    "reviewStatus": "draft"
+  }
+}

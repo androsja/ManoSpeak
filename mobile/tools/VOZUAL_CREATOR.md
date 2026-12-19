@@ -21,6 +21,29 @@ Each creation writes two files under `mobile/assets/motions/drafts/creator/`:
 
 After creating a draft, select **Ver seña en el avatar** to open a local, playback-only preview. Creator compiles a temporary runtime package with the same `avatar-runtime.ts`, avatar model, and compact motion compiler used by the mobile preview. This step neither edits the production sign library nor publishes anything.
 
+## Publish a reviewed draft
+
+From `mobile/`, run `npm run publish:draft -- "GLOSS"`. The terminal asks
+for a recommended Spanish phrase and its comma-separated LSC glosses. Review
+the draft path, speech aliases, and phrase list before typing `PUBLICAR`.
+New signs require a new phrase of at least four words using signs available
+in the release. The command records the approval, promotes the motion and
+catalog data, then runs the standard Firebase JSON publisher.
+
+In an agent session, use the same command with `--phrase "REVIEWED TEXT"`,
+`--sequence "GLOSS, OTHER GLOSS"`, and `--preview`. After the owner approves
+the exact phrase and sequence and authorizes publication, use `--approved`
+in place of `--preview`. A gloss without existing catalog metadata also
+accepts `--categories` and `--lexical-class`. The command uses the usual
+gcloud credentials. A failed upload leaves the approved local sources
+available for a retry, and the publisher recognizes an unchanged release.
+
+To publish a phrase whose signs are already active, run
+`npm run publish:phrase -- "SPANISH PHRASE" --sequence "GLOSS, GLOSS"`.
+The interactive command displays the exact text and sequence before approval.
+Agents can use `--preview`, followed by `--approved` after the owner
+authorizes that phrase and sequence.
+
 ## Runtime boundary
 
 Creator owns authoring inputs and JSON generation. Avatar playback stays in the shared mobile runtime; the preview page is an adapter that loads the generated motion through that runtime. Keeping this boundary avoids a second animation implementation. As new movement families are added, a strategy registry keyed by the JSON movement type can keep each reusable generator operation independent.

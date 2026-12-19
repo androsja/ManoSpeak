@@ -101,6 +101,37 @@ RTDN/hourly reconciliation retries. The Plus sheet uses that signal to explain
 that access remains active during grace and link directly to Google Play
 subscription management.
 
+## Apple App Store Sandbox billing
+
+The iOS client uses StoreKit 2 and loads localized products
+`com.androsja.vozual.plus.monthly` and
+`com.androsja.vozual.plus.annual`. `appleBilling` accepts authenticated
+StoreKit-signed transaction JWS values and verifies them using Apple's
+App Store Server Node library and official Apple Root CA certificates.
+`appleBillingNotifications` verifies App Store Server Notifications V2 and
+syncs renewals, grace, expiration and revocation. The Firebase UID is bound
+through Apple's `appAccountToken`; access is never granted from client data or
+Remote Config. Apple and Play purchase records remain separate, while a shared
+account access record selects the longest active verified entitlement.
+
+Apple checkout is closed unless the server-only
+`billingRollout/appleAppStore` document enables it. Do not enable it until the
+iOS products, Firebase Functions deployment, Sandbox notification URL and
+owner's physical-device test are ready. Configure the App Store Server
+Notifications V2 Sandbox URL to
+`https://us-central1-vozual-lsc-prod.cloudfunctions.net/appleBillingNotifications`.
+Set the non-secret Functions parameter `APPLE_APP_ID` to the numeric App Store
+Connect Apple ID before accepting Production notifications; Sandbox JWS
+verification does not require this value. No Apple private API key is needed
+for the current signed-JWS verification flow. See
+`docs/IOS_APP_STORE_BILLING_HANDOFF.md` for owner setup and test steps.
+
+This repository contains the public Apple Root CA G2 and G3 certificates used
+to verify StoreKit JWS chains. Xcode StoreKit configuration transactions are
+local-only and intentionally do not pass server verification; use Apple's
+Sandbox with App Store Connect products or a TestFlight build for real
+store-backed testing. Sandbox/TestFlight success is not payment settlement.
+
 ## Internal test sequence
 
 - Enroll the phone's Google account in both internal testing and license

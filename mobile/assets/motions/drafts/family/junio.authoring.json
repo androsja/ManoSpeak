@@ -1,0 +1,662 @@
+{
+  "gloss": "JUNIO",
+  "status": "draft",
+  "language": "lsc-CO",
+  "reference": "docs/references/lsc-manuals/diccionario-basico-lsc-insor-mineducacion.pdf",
+  "referenceCitation": "Instituto Nacional para Sordos (INSOR) and Instituto Caro y Cuervo. (2006). Diccionario básico de la Lengua de Señas Colombiana. Ministerio de Educación Nacional.",
+  "referenceSection": "Tiempo — Meses del año — JUNIO",
+  "referencePage": 137,
+  "referencePdfPage": 189,
+  "referenceUrl": "https://www.colombiaaprende.edu.co/sites/default/files/files_public/2022-04/Diccionario-lengua-de-senas.pdf#page=189",
+  "description": "The right hand rises to the right side of the nose with only the index finger extended, touching it at 500 ms (frame 15). From that moment the hand descends quickly while the middle finger extends alongside the index, completing configuration H at 933 ms (frame 28). It then lowers a little further while index and middle bend downward into configuration N at 1167 ms (frame 35), with the thumb hidden across the palm over the curled ring and little fingers, and holds until 1400 ms. The left arm rests relaxed beside the hip.",
+  "authoringNotes": "INSOR printed page 137 (PDF page 189) describes: 'La mano en H con los dedos apoyados a un lado de la nariz se mueve hacia abajo al tiempo que adoptan la configuración N.' Updated per owner visual review (2026-12-18, round 2): index-only nose contact at 500 ms (frame 15); the descent starts immediately with no hold; H completes gradually at 1489 ms (frame 44), not earlier; the hand then lowers further while the two fingers point down into N at 1833 ms. Hand landmarks preserve native avatar segment lengths at 1.0 palm scale via GLB bone hierarchy sampling. Round 3 (2026-12-18): final N position lowered about 2 cm. Round 4 (2026-12-18): thumb crosses the palm over the curled ring and little fingers so the bent index and middle hide it; descent sped up (H at 933 ms, N at 1167 ms, hold to 1400 ms). Round 5 (2026-12-18): thumb pulled back toward the palm and wrist and crossed less far, so its tip stays inside the hand width and fully hidden.",
+  "fps": 30,
+  "durationMs": 1400,
+  "coordinateSpace": "normalized-body-x-right-y-down-z-away",
+  "restPose": {
+    "leftElbow": [
+      0.75,
+      1.07,
+      0
+    ],
+    "leftWrist": [
+      0.735,
+      1.36,
+      0
+    ]
+  },
+  "noseTarget": [
+    0.4649,
+    0.4461,
+    -0.2075
+  ],
+  "keyframes": [
+    {
+      "ms": 0,
+      "label": "rest-start",
+      "rightWrist": [
+        0.265,
+        1.36,
+        0
+      ],
+      "rightElbow": [
+        0.25,
+        1.07,
+        0
+      ],
+      "rightDirection": [
+        0.08,
+        0.9968,
+        0
+      ],
+      "rightAcross": [
+        0,
+        0,
+        -1
+      ],
+      "handPose": "rest"
+    },
+    {
+      "ms": 100,
+      "label": "rest-hold",
+      "rightWrist": [
+        0.265,
+        1.36,
+        0
+      ],
+      "rightElbow": [
+        0.25,
+        1.07,
+        0
+      ],
+      "rightDirection": [
+        0.08,
+        0.9968,
+        0
+      ],
+      "rightAcross": [
+        0,
+        0,
+        -1
+      ],
+      "handPose": "rest"
+    },
+    {
+      "ms": 500,
+      "label": "one-finger-nose-contact",
+      "rightWrist": [
+        0.315,
+        0.56,
+        -0.345
+      ],
+      "rightElbow": [
+        0.13,
+        0.78,
+        -0.28
+      ],
+      "rightDirection": [
+        0.5499,
+        -0.6198,
+        0.5599
+      ],
+      "rightAcross": [
+        0.6759,
+        0.724,
+        0.1377
+      ],
+      "handPose": "one",
+      "easing": "linear"
+    },
+    {
+      "ms": 933,
+      "label": "h-formed-descending",
+      "rightWrist": [
+        0.3113,
+        0.6898,
+        -0.3116
+      ],
+      "rightElbow": [
+        0.1671,
+        0.9135,
+        -0.191
+      ],
+      "rightDirection": [
+        0.2996,
+        -0.5817,
+        -0.7562
+      ],
+      "rightAcross": [
+        0.9723,
+        0.1991,
+        0.1224
+      ],
+      "handPose": "h",
+      "easing": "linear"
+    },
+    {
+      "ms": 1167,
+      "label": "n-end-lower",
+      "rightWrist": [
+        0.31,
+        0.758,
+        -0.3
+      ],
+      "rightElbow": [
+        0.18,
+        0.98,
+        -0.16
+      ],
+      "rightDirection": [
+        0.1,
+        -0.35,
+        -0.93
+      ],
+      "rightAcross": [
+        0.995,
+        0,
+        0.107
+      ],
+      "handPose": "n"
+    },
+    {
+      "ms": 1400,
+      "label": "n-end-hold",
+      "rightWrist": [
+        0.31,
+        0.758,
+        -0.3
+      ],
+      "rightElbow": [
+        0.18,
+        0.98,
+        -0.16
+      ],
+      "rightDirection": [
+        0.1,
+        -0.35,
+        -0.93
+      ],
+      "rightAcross": [
+        0.995,
+        0,
+        0.107
+      ],
+      "handPose": "n"
+    }
+  ],
+  "strokes": [
+    {
+      "fromMs": 500,
+      "toMs": 933,
+      "description": "Leave the right side of the nose immediately with the extended index finger, descending quickly while the middle finger extends alongside it so configuration H is complete at 933 ms (frame 28)."
+    },
+    {
+      "fromMs": 933,
+      "toMs": 1167,
+      "description": "Continue lowering the hand a little further while bending index and middle downward over the thumb into configuration N at 1167 ms (frame 35), then hold until 1400 ms."
+    }
+  ],
+  "handPose": {
+    "sourceModel": "mobile/assets/models/vozual_woman_avatar_hands_v4.glb",
+    "coordinateSpace": "wrist-relative-x-index-y-down-z-away",
+    "palmScale": 1,
+    "poses": {
+      "rest": {
+        "thumb": [
+          [
+            6,
+            6,
+            -4
+          ],
+          [
+            8,
+            0,
+            0
+          ],
+          [
+            6,
+            0,
+            0
+          ]
+        ],
+        "index": [
+          [
+            10,
+            0,
+            0
+          ],
+          [
+            14,
+            0,
+            0
+          ],
+          [
+            10,
+            0,
+            0
+          ]
+        ],
+        "middle": [
+          [
+            12,
+            0,
+            0
+          ],
+          [
+            16,
+            0,
+            0
+          ],
+          [
+            12,
+            0,
+            0
+          ]
+        ],
+        "ring": [
+          [
+            14,
+            0,
+            0
+          ],
+          [
+            18,
+            0,
+            0
+          ],
+          [
+            14,
+            0,
+            0
+          ]
+        ],
+        "pinky": [
+          [
+            16,
+            0,
+            0
+          ],
+          [
+            20,
+            0,
+            0
+          ],
+          [
+            16,
+            0,
+            0
+          ]
+        ]
+      },
+      "one": {
+        "thumb": [
+          [
+            40,
+            30,
+            -20
+          ],
+          [
+            60,
+            0,
+            0
+          ],
+          [
+            30,
+            0,
+            0
+          ]
+        ],
+        "index": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "middle": [
+          [
+            70,
+            0,
+            0
+          ],
+          [
+            95,
+            0,
+            0
+          ],
+          [
+            65,
+            0,
+            0
+          ]
+        ],
+        "ring": [
+          [
+            72,
+            0,
+            0
+          ],
+          [
+            95,
+            0,
+            0
+          ],
+          [
+            66,
+            0,
+            0
+          ]
+        ],
+        "pinky": [
+          [
+            74,
+            0,
+            0
+          ],
+          [
+            96,
+            0,
+            0
+          ],
+          [
+            68,
+            0,
+            0
+          ]
+        ]
+      },
+      "h": {
+        "thumb": [
+          [
+            40,
+            30,
+            -20
+          ],
+          [
+            60,
+            0,
+            0
+          ],
+          [
+            30,
+            0,
+            0
+          ]
+        ],
+        "index": [
+          [
+            63,
+            0,
+            1.5
+          ],
+          [
+            4,
+            0,
+            0
+          ],
+          [
+            2,
+            0,
+            0
+          ]
+        ],
+        "middle": [
+          [
+            63,
+            0,
+            -1.5
+          ],
+          [
+            4,
+            0,
+            0
+          ],
+          [
+            2,
+            0,
+            0
+          ]
+        ],
+        "ring": [
+          [
+            70,
+            0,
+            0
+          ],
+          [
+            95,
+            0,
+            0
+          ],
+          [
+            65,
+            0,
+            0
+          ]
+        ],
+        "pinky": [
+          [
+            72,
+            0,
+            0
+          ],
+          [
+            96,
+            0,
+            0
+          ],
+          [
+            68,
+            0,
+            0
+          ]
+        ]
+      },
+      "mid": {
+        "thumb": [
+          [
+            27,
+            18,
+            -28
+          ],
+          [
+            39,
+            0,
+            0
+          ],
+          [
+            21,
+            0,
+            0
+          ]
+        ],
+        "index": [
+          [
+            38,
+            0,
+            2
+          ],
+          [
+            12,
+            0,
+            0
+          ],
+          [
+            6,
+            0,
+            0
+          ]
+        ],
+        "middle": [
+          [
+            38,
+            0,
+            -2
+          ],
+          [
+            12,
+            0,
+            0
+          ],
+          [
+            6,
+            0,
+            0
+          ]
+        ],
+        "ring": [
+          [
+            80,
+            0,
+            0
+          ],
+          [
+            100,
+            0,
+            0
+          ],
+          [
+            72,
+            0,
+            0
+          ]
+        ],
+        "pinky": [
+          [
+            81,
+            0,
+            0
+          ],
+          [
+            100,
+            0,
+            0
+          ],
+          [
+            73,
+            0,
+            0
+          ]
+        ]
+      },
+      "n": {
+        "thumb": [
+          [
+            40,
+            30,
+            -20
+          ],
+          [
+            60,
+            0,
+            0
+          ],
+          [
+            30,
+            0,
+            0
+          ]
+        ],
+        "index": [
+          [
+            85,
+            0,
+            1
+          ],
+          [
+            6,
+            0,
+            0
+          ],
+          [
+            3,
+            0,
+            0
+          ]
+        ],
+        "middle": [
+          [
+            85,
+            0,
+            -1
+          ],
+          [
+            6,
+            0,
+            0
+          ],
+          [
+            3,
+            0,
+            0
+          ]
+        ],
+        "ring": [
+          [
+            90,
+            0,
+            0
+          ],
+          [
+            105,
+            0,
+            0
+          ],
+          [
+            80,
+            0,
+            0
+          ]
+        ],
+        "pinky": [
+          [
+            90,
+            0,
+            0
+          ],
+          [
+            105,
+            0,
+            0
+          ],
+          [
+            80,
+            0,
+            0
+          ]
+        ]
+      }
+    }
+  },
+  "handshapeReference": {
+    "referencePage": 573,
+    "pdfPage": 625,
+    "section": "Annex 3 — Manual alphabet — H and N"
+  },
+  "releaseMetadata": {
+    "languageId": "lsc-co",
+    "gloss": "JUNIO",
+    "speechAliases": [
+      "junio"
+    ],
+    "categories": [
+      "tiempo_lugares"
+    ],
+    "lexicalClass": "noun",
+    "verbType": "none",
+    "requiresSubjectMarker": false,
+    "motionFormat": "legacy-json-v2",
+    "jsonCompression": "gzip",
+    "reviewStatus": "draft"
+  }
+}

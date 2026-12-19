@@ -18,6 +18,7 @@ import {
   PHRASE_CONTINUATION_GRACE_MS,
   signPlaybackRange,
 } from '../services/SignPhraseContinuity';
+import {recordNonFatalError} from '../services/CrashlyticsService';
 
 type Point = [number, number, number];
 type ArmBinding = {shoulder: number; elbow: number; wrist: number; hip: number; handStart?: number};
@@ -357,7 +358,10 @@ export function PipSkeletalAvatar({clip, playbackId, playbackSpeed, continuePhra
         }
         setReady(true);
       })
-      .catch(error => console.error('[PiP skeleton] Could not load the rest pose.', error));
+      .catch(error => {
+        console.error('[PiP skeleton] Could not load the rest pose.', error);
+        recordNonFatalError('avatar_playback', error, {stage: 'pip_rest_pose'});
+      });
     return () => {
       cancelled = true;
     };
@@ -465,6 +469,7 @@ export function PipSkeletalAvatar({clip, playbackId, playbackSpeed, continuePhra
     }).catch(error => {
       pictureInPictureDiagnostics?.reportPlaybackEvent?.('motion-load-failed', clip);
       console.error(`[PiP skeleton] Could not load ${clip}.`, error);
+      recordNonFatalError('avatar_playback', error, {stage: 'pip_motion_load', clip});
       if (!cancelled) onClipEnd();
     });
 

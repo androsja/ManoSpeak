@@ -1,0 +1,328 @@
+{
+  "gloss": "¿CÓMO?",
+  "status": "draft",
+  "language": "lsc-CO",
+  "reference": "docs/references/lsc-manuals/diccionario-basico-lsc-insor-mineducacion.pdf",
+  "referencePage": 479,
+  "referencePdfPage": 531,
+  "description": "Both open hands rise from a low position and turn toward a palm-up finish. The face remains serious with closed lips. Timing is approximated from owner-provided stills.",
+  "fps": 30,
+  "durationMs": 1200,
+  "coordinateSpace": "normalized-body-x-right-y-down-z-away",
+  "keyframes": [
+    {
+      "ms": 0,
+      "label": "hands-down",
+      "rightWrist": [
+        0.34,
+        0.99,
+        -0.25
+      ],
+      "leftWrist": [
+        0.6599999999999999,
+        0.99,
+        -0.25
+      ],
+      "rightElbow": [
+        0.22,
+        1.09,
+        -0.04
+      ],
+      "leftElbow": [
+        0.78,
+        1.09,
+        -0.04
+      ],
+      "rightDirection": [
+        0,
+        0.86,
+        -0.5
+      ],
+      "leftDirection": [
+        0,
+        0.86,
+        -0.5
+      ],
+      "rightAcross": [
+        1,
+        0,
+        0
+      ],
+      "leftAcross": [
+        1,
+        0,
+        0
+      ],
+      "headPitch": 0.06,
+      "shoulderLift": 0.008,
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 200,
+      "label": "hold-start",
+      "rightWrist": [
+        0.34,
+        0.99,
+        -0.25
+      ],
+      "leftWrist": [
+        0.6599999999999999,
+        0.99,
+        -0.25
+      ],
+      "rightElbow": [
+        0.22,
+        1.09,
+        -0.04
+      ],
+      "leftElbow": [
+        0.78,
+        1.09,
+        -0.04
+      ],
+      "rightDirection": [
+        0,
+        0.86,
+        -0.5
+      ],
+      "leftDirection": [
+        0,
+        0.86,
+        -0.5
+      ],
+      "rightAcross": [
+        1,
+        0,
+        0
+      ],
+      "leftAcross": [
+        1,
+        0,
+        0
+      ],
+      "headPitch": 0.06,
+      "shoulderLift": 0.008,
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 600,
+      "label": "hands-rise-forward",
+      "rightWrist": [
+        0.31,
+        0.83,
+        -0.29
+      ],
+      "leftWrist": [
+        0.69,
+        0.83,
+        -0.29
+      ],
+      "rightElbow": [
+        0.22,
+        1.035,
+        -0.04
+      ],
+      "leftElbow": [
+        0.78,
+        1.035,
+        -0.04
+      ],
+      "rightDirection": [
+        0,
+        0.1,
+        -1
+      ],
+      "leftDirection": [
+        0,
+        0.1,
+        -1
+      ],
+      "rightAcross": [
+        0,
+        -1,
+        0
+      ],
+      "leftAcross": [
+        0,
+        1,
+        0
+      ],
+      "headPitch": 0.06,
+      "shoulderLift": 0.008,
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 1000,
+      "label": "palms-up",
+      "rightWrist": [
+        0.29,
+        0.94,
+        -0.32
+      ],
+      "leftWrist": [
+        0.71,
+        0.94,
+        -0.32
+      ],
+      "rightElbow": [
+        0.22,
+        1.08,
+        -0.04
+      ],
+      "leftElbow": [
+        0.78,
+        1.08,
+        -0.04
+      ],
+      "rightDirection": [
+        0,
+        -0.15,
+        -1
+      ],
+      "leftDirection": [
+        0,
+        -0.15,
+        -1
+      ],
+      "rightAcross": [
+        -1,
+        0,
+        0
+      ],
+      "leftAcross": [
+        -1,
+        0,
+        0
+      ],
+      "headPitch": 0.06,
+      "shoulderLift": 0.008,
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 1200,
+      "label": "hold-palms-up",
+      "rightWrist": [
+        0.29,
+        0.94,
+        -0.32
+      ],
+      "leftWrist": [
+        0.71,
+        0.94,
+        -0.32
+      ],
+      "rightElbow": [
+        0.22,
+        1.08,
+        -0.04
+      ],
+      "leftElbow": [
+        0.78,
+        1.08,
+        -0.04
+      ],
+      "rightDirection": [
+        0,
+        -0.15,
+        -1
+      ],
+      "leftDirection": [
+        0,
+        -0.15,
+        -1
+      ],
+      "rightAcross": [
+        -1,
+        0,
+        0
+      ],
+      "leftAcross": [
+        -1,
+        0,
+        0
+      ],
+      "headPitch": 0.06,
+      "shoulderLift": 0.008,
+      "tangentMode": "zero"
+    }
+  ],
+  "handKeyframes": [
+    {
+      "frame": 0,
+      "transitionFrames": 1,
+      "browRaise": -0.75,
+      "smile": 0,
+      "eyeWidening": -0.45,
+      "bend": 0.12,
+      "thumbBend": 0.08,
+      "forearmAxialRollDegrees": 0,
+      "mouthPucker": 0,
+      "mouthOpening": 0.4
+    },
+    {
+      "frame": 8,
+      "transitionFrames": 4,
+      "browRaise": -0.75,
+      "smile": 0,
+      "eyeWidening": -0.45,
+      "bend": 0.12,
+      "thumbBend": 0.08,
+      "forearmAxialRollDegrees": 0,
+      "mouthPucker": 0,
+      "mouthOpening": 0.4
+    },
+    {
+      "frame": 20,
+      "transitionFrames": 10,
+      "browRaise": -0.75,
+      "smile": 0,
+      "eyeWidening": -0.45,
+      "bend": 0.12,
+      "thumbBend": 0.08,
+      "forearmAxialRollDegrees": 0,
+      "mouthPucker": 0,
+      "mouthOpening": 0.4
+    },
+    {
+      "frame": 30,
+      "transitionFrames": 8,
+      "browRaise": -0.75,
+      "smile": 0,
+      "eyeWidening": -0.45,
+      "bend": 0.12,
+      "thumbBend": 0.08,
+      "forearmAxialRollDegrees": 0,
+      "mouthPucker": 0,
+      "mouthOpening": 0.4
+    },
+    {
+      "frame": 36,
+      "transitionFrames": 3,
+      "browRaise": -0.75,
+      "smile": 0,
+      "eyeWidening": -0.45,
+      "bend": 0.12,
+      "thumbBend": 0.08,
+      "forearmAxialRollDegrees": 0,
+      "mouthPucker": 0,
+      "mouthOpening": 0.4
+    }
+  ],
+  "releaseMetadata": {
+    "languageId": "lsc-co",
+    "gloss": "¿CÓMO?",
+    "speechAliases": [
+      "cómo",
+      "¿cómo?"
+    ],
+    "categories": [
+      "preguntas"
+    ],
+    "lexicalClass": "adverb",
+    "verbType": "none",
+    "requiresSubjectMarker": false,
+    "motionFormat": "legacy-json-v2",
+    "reviewStatus": "draft"
+  },
+  "ownerVisualReference": "Three owner-provided stills show low hands, hands rising, and a palm-up finish, with a serious questioning expression and a furrowed brow. The avatar uses a neutral closed-mouth expression because the current controls do not provide brow furrowing. The owner confirmed palms face upward at the end and requested an interrogative facial expression. Brow-raising and a subtle closed-mouth shape approximate the expression. The rig does not currently expose brow furrowing. The owner requested the right hand turn in the opposite direction to the left hand while retaining the palms-up finish. The owner requested a more visibly thoughtful questioning expression. The authored pose uses a slight head inclination, raised brows and closed lips. The owner requested a visible questioning expression. The inner eyebrows lower during the sign. The owner requested a modest open mouth resembling the vowel e during the question. The owner provided a close-up of a questioning face with furrowed eyebrows, narrowed eyes and a slightly open mouth."
+}

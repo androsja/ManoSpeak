@@ -1,0 +1,159 @@
+{
+  "gloss": "SÍ",
+  "status": "draft",
+  "language": "lsc-CO",
+  "reference": "docs/references/lsc-manuals/diccionario-basico-lsc-insor-mineducacion.pdf",
+  "referenceCitation": "Instituto Nacional para Sordos and Instituto Caro y Cuervo, Diccionario básico de la Lengua de Señas Colombiana, Ministerio de Educación Nacional, 2006, SÍ.",
+  "referencePage": 458,
+  "referencePdfPage": 510,
+  "referenceUrl": "https://www.colombiaaprende.edu.co/sites/default/files/files_public/2022-04/Diccionario-lengua-de-senas.pdf#page=510",
+  "description": "The right hand closes into a compact fist with the palm facing forward beside the right cheek/shoulder and flexes downward at the wrist three times, accompanied by three synchronized affirmative head nods. The left arm rests relaxed at the side.",
+  "fps": 30,
+  "durationMs": 1500,
+  "coordinateSpace": "normalized-body-x-right-y-down-z-away",
+  "calibrationRecipe": "family/abuela.authoring.json",
+  "basePose": {
+    "rightWrist": [
+      0.305,
+      0.615,
+      -0.295
+    ],
+    "rightElbow": [
+      0.235,
+      0.895,
+      -0.145
+    ],
+    "rightDirection": [
+      -0.08,
+      -0.9968,
+      0
+    ],
+    "rightAcross": [
+      0.9968,
+      -0.08,
+      0
+    ],
+    "leftWrist": [
+      0.735,
+      1.36,
+      0
+    ],
+    "leftElbow": [
+      0.75,
+      1.07,
+      0
+    ],
+    "leftDirection": [
+      -0.08,
+      0.9968,
+      0
+    ],
+    "leftAcross": [
+      0,
+      0,
+      -1
+    ]
+  },
+  "nodKeyframes": [
+    {
+      "ms": 0,
+      "label": "upright-hold-start",
+      "flexDegrees": 0,
+      "headPitch": 0,
+      "wristDrop": 0
+    },
+    {
+      "ms": 167,
+      "label": "upright-hold-end",
+      "flexDegrees": 0,
+      "headPitch": 0,
+      "wristDrop": 0
+    },
+    {
+      "ms": 367,
+      "label": "nod-1-down",
+      "flexDegrees": 62,
+      "headPitch": 0.18,
+      "wristDrop": 0.014
+    },
+    {
+      "ms": 567,
+      "label": "nod-1-up",
+      "flexDegrees": 6,
+      "headPitch": 0.02,
+      "wristDrop": 0.002
+    },
+    {
+      "ms": 767,
+      "label": "nod-2-down",
+      "flexDegrees": 62,
+      "headPitch": 0.18,
+      "wristDrop": 0.014
+    },
+    {
+      "ms": 967,
+      "label": "nod-2-up",
+      "flexDegrees": 6,
+      "headPitch": 0.02,
+      "wristDrop": 0.002
+    },
+    {
+      "ms": 1167,
+      "label": "nod-3-down",
+      "flexDegrees": 62,
+      "headPitch": 0.18,
+      "wristDrop": 0.014
+    },
+    {
+      "ms": 1367,
+      "label": "nod-3-return",
+      "flexDegrees": 0,
+      "headPitch": 0,
+      "wristDrop": 0
+    },
+    {
+      "ms": 1500,
+      "label": "upright-hold-final",
+      "flexDegrees": 0,
+      "headPitch": 0,
+      "wristDrop": 0
+    }
+  ],
+  "handshape": {
+    "fingerJointAngles": [
+      92,
+      102,
+      68
+    ],
+    "thumbTarget": [
+      0.014,
+      0.072,
+      0.046
+    ]
+  },
+  "facialKeyframes": [
+    {
+      "frame": 0,
+      "transitionFrames": 0,
+      "smile": 0.12
+    },
+    {
+      "frame": 45,
+      "transitionFrames": 0,
+      "smile": 0.12
+    }
+  ],
+  "releaseMetadata": {
+    "speechAliases": [
+      "sí",
+      "si"
+    ],
+    "reviewStatus": "approved"
+  },
+  "ownerApproval": {
+    "status": "approved",
+    "approvedBy": "project_owner",
+    "approvedAt": "2026-12-17T15:37:29.427Z",
+    "scope": "The project owner visually approved the SÍ avatar draft and authorized Firebase publication on December 17, 2026. Approval covers the raised right fist at 1.08 palm scale with palm facing forward, three downward wrist flexions, and three synchronized affirmative head nods, informed by INSOR printed page 458 (PDF page 510)."
+  }
+}

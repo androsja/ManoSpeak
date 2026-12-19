@@ -6,7 +6,7 @@ This document is the engineering source for VOZUAL's Google Play Data safety ans
 
 - Account creation is optional and user-initiated.
 - Core speech recognition and avatar playback operate locally after required language/sign resources are installed.
-- The release does not include advertising, Firebase Analytics, Crashlytics or social tracking.
+- The release includes Google Analytics for Firebase and Firebase Crashlytics configured strictly without Advertising ID (`AD_ID` removed via `AndroidManifest.xml`), ad personalization, or advertising/social tracking. Analytics events and Crashlytics breadcrumbs/non-fatal reports collect only privacy-safe feature/screen telemetry (`App interactions`, `Crash logs`, `Diagnostics`) without audio, transcripts, camera frames, emails, or account UIDs.
 - Data is encrypted in transit. Firebase Authentication and Cloud Firestore also encrypt stored customer data.
 - VOZUAL does not sell personal data or share it for advertising.
 
@@ -18,9 +18,10 @@ This document is the engineering source for VOZUAL's Google Play Data safety ans
 | Email address | Optional | No | No | Authentication, support and account recovery/deletion. |
 | User IDs | Optional for account; Firebase installation ID for Remote Config | No | Account ID optional | Authentication, security, profile access and remote configuration. |
 | Photos | Optional | No | No | Identity provider may attach a profile-photo URL to the Firebase Auth record; VOZUAL does not upload camera images. |
-| App interactions | Yes when network catalogue/config/account features are used | No | Catalogue/config requests occur automatically or by user action | App functionality and service delivery; signed-in Firestore requests include the user ID. |
-| Device or other IDs | Yes | No | Yes for Remote Config when bundled | Firebase installation ID for configuration delivery. |
-| Diagnostics / device metadata | Limited service processing | No | Yes when Firebase is used | Firebase user agent, OS/device/app/SDK version and temporary security/abuse signals. |
+| App interactions | Yes (anonymous product/screen breadcrumbs and network catalogue/config/account requests) | No | Automatic on app usage and user actions | Aggregated analytics, app functionality and service delivery; analytics excludes audio, transcripts, emails and account UIDs. |
+| Device or other IDs | Yes | No | Yes for Remote Config, Analytics and Crashlytics when bundled | Firebase / App Installation ID and Crashlytics Installation UUID for configuration delivery, non-advertising usage analytics and crash diagnostics (Android `AD_ID` permission is explicitly removed). |
+| Crash logs | Yes | No | Yes when Crashlytics is bundled | Fatal and non-fatal JS/native stack traces plus sanitized technical breadcrumbs (`CrashlyticsService`), excluding user IDs, emails, audio and transcripts. |
+| Diagnostics / device metadata | Yes | No | Yes when Firebase is used | Firebase user agent, OS/device/app/SDK version, crash state/memory metadata and temporary security/abuse signals. |
 
 The following are **not collected off device by VOZUAL**: microphone audio, recognized speech text, camera frames, face/body/hand landmarks, local playback-duration ledger, contacts, precise location, health data, messages, files, payment card data and browsing history.
 

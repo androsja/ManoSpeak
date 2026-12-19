@@ -1,0 +1,55 @@
+{
+  "gloss": "POR FAVOR",
+  "status": "draft",
+  "language": "lsc-CO",
+  "reference": "docs/references/lsc-manuals/diccionario-basico-lsc-insor-mineducacion.pdf",
+  "referenceCitation": "Instituto Nacional para Sordos (INSOR) & Instituto Caro y Cuervo. (2006). Diccionario básico de la Lengua de Señas Colombiana. Ministerio de Educación Nacional.",
+  "referenceSection": "Sociedad — Lenguaje y comunicación — Fórmulas de cortesía — POR-FAVOR",
+  "referencePage": 491,
+  "referencePdfPage": 543,
+  "referenceUrl": "https://www.colombiaaprende.edu.co/sites/default/files/files_public/2022-04/Diccionario-lengua-de-senas.pdf#page=543",
+  "description": "La mano derecha cerrada en puño con la palma hacia atrás (dorso hacia adelante) se ubica frente al centro del pecho y describe dos círculos suaves en el plano frontal, luego regresa al reposo. El brazo izquierdo permanece relajado al costado.",
+  "fps": 30,
+  "durationMs": 2400,
+  "coordinateSpace": "normalized-body-x-right-y-down-z-away",
+  "handshape": {
+    "right": "fist",
+    "rightFingerStates": {
+      "thumb": "closed",
+      "index": "closed",
+      "middle": "closed",
+      "ring": "closed",
+      "pinky": "closed"
+    }
+  },
+  "restPose": {
+    "rightWrist": [0.265, 1.36, 0],
+    "rightElbow": [0.25, 1.07, 0],
+    "leftWrist": [0.735, 1.36, 0],
+    "leftElbow": [0.75, 1.07, 0]
+  },
+  "circleMotion": {
+    "plane": "XY",
+    "direction": "counter-clockwise-on-screen",
+    "note": "Centered on the sternum in the frontal XY plane with constant Z=-0.39 to avoid bust clipping. Matches INSOR p.491 photo arrow pointing up-left around 2 o'clock: angle=0 starts at bottom of circle (0.50, centerY+radiusY) and advances bottom -> avatar-left (+X) -> top (-Y) -> avatar-right (-X) -> bottom.",
+    "centerX": 0.5,
+    "centerY": 0.865,
+    "centerZ": -0.39,
+    "radiusX": 0.05,
+    "radiusY": 0.042,
+    "baseElbow": [0.21, 0.99, -0.22],
+    "turns": 2,
+    "restStartFrames": 5,
+    "approachFrames": 9,
+    "framesPerTurn": 18,
+    "holdFrames": 4,
+    "returnFrames": 14,
+    "restEndFrames": 5,
+    "fistTiltRadians": 0.56
+  },
+  "speechAliases": [
+    "por favor",
+    "porfa",
+    "de favor"
+  ]
+}

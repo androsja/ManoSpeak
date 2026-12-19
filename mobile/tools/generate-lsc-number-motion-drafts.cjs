@@ -401,6 +401,7 @@ function mirrorMotionToRightHand(motion) {
 
 function motionFor(sign, defaultSource, options = {}) {
   const lateralFingerSpread = sign.lateralFingerSpread ?? 1;
+  const armRaiseFrames = sign.armRaiseFrames ?? 6;
   const palmRootScale = sign.palmRootScale ?? 1;
   if (!Number.isFinite(palmRootScale) || palmRootScale < 0.75 || palmRootScale > 2) {
     throw new Error(`Invalid palmRootScale for ${sign.gloss}.`);
@@ -410,9 +411,11 @@ function motionFor(sign, defaultSource, options = {}) {
   const target = raisedNumberFrame(rest, lateralFingerSpread, sign.location, thumbLandmarkOffsets);
   const frameCount = frameCountFor(sign);
   const frames = Array.from({length: frameCount}, (_, index) => {
-    const armProgress = Math.min(1, index / 6);
+    const pose = index < armRaiseFrames
+      ? interpolateFrame(rest, target, index / armRaiseFrames)
+      : target;
     const frame = scalePalmRootLandmarks(
-      shapedFrame(interpolateFrame(rest, target, armProgress), sign.fingers),
+      shapedFrame(pose, sign.fingers),
       palmRootScale,
     );
     if (!sign.movement) return frame;
@@ -440,7 +443,7 @@ function motionFor(sign, defaultSource, options = {}) {
   const movementPresentationNote = sign.movement?.type === 'arm-translation-repetitions'
     ? `The active hand moves side to side ${sign.movement.repetitions} times${sign.movement.translateElbow === false ? ' with the elbow held in place' : ''}; the path and timing are authored for this avatar prototype and are not source timing evidence.`
     : sign.movement?.type === 'wrist-rotation-repetitions'
-      ? `The hand rises into its authored pose before the active wrist rotates ${sign.movement.repetitions} times around the forearm axis; avatar angles and timing are authored for this prototype and are not source timing evidence.`
+      ? `The hand ${armRaiseFrames === 0 ? 'starts in its raised pose' : 'rises into its authored pose'} before the active wrist rotates ${sign.movement.repetitions} times around the forearm axis; avatar angles and timing are authored for this prototype and are not source timing evidence.`
     : sign.movement
       ? (() => {
         const targets = movementTargets(sign.movement);

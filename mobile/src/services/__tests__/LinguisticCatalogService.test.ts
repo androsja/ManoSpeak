@@ -128,6 +128,10 @@ describe('LinguisticCatalogService', () => {
 
     PUBLISHED_LSC_SPEECH_VOCABULARY.forEach(({gloss, aliases = []}) => {
       aliases.forEach(alias => {
+        if (gloss === 'COMER' && alias.toLocaleLowerCase('es-CO') === 'como') {
+          expect(resolveInstalledSignPlan('yo como', signs).tokens.map(token => token.gloss)).toContain('COMER');
+          return;
+        }
         expect(resolveInstalledSignPlan(alias, signs).tokens.map(token => token.gloss))
           .toContain(gloss);
       });

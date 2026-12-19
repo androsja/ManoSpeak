@@ -249,6 +249,7 @@ if (require.main === module) {
 
 module.exports = {
   buildPublishedSigns,
+  speechAliases,
   signReleaseDescriptor,
   signReleaseSha256,
   phraseReleaseDescriptor,

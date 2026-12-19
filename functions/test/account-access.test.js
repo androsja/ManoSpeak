@@ -11,7 +11,7 @@ function createHarness({
 } = {}) {
   const documents = new Map([
     ['access/account-a', access],
-    ['usage/account-a/periods/2026-11-29', usage],
+    ['usage/account-a/periods/2026-11-20', usage],
   ]);
   const writes = [];
   const db = {
@@ -47,7 +47,12 @@ function createHarness({
   const req = {
     method: 'POST',
     headers: {authorization: 'Bearer valid-token'},
-    body: {action, periodId: '2026-11-29', consumedSeconds: 90},
+    body: {
+      action,
+      periodId: '2026-11-20',
+      consumedSeconds: 90,
+      timeZone: 'America/Bogota',
+    },
     is: contentType => contentType === 'application/json',
   };
   const response = {
@@ -66,18 +71,26 @@ test('account sync stores the Auth creation time and raises the saved usage tota
 
   assert.equal(harness.response.statusCode, 200);
   assert.equal(harness.response.body.trialStartedAt, CREATED_AT);
+  assert.equal(harness.response.body.usage.periodId, '2026-11-20');
+  assert.equal(harness.response.body.usageTimeZone, 'America/Bogota');
+  assert.equal(harness.response.body.nextResetAt > harness.response.body.serverTime, true);
   assert.equal(harness.response.body.usage.consumedSeconds, 90);
   assert.equal(harness.documents.get('access/account-a').plan, 'plus');
   assert.equal(harness.documents.get('access/account-a').trialStartedAt.toMillis(), CREATED_AT);
-  assert.equal(harness.documents.get('usage/account-a/periods/2026-11-29').consumedSeconds, 90);
+  assert.equal(harness.documents.get('access/account-a').usageTimeZone, 'America/Bogota');
+  assert.equal(harness.documents.get('usage/account-a/periods/2026-11-20').consumedSeconds, 90);
   assert.equal(harness.response.headers['Cache-Control'], 'no-store');
 });
 
 test('account sync never lowers usage or replaces a newer trial anchor', async () => {
   const earlierAnchor = Timestamp.fromMillis(CREATED_AT - 1000);
   const harness = createHarness({
-    access: {plan: 'plus', trialStartedAt: earlierAnchor},
-    usage: {periodId: '2026-11-29', consumedSeconds: 120},
+    access: {
+      plan: 'plus',
+      trialStartedAt: earlierAnchor,
+      usageTimeZone: 'America/Bogota',
+    },
+    usage: {periodId: '2026-11-20', consumedSeconds: 120},
   });
   harness.req.body.consumedSeconds = 45;
   await harness.handler(harness.req, harness.response);
@@ -87,15 +100,19 @@ test('account sync never lowers usage or replaces a newer trial anchor', async (
   assert.equal(harness.response.body.usage.consumedSeconds, 120);
   assert.equal(harness.documents.get('access/account-a').trialStartedAt.toMillis(), CREATED_AT - 1000);
   assert.equal(harness.documents.get('access/account-a').plan, 'plus');
-  assert.equal(harness.documents.get('usage/account-a/periods/2026-11-29').consumedSeconds, 120);
+  assert.equal(harness.documents.get('usage/account-a/periods/2026-11-20').consumedSeconds, 120);
   assert.equal(harness.writes.length, 0);
 });
 
-test('account sync rejects invalid local dates and revoked Firebase tokens', async () => {
-  const invalidDate = createHarness();
-  invalidDate.req.body.periodId = '2026-02-30';
-  await invalidDate.handler(invalidDate.req, invalidDate.response);
-  assert.equal(invalidDate.response.statusCode, 400);
+test('account sync ignores a client date that does not match server period and rejects revoked tokens', async () => {
+  const spoofedDate = createHarness();
+  spoofedDate.req.body.periodId = '2027-12-31';
+  await spoofedDate.handler(spoofedDate.req, spoofedDate.response);
+
+  assert.equal(spoofedDate.response.statusCode, 200);
+  assert.equal(spoofedDate.response.body.usage.periodId, '2026-11-20');
+  assert.equal(spoofedDate.response.body.usage.consumedSeconds, 0);
+  assert.equal(spoofedDate.documents.has('usage/account-a/periods/2027-12-31'), false);
 
   const revokedToken = createHarness({verifyIdToken: async () => { throw new Error('revoked'); }});
   await revokedToken.handler(revokedToken.req, revokedToken.response);
@@ -108,7 +125,8 @@ test('usage-only sync saves monotonic totals without looking up the Auth profile
 
   assert.equal(harness.response.statusCode, 200);
   assert.equal(harness.response.body.trialStartedAt, undefined);
+  assert.equal(harness.response.body.usage.periodId, '2026-11-20');
   assert.equal(harness.response.body.usage.consumedSeconds, 90);
   assert.equal(harness.authUserLookups, 0);
-  assert.equal(harness.writes.some(write => write.reference.path === 'access/account-a'), false);
+  assert.equal(harness.documents.get('access/account-a').usageTimeZone, 'America/Bogota');
 });

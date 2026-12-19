@@ -1,0 +1,186 @@
+{
+  "gloss": "ENTENDER",
+  "status": "draft",
+  "language": "lsc-CO",
+  "reference": "docs/references/lsc-manuals/diccionario-basico-lsc-insor-mineducacion.pdf",
+  "referenceCitation": "Instituto Nacional para Sordos and Instituto Caro y Cuervo, Diccionario básico de la Lengua de Señas Colombiana, Ministerio de Educación Nacional, 2006, ENTENDER.",
+  "referencePage": 118,
+  "referencePdfPage": 170,
+  "referenceUrl": "https://www.colombiaaprende.edu.co/sites/default/files/files_public/2022-04/Diccionario-lengua-de-senas.pdf#page=170",
+  "description": "The right hand stays beside the temple in profile, turned toward the face so the raised index is visible along the outer edge. The index rises and folds back repeatedly while the thumb and other fingers hold the same compact pose. The final raised index is held briefly.",
+  "fps": 30,
+  "durationMs": 1833,
+  "keyframes": [
+    {
+      "leftWrist": [
+        0.735,
+        1.36,
+        0
+      ],
+      "leftElbow": [
+        0.75,
+        1.07,
+        0
+      ],
+      "leftDirection": [
+        -0.08,
+        0.9968,
+        0
+      ],
+      "leftAcross": [
+        0,
+        0,
+        -1
+      ],
+      "ms": 0,
+      "label": "closed-hand-at-temple",
+      "rightWrist": [
+        0.349,
+        0.493,
+        -0.205
+      ],
+      "rightElbow": [
+        0.255,
+        0.856,
+        -0.12
+      ],
+      "rightDirection": [
+        -0.08,
+        -0.99,
+        0.08
+      ],
+      "rightAcross": [
+        -0.65,
+        0,
+        0.76
+      ],
+      "tangentMode": "zero"
+    },
+    {
+      "leftWrist": [
+        0.735,
+        1.36,
+        0
+      ],
+      "leftElbow": [
+        0.75,
+        1.07,
+        0
+      ],
+      "leftDirection": [
+        -0.08,
+        0.9968,
+        0
+      ],
+      "leftAcross": [
+        0,
+        0,
+        -1
+      ],
+      "ms": 1833,
+      "label": "hold-arm-beside-temple",
+      "rightWrist": [
+        0.349,
+        0.493,
+        -0.205
+      ],
+      "rightElbow": [
+        0.255,
+        0.856,
+        -0.12
+      ],
+      "rightDirection": [
+        -0.08,
+        -0.99,
+        0.08
+      ],
+      "rightAcross": [
+        -0.65,
+        0,
+        0.76
+      ],
+      "tangentMode": "zero"
+    }
+  ],
+  "foldCalibrationRecipe": "family/abuela.authoring.json",
+  "handshape": {
+    "thumbTarget": [
+      0.012,
+      0.094,
+      0.052
+    ],
+    "fingerJointAngles": [
+      91,
+      98,
+      65
+    ],
+    "raisedIndexJointAngles": [
+      0,
+      8,
+      9
+    ]
+  },
+  "releaseMetadata": {
+    "speechAliases": [
+      "entender"
+    ],
+    "reviewStatus": "approved"
+  },
+  "ownerVisualReference": "The owner supplied the closed and raised-index stills labeled Entender and requested repeated index lifts and returns beside the temple. The follow-up still specifies a more side-on view of the hand.",
+  "indexKeyframes": [
+    {
+      "frame": 0,
+      "extension": 0
+    },
+    {
+      "frame": 8,
+      "extension": 0
+    },
+    {
+      "frame": 13,
+      "extension": 1
+    },
+    {
+      "frame": 16,
+      "extension": 1
+    },
+    {
+      "frame": 21,
+      "extension": 0
+    },
+    {
+      "frame": 23,
+      "extension": 0
+    },
+    {
+      "frame": 28,
+      "extension": 1
+    },
+    {
+      "frame": 31,
+      "extension": 1
+    },
+    {
+      "frame": 36,
+      "extension": 0
+    },
+    {
+      "frame": 38,
+      "extension": 0
+    },
+    {
+      "frame": 43,
+      "extension": 1
+    },
+    {
+      "frame": 55,
+      "extension": 1
+    }
+  ],
+  "ownerApproval": {
+    "status": "approved",
+    "approvedBy": "project_owner",
+    "approvedAt": "2026-12-16T17:46:00.013Z",
+    "scope": "The project owner visually approved the ENTENDER avatar motion and authorized Firebase publication on December 16, 2026. Approval covers the right hand held in profile beside the temple, three rises of the index with two returns to the fist, and the final raised hold. The repeated index motion and hand angle follow owner-provided reference images and instructions, informed by INSOR printed page 118 (PDF page 170)."
+  }
+}

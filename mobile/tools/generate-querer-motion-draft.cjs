@@ -156,9 +156,8 @@ function buildFrames(recipe) {
 
     const leftHand = analyticHand(pose.leftWrist, pose.leftDirection, 'left', pose.leftAcross);
     const rightHand = analyticHand(pose.rightWrist, pose.rightDirection, 'right', pose.rightAcross);
-    const isRest = ms <= 0;
-    const finalLeft = isRest ? leftHand : fanOpenHand(leftHand);
-    const finalRight = isRest ? rightHand : fanOpenHand(rightHand);
+    const finalLeft = fanOpenHand(leftHand);
+    const finalRight = fanOpenHand(rightHand);
 
     finalLeft.forEach((point, i) => { bodyHands[33 + i] = point; });
     finalRight.forEach((point, i) => { bodyHands[54 + i] = point; });
@@ -211,7 +210,7 @@ function buildMotion(recipe) {
       recipe: 'querer.authoring.json',
       referencePage: 266,
       speechAliases: recipe.releaseMetadata.speechAliases,
-      strokes: [{fromMs: 500, toMs: 1467}],
+      strokes: [{fromMs: 0, toMs: 367}],
     },
     avatarProfile: {
       activeHand: 'right',
@@ -219,10 +218,10 @@ function buildMotion(recipe) {
       rigArmDepthSpace: 'shoulder-relative',
       rigRightHandShape: 'captured',
       rigLeftHandShape: 'captured',
-      rigRightPalmScaleMin: 0.9,
-      rigRightPalmScaleMax: 0.9,
-      rigLeftPalmScaleMin: 0.9,
-      rigLeftPalmScaleMax: 0.9,
+      rigRightPalmScaleMin: 1.05,
+      rigRightPalmScaleMax: 1.05,
+      rigLeftPalmScaleMin: 1.05,
+      rigLeftPalmScaleMax: 1.05,
       contactAnchor: 'none',
       rigHandKeyframes: recipe.handKeyframes.map(({frame, transitionFrames, smile, eyeWidening, bend, thumbBend}) => ({
         frame,

@@ -47,7 +47,7 @@
         background: #202a38;
         box-shadow: 0 24px 70px #0008;
       }
-      #avatar { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; background: #343936; }
+      #avatar { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; background: #68786E; }
       #avatar canvas { position: absolute; inset: 0; display: block; width: 100% !important; height: 100% !important; }
       .source-video-panel { border-color: #204557; background: #101923; }
       .source-video-viewport {
@@ -516,6 +516,11 @@
             <label for="pose-reference-wrist-roll">Giro de la muñeca</label>
             <input id="pose-reference-wrist-roll" type="range" min="-90" max="90" step="1" value="0" />
             <output id="pose-reference-wrist-roll-value">0°</output>
+          </div>
+          <div class="pose-reference-row">
+            <label for="pose-reference-wrist-pitch">Inclinar la muñeca (hacia delante / atrás)</label>
+            <input id="pose-reference-wrist-pitch" type="range" min="-90" max="90" step="1" value="0" />
+            <output id="pose-reference-wrist-pitch-value">0°</output>
           </div>
           <div class="pose-reference-row">
             <label for="pose-reference-forearm-roll">Giro del antebrazo</label>
@@ -1312,11 +1317,13 @@
         document.getElementById('pose-reference-elbow-depth').value = String(elbowDepth);
         document.getElementById('pose-reference-elbow-depth-value').value = `${elbowDepth}%`;
         document.getElementById('pose-reference-wrist-roll').value = String(wristRoll);
+        document.getElementById('pose-reference-wrist-pitch').value = String(pitch);
         document.getElementById('pose-reference-forearm-roll').value = String(forearmRoll);
         document.getElementById('pose-reference-elbow-rotation').value = String(elbowRotation);
         document.getElementById('pose-reference-hand-height').value = String(verticalOffset);
         document.getElementById('pose-reference-hand-height-value').value = `${verticalOffset}%`;
         document.getElementById('pose-reference-wrist-roll-value').value = `${wristRoll}°`;
+        document.getElementById('pose-reference-wrist-pitch-value').value = `${pitch}°`;
         document.getElementById('pose-reference-forearm-roll-value').value = `${forearmRoll}°`;
         document.getElementById('pose-reference-elbow-rotation-value').value = `${elbowRotation}°`;
         document.getElementById('pose-reference-palm-roll-value').value = `${palmRoll}°`;
@@ -2384,6 +2391,10 @@
         });
         document.getElementById('pose-reference-wrist-roll').addEventListener('input', event => {
           document.getElementById('rig-wrist-roll').value = event.target.value;
+          previewPoseReference();
+        });
+        document.getElementById('pose-reference-wrist-pitch').addEventListener('input', event => {
+          document.getElementById('rig-wrist-pitch').value = event.target.value;
           previewPoseReference();
         });
         document.getElementById('pose-reference-forearm-roll').addEventListener('input', event => {

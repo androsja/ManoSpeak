@@ -1,0 +1,24 @@
+{
+  "gloss": "MAL",
+  "status": "draft",
+  "reference": "docs/references/lsc-manuals/diccionario-basico-lsc-insor-mineducacion.pdf",
+  "referencePage": 475,
+  "referencePdfPage": 527,
+  "sourcePose": "mobile/assets/motions/drafts/conversation/mal.pose.json",
+  "fps": 30,
+  "durationMs": 900,
+  "handRollDegrees": -42,
+  "wristLowering": 0.29,
+  "elbowLowering": 0.14,
+  "forearmRollDegrees": 45,
+  "expression": {
+    "mouthCornerDrop": 0.055,
+    "innerBrowRaise": 0.85
+  },
+  "stroke": {
+    "fromMs": 200,
+    "toMs": 600,
+    "wristDrop": 0.068,
+    "elbowDrop": 0.017
+  }
+}

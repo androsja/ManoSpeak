@@ -1,0 +1,40 @@
+{
+  "gloss": "HERMANA",
+  "status": "draft",
+  "language": "lsc-CO",
+  "reference": "docs/references/lsc-manuals/diccionario-basico-lsc-insor-mineducacion.pdf",
+  "sourceCitation": "Instituto Nacional para Sordos and Instituto Caro y Cuervo, Diccionario básico de la Lengua de Señas Colombiana, Ministerio de Educación Nacional, 2006.",
+  "referencePage": 208,
+  "referencePdfPage": 260,
+  "description": "The two extended index fingers repeat the HERMANO movement. The right hand then rises beside the shoulder into a front-facing A with the thumb alongside the index finger, while the left hand lowers.",
+  "ownerVisualReference": "Owner-provided still labeled Hermana, showing the final palm-forward right fist, with the thumb along the index side. The owner requested the existing HERMANO motion followed by this final A.",
+  "baseMotion": "hermano.motion.json",
+  "handshapeMotion": "abuela.motion.json",
+  "ending": {
+    "transitionFrames": 22,
+    "holdFrames": 15,
+    "rightElbow": [
+      0.22,
+      0.94,
+      -0.12
+    ],
+    "rightWrist": [
+      0.279,
+      0.635,
+      -0.316
+    ]
+  },
+  "releaseMetadata": {
+    "speechAliases": [
+      "hermana",
+      "hermanas"
+    ],
+    "reviewStatus": "approved"
+  },
+  "ownerApproval": {
+    "status": "approved",
+    "approvedBy": "project_owner",
+    "approvedAt": "2026-12-16T17:20:27.426Z",
+    "scope": "The project owner visually approved the HERMANA avatar motion and explicitly authorized Firebase publication on December 16, 2026. The approval covers the three bilateral index approaches reused from HERMANO and the raised palm-forward A at the end. The base movement follows INSOR printed page 208 (PDF page 260) and the final fist follows the owner-provided HERMANA still."
+  }
+}

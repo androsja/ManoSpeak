@@ -201,12 +201,7 @@
       "lexicalClass": "numeral",
       "motionFormat": "legacy-json-v2",
       "assetName": "diez.motion.json",
-      "approvalStatus": "owner-approved-prototype",
-      "ownerApproval": {
-        "approvedBy": "project_owner",
-        "approvedAt": "2026-11-22",
-        "scope": "Prototype release authorization; not professional LSC or regional validation."
-      }
+      "approvalStatus": "draft"
     }
   ]
 }

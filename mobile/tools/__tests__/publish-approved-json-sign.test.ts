@@ -6,7 +6,7 @@ import crypto from 'node:crypto';
 const {buildRelease, publish} = require('../publish-json-motion-release.cjs');
 const {createJsonReleaseClient} = require('../json-release-client.cjs');
 const {
-  assertApproved, chooseVersion, mergePhrases, parseArguments, publishApprovedSigns, sameSign, stageRelease,
+  assertApproved, backupCadenceProgress, chooseVersion, mergePhrases, parseArguments, publishApprovedSigns, sameSign, stageRelease,
 } = require('../publish-approved-json-sign.cjs');
 
 const hash = (value: string | Buffer) => crypto.createHash('sha256').update(value).digest('hex');
@@ -85,7 +85,7 @@ describe('approved JSON sign publication command', () => {
 
   it('publishes by default, normalizes quoted glosses, and rejects ambiguous arguments', () => {
     expect(parseArguments(['enero', 'ÉL', '--gloss', 'ENERO'])).toEqual({
-      glosses: ['ENERO', 'ÉL'], dryRun: false, verifyOnly: false, help: false,
+      glosses: ['ENERO', 'ÉL'], dryRun: false, verifyOnly: false, backupOnly: false, help: false,
     });
     expect(parseArguments(['--verify-only']).verifyOnly).toBe(true);
     expect(parseArguments(['enero', '--dry-run']).dryRun).toBe(true);
@@ -170,6 +170,7 @@ describe('approved JSON sign publication command', () => {
     expect(result.status).toBe('dry-run'); expect(result.version).toBe(6);
     expect(validate).toHaveBeenCalledTimes(1); expect(publisher).not.toHaveBeenCalled();
     expect(fs.existsSync(path.join(result.evidenceDirectory, 'dry-run-manifest.json'))).toBe(true);
+    expect(backupCadenceProgress(path.join(test.root, 'reports')).signsSinceBackup).toBe(0);
   });
 
   it('does not discard a new reviewed phrase when the requested sign is already current', async () => {
@@ -185,7 +186,15 @@ describe('approved JSON sign publication command', () => {
     expect(validate).toHaveBeenCalledTimes(1);
   });
 
-  it('publishes and verifies a changed sign through the existing writer before activating its pointer', async () => {
+  it.each([0, 19])('publishes a changed sign with %i earlier sign publications and backs up only at 20', async earlierCount => {
+    const reportsRoot = path.join(test.root, 'reports');
+    const backupRoot = path.join(test.root, 'backups');
+    const priorRun = path.join(reportsRoot, 'run-prior');
+    fs.mkdirSync(priorRun, {recursive: true});
+    fs.writeFileSync(path.join(priorRun, 'publication.json'), JSON.stringify({
+      published: true, releasePath: 'signJsonReleases/earlier',
+      countedGlosses: Array.from({length: earlierCount}, (_, index) => `SIGN${index}`),
+    }));
     fs.writeFileSync(path.join(test.inputs.motionDirectory, 'enero.motion.json'), JSON.stringify({...test.motion, description: 'Approved update.'}));
     const sign = buildRelease('candidate', 1, ['ENERO'], test.inputs).signs[0];
     const local = {signs: [{metadata: sign.metadata, bytes: Buffer.from(sign.chunks.join(''), 'base64')}], phrases: []};
@@ -212,7 +221,7 @@ describe('approved JSON sign publication command', () => {
     const client = createJsonReleaseClient({request: global.fetch, getToken});
     const result = await publishApprovedSigns(parseArguments(['ENERO']), {
       client, getToken, loadLocal: () => local, validate: jest.fn(),
-      reportsRoot: path.join(test.root, 'reports'), log: jest.fn(),
+      reportsRoot, backupRoot, log: jest.fn(),
     });
     expect(result).toMatchObject({status: 'published', version: 6, signs: 2, phrases: 0});
     expect(docs.get('signJsonReleasePointers/lsc-co')!.fields.version).toEqual({integerValue: '6'});
@@ -220,6 +229,43 @@ describe('approved JSON sign publication command', () => {
     expect(requests.slice(0, activation).some(request => request.method === 'GET'
       && request.key.includes('lsc-co-json-v6/motions/lsc-co-enero/chunks/0000'))).toBe(true);
     expect(fs.existsSync(path.join(result.evidenceDirectory, 'verified-before-activation.json'))).toBe(true);
+    expect(result.backupCadence).toMatchObject({publishedSigns: earlierCount + 1,
+      signsSinceBackup: earlierCount === 19 ? 0 : 1});
+    expect(fs.existsSync(backupRoot)).toBe(earlierCount === 19);
+    if (earlierCount === 19) {
+      const backedUp = JSON.parse(fs.readFileSync(path.join(result.backupCadence.backup.directory, 'manifest.json'), 'utf8'));
+      expect(backedUp.releaseId).toBe('lsc-co-json-v6');
+      expect(backedUp.signs[1].sha256).toBe(sign.metadata.sha256);
+    }
+    const retried = await publishApprovedSigns(parseArguments(['ENERO']), {
+      client, getToken, loadLocal: () => local, validate: jest.fn(), reportsRoot, backupRoot, log: jest.fn(),
+    });
+    expect(retried.status).toBe('already-current');
+    expect(retried.backupCadence.publishedSigns).toBe(earlierCount + 1);
+  });
+
+  it('retries a due backup after a failure without uploading or counting a sign again', async () => {
+    const reportsRoot = path.join(test.root, 'reports');
+    const priorRun = path.join(reportsRoot, 'run-prior');
+    fs.mkdirSync(priorRun, {recursive: true});
+    fs.writeFileSync(path.join(priorRun, 'publication.json'), JSON.stringify({
+      published: true, releasePath: 'signJsonReleases/earlier',
+      countedGlosses: Array.from({length: 20}, (_, index) => `SIGN${index}`),
+    }));
+    const backupRoot = path.join(test.root, 'blocked-backup');
+    fs.writeFileSync(backupRoot, 'fixture blocks backup directory creation');
+    const publisher = jest.fn();
+    const client = {active: jest.fn().mockResolvedValue(test.snapshot),
+      verify: jest.fn().mockResolvedValue({releaseId: 'lsc-co-json-v5', signs: 2}),
+      download: jest.fn().mockResolvedValue(test.downloaded), assertActive: jest.fn()};
+    const dependencies = {client, publish: publisher, loadLocal: () => test.local,
+      validate: jest.fn(), reportsRoot, backupRoot, log: jest.fn()};
+    await expect(publishApprovedSigns(parseArguments(['ENERO']), dependencies)).rejects.toThrow();
+    expect(backupCadenceProgress(reportsRoot).signsSinceBackup).toBe(20);
+    fs.unlinkSync(backupRoot);
+    const result = await publishApprovedSigns(parseArguments(['ENERO']), dependencies);
+    expect(result.backupCadence).toMatchObject({publishedSigns: 20, signsSinceBackup: 0});
+    expect(publisher).not.toHaveBeenCalled();
   });
 
   it('verifies public compressed JSON and uncompressed fallback chunks and detects corruption', async () => {

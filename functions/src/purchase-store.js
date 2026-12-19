@@ -3,14 +3,16 @@ import {bestEntitlement, PurchaseError, tokenHash} from './play-policy.js';
 
 export function createPurchaseStore(db) {
   const purchases = db.collection('playPurchases');
+  const applePurchases = db.collection('applePurchases');
   async function storePurchase(uid, token, verified, linkedToken) {
     const reference = purchases.doc(tokenHash(token));
     // Query by UID only: no composite index is required. The transaction prevents
     // concurrent tokens from overwriting a longer, valid subscription.
     return db.runTransaction(async transaction => {
-      const [existing, owned, linked, profile] = await Promise.all([
+      const [existing, owned, apples, linked, profile] = await Promise.all([
         transaction.get(reference),
         transaction.get(purchases.where('uid', '==', uid)),
+        transaction.get(applePurchases.where('uid', '==', uid)),
         linkedToken ? transaction.get(purchases.doc(tokenHash(linkedToken))) : null,
         transaction.get(db.doc(`users/${uid}`)),
       ]);
@@ -20,25 +22,29 @@ export function createPurchaseStore(db) {
         throw new PurchaseError('purchase-account-mismatch', 409);
       }
       if (existing.exists && existing.data().requestedAt > verified.requestedAt) {
-        const best = bestEntitlement(owned.docs.map(doc => doc.data()));
+        const best = bestEntitlement([
+          ...owned.docs.map(doc => ({provider: 'google-play', ...doc.data()})),
+          ...apples.docs.map(doc => doc.data()),
+        ]);
         return {active: Boolean(best), expiresAt: best?.expiry ?? null};
       }
       const record = {
-        uid, purchaseToken: token, active: verified.active && !existing.data()?.supersededBy, expiry: verified.expiry,
+        uid, provider: 'google-play', purchaseToken: token, active: verified.active && !existing.data()?.supersededBy, expiry: verified.expiry,
         basePlanId: verified.basePlanId, state: verified.state,
         testPurchase: verified.testPurchase, updatedAt: FieldValue.serverTimestamp(),
         requestedAt: verified.requestedAt,
         ...(existing.data()?.supersededBy ? {supersededBy: existing.data().supersededBy} : {}),
       };
       const others = owned.docs.filter(doc => doc.id !== reference.id
-        && (!linkedToken || doc.id !== tokenHash(linkedToken))).map(doc => doc.data());
-      const best = bestEntitlement([...others, record]);
+        && (!linkedToken || doc.id !== tokenHash(linkedToken)))
+        .map(doc => ({provider: 'google-play', ...doc.data()}));
+      const best = bestEntitlement([...others, ...apples.docs.map(doc => doc.data()), record]);
       transaction.set(reference, record);
       if (linked?.exists) transaction.update(linked.ref, {active: false, supersededBy: reference.id});
       transaction.set(db.doc(`access/${uid}`), {
         plan: best ? 'plus' : 'free',
         entitlementExpiresAt: best ? Timestamp.fromMillis(best.expiry) : null,
-        provider: 'google-play',
+        provider: best?.provider ?? 'google-play',
         basePlanId: best?.basePlanId ?? null,
         subscriptionState: best?.state ?? null,
         testPurchase: best?.testPurchase ?? false,

@@ -26,6 +26,10 @@ static NSString *const VozualSpeechEndEvent = @"onVozualIosSpeechEnd";
 @property(nonatomic, assign) BOOL sessionReceivedTranscript;
 @property(nonatomic, assign) BOOL loggedFirstAudioBuffer;
 @property(nonatomic, assign) BOOL loggedVoiceEnergy;
+@property(nonatomic, assign) BOOL sessionReceivedNonZeroAudio;
+@property(nonatomic, assign) BOOL zeroAudioResetTriggered;
+@property(nonatomic, assign) NSTimeInterval zeroAudioStartTime;
+@property(nonatomic, assign) NSInteger zeroAudioResetCount;
 @property(nonatomic, assign) BOOL hasListeners;
 @property(nonatomic, assign) NSInteger generation;
 @property(nonatomic, assign) NSInteger consecutiveErrorCount;
@@ -166,21 +170,14 @@ RCT_EXPORT_MODULE();
 
 - (void)warmUpAudioSessionAfterFirstGrant
 {
-  // Replicate a full PlayAndRecord activation/deactivation cycle once TCC grants
+  // Replicate a full Record activation/deactivation cycle once TCC grants
   // permissions so the very next start receives live hardware mic audio.
   AVAudioSession *session = [AVAudioSession sharedInstance];
-  AVAudioSessionCategoryOptions options =
-    AVAudioSessionCategoryOptionMixWithOthers |
-    AVAudioSessionCategoryOptionAllowBluetooth |
-    AVAudioSessionCategoryOptionDefaultToSpeaker;
   NSError *sessionError = nil;
-  [session setCategory:AVAudioSessionCategoryPlayAndRecord
-                  mode:AVAudioSessionModeMeasurement
-               options:options
+  [session setCategory:AVAudioSessionCategoryRecord
+                  mode:AVAudioSessionModeDefault
+               options:0
                  error:&sessionError];
-  if (sessionError == nil) {
-    [session setPreferredIOBufferDuration:0.01 error:&sessionError];
-  }
   if (sessionError == nil) {
     [session setActive:YES error:&sessionError];
   }
@@ -269,6 +266,7 @@ RCT_REMAP_METHOD(start,
   self.desiredListening = YES;
   self.interrupted = NO;
   self.consecutiveErrorCount = 0;
+  self.zeroAudioResetCount = 0;
 
   if (self.audioEngine.isRunning && self.recognitionTask != nil) {
     resolve(@YES);
@@ -390,6 +388,9 @@ RCT_REMAP_METHOD(isListening,
   self.sessionReceivedTranscript = NO;
   self.loggedFirstAudioBuffer = NO;
   self.loggedVoiceEnergy = NO;
+  self.sessionReceivedNonZeroAudio = NO;
+  self.zeroAudioResetTriggered = NO;
+  self.zeroAudioStartTime = 0;
   [self stopResourcesAndDeactivateAudio:NO];
   self.generation += 1;
   NSInteger sessionGeneration = self.generation;
@@ -426,18 +427,11 @@ RCT_REMAP_METHOD(isListening,
     return NO;
   }
 
-  AVAudioSessionCategoryOptions options =
-    AVAudioSessionCategoryOptionMixWithOthers |
-    AVAudioSessionCategoryOptionAllowBluetooth |
-    AVAudioSessionCategoryOptionDefaultToSpeaker;
   NSError *audioError = nil;
-  [audioSession setCategory:AVAudioSessionCategoryPlayAndRecord
-                       mode:AVAudioSessionModeMeasurement
-                    options:options
+  [audioSession setCategory:AVAudioSessionCategoryRecord
+                       mode:AVAudioSessionModeDefault
+                    options:0
                       error:&audioError];
-  if (audioError == nil) {
-    [audioSession setPreferredIOBufferDuration:0.01 error:&audioError];
-  }
   if (audioError == nil) {
     [audioSession setActive:YES error:&audioError];
   }
@@ -545,7 +539,7 @@ RCT_REMAP_METHOD(isListening,
                          block:^(AVAudioPCMBuffer *buffer, AVAudioTime *when) {
       __strong typeof(weakSelf) self = weakSelf;
       if (self != nil && sessionGeneration == self.generation && self.recognitionRequest != nil) {
-        if ((!self.loggedFirstAudioBuffer || !self.loggedVoiceEnergy) && buffer.frameLength > 0) {
+        if ((!self.loggedFirstAudioBuffer || !self.loggedVoiceEnergy || !self.sessionReceivedNonZeroAudio) && buffer.frameLength > 0) {
           float peak = 0.0f;
           if (buffer.floatChannelData != NULL && buffer.floatChannelData[0] != NULL) {
             AVAudioFrameCount frames = buffer.frameLength;
@@ -559,6 +553,32 @@ RCT_REMAP_METHOD(isListening,
             self.loggedFirstAudioBuffer = YES;
             NSLog(@"[VOZUAL_IOS_ASR] session %ld first audio buffer frames=%u peak=%.5f",
                   (long)sessionGeneration, (unsigned int)buffer.frameLength, peak);
+          }
+          if (peak > 0.0f) {
+            if (!self.sessionReceivedNonZeroAudio) {
+              self.sessionReceivedNonZeroAudio = YES;
+              self.zeroAudioStartTime = 0;
+              dispatch_async(dispatch_get_main_queue(), ^{
+                __strong typeof(weakSelf) strongSelf = weakSelf;
+                if (strongSelf != nil && sessionGeneration == strongSelf.generation) {
+                  strongSelf.zeroAudioResetCount = 0;
+                }
+              });
+            }
+          } else if (!self.sessionReceivedNonZeroAudio && !self.zeroAudioResetTriggered) {
+            NSTimeInterval now = CACurrentMediaTime();
+            if (self.zeroAudioStartTime <= 0) {
+              self.zeroAudioStartTime = now;
+            } else if ((now - self.zeroAudioStartTime) >= 3.0) {
+              self.zeroAudioResetTriggered = YES;
+              NSTimeInterval elapsed = now - self.zeroAudioStartTime;
+              dispatch_async(dispatch_get_main_queue(), ^{
+                __strong typeof(weakSelf) strongSelf = weakSelf;
+                if (strongSelf != nil && sessionGeneration == strongSelf.generation) {
+                  [strongSelf handleZeroAudioInputForGeneration:sessionGeneration elapsed:elapsed];
+                }
+              });
+            }
           }
           if (!self.loggedVoiceEnergy && peak > 0.02f) {
             self.loggedVoiceEnergy = YES;
@@ -614,7 +634,8 @@ RCT_REMAP_METHOD(isListening,
   if (self.phraseMode || fatalLoopError) {
     self.desiredListening = NO;
   }
-  [self stopResourcesAndDeactivateAudio:!shouldContinue];
+  BOOL shouldDeactivateAudio = !shouldContinue || !self.sessionReceivedNonZeroAudio;
+  [self stopResourcesAndDeactivateAudio:shouldDeactivateAudio];
   if (error != nil) {
     NSLog(@"[VOZUAL_IOS_ASR] session ended with error %ld (consecutive=%ld, fatal=%d): %@",
           (long)error.code,
@@ -663,6 +684,27 @@ RCT_REMAP_METHOD(isListening,
       [self emit:VozualSpeechEndEvent body:@{@"willRestart": @NO, @"reason": @"restart-failed"}];
     }
   });
+}
+
+- (void)handleZeroAudioInputForGeneration:(NSInteger)sessionGeneration elapsed:(NSTimeInterval)elapsed
+{
+  if (sessionGeneration != self.generation || !self.desiredListening || self.authorizing || self.interrupted) {
+    return;
+  }
+  BOOL canRestart = !self.phraseMode;
+  if (canRestart) {
+    self.zeroAudioResetCount += 1;
+  } else {
+    self.desiredListening = NO;
+  }
+  NSLog(@"[VOZUAL_IOS_ASR] session %ld zero-audio input for %.1fs (reset=%ld); resetting AVAudioSession",
+        (long)sessionGeneration, elapsed, (long)self.zeroAudioResetCount);
+  [self stopResourcesAndDeactivateAudio:YES];
+  [self emit:VozualSpeechEndEvent body:@{@"willRestart": @(canRestart), @"reason": @"zero-audio-reset"}];
+  if (canRestart) {
+    NSTimeInterval delay = MIN(0.45 * self.zeroAudioResetCount, 2.5);
+    [self scheduleRestartAfter:delay];
+  }
 }
 
 - (void)schedulePreventiveRotationForGeneration:(NSInteger)sessionGeneration
@@ -776,6 +818,11 @@ RCT_REMAP_METHOD(isListening,
   }
   if (!self.audioEngine.isRunning) {
     [self scheduleRestartAfter:0.08];
+  } else if (!self.sessionReceivedNonZeroAudio && !self.phraseMode) {
+    NSLog(@"[VOZUAL_IOS_ASR] app became active with zero-audio session; resetting AVAudioSession");
+    [self stopResourcesAndDeactivateAudio:YES];
+    [self emit:VozualSpeechEndEvent body:@{@"willRestart": @YES, @"reason": @"foreground-audio-reset"}];
+    [self scheduleRestartAfter:0.15];
   }
 }
 

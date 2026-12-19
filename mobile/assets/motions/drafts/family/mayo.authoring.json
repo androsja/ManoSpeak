@@ -1,0 +1,257 @@
+{
+  "gloss": "MAYO",
+  "status": "draft",
+  "language": "lsc-CO",
+  "reference": "docs/references/lsc-manuals/diccionario-basico-lsc-insor-mineducacion.pdf",
+  "referenceCitation": "Instituto Nacional para Sordos (INSOR) and Instituto Caro y Cuervo. (2006). Diccionario básico de la Lengua de Señas Colombiana. Ministerio de Educación Nacional.",
+  "referenceSection": "Tiempo — Meses del año — MAYO",
+  "referencePage": 136,
+  "referencePdfPage": 188,
+  "referenceUrl": "https://www.colombiaaprende.edu.co/sites/default/files/files_public/2022-04/Diccionario-lengua-de-senas.pdf#page=188",
+  "description": "Just below chin height in front of the upper chest, both hands form cupped curved-5 shapes with the four fingers flexed inward, thumbs relaxed along the upper-inner rim, palms angled upward and inward toward each other, and outer edges forward. The bases of both hands tap together three times.",
+  "authoringNotes": "INSOR printed page 136 (PDF page 188) describes both hands in 5 or with fingers slightly flexed except the thumb, outer edges forward and palms facing each other, touching several times at the bases of the hands. Updated to match the owner-provided reference image (2026-12-18) showing the cupped upward-and-inward orientation under the chin with the bases of the palms tapping together.",
+  "ownerVisualReference": {
+    "source": "Owner-provided reference image, 2026-12-18",
+    "description": "Both forearms rise diagonally inward to just below the chin with the bases of the palms touching, palms cupped upward and inward, four fingers curled into a soft cup, and thumbs relaxed along the upper-inner rim.",
+    "approval": "Pending visual review of this revision."
+  },
+  "fps": 30,
+  "durationMs": 1600,
+  "coordinateSpace": "normalized-body-x-right-y-down-z-away",
+  "rightAcross": [
+    -0.03,
+    -0.38,
+    0.92
+  ],
+  "keyframes": [
+    {
+      "ms": 0,
+      "label": "ready",
+      "rightWrist": [
+        0.4,
+        0.74,
+        -0.39
+      ],
+      "rightElbow": [
+        0.37,
+        1.07,
+        -0.2
+      ],
+      "rightDirection": [
+        -0.86,
+        -0.45,
+        -0.22
+      ],
+      "headPitch": 0,
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 167,
+      "label": "hold-ready",
+      "rightWrist": [
+        0.4,
+        0.74,
+        -0.39
+      ],
+      "rightElbow": [
+        0.37,
+        1.07,
+        -0.2
+      ],
+      "rightDirection": [
+        -0.86,
+        -0.45,
+        -0.22
+      ],
+      "headPitch": 0,
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 367,
+      "label": "tap-1",
+      "rightWrist": [
+        0.47,
+        0.74,
+        -0.39
+      ],
+      "rightElbow": [
+        0.38,
+        1.07,
+        -0.2
+      ],
+      "rightDirection": [
+        -0.86,
+        -0.45,
+        -0.22
+      ],
+      "headPitch": 0,
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 567,
+      "label": "separate-1",
+      "rightWrist": [
+        0.4,
+        0.74,
+        -0.39
+      ],
+      "rightElbow": [
+        0.37,
+        1.07,
+        -0.2
+      ],
+      "rightDirection": [
+        -0.86,
+        -0.45,
+        -0.22
+      ],
+      "headPitch": 0,
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 767,
+      "label": "tap-2",
+      "rightWrist": [
+        0.47,
+        0.74,
+        -0.39
+      ],
+      "rightElbow": [
+        0.38,
+        1.07,
+        -0.2
+      ],
+      "rightDirection": [
+        -0.86,
+        -0.45,
+        -0.22
+      ],
+      "headPitch": 0,
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 967,
+      "label": "separate-2",
+      "rightWrist": [
+        0.4,
+        0.74,
+        -0.39
+      ],
+      "rightElbow": [
+        0.37,
+        1.07,
+        -0.2
+      ],
+      "rightDirection": [
+        -0.86,
+        -0.45,
+        -0.22
+      ],
+      "headPitch": 0,
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 1167,
+      "label": "tap-3",
+      "rightWrist": [
+        0.47,
+        0.74,
+        -0.39
+      ],
+      "rightElbow": [
+        0.38,
+        1.07,
+        -0.2
+      ],
+      "rightDirection": [
+        -0.86,
+        -0.45,
+        -0.22
+      ],
+      "headPitch": 0,
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 1400,
+      "label": "release",
+      "rightWrist": [
+        0.4,
+        0.74,
+        -0.39
+      ],
+      "rightElbow": [
+        0.37,
+        1.07,
+        -0.2
+      ],
+      "rightDirection": [
+        -0.86,
+        -0.45,
+        -0.22
+      ],
+      "headPitch": 0,
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 1600,
+      "label": "end-hold",
+      "rightWrist": [
+        0.4,
+        0.74,
+        -0.39
+      ],
+      "rightElbow": [
+        0.37,
+        1.07,
+        -0.2
+      ],
+      "rightDirection": [
+        -0.86,
+        -0.45,
+        -0.22
+      ],
+      "headPitch": 0,
+      "tangentMode": "zero"
+    }
+  ],
+  "handKeyframes": [
+    {
+      "frame": 0,
+      "transitionFrames": 0,
+      "smile": 0.08,
+      "bend": 0.94,
+      "thumbBend": 0.55
+    },
+    {
+      "frame": 48,
+      "transitionFrames": 0,
+      "smile": 0.08,
+      "bend": 0.94,
+      "thumbBend": 0.55
+    }
+  ],
+  "strokes": [
+    {
+      "fromMs": 167,
+      "toMs": 1400,
+      "count": 3,
+      "description": "Three symmetric base-of-palm taps in front of the upper chest."
+    }
+  ],
+  "releaseMetadata": {
+    "languageId": "lsc-co",
+    "gloss": "MAYO",
+    "speechAliases": [
+      "mayo"
+    ],
+    "categories": [
+      "tiempo_lugares"
+    ],
+    "lexicalClass": "noun",
+    "verbType": "none",
+    "requiresSubjectMarker": false,
+    "motionFormat": "legacy-json-v2",
+    "jsonCompression": "gzip",
+    "reviewStatus": "draft"
+  }
+}

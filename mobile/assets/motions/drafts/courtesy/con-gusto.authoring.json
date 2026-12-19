@@ -1,0 +1,108 @@
+{
+  "gloss": "CON GUSTO",
+  "status": "draft",
+  "language": "lsc-CO",
+  "reference": "docs/references/lsc-manuals/diccionario-basico-lsc-insor-mineducacion.pdf",
+  "referenceCitation": "Instituto Nacional para Sordos (INSOR) & Instituto Caro y Cuervo. (2006). Diccionario básico de la Lengua de Señas Colombiana. Ministerio de Educación Nacional.",
+  "referenceSection": "Sociedad — Lenguaje y comunicación — Fórmulas de cortesía — CON-MUCHO-GUSTO",
+  "referencePage": 488,
+  "referencePdfPage": 540,
+  "referenceUrl": "https://www.colombiaaprende.edu.co/sites/default/files/files_public/2022-04/Diccionario-lengua-de-senas.pdf#page=540",
+  "visualReference": "Owner-supplied still on 2026-12-02, captioned CON GUSTO - MUCHO GUSTO: the right hand crosses to the left upper chest, fingers extended together, thumb separated and palm toward the chest. The still establishes the starting pose; the outward movement and palm-up finish follow INSOR printed page 488, PDF page 540.",
+  "description": "The open right hand rests over the opposite upper chest with the long fingers together and thumb separated, then moves forward and turns palm up as the head inclines slightly. The left arm remains relaxed beside the body. It returns smoothly to rest.",
+  "authoringNotes": "Timing, body coordinates, chest clearance and a gentle smile are procedural choices pending owner visual review. The still does not establish motion timing. Speech aliases remain draft proposals; the distinct DE NADA entry and introductions are not inferred from the still caption.",
+  "fps": 30,
+  "durationMs": 2400,
+  "coordinateSpace": "normalized-body-x-right-y-down-z-away",
+  "speechAliases": ["con gusto", "con mucho gusto"],
+  "strokes": [{"fromMs": 700, "toMs": 1400}],
+  "avatarProfile": {
+    "activeHand": "right",
+    "forceTwoHands": false,
+    "rigArmDepthSpace": "shoulder-relative",
+    "contactAnchor": "none",
+    "rigRightHandShape": "captured",
+    "rigRightPalmScaleMin": 0.88,
+    "rigRightPalmScaleMax": 0.88,
+    "rigRightForearmFollowUpperArmRoll": true,
+    "rigHandKeyframes": [
+      {"frame": 0, "smile": 0, "right": {"fist": 0, "thumbExtension": 1, "fingerSplayDegrees": 0}},
+      {"frame": 15, "transitionFrames": 9, "smile": 0.15, "right": {"fist": 0, "thumbExtension": 1, "fingerSplayDegrees": 0}},
+      {"frame": 42, "transitionFrames": 18, "smile": 0.3, "right": {"fist": 0, "thumbExtension": 1, "fingerSplayDegrees": 0}},
+      {"frame": 51, "transitionFrames": 6, "smile": 0.3, "right": {"fist": 0, "thumbExtension": 1, "fingerSplayDegrees": 0}},
+      {"frame": 69, "transitionFrames": 15, "smile": 0, "right": {"fist": 0, "thumbExtension": 1, "fingerSplayDegrees": 0}}
+    ]
+  },
+  "keyframes": [
+    {
+      "ms": 0, "label": "rest",
+      "rightWrist": [0.265, 1.36, 0], "rightElbow": [0.25, 1.07, 0],
+      "leftWrist": [0.735, 1.36, 0], "leftElbow": [0.75, 1.07, 0],
+      "rightDirection": [0.1, 1, 0], "rightAcross": [0, 0, -1],
+      "leftDirection": [-0.1, 1, 0], "leftAcross": [0, 0, 1], "headPitch": 0
+    },
+    {
+      "ms": 167, "label": "rest-hold",
+      "rightWrist": [0.265, 1.36, 0], "rightElbow": [0.25, 1.07, 0],
+      "leftWrist": [0.735, 1.36, 0], "leftElbow": [0.75, 1.07, 0],
+      "rightDirection": [0.1, 1, 0], "rightAcross": [0, 0, -1],
+      "leftDirection": [-0.1, 1, 0], "leftAcross": [0, 0, 1], "headPitch": 0
+    },
+    {
+      "ms": 500, "label": "palm-over-opposite-chest",
+      "rightWrist": [0.445, 0.845, -0.36], "rightElbow": [0.235, 1.015, -0.20],
+      "leftWrist": [0.735, 1.36, 0], "leftElbow": [0.75, 1.07, 0],
+      "rightDirection": [0.95, -0.30, 0], "rightAcross": [-0.30, -0.95, 0],
+      "leftDirection": [-0.1, 1, 0], "leftAcross": [0, 0, 1], "headPitch": 0
+    },
+    {
+      "ms": 700, "label": "chest-hold",
+      "rightWrist": [0.445, 0.845, -0.36], "rightElbow": [0.235, 1.015, -0.20],
+      "leftWrist": [0.735, 1.36, 0], "leftElbow": [0.75, 1.07, 0],
+      "rightDirection": [0.95, -0.30, 0], "rightAcross": [-0.30, -0.95, 0],
+      "leftDirection": [-0.1, 1, 0], "leftAcross": [0, 0, 1], "headPitch": 0
+    },
+    {
+      "ms": 1067, "label": "outward-palm-turn",
+      "rightWrist": [0.43, 0.89, -0.48], "rightElbow": [0.22, 1.015, -0.24],
+      "leftWrist": [0.735, 1.36, 0], "leftElbow": [0.75, 1.07, 0],
+      "rightDirection": [0.5, -0.15, -0.85], "rightAcross": [-0.8, -0.5, -0.35],
+      "leftDirection": [-0.1, 1, 0], "leftAcross": [0, 0, 1], "headPitch": 0.07
+    },
+    {
+      "ms": 1400, "label": "palm-up-finish",
+      "rightWrist": [0.42, 0.945, -0.59], "rightElbow": [0.235, 1.025, -0.27],
+      "leftWrist": [0.735, 1.36, 0], "leftElbow": [0.75, 1.07, 0],
+      "rightDirection": [0.10, 0, -1], "rightAcross": [-1, 0, -0.10],
+      "leftDirection": [-0.1, 1, 0], "leftAcross": [0, 0, 1], "headPitch": 0.10
+    },
+    {
+      "ms": 1700, "label": "palm-up-hold",
+      "rightWrist": [0.42, 0.945, -0.59], "rightElbow": [0.235, 1.025, -0.27],
+      "leftWrist": [0.735, 1.36, 0], "leftElbow": [0.75, 1.07, 0],
+      "rightDirection": [0.10, 0, -1], "rightAcross": [-1, 0, -0.10],
+      "leftDirection": [-0.1, 1, 0], "leftAcross": [0, 0, 1], "headPitch": 0.10
+    },
+    {
+      "ms": 1967, "label": "lower-hand-clear-of-torso",
+      "rightWrist": [0.29, 1.14, -0.32], "rightElbow": [0.235, 1.055, -0.12],
+      "leftWrist": [0.735, 1.36, 0], "leftElbow": [0.75, 1.07, 0],
+      "rightDirection": [0.05, 0.7, -0.7], "rightAcross": [-0.6, 0, -0.8],
+      "leftDirection": [-0.1, 1, 0], "leftAcross": [0, 0, 1], "headPitch": 0.04
+    },
+    {
+      "ms": 2300, "label": "return-rest",
+      "rightWrist": [0.265, 1.36, 0], "rightElbow": [0.25, 1.07, 0],
+      "leftWrist": [0.735, 1.36, 0], "leftElbow": [0.75, 1.07, 0],
+      "rightDirection": [0.1, 1, 0], "rightAcross": [0, 0, -1],
+      "leftDirection": [-0.1, 1, 0], "leftAcross": [0, 0, 1], "headPitch": 0
+    },
+    {
+      "ms": 2400, "label": "rest-end",
+      "rightWrist": [0.265, 1.36, 0], "rightElbow": [0.25, 1.07, 0],
+      "leftWrist": [0.735, 1.36, 0], "leftElbow": [0.75, 1.07, 0],
+      "rightDirection": [0.1, 1, 0], "rightAcross": [0, 0, -1],
+      "leftDirection": [-0.1, 1, 0], "leftAcross": [0, 0, 1], "headPitch": 0
+    }
+  ]
+}

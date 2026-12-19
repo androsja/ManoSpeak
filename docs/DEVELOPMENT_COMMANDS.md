@@ -131,16 +131,49 @@ and fallback chunks precede a conditional active-pointer update. The active
 release is then verified again. An unchanged sign produces an `already-current`
 result without a new release or repeated validation gates.
 
+Before every Firebase publication, review the selected catalog entries' lemmas,
+synonyms and forms, then check their staged `speechAliases`. Make approved
+singular, plural and spelling forms explicit; only add synonyms when the source
+or owner review supports that mapping. Do not infer that a diminutive or other
+related term uses the same sign. Report the aliases that will ship and identify
+unreviewed variants separately.
+
+Compare reviewed local phrase IDs involving the selected glosses with the
+active release before publishing. The publisher can automatically add eligible
+local phrases that use a selected gloss. Report the exact additions, or state
+that none will be added and existing phrases will only be retained. Do not
+create or publish a phrase without an owner-reviewed gloss sequence. After
+publication, confirm the release evidence has the intended sign aliases,
+phrase IDs and phrase count; a new sign does not imply that a new phrase was
+published.
+
 ```bash
 npm --prefix mobile run publish:sign -- "ENERO" --dry-run
+npm --prefix mobile run publish:sign -- --backup-only
 npm --prefix mobile run publish:sign -- --verify-only "ENERO"
 npm --prefix mobile run publish:sign -- --verify-only
 ```
 
 `--dry-run` runs preparation and validation without Firebase writes.
+`--backup-only` downloads and verifies the current active JSON release, then
+archives its pointer, manifest, catalog, phrases and all motion JSON files
+locally without changing Firebase. Every real publication creates this same
+pre-publication archive before its first Firebase write; publication aborts if
+the archive cannot be completed. The publisher retains the 10 newest completed
+JSON release backup folders and prunes older ones after verifying a new
+archive. This limit applies only to `json-release-backups`, not to full
+Firestore backups or publication evidence. Backups are stored under
+`../Vozual-Firebase-Backups/vozual-lsc-prod/json-release-backups/` with private
+directory and file permissions and SHA-256 checksums. The archive root can be
+overridden with `VOZUAL_FIREBASE_ARCHIVE_DIR`.
+
 `--verify-only` reads the active JSON release, with no local approval requirement
-and no publication. Evidence and per-gate logs are saved under ignored
-`mobile/build/json-publications/run-*/`; the command prints their directory.
+and no publication. Evidence and per-gate logs are saved outside the repository
+under `../Vozual-Firebase-Backups/vozual-lsc-prod/publication-staging/run-*/`
+(override the archive root with `VOZUAL_FIREBASE_ARCHIVE_DIR`); the command
+prints their directory. Each run folder is local staging/evidence for a sign
+release. It is separate from both the active-release archives and full Firebase
+data backups.
 Failures before activation leave the previous release active. A concurrent
 pointer update aborts activation; rerun the command to prepare against the new
 release. Existing immutable IDs are skipped, including interrupted uploads.
