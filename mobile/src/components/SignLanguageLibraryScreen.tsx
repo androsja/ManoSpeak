@@ -28,6 +28,7 @@ import {
 } from '../services/SignLanguageService';
 import {playableLscPhraseSuggestions} from '../services/LscPhraseAssetCatalogService';
 import {ensureAndroidSpeechModel} from '../services/AndroidSpeechModelService';
+import {SignPreviewModal} from './SignPreviewModal';
 import {type TranslationKey, type TranslationValues, useI18n} from '../i18n/I18n';
 import {logBreadcrumb, logScreenBreadcrumb} from '../services/AnalyticsService';
 import {recordNonFatalError} from '../services/CrashlyticsService';
@@ -42,6 +43,11 @@ const CATALOG_PAGE_SIZE = 100;
 const LARGE_CATALOG_THRESHOLD = 100;
 const ALL_CATEGORIES = 'all';
 const INSTALLED_CATEGORY = 'installed';
+const GLOSS_COLLATOR = new Intl.Collator('es-CO', {
+  ignorePunctuation: true,
+  numeric: true,
+  sensitivity: 'base',
+});
 
 function normalizedGloss(gloss: string): string {
   return gloss.trim().toLocaleUpperCase('es-CO');
@@ -396,6 +402,7 @@ export function SignLanguageLibraryScreen({initialSetup, onContinue, onSelectedL
   const [voiceDone, setVoiceDone] = useState(false);
   const [finalizingInstall, setFinalizingInstall] = useState(false);
   const [catalogLanguageId, setCatalogLanguageId] = useState('');
+  const [previewSign, setPreviewSign] = useState<PublishedSign | null>(null);
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState(ALL_CATEGORIES);
   const [visibleLimit, setVisibleLimit] = useState(CATALOG_PAGE_SIZE);
@@ -406,18 +413,23 @@ export function SignLanguageLibraryScreen({initialSetup, onContinue, onSelectedL
     () => new Set(catalogLanguage?.installedSigns.map(sign => sign.id) ?? []),
     [catalogLanguage],
   );
+  const catalogInstalledSignature = useMemo(
+    () => (catalogLanguage?.installedSigns ?? [])
+      .map(sign => `${sign.gloss}:${sign.version}:${sign.sha256}`)
+      .join('|'),
+    [catalogLanguage],
+  );
   const categories = useMemo(() => Array.from(new Set(
     (catalogLanguage?.signs ?? []).flatMap(sign => sign.categories),
   )).sort((left, right) => left.localeCompare(right)), [catalogLanguage]);
   const matchingSigns = useMemo(() => {
     const searched = filterPublishedSigns(catalogLanguage?.signs ?? [], search);
-    if (category === INSTALLED_CATEGORY) {
-      return searched.filter(sign => installedSignIds.has(sign.id));
-    }
-    if (category !== ALL_CATEGORIES) {
-      return searched.filter(sign => sign.categories.includes(category));
-    }
-    return searched;
+    const filtered = category === INSTALLED_CATEGORY
+      ? searched.filter(sign => installedSignIds.has(sign.id))
+      : category !== ALL_CATEGORIES
+        ? searched.filter(sign => sign.categories.includes(category))
+        : searched;
+    return [...filtered].sort((left, right) => GLOSS_COLLATOR.compare(left.gloss, right.gloss));
   }, [catalogLanguage, category, installedSignIds, search]);
   const requiresDiscoveryChoice = Boolean(
     catalogLanguage
@@ -695,7 +707,15 @@ export function SignLanguageLibraryScreen({initialSetup, onContinue, onSelectedL
     setSearch('');
     setCategory(ALL_CATEGORIES);
     setVisibleLimit(CATALOG_PAGE_SIZE);
+    setPreviewSign(null);
     setCatalogLanguageId(language.id);
+  };
+
+  const openSignPreview = (sign: PublishedSign) => {
+    logBreadcrumb('library_sign_preview_opened', {
+      installed: installedSignIds.has(sign.id),
+    });
+    setPreviewSign(sign);
   };
 
   const categoryLabel = (value: string): string =>
@@ -711,7 +731,12 @@ export function SignLanguageLibraryScreen({initialSetup, onContinue, onSelectedL
     ));
     return (
       <View style={styles.signRow}>
-        <View style={styles.signCopy}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('library.action.viewSignLabel', {gloss: item.gloss})}
+          onPress={() => openSignPreview(item)}
+          style={styles.signCopy}
+        >
           <Text style={styles.signGloss}>{item.gloss}</Text>
           {aliases.length > 0 ? (
             <Text style={styles.signAliases} numberOfLines={2}>
@@ -723,7 +748,7 @@ export function SignLanguageLibraryScreen({initialSetup, onContinue, onSelectedL
               {item.categories.join(' · ')}
             </Text>
           ) : null}
-        </View>
+        </Pressable>
         {canInstall ? (
           <TouchableOpacity
             accessibilityRole="button"
@@ -741,9 +766,14 @@ export function SignLanguageLibraryScreen({initialSetup, onContinue, onSelectedL
             </Text>
           </TouchableOpacity>
         ) : (
-          <View style={[styles.signStatus, styles.signStatusInstalled]}>
-            <Text style={styles.signStatusText}>{t('library.status.installed')}</Text>
-          </View>
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel={t('library.action.viewSignLabel', {gloss: item.gloss})}
+            onPress={() => openSignPreview(item)}
+            style={styles.signViewAction}
+          >
+            <Text style={styles.signViewActionText}>{t('library.action.viewSign')}</Text>
+          </TouchableOpacity>
         )}
       </View>
     );
@@ -861,6 +891,18 @@ export function SignLanguageLibraryScreen({initialSetup, onContinue, onSelectedL
           style={styles.signList}
           windowSize={7}
         />
+        <SignPreviewModal
+          downloadDisabled={activeLanguageId !== ''}
+          downloading={Boolean(previewSign && activeLanguageId === catalogLanguage.id && activeSignId === previewSign.id)}
+          downloadProgress={progress}
+          installed={Boolean(previewSign && installedSignIds.has(previewSign.id))}
+          installedSignsSignature={catalogInstalledSignature}
+          onClose={() => setPreviewSign(null)}
+          onDownload={sign => {
+            installOneSign(catalogLanguage, sign).catch(() => undefined);
+          }}
+          sign={previewSign}
+        />
       </View>
     );
   }
@@ -893,10 +935,10 @@ export function SignLanguageLibraryScreen({initialSetup, onContinue, onSelectedL
         const unavailable = language.signs.length === 0 && language.installedSignCount === 0;
         const current = language.selected && language.installedSignCount > 0 && language.changeCount === 0;
         const canSelect = language.installedSignCount > 0 && language.changeCount === 0 && !language.selected;
-        const downloadLabel = initialSetup && language.pendingSigns.length === 1
-          ? t('library.action.downloadGloss', {gloss: language.pendingSigns[0].gloss})
-          : language.installedSignCount > 0
-            ? t('library.action.download', {count: language.changeCount})
+        const downloadLabel = language.installedSignCount > 0
+          ? t('library.action.update', {count: language.changeCount})
+          : initialSetup && language.pendingSigns.length === 1
+            ? t('library.action.downloadGloss', {gloss: language.pendingSigns[0].gloss})
             : t('library.action.download', {count: language.signs.length});
         const label = unavailable
           ? t('library.action.unavailable')
@@ -1049,6 +1091,8 @@ const styles = StyleSheet.create({
   actionText: {color: '#FFFFFF', fontSize: 12, fontWeight: '900'},
   signAction: {alignItems: 'center', backgroundColor: '#0284C7', borderRadius: 10, justifyContent: 'center', marginLeft: 10, minHeight: 44, paddingHorizontal: 12, minWidth: 100},
   signActionText: {color: '#FFFFFF', fontSize: 12, fontWeight: '900', textAlign: 'center'},
+  signViewAction: {alignItems: 'center', backgroundColor: '#12364A', borderColor: '#38BDF8', borderRadius: 10, borderWidth: 1, justifyContent: 'center', marginLeft: 10, minHeight: 44, paddingHorizontal: 14, minWidth: 88},
+  signViewActionText: {color: '#7DD3FC', fontSize: 12, fontWeight: '900', textAlign: 'center'},
   catalogButton: {minHeight: 44, alignItems: 'center', justifyContent: 'center', borderColor: '#38BDF8', borderRadius: 10, borderWidth: 1, marginTop: 14, padding: 11},
   catalogButtonDisabled: {borderColor: '#475569', opacity: 0.65},
   catalogButtonText: {color: '#7DD3FC', fontSize: 13, fontWeight: '900'},

@@ -13,6 +13,7 @@ export type AnalyticsBreadcrumbMap = {
   library_opened: {source: 'header_badge' | 'update_banner' | 'initial_setup' | 'app'};
   library_language_selected: {language_id: string};
   library_catalog_opened: {language_id: string; installed_count: number};
+  library_sign_preview_opened: {installed: boolean};
   library_download_started: {language_id: string; is_update: boolean; pending_count: number};
   library_download_completed: {
     language_id: string;
