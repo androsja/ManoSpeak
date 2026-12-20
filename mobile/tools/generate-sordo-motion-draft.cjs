@@ -9,6 +9,10 @@ const leftHandStart = 33;
 const leftWrist = 15;
 const leftElbow = 13;
 
+function roundCoordinate(value) {
+  return Math.round(value * 1e12) / 1e12;
+}
+
 function authorHandPath(frames, arrivalFrame, trajectory) {
   const first = frames[0].bodyHands;
   const last = frames[arrivalFrame].bodyHands;
@@ -23,7 +27,9 @@ function authorHandPath(frames, arrivalFrame, trajectory) {
       bodyHands[point] = first[point].map((value, axis) => {
         const startOffset = point === leftElbow ? 0 : trajectory.earAlignment[axis];
         const start = value + startOffset;
-        return start + (last[point][axis] - start) * progress + offset[axis] * clearance;
+        return roundCoordinate(
+          start + (last[point][axis] - start) * progress + offset[axis] * clearance,
+        );
       });
     }
     return {...frame, bodyHands, headOrientation: {yaw: 0, pitch: 0, roll: 0}};
