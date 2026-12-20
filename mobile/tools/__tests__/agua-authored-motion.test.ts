@@ -14,8 +14,8 @@ const {buildMotion} = require('../generate-agua-motion-draft.cjs');
 describe('Authored AGUA draft (INSOR p.58)', () => {
   it('rebuilds a playable JSON draft with uncaptured face landmarks left empty', () => {
     expect(buildMotion(recipe)).toEqual(motion);
-    expect(motion.frames).toHaveLength(61);
-    expect(parseJsonMotionDocument(motion).frames).toHaveLength(61);
+    expect(motion.frames).toHaveLength(36);
+    expect(parseJsonMotionDocument(motion).frames).toHaveLength(36);
     expect(
       motion.frames.every(
         (frame: MotionFrame) =>
@@ -25,7 +25,7 @@ describe('Authored AGUA draft (INSOR p.58)', () => {
           && frame.bodyHands.flat().every(Number.isFinite),
       ),
     ).toBe(true);
-    expect(motion.frames[0]).toEqual(motion.frames[60]);
+    expect(motion.frames[0]).toEqual(motion.frames[35]);
     expect(motion.publicationReview.status).toBe('draft');
   });
 
@@ -39,14 +39,16 @@ describe('Authored AGUA draft (INSOR p.58)', () => {
     expect(profile.rigContactWindows).toEqual(recipe.contactWindows);
     expect(recipe.rotation).toMatchObject({
       axis: 'forearm',
-      startFrame: 16,
-      endFrame: 50,
-      oscillations: 2,
+      startFrame: 0,
+      endFrame: 35,
+      oscillations: 3,
       amplitudeDegrees: 18,
     });
 
     const frames = motion.frames;
     const {startFrame, endFrame, pivotLandmark} = recipe.rotation;
+    expect(endFrame).toBe(frames.length - 1);
+    expect(frames.every(frame => frame.bodyHands[14].every((value, axis) => value === frames[0].bodyHands[14][axis]))).toBe(true);
     const pivot = frames[startFrame].bodyHands[54 + pivotLandmark] as number[];
     const wristPath = frames.slice(startFrame, endFrame + 1).map(frame => frame.bodyHands[54] as number[]);
     for (let frame = startFrame; frame <= endFrame; frame += 1) {

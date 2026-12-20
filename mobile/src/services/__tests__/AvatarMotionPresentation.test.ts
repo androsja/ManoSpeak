@@ -170,13 +170,10 @@ describe('avatar motion presentation', () => {
     expect(orientation!.pitch).toBeLessThan(0);
   });
 
-  it('preserves the upward head angle captured in AGUA', () => {
+  it('keeps uncaptured face landmarks empty in AGUA', () => {
     const agua = require('../../../assets/motions/agua.motion.json');
-    const contactFrame = agua.frames[20];
-    const orientation = capturedHeadOrientation(contactFrame.face);
-
-    expect(orientation).toBeDefined();
-    expect(orientation!.pitch).toBeLessThan(-0.2);
+    expect(agua.frames.every((frame: {face: number[][]}) =>
+      frame.face.every(point => point.every(value => value === 0)))).toBe(true);
   });
 
   it('keeps a neutral captured head neutral', () => {

@@ -8,6 +8,12 @@ const {storagePaths} = require('./storage-asset-contract');
 
 const MOBILE_ROOT = path.resolve(__dirname, '..');
 const LANGUAGE_ID = 'lsc-co';
+const SUPPORTED_LSC_VERB_TYPES = new Set([
+  'none',
+  'plain',
+  'directional_review_required',
+  'spatial_review_required',
+]);
 const APPROVED_PATH = path.join(MOBILE_ROOT, 'assets/motions/published_signs.json');
 const CATALOG_PATH = path.join(MOBILE_ROOT, 'assets/data/lsc_linguistic_catalog.json');
 // Authoring input only. It is consumed by this publishing tool and is not
@@ -21,6 +27,45 @@ const BUNDLED_PROFILES_PATH = path.join(
   'android/app/src/main/assets/avatar/motions/avatar_profiles.json',
 );
 const OUTPUT_DIR = path.join(MOBILE_ROOT, 'build/published-signs', LANGUAGE_ID);
+const DIGIT_TO_SPANISH_NUMBER = ['', 'uno', 'dos', 'tres', 'cuatro', 'cinco'];
+
+function normalizeSpeechAlias(value) {
+  return String(value)
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/\bcmo\b/g, 'como')
+    .replace(/\b([1-5])\b/g, (_match, digit) => DIGIT_TO_SPANISH_NUMBER[Number(digit)])
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function assertUniqueSpeechAliases(signs) {
+  const owners = new Map();
+  for (const sign of signs) {
+    for (const alias of sign.data.speechAliases) {
+      const normalized = normalizeSpeechAlias(alias);
+      if (!normalized) continue;
+      const previous = owners.get(normalized);
+      if (!previous) {
+        owners.set(normalized, {gloss: sign.data.gloss, alias});
+        continue;
+      }
+      if (previous.gloss === sign.data.gloss) continue;
+      const glosses = new Set([previous.gloss, sign.data.gloss]);
+      const isReviewedComoHomograph = normalized === 'como'
+        && glosses.size === 2
+        && glosses.has('COMER')
+        && glosses.has('¿CÓMO?');
+      if (!isReviewedComoHomograph) {
+        throw new Error(
+          `Speech alias collision "${alias}" maps to both ${previous.gloss} and ${sign.data.gloss}. Remove the alias from one sign before publishing.`,
+        );
+      }
+    }
+  }
+}
 
 function sha256(content) {
   return crypto.createHash('sha256').update(content).digest('hex');
@@ -113,6 +158,9 @@ function buildPublishedSigns() {
   const signs = approvedGlosses.map(gloss => {
     const entry = approvedCatalogEntry(catalog.entries, gloss);
     if (!entry) throw new Error(`${gloss} is listed for publication but lacks owner approval.`);
+    if (!SUPPORTED_LSC_VERB_TYPES.has(entry.lsc?.verbType)) {
+      throw new Error(`${gloss} has an unsupported LSC verbType: ${String(entry.lsc?.verbType)}.`);
+    }
     const assetName = `${motionAssetName(gloss)}.motion.bin`;
     const sourceNames = [gloss, entry.gloss, ...(entry.spanish?.lemmas ?? []), ...(entry.spanish?.forms ?? []).map(form => form.text)];
     const sourcePath = sourceNames
@@ -184,6 +232,7 @@ function buildPublishedSigns() {
       },
     };
   });
+  assertUniqueSpeechAliases(signs);
 
   const publishedGlosses = new Set(signs.map(sign => sign.data.gloss.toLocaleUpperCase('es-CO')));
   const phraseEntries = Array.isArray(phraseSource.entries) ? phraseSource.entries : [];

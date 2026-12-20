@@ -176,6 +176,24 @@
         box-shadow: 0 8px 24px #0008;
         backdrop-filter: blur(8px);
       }
+      body.hand-pose-reference .visual-comparison > .zoom-control {
+        position: static;
+        inset: auto;
+        margin: 0;
+        padding: 8px 12px;
+      }
+      body.hand-pose-reference .zoom-actions { display: none; }
+      body.hand-pose-reference .visual-comparison > main.phone {
+        height: calc(100dvh - 112px);
+        min-height: 0;
+        max-height: none;
+      }
+      @media (max-width: 900px) {
+        body.hand-pose-reference .visual-comparison > main.phone {
+          height: min(64vh, 620px);
+          min-height: 440px;
+        }
+      }
       .zoom-heading {
         display: flex;
         justify-content: space-between;
@@ -734,6 +752,11 @@
       const signOptions = document.getElementById('sign-options');
       const libraryCount = document.getElementById('library-count');
       const visualComparison = document.getElementById('visual-comparison');
+      if (handPoseReferenceMode) {
+        const zoomControl = document.querySelector('.zoom-control');
+        const avatarView = visualComparison.querySelector('main.phone');
+        if (zoomControl && avatarView) visualComparison.insertBefore(zoomControl, avatarView);
+      }
       const sourceVideoPanel = document.getElementById('source-video-panel');
       const sourceVideoViewport = document.getElementById('source-video-viewport');
       const sourceVideo = document.getElementById('source-video');

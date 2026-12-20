@@ -7,6 +7,10 @@
   "description": "La mano derecha en '1' (índice extendido, pulgar y demás dedos cerrados) con la palma hacia atrás sube suavemente hasta tocar con la punta del índice el centro del pecho y vuelve con fluidez al reposo.",
   "fps": 30,
   "durationMs": 1333,
+  "frameWindow": {
+    "startFrame": 8,
+    "endFrame": 19
+  },
   "coordinateSpace": "normalized-body-x-right-y-down-z-away",
   "keyframes": [
     {

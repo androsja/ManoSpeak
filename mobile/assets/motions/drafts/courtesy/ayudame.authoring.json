@@ -1,0 +1,350 @@
+{
+  "gloss": "AYÚDAME",
+  "status": "draft",
+  "language": "lsc-CO",
+  "categories": [
+    "necesidades"
+  ],
+  "lexicalClass": "verb",
+  "lsc": {
+    "verbType": "directional",
+    "requiresSubjectMarker": false
+  },
+  "releaseMetadata": {
+    "languageId": "lsc-co",
+    "gloss": "AYÚDAME",
+    "speechAliases": [
+      "AYÚDAME",
+      "ayúdame",
+      "ayudame",
+      "ayúdeme",
+      "ayudeme"
+    ]
+  },
+  "reference": "docs/references/lsc-manuals/diccionario-basico-lsc-insor-mineducacion.pdf",
+  "referenceCitation": "INSOR and Instituto Caro y Cuervo, Diccionario básico de la lengua de señas colombiana, Ministerio de Educación Nacional, 2006, printed page 243, PDF page 295 (directional 1st-person object variant toward the signer's chest).",
+  "referencePage": 243,
+  "referencePdfPage": 295,
+  "description": "Directional variant of AYUDAR ('ayúdame'): the right fist with thumb upright rests on the open left palm forward in front of the signer, and both hands pull back together toward the chest.",
+  "authoringNotes": "Reversed directional trajectory of AYUDAR based on LSC directional verb grammar and owner-provided reference images, awaiting owner visual review.",
+  "fps": 30,
+  "durationMs": 1800,
+  "strokes": [
+    {
+      "fromMs": 400,
+      "toMs": 1100
+    }
+  ],
+  "avatarProfile": {
+    "activeHand": "right",
+    "forceTwoHands": true,
+    "rigArmDepthSpace": "shoulder-relative",
+    "rigRightHandShape": "thumb-up",
+    "rigLeftHandShape": "open-palm",
+    "contactAnchor": "none",
+    "rigRightPalmScaleMin": 0.9,
+    "rigRightPalmScaleMax": 1.35,
+    "rigLeftPalmScaleMin": 0.9,
+    "rigLeftPalmScaleMax": 1.35,
+    "rigSynchronizedPalmApproach": false,
+    "rigInterHandContact": {
+      "movingSide": "R",
+      "movingLandmarks": [
+        0
+      ],
+      "supportSide": "L",
+      "supportLandmarks": [
+        0,
+        5,
+        9,
+        13,
+        17
+      ],
+      "snap": 1,
+      "preserveCapturedOffset": false,
+      "startFrame": 0,
+      "endFrame": 54,
+      "fadeFrames": 0,
+      "verticalOffset": 0.23,
+      "horizontalOffset": -0.1
+    },
+    "rigHandKeyframes": [
+      {
+        "frame": 0,
+        "transitionFrames": 1,
+        "smile": 0,
+        "browRaise": 0.4,
+        "mouthPucker": 0.18,
+        "eyeWidening": 0.12,
+        "right": {
+          "fist": 1,
+          "thumbExtension": 1
+        }
+      },
+      {
+        "frame": 12,
+        "transitionFrames": 10,
+        "smile": 0,
+        "browRaise": 0.85,
+        "mouthPucker": 0.35,
+        "eyeWidening": 0.45,
+        "right": {
+          "fist": 1,
+          "thumbExtension": 1
+        }
+      },
+      {
+        "frame": 20,
+        "transitionFrames": 4,
+        "smile": 0,
+        "browRaise": 0.65,
+        "mouthPucker": 0.38,
+        "eyeWidening": -0.55,
+        "right": {
+          "fist": 1,
+          "thumbExtension": 1
+        }
+      },
+      {
+        "frame": 27,
+        "transitionFrames": 5,
+        "smile": 0,
+        "browRaise": 0.9,
+        "mouthPucker": 0.35,
+        "eyeWidening": 0.5,
+        "right": {
+          "fist": 1,
+          "thumbExtension": 1
+        }
+      },
+      {
+        "frame": 38,
+        "transitionFrames": 8,
+        "smile": 0,
+        "browRaise": 0.8,
+        "mouthPucker": 0.32,
+        "eyeWidening": 0.35,
+        "right": {
+          "fist": 1,
+          "thumbExtension": 1
+        }
+      },
+      {
+        "frame": 54,
+        "transitionFrames": 10,
+        "smile": 0,
+        "browRaise": 0.65,
+        "mouthPucker": 0.28,
+        "eyeWidening": 0.22,
+        "right": {
+          "fist": 1,
+          "thumbExtension": 1
+        }
+      }
+    ],
+    "rigLeftForearmFollowUpperArmRoll": true,
+    "rigLeftForearmAxialRollDegrees": -90,
+    "rigForearmRollBeforeHand": true
+  },
+  "keyframes": [
+    {
+      "ms": 0,
+      "label": "hands-forward",
+      "rightWrist": [
+        0.47,
+        0.77,
+        -0.78
+      ],
+      "rightElbow": [
+        0.14,
+        0.81,
+        -0.32
+      ],
+      "leftWrist": [
+        0.58,
+        0.855,
+        -0.66
+      ],
+      "leftElbow": [
+        0.86,
+        1,
+        -0.32
+      ],
+      "rightDirection": [
+        0,
+        0,
+        -1
+      ],
+      "rightAcross": [
+        0,
+        -1,
+        0
+      ],
+      "leftDirection": [
+        -1,
+        0,
+        0
+      ],
+      "leftAcross": [
+        0,
+        -0.3,
+        0.95
+      ],
+      "headPitch": 0.02,
+      "headRoll": 0.04,
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 400,
+      "label": "start-hold",
+      "rightWrist": [
+        0.47,
+        0.77,
+        -0.78
+      ],
+      "rightElbow": [
+        0.14,
+        0.81,
+        -0.32
+      ],
+      "leftWrist": [
+        0.58,
+        0.855,
+        -0.66
+      ],
+      "leftElbow": [
+        0.86,
+        1,
+        -0.32
+      ],
+      "rightDirection": [
+        0,
+        0,
+        -1
+      ],
+      "rightAcross": [
+        0,
+        -1,
+        0
+      ],
+      "leftDirection": [
+        -1,
+        0,
+        0
+      ],
+      "leftAcross": [
+        0,
+        -0.3,
+        0.95
+      ],
+      "headPitch": 0.05,
+      "headRoll": 0.1,
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 1100,
+      "label": "hands-to-chest",
+      "rightWrist": [
+        0.47,
+        0.81,
+        -0.44
+      ],
+      "rightElbow": [
+        0.17,
+        0.84,
+        -0.14
+      ],
+      "leftWrist": [
+        0.58,
+        0.895,
+        -0.32
+      ],
+      "leftElbow": [
+        0.83,
+        1.03,
+        -0.14
+      ],
+      "rightDirection": [
+        0,
+        0,
+        -1
+      ],
+      "rightAcross": [
+        0,
+        -1,
+        0
+      ],
+      "leftDirection": [
+        -1,
+        0,
+        0
+      ],
+      "leftAcross": [
+        0,
+        -0.3,
+        0.95
+      ],
+      "headPitch": 0.08,
+      "headRoll": 0.16,
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 1800,
+      "label": "finish-hold",
+      "rightWrist": [
+        0.47,
+        0.81,
+        -0.44
+      ],
+      "rightElbow": [
+        0.17,
+        0.84,
+        -0.14
+      ],
+      "leftWrist": [
+        0.58,
+        0.895,
+        -0.32
+      ],
+      "leftElbow": [
+        0.83,
+        1.03,
+        -0.14
+      ],
+      "rightDirection": [
+        0,
+        0,
+        -1
+      ],
+      "rightAcross": [
+        0,
+        -1,
+        0
+      ],
+      "leftDirection": [
+        -1,
+        0,
+        0
+      ],
+      "leftAcross": [
+        0,
+        -0.3,
+        0.95
+      ],
+      "headPitch": 0.07,
+      "headRoll": 0.14,
+      "tangentMode": "zero"
+    }
+  ],
+  "ownerVisualReference": {
+    "source": "Owner-provided reference images and directional description, 2026-12-19",
+    "description": "Right fist with thumb up rests on horizontal open left palm in front of the signer and both hands pull back together toward the chest.",
+    "approval": "The owner visually approved this motion; generated draft assets remain drafts until promoted."
+  },
+  "approachScale": {
+    "startFrame": 12,
+    "endFrame": 33,
+    "startScale": 1.3,
+    "endScale": 0.92
+  }
+}

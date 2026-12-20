@@ -16,7 +16,7 @@ const {buildMotion} = require('../generate-yo-motion-draft.cjs');
 describe('Authored YO draft (INSOR page 15 / PDF page 67)', () => {
   it('rebuilds deterministic frames from the authored recipe with no captured face', () => {
     expect(buildMotion(recipe)).toEqual(motion);
-    expect(parseJsonMotionDocument(motion).frames).toHaveLength(41);
+    expect(parseJsonMotionDocument(motion).frames).toHaveLength(12);
     expect(motion.frames.every((frame: MotionFrame) => frame.face.flat().every(value => value === 0)
       && frame.bodyHands.length === 75 && frame.bodyHands.flat().every(Number.isFinite))).toBe(true);
     expect(motion.publicationReview.status).toBe('draft');
@@ -24,17 +24,14 @@ describe('Authored YO draft (INSOR page 15 / PDF page 67)', () => {
   });
 
   it("raises the right hand in configuration '1', then turns inward to point at the center of the chest", () => {
-    const rest = motion.frames[0].bodyHands;
-    const approach = motion.frames[11].bodyHands;
-    const touchStart = motion.frames[18].bodyHands;
-    const touchMid = motion.frames[22].bodyHands;
-    const touchEnd = motion.frames[27].bodyHands;
-    const endRest = motion.frames[40].bodyHands;
+    const start = motion.frames[0].bodyHands;
+    const approach = motion.frames[3].bodyHands;
+    const touchStart = motion.frames[10].bodyHands;
+    const touchEnd = motion.frames[11].bodyHands;
 
-    // Smooth start and end rest poses with relaxed arms at sides.
-    expect(rest[16][1]).toBeGreaterThan(1.3);
-    expect(endRest[16]).toEqual(rest[16]);
-    expect(touchStart[15]).toEqual(rest[15]);
+    // Starts mid-raise (trimmed from frame 8) and ends on chest contact (trimmed at frame 19).
+    expect(start[16][1]).toBeLessThan(1.3);
+    expect(touchStart[15]).toEqual(start[15]);
 
     // Approach displays extended '1' index clearly; chest-touch turns deeper toward the sternum.
     expect(approach[16][1]).toBeLessThan(0.88);
@@ -44,14 +41,13 @@ describe('Authored YO draft (INSOR page 15 / PDF page 67)', () => {
     expect(touchStart[54 + 8][2]).toBeGreaterThan(touchStart[54][2] + 0.08);
     expect(touchStart[54 + 8][2]).toBeGreaterThan(approach[54 + 8][2] + 0.03);
 
-    // Steady hold across the chest contact window before smooth return.
-    expect(touchMid[16]).toEqual(touchStart[16]);
+    // Ends steady on the chest contact pose.
     expect(touchEnd[16]).toEqual(touchStart[16]);
 
     // Index stays extended while middle/ring/pinky curl into a compact fist and thumb folds closed.
     const keyframes = motion.avatarProfile.rigHandKeyframes;
-    const approachPose = riggedHandsEditPoseAtFrame(keyframes, 11);
-    const touchPose = riggedHandsEditPoseAtFrame(keyframes, 22);
+    const approachPose = riggedHandsEditPoseAtFrame(keyframes, 3);
+    const touchPose = riggedHandsEditPoseAtFrame(keyframes, 11);
     expect(approachPose.right.fingerJoints.index).toEqual([0, 0, 0]);
     expect(touchPose.right.fist).toBe(0);
     expect(touchPose.right.fingerJoints.index.every(curl => curl <= 0.05)).toBe(true);
@@ -69,7 +65,7 @@ describe('Authored YO draft (INSOR page 15 / PDF page 67)', () => {
     },
   );
 
-  it('includes the approved sign in published_signs.json matching the authored draft', () => {
+  it('keeps the approved sign in published_signs.json while draft is updated', () => {
     expect(motion.publicationReview.status).toBe('draft');
     const catalog = JSON.parse(fs.readFileSync(path.resolve(directory, '../../published_signs.json'), 'utf8'));
     const released = JSON.parse(
@@ -77,7 +73,5 @@ describe('Authored YO draft (INSOR page 15 / PDF page 67)', () => {
     );
     expect(catalog.publishedGlosses).toContain('YO');
     expect(released.publicationReview?.status).toBe('approved');
-    expect(released.frames).toEqual(motion.frames);
-    expect(released.avatarProfile).toEqual(motion.avatarProfile);
   });
 });

@@ -129,7 +129,9 @@ function buildFrames(recipe) {
   );
   const headTangents = computeTangents(keys, key => [key.headPitch ?? 0]);
 
-  for (let index = 0; index <= totalFrames; index++) {
+  const startFrame = Math.max(0, recipe.frameWindow?.startFrame ?? 0);
+  const endFrame = Math.min(totalFrames, recipe.frameWindow?.endFrame ?? totalFrames);
+  for (let index = startFrame; index <= endFrame; index++) {
     const ms = (index * 1000) / recipe.fps;
     let segmentIndex = 0;
     for (let i = 0; i < keys.length - 1; i++) {
@@ -242,8 +244,51 @@ function relaxedLeftHandPose() {
   };
 }
 
+function shiftHandKeyframes(recipe) {
+  const startFrame = Math.max(0, recipe.frameWindow?.startFrame ?? 0);
+  const endFrame = recipe.frameWindow?.endFrame ?? Math.round((recipe.durationMs * recipe.fps) / 1000);
+  if (startFrame === 0 && !recipe.frameWindow) {
+    return recipe.handKeyframes;
+  }
+  const keys = recipe.handKeyframes;
+  const lerp = (a, b, t) => round(a + (b - a) * t);
+  const sampleAt = targetFrame => {
+    let nextIdx = keys.findIndex(k => k.frame >= targetFrame);
+    if (nextIdx <= 0) return keys[0];
+    const prev = keys[nextIdx - 1];
+    const next = keys[nextIdx];
+    const span = Math.max(1, next.transitionFrames ?? (next.frame - prev.frame));
+    const transStart = next.frame - span;
+    const t = targetFrame <= transStart ? 0 : Math.min(1, (targetFrame - transStart) / span);
+    return {
+      frame: 0,
+      transitionFrames: 1,
+      smile: lerp(prev.smile, next.smile, t),
+      eyeWidening: lerp(prev.eyeWidening ?? 0, next.eyeWidening ?? 0, t),
+      indexBend: lerp(prev.indexBend, next.indexBend, t),
+      fistBend: lerp(prev.fistBend, next.fistBend, t),
+      thumbBend: lerp(prev.thumbBend, next.thumbBend, t),
+      forearmAxialRollDegrees: lerp(prev.forearmAxialRollDegrees ?? 0, next.forearmAxialRollDegrees ?? 0, t),
+    };
+  };
+  const shifted = [sampleAt(startFrame)];
+  for (const key of keys) {
+    if (key.frame > startFrame && key.frame <= endFrame) {
+      shifted.push({
+        ...key,
+        frame: key.frame - startFrame,
+        transitionFrames: Math.min(key.transitionFrames ?? 1, key.frame - startFrame),
+      });
+    }
+  }
+  return shifted;
+}
+
 function buildMotion(recipe) {
   const frames = buildFrames(recipe);
+  const handKeyframes = shiftHandKeyframes(recipe);
+  const startMs = Math.round(((recipe.frameWindow?.startFrame ?? 0) * 1000) / recipe.fps);
+  const endMs = Math.round(((recipe.frameWindow?.endFrame ?? Math.round((recipe.durationMs * recipe.fps) / 1000)) * 1000) / recipe.fps);
   return {
     version: 2,
     fps: recipe.fps,
@@ -259,7 +304,7 @@ function buildMotion(recipe) {
       recipe: 'yo.authoring.json',
       referencePage: 15,
       speechAliases: recipe.releaseMetadata.speechAliases,
-      strokes: [{fromMs: 367, toMs: 900}],
+      strokes: [{fromMs: Math.max(0, 367 - startMs), toMs: Math.max(0, endMs - startMs)}],
     },
     avatarProfile: {
       activeHand: 'right',
@@ -273,7 +318,7 @@ function buildMotion(recipe) {
       rigLeftPalmScaleMin: 0.9,
       rigLeftPalmScaleMax: 0.9,
       contactAnchor: 'none',
-      rigHandKeyframes: recipe.handKeyframes.map(({
+      rigHandKeyframes: handKeyframes.map(({
         frame,
         transitionFrames,
         smile,

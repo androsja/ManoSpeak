@@ -1,0 +1,85 @@
+{
+  "schema": "vozual.number-motion-authoring-single",
+  "gloss": "CERO",
+  "number": 0,
+  "language": "lsc-CO",
+  "fps": 30,
+  "durationMs": 1200,
+  "morphDurationMs": 400,
+  "speechAliases": [
+    "cero",
+    "0"
+  ],
+  "reference": "Calderón & León Corredor (2016), Elementos para una didáctica del lenguaje y las matemáticas en estudiantes sordos de niveles iniciales, PDF p. 96 ('Numeral cero: La mano en configuración <o=').",
+  "referenceCitation": "Dora Inés Calderón and Olga Lucía León Corredor, Elementos para una didáctica del lenguaje y las matemáticas en estudiantes sordos de niveles iniciales, Editorial Universidad Distrital Francisco José de Caldas, 2016.",
+  "referencePage": 96,
+  "referencePdfPage": 96,
+  "referenceUrl": "https://repository.udistrital.edu.co/server/api/core/bitstreams/d0377a58-82c3-4c9a-a050-66670890541f/content",
+  "description": "CERO (LSC): Right hand held beside the lower face/upper chest in an O handshape, with thumb and curved fingers meeting at the tips to form a clear ring.",
+  "coordinateSpace": "normalized-body-x-right-y-down-z-away",
+  "restPose": {
+    "leftElbow": [0.75, 1.07, 0],
+    "leftWrist": [0.735, 1.36, 0]
+  },
+  "keyframes": [
+    {
+      "ms": 0,
+      "rightWrist": [0.255, 0.685, -0.27],
+      "rightElbow": [0.255, 0.976, -0.27]
+    },
+    {
+      "ms": 1200,
+      "rightWrist": [0.255, 0.685, -0.27],
+      "rightElbow": [0.255, 0.976, -0.27]
+    }
+  ],
+  "motion": {
+    "wristYawDegrees": 55,
+    "forearmRollDegrees": 35,
+    "handDepthOffset": 0
+  },
+  "openHandPose": {
+    "sourceModel": "mobile/assets/models/vozual_woman_avatar_hands_v4.glb",
+    "coordinateSpace": "wrist-relative-x-index-y-down-z-away",
+    "palmScale": 1,
+    "jointRotationsDegrees": {
+      "thumb": [[8, 12, -6], [6, 0, 0], [6, 0, 0]],
+      "index": [[8, 0, 0], [10, 0, 0], [6, 0, 0]],
+      "middle": [[8, 0, 0], [10, 0, 0], [6, 0, 0]],
+      "ring": [[8, 0, 0], [10, 0, 0], [6, 0, 0]],
+      "pinky": [[8, 0, 0], [10, 0, 0], [6, 0, 0]]
+    }
+  },
+  "handPose": {
+    "sourceModel": "mobile/assets/models/vozual_woman_avatar_hands_v4.glb",
+    "coordinateSpace": "wrist-relative-x-index-y-down-z-away",
+    "palmScale": 1,
+    "jointRotationsDegrees": {
+      "thumb": [
+        [22, 52, -24],
+        [35, 0, 0],
+        [60, 0, 0]
+      ],
+      "index": [
+        [46, 0, 0],
+        [68, 0, 0],
+        [56, 0, 0]
+      ],
+      "middle": [
+        [48, 0, 0],
+        [70, 0, 0],
+        [56, 0, 0]
+      ],
+      "ring": [
+        [48, 0, 0],
+        [70, 0, 0],
+        [56, 0, 0]
+      ],
+      "pinky": [
+        [46, 0, 0],
+        [68, 0, 0],
+        [54, 0, 0]
+      ]
+    }
+  }
+}

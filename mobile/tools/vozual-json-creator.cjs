@@ -156,7 +156,7 @@ function buildRuntimePreview(gloss, motion, baseName, handReference = false) {
 
 function buildHandPoseReference(gloss, draft = false) {
   const name = safeGloss(gloss || 'DIEZ');
-  const draftPaths = ['courtesy', 'family', 'conversation'].map(category =>
+  const draftPaths = ['numbers', 'courtesy', 'family', 'conversation'].map(category =>
     path.join(MOBILE_ROOT, 'assets/motions/drafts', category, `${safeFileId(name)}.motion.json`));
   const motionPath = name === 'DIEZ' ? DIEZ_MOTION_PATH : draft
     ? draftPaths.find(candidate => fs.existsSync(candidate)) || draftPaths[0]

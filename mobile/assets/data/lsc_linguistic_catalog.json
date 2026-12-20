@@ -87,10 +87,16 @@
         ],
         "forms": [
           {
+            "text": "¿cómo estás"
+          },
+          {
             "text": "¿cómo estás?"
           },
           {
             "text": "cómo estás"
+          },
+          {
+            "text": "cómo estás?"
           },
           {
             "text": "como estas"
@@ -396,8 +402,10 @@
         "ownerApproval": {
           "status": "approved",
           "approvedBy": "project_owner",
-          "approvedAt": "2026-08-28T16:27:09+00:00"
-        }
+          "approvedAt": "2026-12-20T18:19:56.300Z"
+        },
+        "publicationStatus": "owner-approved-prototype",
+        "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool."
       }
     },
     {
@@ -753,12 +761,6 @@
           },
           {
             "text": "ayudarían"
-          },
-          {
-            "text": "ayúdame"
-          },
-          {
-            "text": "ayúdeme"
           },
           {
             "text": "ayudando"
@@ -6656,11 +6658,10 @@
         "ownerApproval": {
           "status": "approved",
           "approvedBy": "project_owner",
-          "approvedAt": "2026-11-28T04:39:52.238Z",
-          "reviewFingerprint": "d5884604ae4b5fc89e61501c2e86e029f8383e3dc31d5ad2531d55b20b3a5ed0",
-          "reviewedAt": "2026-11-28T04:39:52.238Z"
+          "approvedAt": "2026-12-19T20:35:14.848Z"
         },
-        "reviewScope": "Owner visual approval of the authored JSON preview based on INSOR page 15 / PDF page 67 (extended index turning inward to touch center chest)."
+        "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool.",
+        "publicationStatus": "owner-approved-prototype"
       }
     },
     {
@@ -6856,6 +6857,99 @@
           "status": "approved",
           "approvedBy": "project_owner",
           "approvedAt": "2026-12-18T13:33:22.461Z"
+        },
+        "publicationStatus": "owner-approved-prototype",
+        "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool."
+      }
+    },
+    {
+      "id": "cero",
+      "gloss": "CERO",
+      "categories": [
+        "numeros_cantidades"
+      ],
+      "lexicalClass": "numeral",
+      "spanish": {
+        "lemmas": [
+          "cero"
+        ],
+        "synonyms": [],
+        "forms": [
+          {
+            "text": "cero"
+          },
+          {
+            "text": "0"
+          }
+        ],
+        "overrideDefaults": true
+      },
+      "lsc": {
+        "verbType": "none",
+        "requiresSubjectMarker": false
+      },
+      "motion": {
+        "clip": "CERO",
+        "published": true
+      },
+      "review": {
+        "status": "approved",
+        "regionalVariants": [],
+        "ownerApproval": {
+          "status": "approved",
+          "approvedBy": "project_owner",
+          "approvedAt": "2026-12-19T20:21:02.730Z"
+        },
+        "publicationStatus": "owner-approved-prototype",
+        "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool."
+      }
+    },
+    {
+      "id": "ayudame",
+      "gloss": "AYÚDAME",
+      "categories": [
+        "necesidades"
+      ],
+      "lexicalClass": "verb",
+      "spanish": {
+        "lemmas": [
+          "ayúdame"
+        ],
+        "synonyms": [],
+        "forms": [
+          {
+            "text": "AYÚDAME"
+          },
+          {
+            "text": "ayúdame"
+          },
+          {
+            "text": "ayudame"
+          },
+          {
+            "text": "ayúdeme"
+          },
+          {
+            "text": "ayudeme"
+          }
+        ],
+        "overrideDefaults": true
+      },
+      "lsc": {
+        "verbType": "directional_review_required",
+        "requiresSubjectMarker": false
+      },
+      "motion": {
+        "clip": "AYÚDAME",
+        "published": true
+      },
+      "review": {
+        "status": "approved",
+        "regionalVariants": [],
+        "ownerApproval": {
+          "status": "approved",
+          "approvedBy": "project_owner",
+          "approvedAt": "2026-12-20T04:17:48.421Z"
         },
         "publicationStatus": "owner-approved-prototype",
         "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool."

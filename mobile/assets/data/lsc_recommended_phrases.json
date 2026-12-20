@@ -728,6 +728,38 @@
         "BAÑO",
         "ALLÁ"
       ]
+    },
+    {
+      "id": "hoy-quiero-aprender-cero-uno-y-dos",
+      "spanish": "Hoy quiero aprender cero, uno y dos",
+      "glossSequence": [
+        "HOY",
+        "QUERER",
+        "APRENDER",
+        "CERO",
+        "UNO",
+        "DOS"
+      ]
+    },
+    {
+      "id": "por-favor-ayudame-hoy",
+      "spanish": "Por favor, ayúdame hoy.",
+      "glossSequence": [
+        "POR FAVOR",
+        "AYÚDAME",
+        "HOY"
+      ]
+    },
+    {
+      "id": "yo-quiero-agua-ahora-por-favor",
+      "spanish": "Yo quiero agua ahora, por favor.",
+      "glossSequence": [
+        "YO",
+        "QUERER",
+        "AGUA",
+        "AHORA",
+        "POR FAVOR"
+      ]
     }
   ]
 }
