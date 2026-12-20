@@ -114,6 +114,7 @@ Follow this end-to-end workflow whenever creating, refining, or publishing a Col
    - Write the approved motion to `mobile/assets/motions/<gloss_lowercase>.motion.json` with `publicationReview.status = "approved"`.
    - Update `mobile/assets/data/lsc_linguistic_catalog.json` (`review.status = "approved"`, `ownerApproval`, `synonyms`, `forms`), `mobile/assets/motions/published_signs.json`, `mobile/assets/motions/avatar_profile_overrides.json` (if runtime profile overrides are needed), and `mobile/assets/data/lsc_recommended_phrases.json` (when adding reviewed phrases).
    - Before every Firebase sign publication, inspect the catalog entry's lemma, synonyms and forms, then verify the staged `speechAliases`. Include approved singular/plural and spelling variants in `forms`; add synonyms only when they are source-supported or explicitly reviewed by the owner. Do not assume that a related or affectionate term (for example, a diminutive) is an approved synonym or maps to the same LSC sign. Tell the owner which aliases the release will carry and call out any candidate variants that are not included.
+- A normalized spoken alias must map to only one published gloss. `build:published-signs` rejects cross-sign alias collisions before publication; the reviewed contextual homograph `como` remains allowed only for `COMER` and `¿CÓMO?`, which the runtime disambiguates by context.
    - For each newly published sign, include at least one new recommended phrase containing its gloss in the same Firebase release. Use at least four words in the Spanish recommendation. Review its ordered LSC gloss sequence, verify that every required gloss will be playable in the release, and obtain explicit owner approval of the phrase and sequence before adding it to `lsc_recommended_phrases.json`.
    - Also inspect `lsc_recommended_phrases.json` for reviewed local phrases containing the selected gloss and compare them with the active release's phrase IDs/count before publication. The publisher automatically adds eligible local phrases containing a requested gloss, so report the exact new phrase IDs (or explicitly say there are none and existing phrases will only be retained). Never create or publish a phrase without a reviewed gloss sequence and owner approval of that phrase. Do not claim that a new word produced a new phrase unless the release manifest confirms it.
    - The publication command in step 5 runs the full validation suite automatically. For local validation without publication, the equivalent gate is:
@@ -161,24 +162,23 @@ Follow this end-to-end workflow whenever creating, refining, or publishing a Col
 
 The owner uses a limited usage plan (Claude Pro). Agents must help the owner notice expensive work early, so the owner can stop it in time.
 
-**Before** starting any of the actions below, pause and warn the owner in Spanish, then wait for an explicit "sí" / "continúa" before proceeding. Use this format:
+Before work that is likely to consume substantial model usage, warn the owner in Spanish and offer a lower-usage option. Ask the owner to pause only when the work would require unusually large reads or outputs. Running a local script, test suite, typecheck, lint, or the standard sign publisher uses machine time, not model tokens, and does not by itself require a warning or confirmation. Keep command output concise and inspect failures only. Use this format when a warning is warranted:
 
 > ⚠️ **Aviso de consumo:** <qué voy a hacer> puede consumir muchos tokens porque <motivo>. Si seguimos, puede gastar una parte importante de tu límite. Alternativa más barata: <opción>. ¿Continúo?
 
-High-consumption triggers:
+Potential high-consumption triggers:
 
 1. Reading PDF pages (especially the LSC manuals in `docs/references/lsc-manuals/`) without an exact page number, or reading more than 3 pages at once.
 2. Reading or printing whole large files: motion JSON with landmark frames, `lsc_linguistic_catalog.json`, `lsc_dictionary.json`, `package-lock.json`, build logs, or any file over ~500 lines when only a section is needed.
-3. Running the full validation gate (`npm test -- --runInBand`, `lint`, `typecheck`, `publish:sign`) more than once per sign, or running it without filtering the output to failures.
-4. A fourth (or later) visual adjustment round on the same sign in the same session.
-5. Broad repository searches, spawning subagents, or starting workflows.
-6. Repeating a failing command or fix approach for the third time.
-7. A session that is already long (several signs or many iterations): suggest `/clear` before starting the next sign.
-8. Suggesting or switching to Fable 5.2, which also consumes extra usage credits.
+3. A fourth (or later) visual adjustment round on the same sign in the same session.
+4. Broad repository searches or unusually large multi-step investigations.
+5. Repeating a failing command or fix approach for the third time.
+6. A session that is already long (several signs or many iterations): suggest `/clear` before starting the next sign.
+7. Suggesting or switching to Fable 5.2, which also consumes extra usage credits.
 
 Also, during work that is already running, warn the owner as soon as the work turns out larger than expected (for example, more files or more iterations than planned) instead of silently continuing.
 
-Cheaper defaults that need no warning: targeted reads with line ranges, `grep` before `Read`, tests scoped to the sign (`npm test -- <slug>`), and output piped through `tail`/`grep` to show only failures.
+Cheaper defaults that need no warning: targeted reads with line ranges, `grep` before `Read`, tests scoped to the sign (`npm test -- <slug>`), standard scripted validation/publication, and output piped through `tail`/`grep` to show only failures.
 
 ## 10. Telemetry, Crashlytics, and Store Disclosure Rules
 
