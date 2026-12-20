@@ -5,6 +5,54 @@ const path = require('node:path');
 const {buildFrames} = require('./generate-buenos-dias-motion-draft.cjs');
 const directory = path.resolve(__dirname, '../assets/motions/drafts/courtesy');
 
+function grindAroundThumb(frames, rotation) {
+  const {axis, startFrame, endFrame, oscillations, amplitudeDegrees, pivotLandmark} = rotation;
+  if (axis !== 'forearm' || !Number.isInteger(startFrame) || !Number.isInteger(endFrame)
+    || endFrame <= startFrame || !Number.isFinite(oscillations) || oscillations <= 0
+    || !Number.isFinite(amplitudeDegrees) || amplitudeDegrees <= 0 || amplitudeDegrees > 30
+    || !Number.isInteger(pivotLandmark) || pivotLandmark < 0 || pivotLandmark > 20) {
+    throw new Error('AGUA rotation must define a bounded forearm grind around a hand landmark.');
+  }
+  const baseFrame = frames[startFrame];
+  if (!baseFrame || !frames[endFrame]) {
+    throw new Error('AGUA contact frames must fit inside the authored motion.');
+  }
+  const pivot = [...baseFrame.bodyHands[54 + pivotLandmark]];
+  const baseHand = baseFrame.bodyHands.slice(54, 75).map(point => [...point]);
+  const elbow = baseFrame.bodyHands[14];
+  const wrist = baseFrame.bodyHands[16];
+  const axisVector = wrist.map((value, index) => value - elbow[index]);
+  const axisLength = Math.hypot(...axisVector);
+  if (axisLength <= 1e-8) throw new Error('AGUA forearm axis must have non-zero length.');
+  const axisUnit = axisVector.map(value => value / axisLength);
+
+  for (let frameIndex = startFrame; frameIndex <= endFrame; frameIndex += 1) {
+    const progress = (frameIndex - startFrame) / (endFrame - startFrame);
+    const angle = Math.sin(Math.PI * 2 * oscillations * progress)
+      * amplitudeDegrees * Math.PI / 180;
+    const cosine = Math.cos(angle);
+    const sine = Math.sin(angle);
+    const bodyHands = frames[frameIndex].bodyHands;
+
+    baseHand.forEach(([x, y, z], landmark) => {
+      const relative = [x - pivot[0], y - pivot[1], z - pivot[2]];
+      const cross = [
+        axisUnit[1] * relative[2] - axisUnit[2] * relative[1],
+        axisUnit[2] * relative[0] - axisUnit[0] * relative[2],
+        axisUnit[0] * relative[1] - axisUnit[1] * relative[0],
+      ];
+      const dot = axisUnit.reduce((sum, value, index) => sum + value * relative[index], 0);
+      bodyHands[54 + landmark] = [
+        ...relative.map((value, index) => Number((pivot[index]
+          + value * cosine
+          + cross[index] * sine
+          + axisUnit[index] * dot * (1 - cosine)).toFixed(5))),
+      ];
+    });
+    bodyHands[16] = [...bodyHands[54]];
+  }
+}
+
 function buildMotion(recipe) {
   const keyframes = recipe.keyframes.map(pose => ({
     ms: pose.ms,
@@ -28,6 +76,7 @@ function buildMotion(recipe) {
       bodyHands[55 + index] = wrist.map((value, axis) => Number((value + lateral[axis] * across + forward[axis] * along).toFixed(5)));
     });
   }
+  if (recipe.rotation) grindAroundThumb(frames, recipe.rotation);
   return {
     version: 2,
     fps: recipe.fps,
