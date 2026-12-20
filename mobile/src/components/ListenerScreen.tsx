@@ -126,7 +126,7 @@ type IosNativeSpeechEndEvent = {
   reason?: string;
 };
 type PipSpeechEvent = SpeechEvent & {
-  type?: 'start' | 'partialResults' | 'results' | 'end' | 'error' | 'stopped';
+  type?: 'start' | 'foregroundPromoted' | 'partialResults' | 'results' | 'end' | 'error' | 'stopped';
 };
 const OFFLINE_SPEECH_ERRORS = new Set([
   'offline_speech_unavailable',
@@ -1545,7 +1545,9 @@ export function ListenerScreen({
       return;
     }
     try {
+      logCrashlyticsBreadcrumb('speech_service_start_requested');
       await pictureInPicture.startListeningService();
+      logCrashlyticsBreadcrumb('speech_service_start_accepted');
       speechDebug('android-service-requested');
       nativeStartInFlight.current = false;
 
@@ -1567,6 +1569,7 @@ export function ListenerScreen({
             recognitionReadyRef.current = true;
             setRecognitionReady(true);
             setErrorMessage('');
+            logCrashlyticsBreadcrumb('speech_service_ready_confirmed');
             return true;
           }
           await new Promise<void>((resolve) => setTimeout(resolve, 160));
@@ -1579,12 +1582,15 @@ export function ListenerScreen({
       // A recognizer provider can occasionally accept the service request but
       // never reach onReadyForSpeech. Recreate it once; after that, fail with
       // a recoverable message instead of leaving an endless progress state.
+      logCrashlyticsBreadcrumb('speech_service_ready_timeout');
       await pictureInPicture.stopListeningService().catch(() => false);
       await new Promise<void>((resolve) => setTimeout(resolve, 300));
       if (!listeningRef.current || generation !== recognitionGeneration.current) return;
+      logCrashlyticsBreadcrumb('speech_service_retry_requested');
       await pictureInPicture.startListeningService();
       if (await waitForReady(20)) return;
 
+      logCrashlyticsBreadcrumb('speech_service_retry_timeout');
       nativePipSpeechActiveRef.current = false;
       listeningRef.current = false;
       recognitionReadyRef.current = false;
@@ -1593,6 +1599,7 @@ export function ListenerScreen({
       setErrorMessage('El micrófono no logró quedar listo. Toca ACTIVAR MICRÓFONO para intentarlo de nuevo.');
       await pictureInPicture.stopListeningService().catch(() => false);
     } catch (error) {
+      logCrashlyticsBreadcrumb('speech_service_start_failed');
       nativePipSpeechActiveRef.current = false;
       nativeStartInFlight.current = false;
       if (listeningRef.current && generation === recognitionGeneration.current) {
@@ -2186,12 +2193,17 @@ export function ListenerScreen({
           resultCount: event.value?.length ?? 0,
           listening: listeningRef.current,
         });
+        if (event.type === 'foregroundPromoted') {
+          logCrashlyticsBreadcrumb('speech_service_foreground_promoted');
+          return;
+        }
         if (!listeningRef.current || !nativePipSpeechActiveRef.current) {
           pictureInPicture?.reportPlaybackEvent('ignored-speech-event', event.type ?? '');
           return;
         }
         lastRecognitionActivity.current = Date.now();
         if (event.type === 'start') {
+          logCrashlyticsBreadcrumb('speech_service_ready_event');
           recognitionReadyRef.current = true;
           setRecognitionReady(true);
           recognizedWords.current = [];
@@ -2212,6 +2224,11 @@ export function ListenerScreen({
           && typeof event.error === 'string'
           && (OFFLINE_SPEECH_ERRORS.has(event.error) || event.error === 'local_capture_failed')
         ) {
+          logCrashlyticsBreadcrumb(
+            event.error === 'local_capture_failed'
+              ? 'speech_service_error_capture'
+              : 'speech_service_error_offline_model',
+          );
           if (phraseFinalizeTimer.current) clearTimeout(phraseFinalizeTimer.current);
           phraseFinalizeTimer.current = undefined;
           listeningRef.current = false;

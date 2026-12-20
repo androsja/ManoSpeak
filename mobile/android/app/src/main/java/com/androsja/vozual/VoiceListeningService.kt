@@ -7,6 +7,7 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.pm.ServiceInfo
 import android.media.AudioFormat
 import android.media.AudioRecord
 import android.media.MediaRecorder
@@ -15,6 +16,7 @@ import android.os.IBinder
 import android.os.SystemClock
 import android.util.Log
 import androidx.core.app.NotificationCompat
+import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import com.k2fsa.sherpa.onnx.FeatureConfig
 import com.k2fsa.sherpa.onnx.OfflineModelConfig
@@ -38,6 +40,7 @@ import java.util.concurrent.atomic.AtomicReference
 class VoiceListeningService : Service() {
 
   @Volatile private var destroyed = false
+  @Volatile private var foregroundStarted = false
   @Volatile private var hasReachedReadyState = false
   @Volatile private var finishRequested = false
   private val stopRequested = AtomicBoolean(false)
@@ -50,7 +53,30 @@ class VoiceListeningService : Service() {
   override fun onCreate() {
     super.onCreate()
     activeService = WeakReference(this)
+    startPending.set(false)
+    ensureForeground()
+    sendSpeechEvent(EVENT_FOREGROUND_PROMOTED)
+  }
+
+  private fun ensureForeground() {
+    if (foregroundStarted) return
     createNotificationChannel()
+    val foregroundType = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+      ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
+    } else {
+      0
+    }
+    val initialNotification = NotificationCompat.Builder(this, CHANNEL_ID)
+      .setSmallIcon(android.R.drawable.ic_btn_speak_now)
+      .setContentTitle("VOZUAL está escuchando")
+      .setContentText("El reconocimiento se realiza localmente en este teléfono.")
+      .setCategory(NotificationCompat.CATEGORY_SERVICE)
+      .setPriority(NotificationCompat.PRIORITY_LOW)
+      .setOngoing(true)
+      .build()
+    ServiceCompat.startForeground(this, NOTIFICATION_ID, initialNotification, foregroundType)
+    foregroundStarted = true
+
     val stopIntent = Intent(this, VoiceListeningService::class.java).apply {
       action = ACTION_STOP_LISTENING
     }
@@ -76,12 +102,16 @@ class VoiceListeningService : Service() {
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
       ))
     }
-    startForeground(NOTIFICATION_ID, notification.build())
+    getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, notification.build())
   }
 
   override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-    if (intent?.action == ACTION_STOP_LISTENING) {
-      sendSpeechEvent(EVENT_STOPPED)
+    ensureForeground()
+    startPending.set(false)
+    if (pendingStop.getAndSet(false) || intent?.action == ACTION_STOP_LISTENING) {
+      if (intent?.action == ACTION_STOP_LISTENING) {
+        sendSpeechEvent(EVENT_STOPPED)
+      }
       stopSelf()
       return START_NOT_STICKY
     }
@@ -104,12 +134,17 @@ class VoiceListeningService : Service() {
 
   override fun onDestroy() {
     destroyed = true
+    foregroundStarted = false
     stopRequested.set(true)
     hasReachedReadyState = false
     try { audioRecord?.stop() } catch (_: Exception) { }
     // The capture thread releases native resources once decoding has stopped.
     sendSpeechEvent(EVENT_END)
-    if (activeService?.get() === this) activeService = null
+    if (activeService?.get() === this) {
+      activeService = null
+      startPending.set(false)
+      pendingStop.set(false)
+    }
     super.onDestroy()
   }
 
@@ -346,6 +381,7 @@ class VoiceListeningService : Service() {
     const val EXTRA_VALUES = "values"
     const val EXTRA_ERROR = "error"
     const val EVENT_START = "start"
+    const val EVENT_FOREGROUND_PROMOTED = "foregroundPromoted"
     const val EVENT_PARTIAL_RESULTS = "partialResults"
     const val EVENT_RESULTS = "results"
     const val EVENT_END = "end"
@@ -358,6 +394,24 @@ class VoiceListeningService : Service() {
 
     @Volatile private var activeService: WeakReference<VoiceListeningService>? = null
     @Volatile private var listeningMode: String = "phrase"
+    private val startPending = AtomicBoolean(false)
+    private val pendingStop = AtomicBoolean(false)
+
+    fun markStartRequested() {
+      pendingStop.set(false)
+      startPending.set(true)
+    }
+
+    fun clearStartRequested() {
+      startPending.set(false)
+      pendingStop.set(false)
+    }
+
+    fun isStartPending(): Boolean = startPending.get()
+
+    fun requestPendingStop() {
+      pendingStop.set(true)
+    }
 
     fun setListeningMode(mode: String) { listeningMode = mode }
     fun finishCurrentPhrase(): Boolean {

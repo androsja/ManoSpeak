@@ -42,11 +42,19 @@ class PictureInPictureModule(context: ReactApplicationContext) :
       rejectUnavailableLocalRecognition(promise)
       return
     }
+    if (!VoiceListeningService.hasReadyRecognition() && !hasMicrophonePermission()) {
+      promise.reject(
+        "MICROPHONE_PERMISSION_DENIED",
+        "VOZUAL necesita permiso de micrófono para escuchar.",
+      )
+      return
+    }
     try {
       // Start the microphone foreground service while the activity is still
       // visible. Android does not deliver microphone input to an
       // activity-owned recognizer after the activity enters PiP.
-      if (!VoiceListeningService.isActive()) {
+      if (!VoiceListeningService.hasReadyRecognition()) {
+        VoiceListeningService.markStartRequested()
         ContextCompat.startForegroundService(
           reactApplicationContext,
           Intent(reactApplicationContext, VoiceListeningService::class.java),
@@ -63,7 +71,7 @@ class PictureInPictureModule(context: ReactApplicationContext) :
 
   @ReactMethod
   fun startListeningService(promise: Promise) {
-    if (VoiceListeningService.isActive()) {
+    if (VoiceListeningService.hasReadyRecognition()) {
       promise.resolve(true)
       return
     }
@@ -71,13 +79,24 @@ class PictureInPictureModule(context: ReactApplicationContext) :
       rejectUnavailableLocalRecognition(promise)
       return
     }
+    if (!hasMicrophonePermission()) {
+      promise.reject(
+        "MICROPHONE_PERMISSION_DENIED",
+        "VOZUAL necesita permiso de micrófono para escuchar.",
+      )
+      return
+    }
     try {
+      // A started service may have lost its capture thread after an audio failure.
+      // Send another start command unless microphone capture is actually ready.
+      VoiceListeningService.markStartRequested()
       ContextCompat.startForegroundService(
         reactApplicationContext,
         Intent(reactApplicationContext, VoiceListeningService::class.java),
       )
       promise.resolve(true)
     } catch (error: Exception) {
+      VoiceListeningService.clearStartRequested()
       promise.reject(
         "NATIVE_LISTENING_FAILED",
         "No se pudo iniciar el escuchador nativo.",
@@ -174,10 +193,24 @@ class PictureInPictureModule(context: ReactApplicationContext) :
     Log.i(TAG, "React PiP event=$safeEvent publishedGloss=$safeGloss")
   }
 
-  private fun stopVoiceListeningService(): Boolean =
-    reactApplicationContext.stopService(
-      Intent(reactApplicationContext, VoiceListeningService::class.java),
-    )
+  private fun stopVoiceListeningService(): Boolean {
+    if (VoiceListeningService.isActive()) {
+      return reactApplicationContext.stopService(
+        Intent(reactApplicationContext, VoiceListeningService::class.java),
+      )
+    }
+    if (VoiceListeningService.isStartPending()) {
+      VoiceListeningService.requestPendingStop()
+      return true
+    }
+    return false
+  }
+
+  private fun hasMicrophonePermission(): Boolean =
+    ContextCompat.checkSelfPermission(
+      reactApplicationContext,
+      android.Manifest.permission.RECORD_AUDIO,
+    ) == android.content.pm.PackageManager.PERMISSION_GRANTED
 
   private fun hasLocalSherpaModel(): Boolean =
     VoiceListeningService.hasModelFiles(reactApplicationContext)
