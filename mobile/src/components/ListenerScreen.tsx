@@ -1577,7 +1577,10 @@ export function ListenerScreen({
         return false;
       };
 
-      if (await waitForReady(16)) return;
+      // Older Android devices can take several seconds to load the local ASR
+      // model after the foreground service has already been promoted. Keep
+      // that service alive long enough for capture to become ready.
+      if (await waitForReady(60)) return;
 
       // A recognizer provider can occasionally accept the service request but
       // never reach onReadyForSpeech. Recreate it once; after that, fail with
@@ -1588,7 +1591,7 @@ export function ListenerScreen({
       if (!listeningRef.current || generation !== recognitionGeneration.current) return;
       logCrashlyticsBreadcrumb('speech_service_retry_requested');
       await pictureInPicture.startListeningService();
-      if (await waitForReady(20)) return;
+      if (await waitForReady(60)) return;
 
       logCrashlyticsBreadcrumb('speech_service_retry_timeout');
       nativePipSpeechActiveRef.current = false;
