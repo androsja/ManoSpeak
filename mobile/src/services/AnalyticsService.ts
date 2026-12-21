@@ -56,6 +56,13 @@ export type AnalyticsBreadcrumbMap = {
     outcome: 'success' | 'cancelled' | 'error';
   };
   account_deleted: Record<string, never>;
+  speech_service_start_result: {
+    outcome: 'ready' | 'ready_after_retry' | 'failed';
+    attempt_count: 1 | 2;
+    duration_bucket: 'lt_1s' | '1_3s' | '3_10s' | '10_20s' | 'gt_20s';
+  };
+  remote_config_load_result: {outcome: 'loaded' | 'fallback'};
+  app_init_result: {outcome: 'ready' | 'fallback'};
 };
 
 export type AnalyticsBreadcrumbName = keyof AnalyticsBreadcrumbMap;
@@ -95,6 +102,21 @@ const BLOCKED_PARAM_KEYS = new Set([
   'display_name',
   'token',
   'receipt',
+  'clip',
+  'gloss',
+  'published_gloss',
+  'sign',
+  'sign_name',
+  'sign_id',
+  'recognized_sign',
+  'recognized_signs',
+  'glosses',
+  'sign_gloss',
+  'sign_glosses',
+  'recognized_gloss',
+  'recognized_glosses',
+  'utterance',
+  'spoken_text',
 ]);
 
 let cachedSdk: AnalyticsSdk | null | undefined;
@@ -167,6 +189,16 @@ export function analyticsDurationBucket(
   if (seconds < 300) return '1_5m';
   if (seconds < 900) return '5_15m';
   return 'gt_15m';
+}
+
+export function speechStartupDurationBucket(
+  seconds: number,
+): AnalyticsBreadcrumbMap['speech_service_start_result']['duration_bucket'] {
+  if (!Number.isFinite(seconds) || seconds < 1) return 'lt_1s';
+  if (seconds < 3) return '1_3s';
+  if (seconds < 10) return '3_10s';
+  if (seconds < 20) return '10_20s';
+  return 'gt_20s';
 }
 
 export function logBreadcrumb<K extends AnalyticsBreadcrumbName>(

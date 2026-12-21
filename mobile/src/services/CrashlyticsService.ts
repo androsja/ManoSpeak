@@ -38,6 +38,21 @@ const BLOCKED_CONTEXT_KEYS = new Set([
   'display_name',
   'token',
   'receipt',
+  'clip',
+  'gloss',
+  'published_gloss',
+  'sign',
+  'sign_name',
+  'sign_id',
+  'recognized_sign',
+  'recognized_signs',
+  'glosses',
+  'sign_gloss',
+  'sign_glosses',
+  'recognized_gloss',
+  'recognized_glosses',
+  'utterance',
+  'spoken_text',
 ]);
 
 const EMAIL_PATTERN = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi;
@@ -109,25 +124,28 @@ export function sanitizeCrashlyticsAttributes(
 }
 
 function toSafeError(error: unknown, fallbackMessage: string): Error {
-  if (error instanceof Error) {
-    const safeMessage = redactEmails(error.message || fallbackMessage).slice(0, 300);
-    if (safeMessage === error.message) return error;
-    const sanitized = new Error(safeMessage);
-    sanitized.name = error.name || 'Error';
-    sanitized.stack = error.stack;
-    return sanitized;
+  const rawName = error instanceof Error
+    ? error.name
+    : error && typeof error === 'object' && 'name' in error
+      ? (error as {name?: unknown}).name
+      : undefined;
+  const safeName = typeof rawName === 'string'
+    ? rawName.replace(/[^A-Za-z0-9_$.-]/g, '').slice(0, 80) || 'Error'
+    : 'Error';
+  const safeError = new Error(fallbackMessage);
+  safeError.name = safeName;
+
+  // Keep stack frames for diagnosis, but discard the original error message,
+  // which may contain a transcript, sign gloss, UID, URL, or receipt detail.
+  if (error instanceof Error && error.stack) {
+    const frames = error.stack.split('\n').slice(1).filter(line => (
+      /^\s+at\b/.test(line) || /@\S+:\d+:\d+$/.test(line)
+    ));
+    if (frames.length > 0) {
+      safeError.stack = [`${safeName}: ${fallbackMessage}`, ...frames].join('\n');
+    }
   }
-  if (typeof error === 'string') {
-    return new Error(redactEmails(error).slice(0, 300) || fallbackMessage);
-  }
-  if (error && typeof error === 'object' && 'message' in error) {
-    const rawMsg = (error as {message?: unknown}).message;
-    const rawCode = 'code' in error ? (error as {code?: unknown}).code : undefined;
-    const prefix = typeof rawCode === 'string' && rawCode ? `[${rawCode}] ` : '';
-    const msg = typeof rawMsg === 'string' ? rawMsg : fallbackMessage;
-    return new Error(redactEmails(`${prefix}${msg}`).slice(0, 300));
-  }
-  return new Error(fallbackMessage);
+  return safeError;
 }
 
 /** Ensures Crashlytics native/JS global handlers are attached at startup. */

@@ -360,7 +360,9 @@ export function PipSkeletalAvatar({clip, playbackId, playbackSpeed, continuePhra
       })
       .catch(error => {
         console.error('[PiP skeleton] Could not load the rest pose.', error);
-        recordNonFatalError('avatar_playback', error, {stage: 'pip_rest_pose'});
+        recordNonFatalError('avatar_playback', new Error('PiP avatar rest pose load failed'), {
+          stage: 'pip_rest_pose',
+        });
       });
     return () => {
       cancelled = true;
@@ -469,7 +471,9 @@ export function PipSkeletalAvatar({clip, playbackId, playbackSpeed, continuePhra
     }).catch(error => {
       pictureInPictureDiagnostics?.reportPlaybackEvent?.('motion-load-failed', clip);
       console.error(`[PiP skeleton] Could not load ${clip}.`, error);
-      recordNonFatalError('avatar_playback', error, {stage: 'pip_motion_load', clip});
+      recordNonFatalError('avatar_playback', new Error('PiP avatar motion load failed'), {
+        stage: 'pip_motion_load',
+      });
       if (!cancelled) onClipEnd();
     });
 

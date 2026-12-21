@@ -65,6 +65,11 @@ function AppContent() {
     } catch {
       // Account activation remains optional until the native providers are
       // enabled remotely and have passed physical-device validation.
+      recordNonFatalError(
+        'app_init',
+        new Error('Activation account observer initialization failed'),
+        {stage: 'account_observer'},
+      );
       setAccountReady(true);
     }
     loadAppAccessConfig().then(config => {
@@ -125,6 +130,7 @@ function AppContent() {
     ])
       .then(([installed, phrases, setupComplete]) => {
         if (!mounted) return;
+        logBreadcrumb('app_init_result', {outcome: 'ready'});
         setAvailableSigns(installed);
         setAvailablePhrases(phrases);
         const firstSetup = installed.length === 0 && !setupComplete;
@@ -139,6 +145,12 @@ function AppContent() {
         if (installed.length > 0) void syncJsonRelease();
       })
       .catch(() => {
+        logBreadcrumb('app_init_result', {outcome: 'fallback'});
+        recordNonFatalError(
+          'app_init',
+          new Error('Initial sign library check failed'),
+          {stage: 'library_check'},
+        );
         // Existing local signs remain available while Firebase is offline.
       })
       .finally(() => {

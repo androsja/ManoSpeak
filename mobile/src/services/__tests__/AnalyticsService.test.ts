@@ -15,6 +15,7 @@ import {
   logScreenBreadcrumb,
   resetAnalyticsForTests,
   sanitizeAnalyticsParams,
+  speechStartupDurationBucket,
 } from '../AnalyticsService';
 
 describe('AnalyticsService', () => {
@@ -77,6 +78,9 @@ describe('AnalyticsService', () => {
         email: 'user@example.com',
         uid: '12345',
         query: 'baño',
+        clip: 'HOLA',
+        gloss: 'GRACIAS',
+        sign_glosses: 'HOLA, GRACIAS',
         sign_count: 58,
         invalid_nan: Number.NaN,
         nested: {foo: 'bar'},
@@ -95,6 +99,26 @@ describe('AnalyticsService', () => {
     expect(analyticsDurationBucket(60)).toBe('1_5m');
     expect(analyticsDurationBucket(300)).toBe('5_15m');
     expect(analyticsDurationBucket(900)).toBe('gt_15m');
+  });
+
+  it('records only safe speech startup outcome and duration buckets', () => {
+    expect(speechStartupDurationBucket(0.5)).toBe('lt_1s');
+    expect(speechStartupDurationBucket(2)).toBe('1_3s');
+    expect(speechStartupDurationBucket(8)).toBe('3_10s');
+    expect(speechStartupDurationBucket(12)).toBe('10_20s');
+    expect(speechStartupDurationBucket(24)).toBe('gt_20s');
+
+    logBreadcrumb('speech_service_start_result', {
+      outcome: 'ready_after_retry',
+      attempt_count: 2,
+      duration_bucket: speechStartupDurationBucket(12),
+    });
+
+    expect(mockLogEvent).toHaveBeenCalledWith(mockInstance, 'speech_service_start_result', {
+      outcome: 'ready_after_retry',
+      attempt_count: 2,
+      duration_bucket: '10_20s',
+    });
   });
 
   it('never throws when native analytics raises an error', () => {

@@ -6,6 +6,8 @@ import {
   getString,
 } from '@react-native-firebase/remote-config';
 import {NativeModules} from 'react-native';
+import {logBreadcrumb} from './AnalyticsService';
+import {recordNonFatalError} from './CrashlyticsService';
 
 const ACCESS_POLICY_TEST_BUILD = NativeModules.VozualBuildConfig?.accessPolicyTestBuild === true;
 
@@ -120,7 +122,7 @@ export async function loadAppAccessConfig(): Promise<AppAccessConfig> {
     };
     await fetchAndActivate(remoteConfig);
 
-    return {
+    const config: AppAccessConfig = {
       activationRequired: getBoolean(remoteConfig, 'activation_required'),
       // Internal builds must remain testable even if the deployed Remote
       // Config template is older than the native provider configuration.
@@ -161,7 +163,15 @@ export async function loadAppAccessConfig(): Promise<AppAccessConfig> {
       supportEmail: getString(remoteConfig, 'support_email').trim()
         || DEFAULT_APP_ACCESS_CONFIG.supportEmail,
     };
+    logBreadcrumb('remote_config_load_result', {outcome: 'loaded'});
+    return config;
   } catch {
+    logBreadcrumb('remote_config_load_result', {outcome: 'fallback'});
+    recordNonFatalError(
+      'remote_config',
+      new Error('Remote Config could not be loaded; default settings were used'),
+      {stage: 'load_config', fallback: 'defaults'},
+    );
     // Firebase is intentionally optional until native configuration and the
     // providers have passed physical-device validation.
     return ACCESS_POLICY_TEST_BUILD

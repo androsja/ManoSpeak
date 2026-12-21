@@ -44,6 +44,10 @@ describe('CrashlyticsService', () => {
       email: 'user@example.com',
       uid: 'secret-uid',
       transcript: 'hola mama',
+      clip: 'HOLA',
+      gloss: 'GRACIAS',
+      published_gloss: 'BUENOS DÍAS',
+      recognized_signs: 'HOLA, GRACIAS',
       detail: 'contact user@example.com failed',
     });
 
@@ -60,8 +64,8 @@ describe('CrashlyticsService', () => {
     );
   });
 
-  it('records non-fatal errors with area classification and safe context', () => {
-    const error = new Error('Download failed for user@example.com');
+  it('records non-fatal errors with area classification and hides raw error messages', () => {
+    const error = new Error('Transcript and receipt details for user@example.com');
     recordNonFatalError('sign_download', error, {
       language_id: 'lsc-co',
       email: 'should-be-stripped@example.com',
@@ -73,8 +77,15 @@ describe('CrashlyticsService', () => {
     });
     expect(mockRecordError).toHaveBeenCalledWith(
       mockCrashlyticsInstance,
-      expect.objectContaining({message: 'Download failed for [redacted-email]'}),
+      expect.objectContaining({message: 'Non-fatal error in sign_download'}),
       'sign_download:Error',
+    );
+    const recordedError = mockRecordError.mock.calls[0][1] as Error;
+    expect(recordedError.stack).not.toContain('Transcript and receipt details');
+    expect(recordedError.stack).not.toContain('user@example.com');
+    expect(mockLog).toHaveBeenCalledWith(
+      mockCrashlyticsInstance,
+      'non_fatal:sign_download:Non-fatal error in sign_download',
     );
   });
 

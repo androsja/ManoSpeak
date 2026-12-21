@@ -70,6 +70,43 @@ describe('Android account privacy contract', () => {
     expect(privacy).toContain('sin identificador de publicidad');
   });
 
+  it('keeps telemetry free of sign content and maps safe startup outcomes', () => {
+    const appSource = readRepositoryFile('mobile/App.tsx');
+    const accessConfigSource = readRepositoryFile('mobile/src/services/AppAccessConfigService.ts');
+    const analyticsSource = readRepositoryFile('mobile/src/services/AnalyticsService.ts');
+    const skeletalAvatarSource = readRepositoryFile('mobile/src/components/SkeletalAvatar.tsx');
+    const pipAvatarSource = readRepositoryFile('mobile/src/components/PipSkeletalAvatar.tsx');
+    const listenerSource = readRepositoryFile('mobile/src/components/ListenerScreen.tsx');
+    const nativePipSource = readRepositoryFile(
+      'mobile/android/app/src/main/java/com/androsja/vozual/PictureInPictureModule.kt',
+    );
+    const privacyPage = readRepositoryFile('hosting/privacidad.html');
+    const securityDoc = readRepositoryFile('docs/SECURITY.md');
+    const dataSafetyDoc = readRepositoryFile('docs/ANDROID_DATA_SAFETY.md');
+
+    expect(analyticsSource).toContain('speech_service_start_result');
+    expect(analyticsSource).toContain('remote_config_load_result');
+    expect(analyticsSource).toContain('app_init_result');
+    expect(listenerSource).toContain("logBreadcrumb('speech_service_start_result'");
+    expect(listenerSource).toContain("reportNativeSpeechStartup('failed')");
+    expect(accessConfigSource).toContain("logBreadcrumb('remote_config_load_result'");
+    expect(appSource).toContain("logBreadcrumb('app_init_result', {outcome: 'ready'})");
+    expect(accessConfigSource).toContain("recordNonFatalError(\n      'remote_config'");
+    expect(appSource).toContain("recordNonFatalError(\n          'app_init'");
+    expect(skeletalAvatarSource).not.toContain(
+      "recordNonFatalError('avatar_playback', error,",
+    );
+    expect(pipAvatarSource).not.toContain(
+      "recordNonFatalError('avatar_playback', error,",
+    );
+    expect(listenerSource).not.toContain('playback_diag:${event}:${value');
+    expect(nativePipSource).toContain('Log.i(TAG, "React PiP event=$safeEvent")');
+    expect(nativePipSource).not.toContain('publishedGloss=$safeGloss');
+    expect(privacyPage).toContain('glosas o nombres de señas reconocidas');
+    expect(securityDoc).toContain('recognized sign glosses/names');
+    expect(dataSafetyDoc).toContain('recognized sign glosses/names');
+  });
+
   it('uses Apple/App Store copy without Google Play references in iOS account deletion messages', () => {
     const i18nSource = readRepositoryFile('mobile/src/i18n/I18n.tsx');
     const listenerSource = readRepositoryFile('mobile/src/components/ListenerScreen.tsx');

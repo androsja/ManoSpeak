@@ -190,7 +190,9 @@ export function SkeletalAvatar({clip, playbackId, playbackSpeed, paused, continu
       if (cancelled) return;
       const detail = error instanceof Error ? error.message : String(error);
       console.error(`[Captured skeleton] Motion load failed: ${detail}`);
-      recordNonFatalError('avatar_playback', error, {stage: 'motion_load', clip});
+      recordNonFatalError('avatar_playback', new Error('Avatar motion load failed'), {
+        stage: 'motion_load',
+      });
       setRuntimeError(`No se pudo cargar la seña ${clip}.`);
       onPlaybackDiagnostic?.('avatar-motion-load-error', detail.slice(0, 120));
       onClipEnd();
@@ -234,7 +236,7 @@ export function SkeletalAvatar({clip, playbackId, playbackSpeed, paused, continu
         : '';
       if (riggedError) {
         console.error(`[Rigged avatar] ${riggedError}`);
-        recordNonFatalError('avatar_playback', new Error(riggedError), {
+        recordNonFatalError('avatar_playback', new Error('Rigged avatar initialization failed'), {
           stage: 'rigged_init',
           bone_count: message.riggedBoneCount ?? 0,
         });
@@ -255,9 +257,8 @@ export function SkeletalAvatar({clip, playbackId, playbackSpeed, paused, continu
     } else if (message.type === 'error') {
       const detail = message.message || 'Error desconocido del motor 3D.';
       console.error(`[Captured skeleton] ${detail}`);
-      recordNonFatalError('avatar_playback', new Error(detail), {
+      recordNonFatalError('avatar_playback', new Error('Avatar runtime playback failed'), {
         stage: 'runtime_error',
-        clip,
       });
       onPlaybackDiagnostic?.('avatar-playback-error', detail.slice(0, 120));
       setRuntimeError(`No se pudo cargar el esqueleto: ${detail}`);

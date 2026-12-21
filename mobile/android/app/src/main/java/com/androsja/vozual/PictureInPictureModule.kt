@@ -184,13 +184,9 @@ class PictureInPictureModule(context: ReactApplicationContext) :
   }
 
   @ReactMethod
-  fun reportPlaybackEvent(event: String, publishedGloss: String?) {
+  fun reportPlaybackEvent(event: String, @Suppress("UNUSED_PARAMETER") publishedGloss: String?) {
     val safeEvent = event.take(48).replace(Regex("[^A-Za-z0-9_-]"), "_")
-    val safeGloss = publishedGloss
-      ?.take(80)
-      ?.replace(Regex("[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9 _-]"), "_")
-      ?: "none"
-    Log.i(TAG, "React PiP event=$safeEvent publishedGloss=$safeGloss")
+    Log.i(TAG, "React PiP event=$safeEvent")
   }
 
   private fun stopVoiceListeningService(): Boolean {

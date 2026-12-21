@@ -79,7 +79,12 @@ import {
 import {BillingSandboxSheet} from './BillingSandboxSheet';
 import {PlayBillingSheet} from './PlayBillingSheet';
 import {AccessPolicyGuide} from './AccessPolicyGuide';
-import {analyticsDurationBucket, logBreadcrumb, logScreenBreadcrumb} from '../services/AnalyticsService';
+import {
+  analyticsDurationBucket,
+  logBreadcrumb,
+  logScreenBreadcrumb,
+  speechStartupDurationBucket,
+} from '../services/AnalyticsService';
 import {
   logCrashlyticsBreadcrumb,
   recordNonFatalError,
@@ -238,6 +243,8 @@ export function ListenerScreen({
   const androidLocalAiQueue = useRef<Promise<void>>(Promise.resolve());
   const recognitionGeneration = useRef(0);
   const recognitionReadyRef = useRef(false);
+  const nativeSpeechStartupStartedAtRef = useRef<number | undefined>(undefined);
+  const nativeSpeechStartupAttemptRef = useRef<1 | 2>(1);
   const lastRecognitionActivity = useRef(0);
   const nativeStartInFlight = useRef(false);
   const listeningStartInFlight = useRef(false);
@@ -367,10 +374,10 @@ export function ListenerScreen({
     starting,
     transcriptConfirmationVisible,
   ]);
-  const reportPlaybackDiagnostic = useCallback((event: string, value: string) => {
-    pictureInPicture?.reportPlaybackEvent(event, value);
+  const reportPlaybackDiagnostic = useCallback((event: string, _value: string) => {
+    pictureInPicture?.reportPlaybackEvent(event, '');
     if (event.includes('error') || event.includes('fail')) {
-      logCrashlyticsBreadcrumb(`playback_diag:${event}:${value.slice(0, 80)}`);
+      logCrashlyticsBreadcrumb(`playback_diag:${event}`);
     }
   }, []);
   const androidAutoVocabulary = useMemo(
@@ -1032,7 +1039,7 @@ export function ListenerScreen({
             : 'other';
     logBreadcrumb('speech_error_shown', {reason});
     if (reason === 'native_unavailable' || reason === 'other') {
-      recordNonFatalError('speech_recognition', new Error(trimmed), {
+      recordNonFatalError('speech_recognition', new Error('Speech recognition error shown'), {
         reason,
         platform: Platform.OS,
       });
@@ -1452,6 +1459,30 @@ export function ListenerScreen({
     setRecognitionReady(false);
   }, []);
 
+  const reportNativeSpeechStartup = useCallback((
+    outcome: 'ready' | 'ready_after_retry' | 'failed',
+  ) => {
+    const startedAt = nativeSpeechStartupStartedAtRef.current;
+    if (Platform.OS !== 'android' || startedAt === undefined) return;
+    const attemptCount = nativeSpeechStartupAttemptRef.current;
+    const durationBucket = speechStartupDurationBucket(
+      Math.max(0, (Date.now() - startedAt) / 1000),
+    );
+    nativeSpeechStartupStartedAtRef.current = undefined;
+    logBreadcrumb('speech_service_start_result', {
+      outcome,
+      attempt_count: attemptCount,
+      duration_bucket: durationBucket,
+    });
+    if (outcome === 'failed') {
+      recordNonFatalError(
+        'speech_recognition',
+        new Error('Speech service did not become ready'),
+        {stage: 'service_start', attempt_count: attemptCount, duration_bucket: durationBucket},
+      );
+    }
+  }, []);
+
   const startActivityRecognition = useCallback(async () => {
     const nativeMode = iosDirectSignsAvailable ? 'continuous' : listeningModeRef.current;
     speechDebug('start-request', {
@@ -1533,8 +1564,11 @@ export function ListenerScreen({
       }
       return;
     }
+    nativeSpeechStartupStartedAtRef.current = Date.now();
+    nativeSpeechStartupAttemptRef.current = 1;
     nativePipSpeechActiveRef.current = true;
     if (!pictureInPicture) {
+      reportNativeSpeechStartup('failed');
       nativePipSpeechActiveRef.current = false;
       nativeStartInFlight.current = false;
       if (listeningRef.current && generation === recognitionGeneration.current) {
@@ -1570,6 +1604,9 @@ export function ListenerScreen({
             setRecognitionReady(true);
             setErrorMessage('');
             logCrashlyticsBreadcrumb('speech_service_ready_confirmed');
+            reportNativeSpeechStartup(
+              nativeSpeechStartupAttemptRef.current === 2 ? 'ready_after_retry' : 'ready',
+            );
             return true;
           }
           await new Promise<void>((resolve) => setTimeout(resolve, 160));
@@ -1581,6 +1618,7 @@ export function ListenerScreen({
       // model after the foreground service has already been promoted. Keep
       // that service alive long enough for capture to become ready.
       if (await waitForReady(60)) return;
+      if (!listeningRef.current || generation !== recognitionGeneration.current) return;
 
       // A recognizer provider can occasionally accept the service request but
       // never reach onReadyForSpeech. Recreate it once; after that, fail with
@@ -1589,10 +1627,12 @@ export function ListenerScreen({
       await pictureInPicture.stopListeningService().catch(() => false);
       await new Promise<void>((resolve) => setTimeout(resolve, 300));
       if (!listeningRef.current || generation !== recognitionGeneration.current) return;
+      nativeSpeechStartupAttemptRef.current = 2;
       logCrashlyticsBreadcrumb('speech_service_retry_requested');
       await pictureInPicture.startListeningService();
       if (await waitForReady(60)) return;
 
+      reportNativeSpeechStartup('failed');
       logCrashlyticsBreadcrumb('speech_service_retry_timeout');
       nativePipSpeechActiveRef.current = false;
       listeningRef.current = false;
@@ -1603,6 +1643,9 @@ export function ListenerScreen({
       await pictureInPicture.stopListeningService().catch(() => false);
     } catch (error) {
       logCrashlyticsBreadcrumb('speech_service_start_failed');
+      if (listeningRef.current && generation === recognitionGeneration.current) {
+        reportNativeSpeechStartup('failed');
+      }
       nativePipSpeechActiveRef.current = false;
       nativeStartInFlight.current = false;
       if (listeningRef.current && generation === recognitionGeneration.current) {
@@ -1615,7 +1658,7 @@ export function ListenerScreen({
         );
       }
     }
-  }, [iosDirectSignsAvailable, iosSpeechContextualStrings, markRecognitionUnavailable]);
+  }, [iosDirectSignsAvailable, iosSpeechContextualStrings, markRecognitionUnavailable, reportNativeSpeechStartup]);
   startActivityRecognitionRef.current = startActivityRecognition;
 
   const startListening = useCallback(async () => {
@@ -2207,6 +2250,9 @@ export function ListenerScreen({
         lastRecognitionActivity.current = Date.now();
         if (event.type === 'start') {
           logCrashlyticsBreadcrumb('speech_service_ready_event');
+          reportNativeSpeechStartup(
+            nativeSpeechStartupAttemptRef.current === 2 ? 'ready_after_retry' : 'ready',
+          );
           recognitionReadyRef.current = true;
           setRecognitionReady(true);
           recognizedWords.current = [];
@@ -2214,6 +2260,7 @@ export function ListenerScreen({
           setErrorMessage('');
           return;
         }
+        if (event.type === 'error') reportNativeSpeechStartup('failed');
         if (event.type === 'partialResults' || event.type === 'results') {
           pictureInPicture?.reportPlaybackEvent(
             event.type === 'results' ? 'js-final-results' : 'js-partial-results',
@@ -2311,7 +2358,7 @@ export function ListenerScreen({
       volumeSubscription.remove();
       pipSpeechSubscription.remove();
     };
-  }, [androidAutoSignsAvailable, clearDeferredSpeech, clearPhraseContinuationTimer, finalizeIosSpeechResult, markRecognitionUnavailable, onSpeechResults, scheduleIosRecognitionRestart]);
+  }, [androidAutoSignsAvailable, clearDeferredSpeech, clearPhraseContinuationTimer, finalizeIosSpeechResult, markRecognitionUnavailable, onSpeechResults, reportNativeSpeechStartup, scheduleIosRecognitionRestart]);
 
   useEffect(() => () => {
     if (Platform.OS !== 'android') return;

@@ -13,6 +13,17 @@ const mockRemoteNumbers: Record<string, number> = {
   free_trial_minutes: 2,
 };
 const mockGetNumber = jest.fn((_: unknown, key: string) => mockRemoteNumbers[key] ?? 0);
+const mockFetchAndActivate = jest.fn().mockResolvedValue(true);
+const mockLogBreadcrumb = jest.fn();
+const mockRecordNonFatalError = jest.fn();
+
+jest.mock('../AnalyticsService', () => ({
+  logBreadcrumb: (...args: unknown[]) => mockLogBreadcrumb(...args),
+}));
+
+jest.mock('../CrashlyticsService', () => ({
+  recordNonFatalError: (...args: unknown[]) => mockRecordNonFatalError(...args),
+}));
 
 jest.mock('react-native', () => ({
   NativeModules: {VozualBuildConfig: {accessPolicyTestBuild: true}},
@@ -20,13 +31,18 @@ jest.mock('react-native', () => ({
 
 jest.mock('@react-native-firebase/remote-config', () => ({
   getRemoteConfig: () => mockRemoteConfig,
-  fetchAndActivate: jest.fn().mockResolvedValue(true),
+  fetchAndActivate: (...args: unknown[]) => mockFetchAndActivate(...args),
   getBoolean: jest.fn(() => false),
   getNumber: (...args: [unknown, string]) => mockGetNumber(...args),
   getString: jest.fn(() => ''),
 }));
 
 describe('AppAccessConfigService', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockFetchAndActivate.mockResolvedValue(true);
+  });
+
   it('normalizes warning thresholds from Remote Config', () => {
     expect(parseUsageWarningMinutes('[1, 15, 5, 5, -3]')).toEqual([15, 5, 1]);
   });
@@ -69,6 +85,26 @@ describe('AppAccessConfigService', () => {
     expect(mockGetNumber).toHaveBeenCalledWith(mockRemoteConfig, 'free_daily_minutes');
     expect(mockGetNumber).toHaveBeenCalledWith(mockRemoteConfig, 'free_trial_minutes');
     expect(mockGetNumber).not.toHaveBeenCalledWith(mockRemoteConfig, 'free_monthly_minutes');
+    expect(mockLogBreadcrumb).toHaveBeenCalledWith('remote_config_load_result', {
+      outcome: 'loaded',
+    });
+  });
+
+  it('records a safe fallback when Remote Config cannot be loaded', async () => {
+    mockFetchAndActivate.mockRejectedValueOnce(new Error('Remote response contains details'));
+
+    await loadAppAccessConfig();
+
+    expect(mockLogBreadcrumb).toHaveBeenCalledWith('remote_config_load_result', {
+      outcome: 'fallback',
+    });
+    expect(mockRecordNonFatalError).toHaveBeenCalledWith(
+      'remote_config',
+      expect.objectContaining({
+        message: 'Remote Config could not be loaded; default settings were used',
+      }),
+      {stage: 'load_config', fallback: 'defaults'},
+    );
   });
 
   it('keeps the repository Remote Config template consistent with the daily allowance and disabled floating window', () => {
