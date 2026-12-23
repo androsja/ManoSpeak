@@ -23,6 +23,23 @@ describe('internationalization catalogue', () => {
     );
   });
 
+  it('localizes notification delivery and inbox copy in both locales', () => {
+    expect(translate('es-CO', 'notifications.frequency.immediateDetail')).toContain('cada lote');
+    expect(translate('en-US', 'notifications.frequency.immediateDetail')).toContain('one message');
+    expect(translate('es-CO', 'notifications.preferences.timeZoneValue', {
+      timeZone: 'America/Bogota',
+    })).toBe('Zona horaria America/Bogota');
+    expect(translate('en-US', 'notifications.preferences.timeZoneValue', {
+      timeZone: 'America/Bogota',
+    })).toBe('Time zone America/Bogota');
+    expect(translate('es-CO', 'notifications.inbox.eventTitle', {count: 1})).toBe(
+      '1 seña nueva disponible',
+    );
+    expect(translate('en-US', 'notifications.inbox.eventTitle', {count: 2})).toBe(
+      '2 new signs available',
+    );
+  });
+
   it('interpolates dynamic values without exposing raw tokens', () => {
     expect(translate('en-US', 'activation.support', {email: 'support@example.com'})).toBe(
       'Support: support@example.com',

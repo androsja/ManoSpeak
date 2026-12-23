@@ -19,6 +19,10 @@ import {observePlusEntitlement} from './src/services/AccountAccessService';
 import {isPlayBillingSupported, observePlayPurchaseUpdates, restorePlayPurchases} from './src/services/PlayBillingService';
 import {isAppleBillingSupported, observeApplePurchaseUpdates, syncApplePurchases} from './src/services/AppleBillingService';
 import {SignLanguageLibraryScreen} from './src/components/SignLanguageLibraryScreen';
+import {
+  NotificationInboxScreen,
+  NotificationPreferencesScreen,
+} from './src/components/NotificationInboxScreen';
 import type {AccessGuideStage} from './src/components/AccessPolicyGuide';
 import {
   completeSignLanguageSetup,
@@ -35,7 +39,18 @@ import {I18nProvider} from './src/i18n/I18n';
 import {logBreadcrumb, logScreenBreadcrumb} from './src/services/AnalyticsService';
 import {initializeCrashlytics, recordNonFatalError} from './src/services/CrashlyticsService';
 import {clearLocalSignPreviewUsage} from './src/services/SignPreviewUsageService';
-import {initializeNotificationLifecycle, refreshNotificationInbox} from './src/services/NotificationService';
+import {
+  consumePendingNotificationOpen,
+  initializeNotificationLifecycle,
+  loadNotificationPreferences,
+  refreshNotificationInbox,
+  subscribeToNotificationInboxEvents,
+} from './src/services/NotificationService';
+import {
+  loadNotificationInboxEvents,
+  setNotificationInboxEventRead,
+  type NotificationInboxItem,
+} from './src/services/NotificationInboxService';
 
 function AppContent() {
   const [accessConfig, setAccessConfig] = useState<AppAccessConfig>(DEFAULT_APP_ACCESS_CONFIG);
@@ -52,11 +67,48 @@ function AppContent() {
   const [availableSigns, setAvailableSigns] = useState<InstalledSign[]>([]);
   const [availablePhrases, setAvailablePhrases] = useState<InstalledPhrase[]>([]);
   const [availableSignChangeCount, setAvailableSignChangeCount] = useState(0);
+  const [notificationScreen, setNotificationScreen] = useState<'inbox' | 'preferences' | null>(null);
+  const [notificationEvents, setNotificationEvents] = useState<NotificationInboxItem[]>([]);
+  const [notificationInboxLoading, setNotificationInboxLoading] = useState(true);
+  const [notificationInboxOffline, setNotificationInboxOffline] = useState(false);
   const initialSetupPending = useRef(true);
   const allowJsonReleaseChecks = useRef(false);
   const completePlusActivationFlow = useCallback(() => setOpenPlusAfterActivation(false), []);
 
   useEffect(() => initializeNotificationLifecycle(), []);
+
+  const refreshInbox = useCallback(async () => {
+    try {
+      const preferences = await loadNotificationPreferences();
+      const result = await loadNotificationInboxEvents(preferences.languageIds);
+      setNotificationEvents([...result.events]);
+      setNotificationInboxOffline(result.offline);
+    } catch {
+      setNotificationInboxOffline(true);
+    } finally {
+      setNotificationInboxLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    const unsubscribe = subscribeToNotificationInboxEvents({
+      onRefresh: () => { refreshInbox().catch(() => undefined); },
+      onOpen: () => {
+        consumePendingNotificationOpen();
+        setNotificationScreen('inbox');
+        refreshInbox().catch(() => undefined);
+      },
+    });
+    refreshInbox().catch(() => undefined);
+    return unsubscribe;
+  }, [refreshInbox]);
+
+  const setInboxEventRead = useCallback((eventId: string, read: boolean) => {
+    setNotificationEvents(current => current.map(event => (
+      event.eventId === eventId ? {...event, read} : event
+    )));
+    setNotificationInboxEventRead(eventId, read).catch(() => refreshInbox());
+  }, [refreshInbox]);
 
   useEffect(() => {
     let mounted = true;
@@ -214,6 +266,7 @@ function AppContent() {
   }, []);
   useEffect(() => {
     if (!libraryCheckComplete) return;
+    if (notificationScreen) return;
     if (libraryOpen) {
       logScreenBreadcrumb('SignLanguageLibrary');
     } else if (activationOpen || activationIsRequired) {
@@ -221,8 +274,36 @@ function AppContent() {
     } else {
       logScreenBreadcrumb('Listener');
     }
-  }, [activationIsRequired, activationOpen, libraryCheckComplete, libraryOpen]);
+  }, [activationIsRequired, activationOpen, libraryCheckComplete, libraryOpen, notificationScreen]);
   if (!libraryCheckComplete) return null;
+  if (notificationScreen === 'preferences') {
+    return (
+      <SafeAreaView style={styles.container}>
+        <StatusBar barStyle="light-content" />
+        <NotificationPreferencesScreen onClose={() => setNotificationScreen('inbox')} />
+      </SafeAreaView>
+    );
+  }
+  if (notificationScreen === 'inbox') {
+    return (
+      <SafeAreaView style={styles.container}>
+        <StatusBar barStyle="light-content" />
+        <NotificationInboxScreen
+          events={notificationEvents}
+          loading={notificationInboxLoading}
+          offline={notificationInboxOffline}
+          onClose={() => setNotificationScreen(null)}
+          onOpenPreferences={() => setNotificationScreen('preferences')}
+          onOpenLibrary={() => {
+            setNotificationScreen(null);
+            setInitialLibrarySetup(false);
+            setLibraryOpen(true);
+          }}
+          onSetRead={setInboxEventRead}
+        />
+      </SafeAreaView>
+    );
+  }
   if (libraryOpen) {
     return (
       <SafeAreaView style={styles.container}>
@@ -315,6 +396,11 @@ function AppContent() {
         installedSigns={availableSigns}
         installedPhrases={availablePhrases}
         availableSignChangeCount={availableSignChangeCount}
+        notificationUnreadCount={notificationEvents.reduce(
+          (count, event) => count + (event.read ? 0 : 1),
+          0,
+        )}
+        onOpenNotificationInbox={() => setNotificationScreen('inbox')}
         onManageSignLanguages={() => {
           setInitialLibrarySetup(false);
           setLibraryOpen(true);

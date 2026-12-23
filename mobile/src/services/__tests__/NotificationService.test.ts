@@ -28,6 +28,7 @@ import {
   createNotificationClient,
   defaultNotificationPreferences,
   parseNotificationMessage,
+  parseNotificationOpenRequest,
   type NotificationPreferences,
 } from '../NotificationService';
 
@@ -185,13 +186,19 @@ describe('NotificationService', () => {
     expect(harness.state().registrationState).toBe('pending');
   });
 
-  it('routes only validated foreground, background-open and cold-start messages', async () => {
+  it('routes validated messages and sends unknown taps to the safe inbox fallback', async () => {
     expect(parseNotificationMessage(validMessage())).toEqual({
       type: 'new_signs', deliveryId: DELIVERY_ID, languageId: 'lsc-co',
     });
     expect(parseNotificationMessage(validMessage({notificationId: 'event-123'}))).toBeNull();
     expect(parseNotificationMessage(validMessage({languageId: '../other'}))).toBeNull();
     expect(parseNotificationMessage(validMessage({notificationType: 'announcement'}))).toBeNull();
+    expect(parseNotificationOpenRequest(validMessage({notificationType: 'announcement'}))).toEqual({
+      type: 'unsupported', languageId: 'lsc-co', fallback: true,
+    });
+    expect(parseNotificationOpenRequest({notification: {title: 'untrusted text'}})).toEqual({
+      type: 'unsupported', fallback: true,
+    });
 
     const harness = makeHarness();
     harness.setInitialMessage(validMessage());
@@ -210,8 +217,9 @@ describe('NotificationService', () => {
     harness.openListeners[0](validMessage());
     harness.openListeners[0](validMessage({notificationId: 'bad-id'}));
     harness.messageListeners[0](validMessage());
-    expect(opened).toHaveBeenCalledTimes(2);
-    expect(refreshed).toHaveBeenCalledTimes(3);
+    expect(opened).toHaveBeenCalledTimes(3);
+    expect(opened).toHaveBeenLastCalledWith({type: 'unsupported', languageId: 'lsc-co', fallback: true});
+    expect(refreshed).toHaveBeenCalledTimes(4);
   });
 
   it('marks the inbox dirty for valid background messages without logging or routing UI work', async () => {

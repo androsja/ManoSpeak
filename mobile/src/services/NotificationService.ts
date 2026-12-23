@@ -35,6 +35,10 @@ export type NotificationInboxOpenRequest = {
   type: 'new_signs';
   deliveryId: string;
   languageId: string;
+} | {
+  type: 'unsupported';
+  languageId?: string;
+  fallback: true;
 };
 
 type StoredNotificationState = {
@@ -159,6 +163,23 @@ export function parseNotificationMessage(message: unknown): NotificationInboxOpe
       || typeof fields.notificationId !== 'string' || !DELIVERY_ID.test(fields.notificationId)
       || typeof fields.languageId !== 'string' || !SAFE_LANGUAGE_ID.test(fields.languageId)) return null;
   return {type: 'new_signs', deliveryId: fields.notificationId, languageId: fields.languageId};
+}
+
+export function parseNotificationOpenRequest(message: unknown): NotificationInboxOpenRequest | null {
+  const supported = parseNotificationMessage(message);
+  if (supported) return supported;
+  if (typeof message !== 'object' || message === null || Array.isArray(message)) return null;
+  const data = (message as {data?: unknown}).data;
+  const fields = typeof data === 'object' && data !== null && !Array.isArray(data)
+    ? data as Record<string, unknown>
+    : {};
+  return {
+    type: 'unsupported',
+    ...(typeof fields.languageId === 'string' && SAFE_LANGUAGE_ID.test(fields.languageId)
+      ? {languageId: fields.languageId}
+      : {}),
+    fallback: true,
+  };
 }
 
 function defaultStoredState(): StoredNotificationState {
@@ -355,14 +376,14 @@ export function createNotificationClient(dependencies: NotificationClientDepende
         if (parseNotificationMessage(message)) publishRefresh();
       }),
       dependencies.messaging.onNotificationOpenedApp(message => {
-        publishOpenRequest(parseNotificationMessage(message));
+        publishOpenRequest(parseNotificationOpenRequest(message));
       }),
       dependencies.messaging.onTokenRefresh(token => {
         queueSync(token).catch(() => undefined);
       }),
     ];
     dependencies.messaging.getInitialNotification()
-      .then(message => publishOpenRequest(parseNotificationMessage(message)))
+      .then(message => publishOpenRequest(parseNotificationOpenRequest(message)))
       .catch(() => undefined);
     queueSync().catch(() => undefined);
     cleanupLifecycle = () => {
