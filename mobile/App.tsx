@@ -35,6 +35,7 @@ import {I18nProvider} from './src/i18n/I18n';
 import {logBreadcrumb, logScreenBreadcrumb} from './src/services/AnalyticsService';
 import {initializeCrashlytics, recordNonFatalError} from './src/services/CrashlyticsService';
 import {clearLocalSignPreviewUsage} from './src/services/SignPreviewUsageService';
+import {initializeNotificationLifecycle, refreshNotificationInbox} from './src/services/NotificationService';
 
 function AppContent() {
   const [accessConfig, setAccessConfig] = useState<AppAccessConfig>(DEFAULT_APP_ACCESS_CONFIG);
@@ -54,6 +55,8 @@ function AppContent() {
   const initialSetupPending = useRef(true);
   const allowJsonReleaseChecks = useRef(false);
   const completePlusActivationFlow = useCallback(() => setOpenPlusAfterActivation(false), []);
+
+  useEffect(() => initializeNotificationLifecycle(), []);
 
   useEffect(() => {
     let mounted = true;
@@ -122,9 +125,10 @@ function AppContent() {
       await syncJsonRelease();
     };
     const appStateSubscription = AppState.addEventListener('change', nextAppState => {
-      if (nextAppState === 'active'
-          && !initialSetupPending.current
-          && allowJsonReleaseChecks.current) void refreshSignUpdateNotice();
+      if (nextAppState === 'active') {
+        refreshNotificationInbox();
+        if (!initialSetupPending.current && allowJsonReleaseChecks.current) void refreshSignUpdateNotice();
+      }
     });
     Promise.all([
       installedSignsForSelectedLanguage(),

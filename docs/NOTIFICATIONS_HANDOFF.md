@@ -71,9 +71,14 @@ The [library service](../mobile/src/services/SignLanguageService.ts) includes lo
    enforce App Check and will reject requests until a valid provider is
    configured.
 3. Initialize the native App Check provider before Firebase is configured in
-   each app. Add the Messaging, Installations, Functions and App Check mobile
-   modules, and persist the previous FCM token locally so token rotation can
-   prove control of the current installation record.
+   each app. The mobile app now uses `@react-native-firebase/app-check`,
+   `functions`, `installations` and `messaging` at 26.4.0. Android release
+   builds use Play Integrity; iOS uses App Attest with DeviceCheck fallback;
+   local development uses the App Check debug provider. Restrict registered
+   debug tokens to development projects. The app requests notification
+   permission only after the user enables new-sign notifications in settings.
+   It stores the current FCM token locally and passes the previous token when
+   rotating it so the callable can verify control of the installation record.
 4. Deploy `firestore.rules` and `firestore.indexes.json`, then deploy Functions
    including `setNotificationSubscription`, `removeNotificationSubscription`,
    `deliverNewSignNotifications` and `dispatchNotificationDigests`. The
@@ -90,6 +95,14 @@ The [library service](../mobile/src/services/SignLanguageService.ts) includes lo
 - Route taps through [App.tsx](../mobile/App.tsx). Wait for initial setup and avoid interrupting active listening. Refresh availability on open, handle stale destinations and keep downloads user initiated. In the foreground, update the inbox without an extra alert.
 
 ## First implementation checkpoint
+
+The mobile messaging client, consent gate, App Check initialization and
+foreground/background/cold-start routing are implemented in
+`mobile/src/services/NotificationService.ts`. The notification channel is
+separate from the Android listening-service control. iOS has remote-notification
+background mode and APNs/App Attest entitlements. These local settings do not
+prove Firebase App Check provider registration, an uploaded APNs key, or push
+delivery on a physical device; those remain external setup and release checks.
 
 Start with the release comparison and a dry run against sample manifests. Three releases adding two signs, correcting one and adding three more should yield one weekly digest with five distinct signs. Replaying those triggers, publishing only phrases, or starting from an existing catalog should produce zero additional pushes.
 
