@@ -289,6 +289,14 @@ export function createFirebaseNotificationStore(db) {
       const snapshot = await query.get();
       return {items: snapshot.docs.map(document => document.data()), cursor: snapshot.docs.at(-1)};
     },
+    async getEventsByIds(eventIds) {
+      const references = eventIds.map(eventId => events.doc(eventId));
+      const snapshots = [];
+      for (let offset = 0; offset < references.length; offset += PAGE_SIZE) {
+        snapshots.push(...await db.getAll(...references.slice(offset, offset + PAGE_SIZE)));
+      }
+      return snapshots.filter(snapshot => snapshot.exists).map(snapshot => snapshot.data());
+    },
     async getActiveSignIds(languageId) {
       const pointerSnapshot = await db.doc('signJsonReleasePointers/' + languageId).get();
       const pointer = pointerSnapshot.exists ? pointerSnapshot.data() : undefined;
@@ -488,7 +496,7 @@ export function createNotificationDeliveryService({store, sendMessage, now = () 
     }
   }
 
-  async function deferDelivery(subscription, event) {
+  async function deferDelivery(subscription, event, signCount) {
     const dueAt = quietHoursEnd(getNow(), subscription.timeZone, subscription.quietHours);
     const windowKey = 'immediate:' + event.eventId;
     const deliveryId = notificationDeliveryId(subscription.installationId, windowKey);
@@ -501,7 +509,7 @@ export function createNotificationDeliveryService({store, sendMessage, now = () 
       frequency: 'immediate',
       windowKey,
       eventIds: [event.eventId],
-      signCount: event.signIds.length,
+      signCount,
       languageId: event.languageId,
       status: 'pending',
       attempts: 0,
@@ -528,7 +536,7 @@ export function createNotificationDeliveryService({store, sendMessage, now = () 
             || dateValue(event.createdAt) <= dateValue(subscription.firstSubscribedAt)) continue;
         examined += 1;
         if (isWithinQuietHours(getNow(), subscription.timeZone, subscription.quietHours)) {
-          await deferDelivery(subscription, event);
+          await deferDelivery(subscription, event, activeEventSignIds.length);
           continue;
         }
         const result = await createDelivery(subscription, {
@@ -597,6 +605,27 @@ export function createNotificationDeliveryService({store, sendMessage, now = () 
       await store.updateDelivery(record.deliveryId, {status: 'cancelled', updatedAt: getNow().toISOString()});
       return 'cancelled';
     }
+    const pendingEvents = typeof store.getEventsByIds === 'function'
+      ? await store.getEventsByIds(Array.isArray(record.eventIds) ? record.eventIds : []) : [];
+    const activeByLanguage = new Map();
+    const eligibleEvents = [];
+    for (const rawEvent of pendingEvents) {
+      const event = parseNotificationEvent(rawEvent);
+      if (!subscription.languageIds?.includes(event.languageId)) continue;
+      if (!activeByLanguage.has(event.languageId)) {
+        const activeIds = typeof store.getActiveSignIds === 'function'
+          ? await store.getActiveSignIds(event.languageId) : event.signIds;
+        activeByLanguage.set(event.languageId, new Set(activeIds));
+      }
+      const activeIds = activeByLanguage.get(event.languageId);
+      const signIds = event.signIds.filter(signId => activeIds.has(signId));
+      if (signIds.length > 0) eligibleEvents.push({...event, signIds});
+    }
+    const digest = createSignDigest(eligibleEvents);
+    if (digest.signCount === 0) {
+      await store.updateDelivery(record.deliveryId, {status: 'cancelled', updatedAt: getNow().toISOString()});
+      return 'cancelled';
+    }
     if (isWithinQuietHours(getNow(), subscription.timeZone, subscription.quietHours)) {
       await store.updateDelivery(record.deliveryId, {
         retryAfter: quietHoursEnd(getNow(), subscription.timeZone, subscription.quietHours).toISOString(),
@@ -606,8 +635,8 @@ export function createNotificationDeliveryService({store, sendMessage, now = () 
     }
     const result = await createDelivery(subscription, {
       windowKey: record.windowKey,
-      eventIds: record.eventIds,
-      signCount: record.signCount,
+      eventIds: digest.eventIds,
+      signCount: digest.signCount,
       languageId: record.languageId,
       frequency: record.frequency,
       scheduledFor: record.scheduledFor,

@@ -75,6 +75,7 @@ function makeHarness({now = '2026-12-23T12:00:00.000Z', sendMessage, logger} = {
         && value.createdAt > since && value.createdAt <= until).slice(0, limit),
       cursor: undefined,
     }),
+    getEventsByIds: async eventIds => eventIds.map(eventId => events.get(eventId)).filter(Boolean),
     createDeferredDelivery: async (id, value) => {
       if (!deliveries.has(id)) deliveries.set(id, structuredClone(value));
     },
@@ -221,6 +222,7 @@ test('immediate mode groups one release event and deterministic retries do not d
 test('immediate delivery waits until quiet hours end', async () => {
   const harness = makeHarness({now: '2026-12-23T03:00:00Z'});
   const quiet = {enabled: true, startMinute: 22 * 60, endMinute: 7 * 60};
+  harness.events.set('release-quiet', event('release-quiet', ['hola'], '2026-12-23T03:01:00Z'));
   await harness.service.setSubscription(checkedRequest({
     installationId: INSTALLATION_ID, fcmToken: TOKEN,
     preferences: preferences('immediate', {quietHours: quiet}),
@@ -234,6 +236,44 @@ test('immediate delivery waits until quiet hours end', async () => {
   await harness.service.runScheduled();
   assert.equal(harness.messages.length, 1);
   assert.equal([...harness.deliveries.values()][0].status, 'sent');
+});
+
+test('pending sends cancel sign IDs withdrawn before quiet-hour delivery or retry', async () => {
+  const quiet = makeHarness({now: '2026-12-23T03:00:00Z'});
+  const quietHours = {enabled: true, startMinute: 22 * 60, endMinute: 7 * 60};
+  let activeQuietSigns = ['hola'];
+  quiet.store.getActiveSignIds = async () => activeQuietSigns;
+  quiet.events.set('release-withdraw-quiet', event(
+    'release-withdraw-quiet', ['hola'], '2026-12-23T03:01:00Z',
+  ));
+  await quiet.service.setSubscription(checkedRequest({
+    installationId: INSTALLATION_ID, fcmToken: TOKEN,
+    preferences: preferences('immediate', {quietHours}),
+  }));
+  await quiet.service.onSignReleaseEvent(quiet.events.get('release-withdraw-quiet'));
+  activeQuietSigns = [];
+  quiet.setNow('2026-12-23T12:00:00Z');
+  await quiet.service.runScheduled();
+  assert.equal(quiet.messages.length, 0);
+  assert.equal([...quiet.deliveries.values()][0].status, 'cancelled');
+
+  const retry = makeHarness({
+    sendMessage: () => { throw Object.assign(new Error('network unavailable'), {code: 'messaging/server-unavailable'}); },
+  });
+  let activeRetrySigns = ['hola'];
+  retry.store.getActiveSignIds = async () => activeRetrySigns;
+  retry.events.set('release-withdraw-retry', event(
+    'release-withdraw-retry', ['hola'], '2026-12-23T12:01:00Z',
+  ));
+  await retry.service.setSubscription(checkedRequest({
+    installationId: INSTALLATION_ID, fcmToken: TOKEN, preferences: preferences('immediate'),
+  }));
+  await retry.service.onSignReleaseEvent(retry.events.get('release-withdraw-retry'));
+  activeRetrySigns = [];
+  retry.setNow('2026-12-23T12:15:00Z');
+  await retry.service.runScheduled();
+  assert.equal(retry.messages.length, 1);
+  assert.equal([...retry.deliveries.values()][0].status, 'cancelled');
 });
 
 test('daily and weekly modes suppress empty digests and send distinct signs in due digest windows', async () => {
@@ -264,6 +304,7 @@ test('transient FCM failures retry on the worker and stop after a bounded number
   const harness = makeHarness({sendMessage: () => {
     if (shouldFail) throw Object.assign(new Error('network unavailable'), {code: 'messaging/server-unavailable'});
   }});
+  harness.events.set('release-retry', event('release-retry', ['hola'], '2026-12-23T12:01:00Z'));
   await harness.service.setSubscription(checkedRequest({
     installationId: INSTALLATION_ID, fcmToken: TOKEN, preferences: preferences('immediate'),
   }));
@@ -278,6 +319,7 @@ test('transient FCM failures retry on the worker and stop after a bounded number
   const exhausted = makeHarness({sendMessage: () => {
     throw Object.assign(new Error('network unavailable'), {code: 'messaging/server-unavailable'});
   }});
+  exhausted.events.set('release-exhausted', event('release-exhausted', ['hola'], '2026-12-23T12:01:00Z'));
   await exhausted.service.setSubscription(checkedRequest({
     installationId: INSTALLATION_ID, fcmToken: TOKEN, preferences: preferences('immediate'),
   }));
