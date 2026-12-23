@@ -6,6 +6,7 @@ This directory contains the standard specifications, guidelines, and policies fo
 
 | File | Context |
 | :--- | :--- |
+| [WORKSPACE_STRUCTURE.md](WORKSPACE_STRUCTURE.md) | Canonical file destinations, root-folder rules, and what must remain uncommitted. |
 | [PRODUCT_SPEC.md](file:///Users/jflorezgaleano/Documents/JulianFlorez/TraductorSeñas/docs/PRODUCT_SPEC.md) | Stoke queremas, LSC vocabulary INSOR standards, and product boundaries. |
 | [ARCHITECTURE.md](file:///Users/jflorezgaleano/Documents/JulianFlorez/TraductorSeñas/docs/ARCHITECTURE.md) | System components, MediaPipe coordinate pipelines, and ONNX TTS engine integration. |
 | [STANDARDS.md](file:///Users/jflorezgaleano/Documents/JulianFlorez/TraductorSeñas/docs/STANDARDS.md) | Data normalization (scale/translation), INT8 quantization, and Sim2Real. |

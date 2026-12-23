@@ -18,8 +18,12 @@ ENV/
 .vscode/
 .idea/
 
+# Local personal material and Firebase emulator logs
+/local/
+/firestore-debug.log
+/functions/firestore-debug.log
+
 # Local app-store screenshots and generated marketing exports
-Tienda/
 mobile/assets/images/shots/
 mobile/assets/images/vozual/app-store-connect/
 
@@ -34,10 +38,9 @@ mobile/assets/images/vozual/app-store-connect/
 tmp/*
 !tmp/.gitkeep
 
-# Local credentials and purchased avatar source packages
+# Local credentials
 GoogleService-Info.plist
 google-services.json
-Personaje/
 
 # Superseded/source avatar exports; the mobile runtime packages hands_v4 only
 mobile/assets/models/rp_eric_rigged_001_FBX/
@@ -49,7 +52,6 @@ mobile/assets/models/vozual_woman_avatar_hands_v2.glb
 mobile/assets/models/vozual_woman_avatar_hands_v3.glb
 
 # Local datasets and model parameters
-LSC70/
 ml/data/
 datasets/
 

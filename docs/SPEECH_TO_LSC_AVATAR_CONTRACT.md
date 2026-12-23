@@ -51,7 +51,7 @@ or use generative avatar motion.
 ## Avatar and Asset Requirements
 
 The downloaded rigged character is source material, not a mobile-ready asset. Source
-archives in `Personaje/1/` must be preserved and excluded from the application. A playable
+archives in `local/avatar-source/Personaje/1/` must be preserved and excluded from the application. A playable
 derivative must retain head, torso, arms, wrists, all fingers, and required facial controls.
 Feet are outside the initial viewing frame.
 

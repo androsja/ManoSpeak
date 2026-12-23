@@ -16,6 +16,7 @@ Welcome to the **Vozual** repository. This file serves as the main entry point a
 | [DESIGN.md](file:///Users/jflorezgaleano/Documents/JulianFlorez/TraductorSeñas/docs/DESIGN.md) | Vocal synthesis modulation (TTS) and UI translation presentation. |
 | [FIREBASE_ACTIVATION_AND_MONETIZATION.md](docs/FIREBASE_ACTIVATION_AND_MONETIZATION.md) | Accounts, access policy, Google Play billing, rollout and monetization boundaries. |
 | [FIREBASE_BACKUPS.md](docs/FIREBASE_BACKUPS.md) | Local Firebase data backups and JSON release archives after every 20 sign publications. |
+| [WORKSPACE_STRUCTURE.md](docs/WORKSPACE_STRUCTURE.md) | Canonical repository layout, file destinations, and what must stay uncommitted. |
 | [ANDROID_INTERNAL_BILLING_HANDOFF.md](docs/ANDROID_INTERNAL_BILLING_HANDOFF.md) | Latest Google Play internal billing status, device evidence and remaining sandbox cases. |
 | [IOS_APP_STORE_BILLING_HANDOFF.md](docs/IOS_APP_STORE_BILLING_HANDOFF.md) | iOS StoreKit implementation contract and owner-led App Store Connect/Sandbox setup. |
 | [iOS billing test plan](pruebas/ios/TEST_PLAN.md) | Xcode, App Store Sandbox, TestFlight, and backend test cases with execution status. |
@@ -26,21 +27,25 @@ Welcome to the **Vozual** repository. This file serves as the main entry point a
 ## 2. Directory Structure
 
 ```text
-TraductorSeñas/ (Vozual root)
-├── ml/                       # Python ML training and coordinate extraction
-│   ├── src/                  # Feature extractors, normalizers, and training loops
-│   ├── tests/                # Unit tests for preprocessing and model serialization
-│   ├── pyproject.toml        # Python poetry package configuration
-│   └── README.md             # Module readme
-├── mobile/                   # React Native app
-│   ├── src/                  # App components, hook logic, and state management
-│   ├── assets/               # Fonts, local models, and images
-│   ├── package.json          # Node dependencies and scripts
-│   └── README.md             # Module readme
-├── docs/                     # Detailed architectural and standard guides
-├── .agents/                  # Agent persona configurations and commands
-└── .dwp/                     # Gitignored Deep Work Plan databases (plans/drafts)
+Vozual/
+├── .agents/                  # Repository agent configuration and commands
+├── desktop/                  # macOS desktop editor and related source
+├── docs/                     # Product, architecture, operations, and workflow docs
+├── functions/                # Firebase Cloud Functions source and tests
+├── hosting/                  # Firebase Hosting pages and public assets
+├── ml/                       # Python ML source, tests, and package config
+├── mobile/                   # React Native app, tests, tools, and runtime assets
+├── pruebas/                  # Manual and store validation plans/evidence indexes
+├── schemas/                  # Versioned data contracts and fixtures
+├── scripts/                  # Cross-module maintenance and automation scripts
+├── datasets/                 # Local ML datasets; ignored, stable input path for tools
+├── analysis_results/         # Reviewed, versioned evaluation evidence only
+├── local/                    # Ignored private source material and owner-only records
+├── tmp/                      # Ignored scratch files and short-lived previews
+└── AGENTS.md                 # Root instructions; CLAUDE.md is its symlink
 ```
+
+See [docs/WORKSPACE_STRUCTURE.md](docs/WORKSPACE_STRUCTURE.md) before adding a new top-level folder or generated artifact.
 
 ## 3. Mandatory Development Rules
 
@@ -49,7 +54,7 @@ TraductorSeñas/ (Vozual root)
    - **Scopes:** `ml`, `mobile`, `docs`, `config`, `dwp`
    - **Types:** `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore`
 3. **Validation Gates:** Before proposing a change as complete, you must run the validation commands for the relevant modules. Never commit code that breaks linting, type checks, or unit tests.
-4. **Gitignored Areas:** Never commit to or track files inside `.dwp/` or `tmp/` folders. These are runtime/scratch workspaces.
+4. **Gitignored Areas:** Never force-add files ignored by Git. Keep credentials, local datasets, checkpoints, build output, logs, caches, personal material, and temporary previews out of commits. Use `datasets/` for local ML inputs, `local/` for persistent private source material, and `tmp/` for short-lived scratch work. See [docs/WORKSPACE_STRUCTURE.md](docs/WORKSPACE_STRUCTURE.md) for the full map and ignore policy.
 5. **No Placeholders:** Never write `<your code here>` or `TODO: add tests`. Propose stub implementations or ask the user directly if requirements are unclear.
 6. **Token Budget Guard:** The owner works on a limited plan. Before any step that is likely to consume many tokens, stop and warn the owner first, following section 9.
 
