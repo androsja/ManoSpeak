@@ -9,7 +9,8 @@
   "scripts": {
     "test": "node --test test/*.test.js",
     "test:integration": "node --test integration/*.test.js",
-    "check": "node --check src/index.js && node --check src/account-access.js && node --check src/play-policy.js && node --check src/apple-policy.js && node --check src/apple-store.js && node --check src/apple-billing-handlers.js && node --check src/purchase-processor.js && node --check src/purchase-store.js && node --check src/retention-offer-targeting.js && node --test test/*.test.js"
+    "test:rules": "firebase --config ../firebase.json emulators:exec --only firestore --project demo-vozual-notification-tests 'node --test test/firestore-notification-rules.integration.js'",
+    "check": "node --check src/index.js && node --check src/notification-contract.js && node --check src/account-access.js && node --check src/play-policy.js && node --check src/apple-policy.js && node --check src/apple-store.js && node --check src/apple-billing-handlers.js && node --check src/purchase-processor.js && node --check src/purchase-store.js && node --check src/retention-offer-targeting.js && node --test test/*.test.js && npm run test:rules"
   },
   "dependencies": {
     "@apple/app-store-server-library": "2.0.0",

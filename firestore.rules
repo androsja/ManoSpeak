@@ -119,6 +119,26 @@ service cloud.firestore {
       }
     }
 
+    // Notification events only contain public sign-release metadata. Client
+    // writes are server-owned so releases remain immutable and auditable.
+    match /notificationEvents/{eventId} {
+      allow read: if resource.data.schema == 'vozual.notification-event'
+        && resource.data.schemaVersion == 1
+        && resource.data.type == 'new_signs'
+        && resource.data.published == true;
+      allow write: if false;
+    }
+
+    // Installation IDs and FCM tokens are private. App Check protected
+    // callable functions manage subscriptions and delivery records.
+    match /notificationInstallations/{installationId} {
+      allow read, write: if false;
+    }
+
+    match /notificationDeliveryAttempts/{deliveryId} {
+      allow read, write: if false;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
