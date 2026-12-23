@@ -38,11 +38,12 @@ when FCM reports them invalid. Account deletion does not remove an
 installation subscription. Inactive installations currently have no automatic
 TTL cleanup, so do not claim one in the Console or public policy.
 
-The opt-in gate controls VOZUAL's server subscription and sends. The native
-Firebase Messaging SDK may generate or validate its registration token before
-the app-level opt-in under platform auto-initialization behavior. Include that
-SDK processing in the overall device-identifier answer; do not classify the
-entire device-ID data type as optional based only on the notification settings.
+The Android manifest and iOS `Info.plist` disable native FCM auto-init by
+default. The client enables it only after in-app consent and OS permission and
+disables it on opt-out, when it also attempts to delete the native FCM token.
+Other Firebase products still use an installation ID, so the overall
+device-identifier data type is not optional based only on the notification
+setting.
 
 Before updating Play Console, the owner should:
 

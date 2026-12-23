@@ -90,7 +90,8 @@ npm --prefix mobile run lint
 starts the Firestore Emulator for notification security-rule tests. It does
 not deploy Functions, rules, indexes, App Check providers, or Cloud Scheduler.
 The mobile Jest suite covers notification preference validation, explicit
-permission/consent outcomes, callable registration/removal, token rotation,
+permission/consent outcomes, FCM auto-init enable/disable,
+callable registration/removal, token rotation and local token cleanup,
 message-tap validation, inbox deduplication and local read state, offline
 fallback, event validation, and English/Spanish UI. TypeScript and ESLint cover
 the app integration.
@@ -100,21 +101,19 @@ build gates as well:
 
 ```bash
 (cd mobile/android && ./gradlew :app:assembleDebug)
-(cd mobile/ios && xcodebuild -quiet -workspace Vozual.xcworkspace -scheme Vozual -destination 'platform=iOS Simulator,id=B51D1D0D-701C-497D-84A3-6C50A7C71DB7' -configuration Debug -derivedDataPath /tmp/vozual-notifications-prebuilt-derived CODE_SIGNING_ALLOWED=NO build)
+(cd mobile/ios && xcodebuild -quiet -workspace Vozual.xcworkspace -scheme Vozual -sdk iphonesimulator -configuration Debug -derivedDataPath /tmp/vozual-notifications-final CODE_SIGNING_ALLOWED=NO build)
 ```
 
-The iOS command uses the ARM64 simulator destination available during the
-2026-12-23 notification validation. Check `xcodebuild -showdestinations` and
-select an available ARM64 simulator on another machine. A generic simulator
-destination also attempted x86_64 in this environment and failed while linking
-the prebuilt React Native core; the selected ARM64 simulator build passed.
+The iOS command passed with the available ARM64 simulator architecture during
+the 2026-12-23 final notification validation. Use
+`xcodebuild -showdestinations` to select a simulator destination on another
+machine if its Xcode version or simulator architecture requires one.
 
 The completed local gates passed on 2026-12-23: the Functions check passed
 its unit and Firestore Emulator rules tests; mobile Jest passed 154 suites
 (1,157 tests passed, 1 skipped), and typecheck/lint passed. Android debug and
-the selected ARM64 iOS simulator build passed during Task 4. Those native
-builds were not rerun after Task 5 added the JavaScript inbox and preferences
-screens; rerun them before a store release. These results do not prove Firebase
+the generic iOS simulator build passed after the inbox and preferences UI was
+added. ESLint reported 81 warnings and 0 errors. These results do not prove Firebase
 Console setup, APNs delivery, production App Check, a deployed scheduler, or
 receipt on a physical/store-installed app.
 Test real push only with controlled installations and owner-approved

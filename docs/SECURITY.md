@@ -46,16 +46,18 @@ personal identifiers to those events.
 
 Users can turn sign notifications off in Settings. The client calls the
 App Check-protected removal function, which deletes the server installation
-subscription and clears the locally stored registered token. Invalid FCM
-tokens are removed after FCM reports them invalid. An uninstall cannot promise
+subscription, disables native FCM auto-init, attempts to delete the native
+FCM token, and clears the locally stored registered token after server removal
+succeeds. Invalid FCM tokens are removed after FCM reports them invalid. An uninstall cannot promise
 an immediate server deletion, and no server-side inactivity TTL is currently
 implemented. Account deletion does not automatically remove this
 per-installation subscription; the user should turn notifications off first.
-This retention behavior must be revisited before broad rollout. The native FCM
-SDK may generate or validate its installation/registration token before the
-app-level opt-in according to its auto-initialization behavior; consent gates
-VOZUAL's server subscription and notification delivery, not all Firebase SDK
-identifier processing.
+This retention behavior must be revisited before broad rollout. Native FCM
+auto-init is disabled in the Android manifest and iOS `Info.plist`; the client
+enables it only after in-app consent and OS permission, and disables it on
+opt-out. It attempts to delete the native FCM token on opt-out. Other Firebase
+products still use an installation ID for their separate configuration,
+analytics, and diagnostics purposes.
 
 ## 3. Optional account data
 

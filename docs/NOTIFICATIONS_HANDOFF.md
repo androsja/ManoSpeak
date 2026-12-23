@@ -48,18 +48,21 @@ the versioned type registry, payload validation, copy, eligibility and
 destination rules before use. Preferences and delivery are not remotely
 configurable from an admin console.
 
-The app does not create a VOZUAL server subscription or authorize delivery
-until the user opts in and grants OS permission. The bundled native Firebase
-Messaging SDK can still generate or validate its installation/registration
-token according to platform auto-initialization behavior before the app-level
-opt-in. Include this SDK behavior in the privacy and store review; do not
-describe opt-in as preventing all Firebase SDK identifier processing.
+The Android manifest and iOS `Info.plist` disable native FCM auto-init by
+default. After in-app consent and OS permission, the client enables auto-init,
+obtains the token, and creates the VOZUAL server subscription. Opt-out disables
+FCM auto-init, removes the server subscription, and attempts to delete the
+native FCM token. Other Firebase products still use an installation ID for
+their documented configuration, analytics, or diagnostics purposes;
+notification opt-in does not disable those services.
 
 ### Retention and cleanup
 
 - Opt-out deletes the server subscription after the client proves the current
-  FCM token and passes App Check. FCM `registration-token-not-registered` and
-  `invalid-registration-token` errors also remove the subscription.
+  FCM token and passes App Check. It disables native FCM auto-init, attempts
+  to delete the native FCM token, and clears the locally stored token after
+  server removal succeeds. FCM `registration-token-not-registered` and
+  `invalid-registration-token` errors also remove the server subscription.
 - A token refresh updates the existing installation record after the client
   supplies its previous token. Reinstalling or uninstalling does not guarantee
   an immediate server deletion; an old token is removed when FCM later reports
