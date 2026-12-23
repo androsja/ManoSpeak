@@ -4,7 +4,7 @@ import {getFirestore} from 'firebase-admin/firestore';
 import {onRequest} from 'firebase-functions/v2/https';
 import {onMessagePublished} from 'firebase-functions/v2/pubsub';
 import {onSchedule} from 'firebase-functions/v2/scheduler';
-import {onDocumentDeleted} from 'firebase-functions/v2/firestore';
+import {onDocumentDeleted, onDocumentWritten} from 'firebase-functions/v2/firestore';
 import {readFileSync} from 'node:fs';
 import {Environment, SignedDataVerifier} from '@apple/app-store-server-library';
 import {GoogleAuth} from 'google-auth-library';
@@ -26,6 +26,7 @@ import {createApplePurchaseStore} from './apple-store.js';
 import {
   createAppleBillingHandler, createAppleNotificationsHandler,
 } from './apple-billing-handlers.js';
+import {createSignReleasePointerWriteHandler} from './sign-release-notifications.js';
 
 initializeApp();
 const db = getFirestore();
@@ -39,6 +40,12 @@ const options = {
   region: 'us-central1',
   serviceAccount: 'vozual-play-billing@vozual-lsc-prod.iam.gserviceaccount.com',
   maxInstances: 3,
+  memory: '256MiB',
+  timeoutSeconds: 60,
+};
+const notificationOptions = {
+  region: 'us-central1',
+  maxInstances: 10,
   memory: '256MiB',
   timeoutSeconds: 60,
 };
@@ -265,3 +272,9 @@ export const deletePlayAccountData = onDocumentDeleted({
 export const deleteAppleAccountData = onDocumentDeleted({
   ...options, document: 'users/{uid}', retry: true,
 }, async event => appleStore.deleteAccount(event.params.uid));
+
+export const observeSignJsonRelease = onDocumentWritten({
+  ...notificationOptions,
+  document: 'signJsonReleasePointers/{languageId}',
+  retry: true,
+}, createSignReleasePointerWriteHandler({db}));

@@ -17,6 +17,11 @@ delivery attempts are server-only documents. Release detection, FCM delivery
 and mobile screens are tracked by the remaining tasks in
 PLAN_001_notification_delivery_system.
 
+The release pointer trigger now seeds the current catalog silently and
+compares later immutable manifests by stable sign ID. Corrections, phrase-only
+releases, rollbacks and duplicate pointer events do not add another event.
+The publisher remains independent from this retryable notification trigger.
+
 The following defaults are proposals for the owner to review before rollout.
 
 | Decision | Suggested first version |
