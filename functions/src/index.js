@@ -1,10 +1,11 @@
 import {initializeApp} from 'firebase-admin/app';
 import {getAuth} from 'firebase-admin/auth';
 import {getFirestore} from 'firebase-admin/firestore';
-import {onRequest} from 'firebase-functions/v2/https';
+import {getMessaging} from 'firebase-admin/messaging';
+import {onCall, onRequest} from 'firebase-functions/v2/https';
 import {onMessagePublished} from 'firebase-functions/v2/pubsub';
 import {onSchedule} from 'firebase-functions/v2/scheduler';
-import {onDocumentDeleted, onDocumentWritten} from 'firebase-functions/v2/firestore';
+import {onDocumentCreated, onDocumentDeleted, onDocumentWritten} from 'firebase-functions/v2/firestore';
 import {readFileSync} from 'node:fs';
 import {Environment, SignedDataVerifier} from '@apple/app-store-server-library';
 import {GoogleAuth} from 'google-auth-library';
@@ -27,6 +28,7 @@ import {
   createAppleBillingHandler, createAppleNotificationsHandler,
 } from './apple-billing-handlers.js';
 import {createSignReleasePointerWriteHandler} from './sign-release-notifications.js';
+import {createFirebaseNotificationStore, createNotificationDeliveryService} from './notification-delivery.js';
 
 initializeApp();
 const db = getFirestore();
@@ -49,6 +51,11 @@ const notificationOptions = {
   memory: '256MiB',
   timeoutSeconds: 60,
 };
+const notificationDelivery = createNotificationDeliveryService({
+  store: createFirebaseNotificationStore(db),
+  sendMessage: message => getMessaging().send(message),
+  logger: console,
+});
 const purchases = db.collection('playPurchases');
 const apiRoot = `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${PACKAGE_NAME}`;
 
@@ -278,3 +285,27 @@ export const observeSignJsonRelease = onDocumentWritten({
   document: 'signJsonReleasePointers/{languageId}',
   retry: true,
 }, createSignReleasePointerWriteHandler({db}));
+
+export const setNotificationSubscription = onCall({
+  ...notificationOptions,
+  enforceAppCheck: true,
+}, request => notificationDelivery.setSubscription(request));
+
+export const removeNotificationSubscription = onCall({
+  ...notificationOptions,
+  enforceAppCheck: true,
+}, request => notificationDelivery.removeSubscription(request));
+
+export const deliverNewSignNotifications = onDocumentCreated({
+  ...notificationOptions,
+  timeoutSeconds: 540,
+  document: 'notificationEvents/{eventId}',
+  retry: true,
+}, event => notificationDelivery.handleCreatedNotificationEvent(event.data));
+
+export const dispatchNotificationDigests = onSchedule({
+  ...notificationOptions,
+  schedule: 'every 15 minutes',
+  timeZone: 'UTC',
+  timeoutSeconds: 540,
+}, () => notificationDelivery.runScheduled());

@@ -10,26 +10,39 @@ Group newly published signs across releases. Avoid a push for every sign or ever
 
 ## Implemented foundation
 
-The notification event contract and Firestore boundary now live in
+The notification event contract and Firestore boundary live in
 functions/src/notification-contract.js and firestore.rules. Published
-new_signs events are public read-only metadata. Installation subscriptions and
-delivery attempts are server-only documents. Release detection, FCM delivery
-and mobile screens are tracked by the remaining tasks in
-PLAN_001_notification_delivery_system.
+`new_signs` events are public read-only metadata. Installation subscriptions
+and delivery attempts are server-only documents. The backend exposes App Check
+protected `setNotificationSubscription` and `removeNotificationSubscription`
+callables for guest installations and starts `dispatchNotificationDigests`
+every 15 minutes. `deliverNewSignNotifications` handles immediate mode.
 
 The release pointer trigger now seeds the current catalog silently and
 compares later immutable manifests by stable sign ID. Corrections, phrase-only
 releases, rollbacks and duplicate pointer events do not add another event.
 The publisher remains independent from this retryable notification trigger.
 
-The following defaults are proposals for the owner to review before rollout.
+The backend persists each installation's FCM token and preferences in
+`notificationInstallations/{installationId}`. A callable update must prove
+possession of the installation's current FCM token; token rotation supplies
+the previous token for comparison. Clients cannot read or write that document
+directly. `notificationDeliveryAttempts/{deliveryId}` is also server-only.
+Delivery IDs are deterministic by installation, notification type and event
+or local digest window. A worker sends an immediate event once per opted-in
+installation, or a distinct-sign daily/weekly digest in the selected IANA time
+zone. Digests skip empty windows and omit signs no longer in the active JSON
+release. Optional quiet hours defer messages until their end. Transient FCM
+failures retry every 15 minutes for at most eight attempts; invalid tokens are
+removed. FCM can accept a message just before a function retry, so visible
+delivery is best effort and cannot be guaranteed exactly once.
 
-| Decision | Suggested first version |
+| Decision | Implemented backend defaults |
 | --- | --- |
-| Frequency | Push off until explicit opt-in. Offer a weekly digest or off. Earlier ideas for immediate and daily delivery remain optional and would increase volume. |
-| Schedule | Start with Wednesday at 18:00 in the device's local time. Let the user change the day and hour. Store the time zone and recalculate on changes. Allow the operator to pause delivery and configure defaults. |
-| Audience | Include guests and signed-in users who select LSC. Use per-installation subscriptions for public news. A person with two opted-in phones may receive one digest on each. Decide if account-wide limits or shared read state are needed. |
-| First scope | Start with `new_signs`. Reserve `announcement` for later. A user management console and manual campaigns can wait. |
+| Frequency | Consent starts off. The settings UI will offer immediate, daily, weekly and off; backend defaults are weekly. |
+| Schedule | Wednesday at 18:00 local time by default. Each installation may choose its day, time, time zone and optional quiet hours. |
+| Audience | Guests and signed-in users are registered per installation. A person with two opted-in devices may receive one message on each. |
+| First scope | `new_signs` is implemented. Announcements, user administration and an admin campaign console remain outside this feature. |
 
 ## What counts as new
 
@@ -45,6 +58,29 @@ The [library service](../mobile/src/services/SignLanguageService.ts) includes lo
 - Start with one scheduled worker for due subscriptions in bounded batches. Track a cutoff for each digest. Claim a unique delivery per subscription, category and window before sending. Prevent overlapping runs, clock changes and retries from creating a second digest. Recheck consent, pause status and quiet hours at dispatch. Skip stale reminders after an outage or pause. Define a combined push limit before enabling additional categories.
 - Persist the inbox item independently of push delivery. Retry transient failures within the delivery window, remove invalid tokens and handle token rotation. FCM acceptance is not proof of receipt. Reuse the digest ID to suppress duplicates where possible. Keep only aggregate operational counts for eligible, skipped, accepted and failed deliveries.
 - Keep subscription writes tied to their installation or owner. Prevent clients from listing tokens, modifying other subscriptions or sending campaigns. Define expiration and cleanup for inactive devices, logout, account changes and deletion. Exclude tokens and personal content from logs. Review [privacy and store requirements](../AGENTS.md#10-telemetry-crashlytics-and-store-disclosure-rules) when introducing the SDK.
+
+### Firebase setup before deployment
+
+1. Enable the Firebase Cloud Messaging API and configure APNs credentials for
+   the iOS app. Confirm the iOS target has Push Notifications and Background
+   Modes → Remote notifications enabled. Android 13 and later must request
+   `POST_NOTIFICATIONS` only after the user opts in.
+2. Register Android with Play Integrity and iOS with App Attest (with
+   DeviceCheck fallback where required) in Firebase App Check. Keep debug
+   provider tokens restricted to local development. The callable functions
+   enforce App Check and will reject requests until a valid provider is
+   configured.
+3. Initialize the native App Check provider before Firebase is configured in
+   each app. Add the Messaging, Installations, Functions and App Check mobile
+   modules, and persist the previous FCM token locally so token rotation can
+   prove control of the current installation record.
+4. Deploy `firestore.rules` and `firestore.indexes.json`, then deploy Functions
+   including `setNotificationSubscription`, `removeNotificationSubscription`,
+   `deliverNewSignNotifications` and `dispatchNotificationDigests`. The
+   scheduled function uses Cloud Scheduler; first deployment can enable its
+   billing/API prerequisites.
+5. Verify using the Firebase Emulator and controlled test installations before
+   any broad rollout. A deployment or real-user send is not part of this DWP.
 
 ## Mobile experience
 
