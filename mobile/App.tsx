@@ -19,6 +19,7 @@ import {observePlusEntitlement} from './src/services/AccountAccessService';
 import {isPlayBillingSupported, observePlayPurchaseUpdates, restorePlayPurchases} from './src/services/PlayBillingService';
 import {isAppleBillingSupported, observeApplePurchaseUpdates, syncApplePurchases} from './src/services/AppleBillingService';
 import {SignLanguageLibraryScreen} from './src/components/SignLanguageLibraryScreen';
+import type {AccessGuideStage} from './src/components/AccessPolicyGuide';
 import {
   completeSignLanguageSetup,
   dismissSignLanguageChanges,
@@ -33,11 +34,13 @@ import {
 import {I18nProvider} from './src/i18n/I18n';
 import {logBreadcrumb, logScreenBreadcrumb} from './src/services/AnalyticsService';
 import {initializeCrashlytics, recordNonFatalError} from './src/services/CrashlyticsService';
+import {clearLocalSignPreviewUsage} from './src/services/SignPreviewUsageService';
 
 function AppContent() {
   const [accessConfig, setAccessConfig] = useState<AppAccessConfig>(DEFAULT_APP_ACCESS_CONFIG);
   const [account, setAccount] = useState<ActivationAccount | null>(null);
   const [hasPlusEntitlement, setHasPlusEntitlement] = useState(false);
+  const [signPreviewAccessStage, setSignPreviewAccessStage] = useState<AccessGuideStage>('guest');
   const [accountReady, setAccountReady] = useState(false);
   const [activationOpen, setActivationOpen] = useState(false);
   const [activationForPlus, setActivationForPlus] = useState(false);
@@ -222,6 +225,21 @@ function AppContent() {
         <StatusBar barStyle="light-content" />
         <SignLanguageLibraryScreen
           initialSetup={initialLibrarySetup}
+          accountId={account?.uid}
+          accessStage={signPreviewAccessStage}
+          previewLimitsEnabled={accessConfig.monetizationEnabled && accessConfig.quotaEnforcementEnabled}
+          freeDailyPreviewLimit={accessConfig.freeDailySignPreviewLimit}
+          trialDailyPreviewLimit={accessConfig.trialDailySignPreviewLimit}
+          hasPlusEntitlement={hasPlusEntitlement}
+          onOpenPlus={() => {
+            setLibraryOpen(false);
+            if (account) {
+              setOpenPlusAfterActivation(true);
+            } else {
+              setActivationForPlus(true);
+              setActivationOpen(true);
+            }
+          }}
           onSelectedLanguageChange={account
             ? languageId => updateSelectedSignLanguage(account.uid, languageId)
             : undefined}
@@ -285,6 +303,7 @@ function AppContent() {
         hasPlusEntitlement={hasPlusEntitlement}
         openPlusAfterAccount={openPlusAfterActivation}
         onPlusActivationFlowOpened={completePlusActivationFlow}
+        onAccessStageChange={setSignPreviewAccessStage}
         onManageAccount={(forPlus = false) => {
           setActivationForPlus(forPlus);
           setActivationOpen(true);
@@ -299,7 +318,11 @@ function AppContent() {
         onSignOut={() => closeActivationSession()}
         onDeleteAccount={async () => {
           try {
+            const deletedUid = account?.uid;
             await deleteActivationAccount(accessConfig.googleWebClientId);
+            if (deletedUid) {
+              await clearLocalSignPreviewUsage(deletedUid).catch(() => undefined);
+            }
             logBreadcrumb('account_deleted', {});
           } catch (error) {
             recordNonFatalError('auth', error, {stage: 'delete_account'});

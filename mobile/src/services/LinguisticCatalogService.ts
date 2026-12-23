@@ -30,6 +30,7 @@ export type LinguisticEntry = {
   review: {
     status: string;
     regionalVariants: string[];
+    publishedAt?: string;
     ownerApproval?: {
       status: 'pending' | 'approved';
       approvedBy: string;
@@ -126,6 +127,10 @@ const ENTRY_BY_NORMALIZED_CLIP = new Map(
 );
 function catalogEntryForGloss(gloss: string): LinguisticEntry | undefined {
   return ENTRY_BY_CLIP.get(gloss) ?? ENTRY_BY_NORMALIZED_CLIP.get(normalizeSpeech(gloss));
+}
+
+export function publishedAtForLscGloss(gloss: string): string | undefined {
+  return catalogEntryForGloss(gloss)?.review.publishedAt;
 }
 const SUBJECT_MARKER_GLOSSES = new Set(Object.values(GRAMMAR.subjectMarkers ?? {}));
 

@@ -88,6 +88,8 @@ const accessConfig: AppAccessConfig = {
   freeTrialMinutes: 0,
   freeTrialDays: 7,
   freeDailyMinutes: 60,
+  freeDailySignPreviewLimit: 30,
+  trialDailySignPreviewLimit: 30,
   freeAllSigns: true,
   continuousModeEnabled: true,
   continuousModeRequiresPlus: false,

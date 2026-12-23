@@ -99,8 +99,9 @@ export function AccountActivationScreen({
                 : config.freeTrialDays > 0 ? 'activation.description' : 'activation.dailyDescription', {
             trialDays: config.freeTrialDays,
             trialMinutes: config.freeTrialMinutes,
-            dailyMinutes: config.freeDailyMinutes,
             dailyTime: formatAccessDuration(config.freeDailyMinutes * 60, t),
+            signPreviewLimit: config.freeDailySignPreviewLimit,
+            trialSignPreviewLimit: config.trialDailySignPreviewLimit,
           })}
         </Text>
 
@@ -155,6 +156,7 @@ export function AccountActivationScreen({
             {limitsEnabled && !config.accessPolicyTestMode && (
               <Text style={styles.guestAllowance}>{t('activation.guestAllowance', {
                 dailyTime: formatAccessDuration(config.freeDailyMinutes * 60, t),
+                signPreviewLimit: config.freeDailySignPreviewLimit,
               })}</Text>
             )}
             <Pressable

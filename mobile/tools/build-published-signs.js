@@ -122,6 +122,15 @@ function approvedCatalogEntry(entries, gloss) {
   ));
 }
 
+function publishedAt(entry) {
+  const value = entry.review?.publishedAt;
+  if (value === undefined) return undefined;
+  if (typeof value !== 'string' || !Number.isFinite(Date.parse(value))) {
+    throw new Error(`${entry.gloss} has an invalid review.publishedAt timestamp.`);
+  }
+  return value;
+}
+
 function speechAliases(entry) {
   return Array.from(new Set([
     entry.gloss,
@@ -161,6 +170,7 @@ function buildPublishedSigns() {
     if (!SUPPORTED_LSC_VERB_TYPES.has(entry.lsc?.verbType)) {
       throw new Error(`${gloss} has an unsupported LSC verbType: ${String(entry.lsc?.verbType)}.`);
     }
+    const signPublishedAt = publishedAt(entry);
     const assetName = `${motionAssetName(gloss)}.motion.bin`;
     const sourceNames = [gloss, entry.gloss, ...(entry.spanish?.lemmas ?? []), ...(entry.spanish?.forms ?? []).map(form => form.text)];
     const sourcePath = sourceNames
@@ -228,6 +238,7 @@ function buildPublishedSigns() {
         ...(entry.review.publicationStatus
           ? {publicationStatus: entry.review.publicationStatus}
           : {}),
+        ...(signPublishedAt ? {publishedAt: signPublishedAt} : {}),
         ...(entry.review.reviewScope ? {reviewScope: entry.review.reviewScope} : {}),
       },
     };

@@ -11,6 +11,8 @@ const mockRemoteNumbers: Record<string, number> = {
   free_daily_minutes: 1,
   free_trial_days: 7,
   free_trial_minutes: 2,
+  free_daily_sign_preview_limit: 41,
+  trial_daily_sign_preview_limit: 17,
 };
 const mockGetNumber = jest.fn((_: unknown, key: string) => mockRemoteNumbers[key] ?? 0);
 const mockFetchAndActivate = jest.fn().mockResolvedValue(true);
@@ -69,6 +71,8 @@ describe('AppAccessConfigService', () => {
     expect(DEFAULT_APP_ACCESS_CONFIG.monetizationEnabled).toBe(true);
     expect(DEFAULT_APP_ACCESS_CONFIG.quotaEnforcementEnabled).toBe(true);
     expect(DEFAULT_APP_ACCESS_CONFIG.freeDailyMinutes).toBe(600);
+    expect(DEFAULT_APP_ACCESS_CONFIG.freeDailySignPreviewLimit).toBe(30);
+    expect(DEFAULT_APP_ACCESS_CONFIG.trialDailySignPreviewLimit).toBe(30);
     expect(DEFAULT_APP_ACCESS_CONFIG.freeUsageMeasurement).toBe('active_listening_seconds');
   });
 
@@ -77,6 +81,8 @@ describe('AppAccessConfigService', () => {
     expect(config.accessPolicyTestMode).toBe(true);
     expect(config.freeTrialMinutes).toBe(2);
     expect(config.freeDailyMinutes).toBe(1);
+    expect(config.freeDailySignPreviewLimit).toBe(41);
+    expect(config.trialDailySignPreviewLimit).toBe(17);
     expect(config.freeTrialDays).toBe(7);
     expect(config.freeUsageMeasurement).toBe('active_listening_seconds');
     expect(config.pictureInPictureEnabled).toBe(false);
@@ -84,6 +90,8 @@ describe('AppAccessConfigService', () => {
     expect(mockRemoteConfig.defaultConfig.free_trial_minutes).toBe(2);
     expect(mockGetNumber).toHaveBeenCalledWith(mockRemoteConfig, 'free_daily_minutes');
     expect(mockGetNumber).toHaveBeenCalledWith(mockRemoteConfig, 'free_trial_minutes');
+    expect(mockGetNumber).toHaveBeenCalledWith(mockRemoteConfig, 'free_daily_sign_preview_limit');
+    expect(mockGetNumber).toHaveBeenCalledWith(mockRemoteConfig, 'trial_daily_sign_preview_limit');
     expect(mockGetNumber).not.toHaveBeenCalledWith(mockRemoteConfig, 'free_monthly_minutes');
     expect(mockLogBreadcrumb).toHaveBeenCalledWith('remote_config_load_result', {
       outcome: 'loaded',
@@ -110,6 +118,8 @@ describe('AppAccessConfigService', () => {
   it('keeps the repository Remote Config template consistent with the daily allowance and disabled floating window', () => {
     const template = JSON.parse(readFileSync(join(__dirname, '../../../../remoteconfig.template.json'), 'utf8'));
     expect(template.parameters.free_daily_minutes.defaultValue.value).toBe('600');
+    expect(template.parameters.free_daily_sign_preview_limit.defaultValue.value).toBe('30');
+    expect(template.parameters.trial_daily_sign_preview_limit.defaultValue.value).toBe('30');
     expect(template.parameters.monetization_enabled.defaultValue.value).toBe('true');
     expect(template.parameters.quota_enforcement_enabled.defaultValue.value).toBe('true');
     expect(template.conditions).toEqual([]);

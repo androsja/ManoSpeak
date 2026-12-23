@@ -74,6 +74,7 @@ describe('Android account privacy contract', () => {
     const appSource = readRepositoryFile('mobile/App.tsx');
     const accessConfigSource = readRepositoryFile('mobile/src/services/AppAccessConfigService.ts');
     const analyticsSource = readRepositoryFile('mobile/src/services/AnalyticsService.ts');
+    const librarySource = readRepositoryFile('mobile/src/components/SignLanguageLibraryScreen.tsx');
     const skeletalAvatarSource = readRepositoryFile('mobile/src/components/SkeletalAvatar.tsx');
     const pipAvatarSource = readRepositoryFile('mobile/src/components/PipSkeletalAvatar.tsx');
     const listenerSource = readRepositoryFile('mobile/src/components/ListenerScreen.tsx');
@@ -87,6 +88,10 @@ describe('Android account privacy contract', () => {
     expect(analyticsSource).toContain('speech_service_start_result');
     expect(analyticsSource).toContain('remote_config_load_result');
     expect(analyticsSource).toContain('app_init_result');
+    expect(analyticsSource).toContain('library_sign_preview_played');
+    expect(analyticsSource).toContain('library_sign_preview_limit_reached');
+    expect(librarySource).toContain("logBreadcrumb('library_sign_preview_played'");
+    expect(librarySource).toContain("logBreadcrumb('library_sign_preview_limit_reached'");
     expect(listenerSource).toContain("logBreadcrumb('speech_service_start_result'");
     expect(listenerSource).toContain("reportNativeSpeechStartup('failed')");
     expect(accessConfigSource).toContain("logBreadcrumb('remote_config_load_result'");
@@ -103,6 +108,7 @@ describe('Android account privacy contract', () => {
     expect(nativePipSource).toContain('Log.i(TAG, "React PiP event=$safeEvent")');
     expect(nativePipSource).not.toContain('publishedGloss=$safeGloss');
     expect(privacyPage).toContain('glosas o nombres de señas reconocidas');
+    expect(privacyPage).toContain('reproducciones de vista previa de señas');
     expect(securityDoc).toContain('recognized sign glosses/names');
     expect(dataSafetyDoc).toContain('recognized sign glosses/names');
   });

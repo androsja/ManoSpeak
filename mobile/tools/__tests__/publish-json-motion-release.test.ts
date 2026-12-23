@@ -12,6 +12,7 @@ const {buildRelease} = require('../publish-json-motion-release.cjs') as {
     manifest: {phrases: Array<{id: string; spanish: string; glossSequence: string[]}>};
     signs: Array<{metadata: {
       speechAliases: string[];
+        publishedAt?: string;
       jsonCompression: string;
       compressedSizeBytes: number;
       sizeBytes: number;
@@ -52,6 +53,7 @@ describe('JSON motion release speech metadata', () => {
           gloss,
           profileSha256: sha256(JSON.stringify(avatarProfile)),
           speechAliases: [],
+          publishedAt: gloss === 'UNO' ? '2026-12-20T18:28:25.506Z' : undefined,
           categories: gloss === 'UNO' ? ['numeros_cantidades'] : ['acciones'],
           lexicalClass: gloss === 'UNO' ? 'numeral' : 'verb',
           approved: true,
@@ -88,7 +90,9 @@ describe('JSON motion release speech metadata', () => {
       const release = buildRelease('lsc-co-json-v4', 4, ['UNO', 'COMER'], {motionDirectory, catalogPath});
 
       expect(release.signs[0].metadata.speechAliases).toEqual(['uno', '1']);
+      expect(release.signs[0].metadata.publishedAt).toBe('2026-12-20T18:28:25.506Z');
       expect(release.signs[1].metadata.speechAliases).toEqual(['comer', 'come', 'comes', 'comía']);
+      expect(release.signs[1].metadata.publishedAt).toBeUndefined();
       expect(release.signs[0].metadata.jsonCompression).toBe('gzip');
       expect(release.signs[0].compressedChunks).toHaveLength(1);
       expect(release.signs[0].metadata.compressedSizeBytes)

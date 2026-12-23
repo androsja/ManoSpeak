@@ -1,6 +1,7 @@
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {
   ActivityIndicator,
+  AppState,
   Alert,
   Animated,
   BackHandler,
@@ -17,6 +18,7 @@ import {
 } from 'react-native';
 import {
   filterPublishedSigns,
+  isNewlyPublishedSign,
   installSignLanguageChanges,
   type InstalledPhrase,
   listSignLanguages,
@@ -27,16 +29,30 @@ import {
   type SignLibraryInstallProgress,
 } from '../services/SignLanguageService';
 import {playableLscPhraseSuggestions} from '../services/LscPhraseAssetCatalogService';
+import {publishedAtForLscGloss} from '../services/LinguisticCatalogService';
 import {ensureAndroidSpeechModel} from '../services/AndroidSpeechModelService';
 import {SignPreviewModal} from './SignPreviewModal';
 import {type TranslationKey, type TranslationValues, useI18n} from '../i18n/I18n';
 import {logBreadcrumb, logScreenBreadcrumb} from '../services/AnalyticsService';
 import {recordNonFatalError} from '../services/CrashlyticsService';
+import {
+  loadSignPreviewUsage,
+  recordSignPreviewPlayback,
+} from '../services/SignPreviewUsageService';
+import {millisecondsUntilNextUsageDay} from '../services/UsageMeterService';
+import type {AccessGuideStage} from './AccessPolicyGuide';
 
 type Props = {
   initialSetup: boolean;
   onContinue: (statuses: readonly SignLanguageStatus[]) => void;
   onSelectedLanguageChange?: (languageId: string) => Promise<void>;
+  accountId?: string;
+  accessStage: AccessGuideStage;
+  previewLimitsEnabled: boolean;
+  freeDailyPreviewLimit: number;
+  trialDailyPreviewLimit: number;
+  hasPlusEntitlement: boolean;
+  onOpenPlus: () => void;
 };
 
 const CATALOG_PAGE_SIZE = 100;
@@ -387,7 +403,18 @@ function ModernDownloadShowcase({
   );
 }
 
-export function SignLanguageLibraryScreen({initialSetup, onContinue, onSelectedLanguageChange}: Props) {
+export function SignLanguageLibraryScreen({
+  initialSetup,
+  onContinue,
+  onSelectedLanguageChange,
+  accountId,
+  accessStage,
+  previewLimitsEnabled,
+  freeDailyPreviewLimit,
+  trialDailyPreviewLimit,
+  hasPlusEntitlement,
+  onOpenPlus,
+}: Props) {
   const {t} = useI18n();
   const [languages, setLanguages] = useState<SignLanguageStatus[]>([]);
   const [loading, setLoading] = useState(true);
@@ -403,16 +430,96 @@ export function SignLanguageLibraryScreen({initialSetup, onContinue, onSelectedL
   const [finalizingInstall, setFinalizingInstall] = useState(false);
   const [catalogLanguageId, setCatalogLanguageId] = useState('');
   const [previewSign, setPreviewSign] = useState<PublishedSign | null>(null);
+  const [previewUsageCount, setPreviewUsageCount] = useState(0);
+  const [previewUsageLoading, setPreviewUsageLoading] = useState(false);
+  const [previewUsageError, setPreviewUsageError] = useState(false);
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState(ALL_CATEGORIES);
   const [visibleLimit, setVisibleLimit] = useState(CATALOG_PAGE_SIZE);
   const [suggestionIndex, setSuggestionIndex] = useState(0);
+
+  const previewDailyLimit = hasPlusEntitlement
+    || !previewLimitsEnabled
+    || accessStage === 'plus'
+    ? null
+    : accessStage === 'trial'
+      ? trialDailyPreviewLimit
+      : freeDailyPreviewLimit;
+  const previewRemainingCount = previewDailyLimit === null
+    ? undefined
+    : Math.max(0, previewDailyLimit - previewUsageCount);
+
+  const requestPreviewPlayback = useCallback(async (): Promise<'allowed' | 'limit' | 'error'> => {
+    if (previewDailyLimit === null) {
+      logBreadcrumb('library_sign_preview_played', {access_stage: accessStage});
+      return 'allowed';
+    }
+    try {
+      const result = await recordSignPreviewPlayback(accountId, previewDailyLimit);
+      setPreviewUsageCount(result.consumedCount);
+      setPreviewUsageError(false);
+      if (!result.allowed) {
+        logBreadcrumb('library_sign_preview_limit_reached', {
+          access_stage: accessStage === 'trial' ? 'trial' : 'free',
+          daily_limit: previewDailyLimit,
+        });
+        return 'limit';
+      }
+      logBreadcrumb('library_sign_preview_played', {
+        access_stage: accessStage,
+        remaining_today: result.remainingCount,
+      });
+      if (result.remainingCount === 0) {
+        logBreadcrumb('library_sign_preview_limit_reached', {
+          access_stage: accessStage === 'trial' ? 'trial' : 'free',
+          daily_limit: previewDailyLimit,
+        });
+      }
+      return 'allowed';
+    } catch {
+      setPreviewUsageError(true);
+      return 'error';
+    }
+  }, [accessStage, accountId, previewDailyLimit]);
 
   const catalogLanguage = languages.find(language => language.id === catalogLanguageId);
   const installedSignIds = useMemo(
     () => new Set(catalogLanguage?.installedSigns.map(sign => sign.id) ?? []),
     [catalogLanguage],
   );
+  useEffect(() => {
+    let mounted = true;
+    if (!previewSign || !installedSignIds.has(previewSign.id) || previewDailyLimit === null) {
+      setPreviewUsageCount(0);
+      setPreviewUsageLoading(false);
+      setPreviewUsageError(false);
+      return () => { mounted = false; };
+    }
+    const refreshUsage = async () => {
+      setPreviewUsageLoading(true);
+      setPreviewUsageError(false);
+      try {
+        const count = await loadSignPreviewUsage(accountId);
+        if (mounted) setPreviewUsageCount(count);
+      } catch {
+        if (mounted) setPreviewUsageError(true);
+      } finally {
+        if (mounted) setPreviewUsageLoading(false);
+      }
+    };
+    refreshUsage().catch(() => undefined);
+    const resetTimer = setTimeout(() => {
+      refreshUsage().catch(() => undefined);
+    }, millisecondsUntilNextUsageDay() + 250);
+    const appStateSubscription = AppState.addEventListener('change', nextState => {
+      if (nextState === 'active') refreshUsage().catch(() => undefined);
+    });
+    return () => {
+      mounted = false;
+      clearTimeout(resetTimer);
+      appStateSubscription.remove();
+    };
+  }, [accountId, installedSignIds, previewDailyLimit, previewSign]);
   const catalogInstalledSignature = useMemo(
     () => (catalogLanguage?.installedSigns ?? [])
       .map(sign => `${sign.gloss}:${sign.version}:${sign.sha256}`)
@@ -726,6 +833,9 @@ export function SignLanguageLibraryScreen({initialSetup, onContinue, onSelectedL
     const updateAvailable = installed && pendingSignIds.has(item.id);
     const canInstall = pendingSignIds.has(item.id);
     const downloading = activeLanguageId === catalogLanguage?.id && activeSignId === item.id;
+    const newlyPublished = isNewlyPublishedSign(
+      item.publishedAt ?? publishedAtForLscGloss(item.gloss),
+    );
     const aliases = item.speechAliases.filter(alias => (
       alias.trim().toLocaleUpperCase('es-CO') !== item.gloss
     ));
@@ -733,11 +843,20 @@ export function SignLanguageLibraryScreen({initialSetup, onContinue, onSelectedL
       <View style={styles.signRow}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={t('library.action.viewSignLabel', {gloss: item.gloss})}
+          accessibilityLabel={newlyPublished
+            ? t('library.action.viewNewSignLabel', {gloss: item.gloss})
+            : t('library.action.viewSignLabel', {gloss: item.gloss})}
           onPress={() => openSignPreview(item)}
           style={styles.signCopy}
         >
-          <Text style={styles.signGloss}>{item.gloss}</Text>
+          <View style={styles.signGlossLine}>
+            <Text style={styles.signGloss}>{item.gloss}</Text>
+            {newlyPublished ? (
+              <View style={styles.newSignBadge}>
+                <Text style={styles.newSignBadgeText}>{t('library.badge.new')}</Text>
+              </View>
+            ) : null}
+          </View>
           {aliases.length > 0 ? (
             <Text style={styles.signAliases} numberOfLines={2}>
               {t('library.alsoRecognizes', {aliases: aliases.join(', ')})}
@@ -897,6 +1016,12 @@ export function SignLanguageLibraryScreen({initialSetup, onContinue, onSelectedL
           downloadProgress={progress}
           installed={Boolean(previewSign && installedSignIds.has(previewSign.id))}
           installedSignsSignature={catalogInstalledSignature}
+        dailyLimit={previewDailyLimit}
+        remainingCount={previewRemainingCount}
+        usageLoading={previewUsageLoading}
+        usageError={previewUsageError}
+        onRequestPlay={requestPreviewPlayback}
+        onOpenPlus={onOpenPlus}
           onClose={() => setPreviewSign(null)}
           onDownload={sign => {
             installOneSign(catalogLanguage, sign).catch(() => undefined);
@@ -1112,7 +1237,10 @@ const styles = StyleSheet.create({
   signList: {flex: 1},
   signRow: {alignItems: 'center', borderBottomColor: '#243247', borderBottomWidth: 1, flexDirection: 'row', minHeight: 82, paddingVertical: 12},
   signCopy: {flex: 1, paddingRight: 12},
+  signGlossLine: {alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 8},
   signGloss: {color: '#F8FAFC', fontSize: 16, fontWeight: '800'},
+  newSignBadge: {backgroundColor: '#D9F99D', borderColor: '#BEF264', borderRadius: 999, borderWidth: 1, paddingHorizontal: 8, paddingVertical: 3},
+  newSignBadgeText: {color: '#365314', fontSize: 9, fontWeight: '900', letterSpacing: 0.45},
   signAliases: {color: '#CBD5E1', fontSize: 12, lineHeight: 17, marginTop: 4},
   signCategories: {color: '#64748B', fontSize: 11, marginTop: 4, textTransform: 'uppercase'},
   signStatus: {backgroundColor: '#334155', borderRadius: 8, paddingHorizontal: 9, paddingVertical: 7},

@@ -40,6 +40,7 @@ jest.mock('@react-native-firebase/firestore', () => ({
 
 import {
   filterPublishedSigns,
+  isNewlyPublishedSign,
   createFirebaseStorageAdapter,
   hasUnpromptedSignChanges,
   installedPhrasesForSelectedLanguage,
@@ -109,6 +110,39 @@ describe('SignLanguageService', () => {
   beforeEach(() => {
     mockFiles.clear();
     jest.clearAllMocks();
+  });
+
+  it('marks a sign as new only during the seven days after publication', () => {
+    const publishedAt = '2026-12-20T18:28:25.506Z';
+    const now = Date.parse('2026-12-23T18:28:25.506Z');
+    expect(isNewlyPublishedSign(publishedAt, now)).toBe(true);
+    expect(isNewlyPublishedSign(publishedAt, Date.parse('2026-12-27T18:28:25.506Z'))).toBe(false);
+    expect(isNewlyPublishedSign('2026-12-28T18:28:25.506Z', now)).toBe(false);
+    expect(isNewlyPublishedSign(undefined, now)).toBe(false);
+  });
+
+  it('parses a sign publication timestamp from the release manifest', () => {
+    const publishedAt = '2026-12-20T18:28:25.506Z';
+    expect(parsePublishedSign('lsc-co-agua', {
+      languageId: 'lsc-co',
+      gloss: 'AGUA',
+      version: 2,
+      assetName: 'agua.motion.bin',
+      sizeBytes: 1024,
+      assetDocumentPath: 'signs/lsc-co-agua/versions/v2',
+      sha256: 'a'.repeat(64),
+      profileSha256: 'c'.repeat(64),
+      releaseSha256: 'd'.repeat(64),
+      speechAliases: ['agua'],
+      categories: ['sustantivos'],
+      lexicalClass: 'noun',
+      verbType: 'none',
+      requiresSubjectMarker: false,
+      approved: true,
+      compiled: true,
+      published: true,
+      publishedAt,
+    }).publishedAt).toBe(publishedAt);
   });
 
   it('accepts Storage references while preserving legacy asset-document metadata', () => {

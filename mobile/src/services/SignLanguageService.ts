@@ -59,8 +59,18 @@ export type PublishedSign = {
   approved: boolean;
   compiled: boolean;
   published: boolean;
+  publishedAt?: string;
   updatedAt?: unknown;
 };
+
+const NEW_SIGN_BADGE_DURATION_MS = 7 * 24 * 60 * 60 * 1000;
+
+export function isNewlyPublishedSign(publishedAt: string | undefined, now = Date.now()): boolean {
+  if (!publishedAt) return false;
+  const timestamp = Date.parse(publishedAt);
+  const age = now - timestamp;
+  return Number.isFinite(timestamp) && age >= 0 && age < NEW_SIGN_BADGE_DURATION_MS;
+}
 
 function transferSizeBytes(sign: PublishedSign): number {
   return sign.compressedSizeBytes ?? sign.sizeBytes;
@@ -340,6 +350,12 @@ export function parsePublishedSign(id: string, data: unknown): PublishedSign {
   const assetReference = data.storagePath !== undefined || data.downloadUrl !== undefined
     ? parsePublishedAssetReference(data)
     : {};
+  const publishedAt = data.publishedAt === undefined
+    ? undefined
+    : requiredString(data.publishedAt, 'publishedAt');
+  if (publishedAt !== undefined && !Number.isFinite(Date.parse(publishedAt))) {
+    throw new Error(`Sign ${id} has an invalid publishedAt timestamp.`);
+  }
   const motionFormat = data.motionFormat === undefined ? 'compact-v2' : data.motionFormat;
   if (motionFormat !== 'compact-v2' && motionFormat !== 'legacy-json-v2') {
     throw new Error(`Sign ${id} has an unsupported motion format.`);
@@ -404,6 +420,7 @@ export function parsePublishedSign(id: string, data: unknown): PublishedSign {
     approved: true,
     compiled: true,
     published: true,
+    publishedAt,
     updatedAt: data.updatedAt,
   };
 }

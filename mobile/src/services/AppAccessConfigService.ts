@@ -21,6 +21,8 @@ export type AppAccessConfig = {
   freeTrialMinutes: number;
   freeTrialDays: number;
   freeDailyMinutes: number;
+  freeDailySignPreviewLimit: number;
+  trialDailySignPreviewLimit: number;
   freeAllSigns: boolean;
   continuousModeEnabled: boolean;
   continuousModeRequiresPlus: boolean;
@@ -46,6 +48,8 @@ export const DEFAULT_APP_ACCESS_CONFIG: AppAccessConfig = {
   freeTrialMinutes: 0,
   freeTrialDays: 7,
   freeDailyMinutes: 600,
+  freeDailySignPreviewLimit: 30,
+  trialDailySignPreviewLimit: 30,
   freeAllSigns: true,
   // Availability and account access are independent: Remote Config rolls a
   // feature out on both platforms, while a verified entitlement unlocks it.
@@ -82,6 +86,8 @@ const REMOTE_DEFAULTS: Record<string, string | number | boolean> = {
   free_daily_minutes: ACCESS_POLICY_TEST_BUILD
     ? TEST_ACCESS_CONFIG.freeDailyMinutes
     : DEFAULT_APP_ACCESS_CONFIG.freeDailyMinutes,
+  free_daily_sign_preview_limit: DEFAULT_APP_ACCESS_CONFIG.freeDailySignPreviewLimit,
+  trial_daily_sign_preview_limit: DEFAULT_APP_ACCESS_CONFIG.trialDailySignPreviewLimit,
   free_all_signs: DEFAULT_APP_ACCESS_CONFIG.freeAllSigns,
   continuous_mode_enabled: DEFAULT_APP_ACCESS_CONFIG.continuousModeEnabled,
   continuous_mode_requires_plus: DEFAULT_APP_ACCESS_CONFIG.continuousModeRequiresPlus,
@@ -146,6 +152,14 @@ export async function loadAppAccessConfig(): Promise<AppAccessConfig> {
         ACCESS_POLICY_TEST_BUILD
           ? TEST_ACCESS_CONFIG.freeDailyMinutes
           : DEFAULT_APP_ACCESS_CONFIG.freeDailyMinutes,
+      ),
+      freeDailySignPreviewLimit: positiveInteger(
+        getNumber(remoteConfig, 'free_daily_sign_preview_limit'),
+        DEFAULT_APP_ACCESS_CONFIG.freeDailySignPreviewLimit,
+      ),
+      trialDailySignPreviewLimit: positiveInteger(
+        getNumber(remoteConfig, 'trial_daily_sign_preview_limit'),
+        DEFAULT_APP_ACCESS_CONFIG.trialDailySignPreviewLimit,
       ),
       freeAllSigns: getBoolean(remoteConfig, 'free_all_signs'),
       continuousModeEnabled: getBoolean(remoteConfig, 'continuous_mode_enabled'),

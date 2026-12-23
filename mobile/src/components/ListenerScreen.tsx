@@ -78,7 +78,7 @@ import {
 } from '../services/UsageMeterService';
 import {BillingSandboxSheet} from './BillingSandboxSheet';
 import {PlayBillingSheet} from './PlayBillingSheet';
-import {AccessPolicyGuide} from './AccessPolicyGuide';
+import {AccessPolicyGuide, type AccessGuideStage} from './AccessPolicyGuide';
 import {
   analyticsDurationBucket,
   logBreadcrumb,
@@ -206,6 +206,7 @@ type ListenerScreenProps = {
   availableSignChangeCount?: number;
   onManageAccount?: (forPlus?: boolean) => void;
   onPlusActivationFlowOpened?: () => void;
+  onAccessStageChange?: (stage: AccessGuideStage) => void;
   onManageSignLanguages?: () => void;
   onSignOut?: () => Promise<void>;
   onDeleteAccount?: () => Promise<void>;
@@ -221,6 +222,7 @@ export function ListenerScreen({
   availableSignChangeCount = 0,
   onManageAccount,
   onPlusActivationFlowOpened,
+  onAccessStageChange,
   onManageSignLanguages,
   onSignOut,
   onDeleteAccount,
@@ -487,6 +489,41 @@ export function ListenerScreen({
     ? t('settings.privateAppleEmail')
     : accountEmail || t('settings.protectedAccount');
   const hasActivePlus = hasPlusEntitlement || (billingSandboxEnabled && billingSandboxEntitlement.active);
+  const accessGuideCanShowCurrentStage = effectiveAccessConfig.monetizationEnabled
+    && effectiveAccessConfig.quotaEnforcementEnabled
+    && !accessPolicyTestMode;
+  const currentAccessGuideStage: AccessGuideStage | undefined = accessPolicyTestMode
+    ? undefined
+    : hasActivePlus
+      ? 'plus'
+      : accessGuideCanShowCurrentStage
+        ? activeAccountTrial
+          ? 'trial'
+          : account?.uid
+            ? 'free'
+            : 'guest'
+        : undefined;
+  const signPreviewAccessStage: AccessGuideStage = hasActivePlus
+    ? 'plus'
+    : activeTestTrial || activeAccountTrial
+      ? 'trial'
+      : account?.uid
+        ? 'free'
+        : 'guest';
+  useEffect(() => {
+    onAccessStageChange?.(signPreviewAccessStage);
+  }, [onAccessStageChange, signPreviewAccessStage]);
+  const accessGuideStages: AccessGuideStage[] = accessGuideCanShowCurrentStage
+    ? accessConfig.freeTrialDays > 0
+      ? ['guest', 'trial', 'free', 'plus']
+      : ['guest', 'free', 'plus']
+    : ['guest', 'plus'];
+  const accessGuideStageLabels: Record<AccessGuideStage, string> = {
+    guest: t('accessGuide.stageGuest'),
+    trial: t('accessGuide.stageTrial'),
+    free: t('accessGuide.stageFree'),
+    plus: t('accessGuide.stagePlus'),
+  };
   const accessTitle = hasActivePlus
     ? t('settings.plusAccess')
     : t('settings.freeAccount');
@@ -586,11 +623,12 @@ export function ListenerScreen({
     setErrorMessage(t('settings.accessTestSignIn', {
       trialMinutes: accessConfig.freeTrialMinutes,
       dailyTime: formatAccessDuration(accessConfig.freeDailyMinutes * 60, t),
+      trialSignPreviewLimit: accessConfig.trialDailySignPreviewLimit,
     }));
     setSettingsActiveTab('plus');
     setSettingsVisible(true);
     return true;
-  }, [accessConfig.freeDailyMinutes, accessConfig.freeTrialMinutes, accessPolicyTestMode, account?.uid, t]);
+  }, [accessConfig.freeDailyMinutes, accessConfig.freeTrialMinutes, accessConfig.trialDailySignPreviewLimit, accessPolicyTestMode, account?.uid, t]);
 
   useEffect(() => {
     if (!openPlusAfterAccount || !account) return;
@@ -2894,7 +2932,10 @@ export function ListenerScreen({
                     showsVerticalScrollIndicator
                     nestedScrollEnabled
                   >
-                    <AccessPolicyGuide config={effectiveAccessConfig} />
+                    <AccessPolicyGuide
+                      config={effectiveAccessConfig}
+                      currentStage={signPreviewAccessStage}
+                    />
                   </ScrollView>
                 </View>
               )}
@@ -2934,11 +2975,13 @@ export function ListenerScreen({
                           ? t('settings.accessTestSignIn', {
                             trialMinutes: accessConfig.freeTrialMinutes,
                             dailyTime: dailyAllowanceTime,
+                            trialSignPreviewLimit: accessConfig.trialDailySignPreviewLimit,
                           })
                           : activeTestTrial
                             ? t('settings.accessTestTrial', {
                               remaining: formatAccessDuration(accessTestTrialRemainingSeconds, t),
                               dailyTime: dailyAllowanceTime,
+                              trialSignPreviewLimit: accessConfig.trialDailySignPreviewLimit,
                             })
                             : t('settings.accessTestDailyTime', {
                               remaining: remainingDailyTime,
@@ -2947,7 +2990,9 @@ export function ListenerScreen({
                       : activeAccountTrial
                         ? t('settings.accountTrial', {
                           remaining: formatAccessDuration(accountTrialRemainingSeconds, t),
-                          dailyMinutes: accessConfig.freeDailyMinutes,
+                          dailyTime: dailyAllowanceTime,
+                          trialSignPreviewLimit: accessConfig.trialDailySignPreviewLimit,
+                          signPreviewLimit: accessConfig.freeDailySignPreviewLimit,
                         })
                       : hasDailyUsageLimit
                         ? t('settings.remainingTime', {
@@ -2971,8 +3016,39 @@ export function ListenerScreen({
                     </Text>
                   )}
                   <Pressable accessibilityRole="button" testID="settings-access-guide"
-                    onPress={() => setSettingsAccessGuide(true)} style={styles.settingsGuideButton}>
-                    <Text style={styles.settingsGuideButtonText}>{t('accessGuide.open')}</Text>
+                    accessibilityLabel={currentAccessGuideStage
+                      ? `${t('accessGuide.open')}. ${t('accessGuide.currentStage')}: ${accessGuideStageLabels[currentAccessGuideStage]}`
+                      : t('accessGuide.open')}
+                    onPress={() => setSettingsAccessGuide(true)} style={styles.settingsRouteCard}>
+                    <View style={styles.settingsRouteHeader}>
+                      <View style={styles.settingsRouteHeading}>
+                        <Text style={styles.settingsRouteEyebrow}>{t('accessGuide.routeLabel')}</Text>
+                        <Text style={styles.settingsRouteTitle}>{t('accessGuide.open')}</Text>
+                      </View>
+                      <View style={styles.settingsRouteArrowCircle}>
+                        <Text style={styles.settingsRouteArrow}>↗</Text>
+                      </View>
+                    </View>
+                    <Text style={styles.settingsRouteDetail}>{t('accessGuide.openDetail')}</Text>
+                    <View style={styles.settingsRoutePreview}>
+                      <View pointerEvents="none" style={styles.settingsRouteTrack} />
+                      {accessGuideStages.map(stage => {
+                        const isCurrent = stage === currentAccessGuideStage;
+                        return (
+                          <View key={stage} style={styles.settingsRouteStep}>
+                            <View style={[styles.settingsRouteNode, isCurrent && styles.settingsRouteNodeCurrent]}>
+                              {isCurrent && <View style={styles.settingsRouteNodeCore} />}
+                            </View>
+                            <Text numberOfLines={1} style={[
+                              styles.settingsRouteLabel,
+                              isCurrent && styles.settingsRouteLabelCurrent,
+                            ]}>
+                              {accessGuideStageLabels[stage]}
+                            </Text>
+                          </View>
+                        );
+                      })}
+                    </View>
                   </Pressable>
                 </View>
                 {accessPolicyTestMode && (
@@ -3010,9 +3086,10 @@ export function ListenerScreen({
                           : hasDailyUsageLimit
                             ? 'settings.plus.accountRequiredWithLimit'
                             : 'settings.plus.accountRequired', {
-                          minutes: accessConfig.freeDailyMinutes,
-                          dailyMinutes: accessConfig.freeDailyMinutes,
+                          dailyTime: dailyAllowanceTime,
                           trialDays: accessConfig.freeTrialDays,
+                          trialSignPreviewLimit: accessConfig.trialDailySignPreviewLimit,
+                          signPreviewLimit: accessConfig.freeDailySignPreviewLimit,
                         })}
                     </Text>
                   </View>
@@ -3185,7 +3262,9 @@ export function ListenerScreen({
                       <Text style={styles.settingsAccountEntryDetail} numberOfLines={2}>
                         {account ? visibleAccountName : t('settings.accountPrompt', {
                           trialDays: accessConfig.freeTrialDays,
-                          dailyMinutes: accessConfig.freeDailyMinutes,
+                          dailyTime: dailyAllowanceTime,
+                          trialSignPreviewLimit: accessConfig.trialDailySignPreviewLimit,
+                          signPreviewLimit: accessConfig.freeDailySignPreviewLimit,
                         })}
                       </Text>
                     </View>
@@ -3223,7 +3302,9 @@ export function ListenerScreen({
                       <Text style={styles.settingsAccountDetail} numberOfLines={1}>
                         {account ? visibleAccountDetail : t('settings.accountPrompt', {
                           trialDays: accessConfig.freeTrialDays,
-                          dailyMinutes: accessConfig.freeDailyMinutes,
+                          dailyTime: dailyAllowanceTime,
+                          trialSignPreviewLimit: accessConfig.trialDailySignPreviewLimit,
+                          signPreviewLimit: accessConfig.freeDailySignPreviewLimit,
                         })}
                       </Text>
                     </View>
@@ -3362,6 +3443,8 @@ export function ListenerScreen({
           freeTrialMinutes={accessConfig.freeTrialMinutes}
           freeTrialDays={accessConfig.freeTrialDays}
           freeDailyMinutes={accessConfig.freeDailyMinutes}
+          freeDailySignPreviewLimit={accessConfig.freeDailySignPreviewLimit}
+          trialDailySignPreviewLimit={accessConfig.trialDailySignPreviewLimit}
           accessPolicyTestMode={accessPolicyTestMode}
           quotaEnabled={effectiveAccessConfig.monetizationEnabled && effectiveAccessConfig.quotaEnforcementEnabled}
           onClose={() => setPlayBillingVisible(false)}
@@ -3499,6 +3582,22 @@ const styles = StyleSheet.create({
   settingsGuideContent: {paddingBottom: 12},
   settingsGuideButton: {minHeight: 44, justifyContent: 'center'},
   settingsGuideButtonText: {color: '#8DE8DE', fontSize: 13, fontWeight: '800', textDecorationLine: 'underline'},
+  settingsRouteCard: {marginTop: 12, paddingHorizontal: 14, paddingVertical: 13, borderRadius: 17, backgroundColor: '#0A1B2C', borderWidth: 1, borderColor: '#31506A'},
+  settingsRouteHeader: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10},
+  settingsRouteHeading: {flex: 1},
+  settingsRouteEyebrow: {color: '#8DE8DE', fontSize: 9, lineHeight: 12, fontWeight: '900', letterSpacing: 1.2},
+  settingsRouteTitle: {color: '#F7F9FC', fontSize: 15, lineHeight: 21, fontWeight: '900', marginTop: 2},
+  settingsRouteArrowCircle: {width: 30, height: 30, alignItems: 'center', justifyContent: 'center', borderRadius: 15, backgroundColor: '#123B4A', borderWidth: 1, borderColor: '#3B8F91'},
+  settingsRouteArrow: {color: '#8DE8DE', fontSize: 17, lineHeight: 20, fontWeight: '800'},
+  settingsRouteDetail: {color: '#B9CCDB', fontSize: 11, lineHeight: 16, marginTop: 5},
+  settingsRoutePreview: {position: 'relative', flexDirection: 'row', alignItems: 'flex-start', marginTop: 13},
+  settingsRouteTrack: {position: 'absolute', left: '12%', right: '12%', top: 8, height: 2, borderRadius: 1, backgroundColor: '#31506A'},
+  settingsRouteStep: {flex: 1, alignItems: 'center', minWidth: 0},
+  settingsRouteNode: {width: 18, height: 18, alignItems: 'center', justifyContent: 'center', borderRadius: 9, backgroundColor: '#142B3C', borderWidth: 1.5, borderColor: '#547186'},
+  settingsRouteNodeCurrent: {backgroundColor: '#69DDD9', borderColor: '#B2FFF4', shadowColor: '#69DDD9', shadowOpacity: 0.45, shadowRadius: 7, elevation: 3},
+  settingsRouteNodeCore: {width: 5, height: 5, borderRadius: 3, backgroundColor: '#07111F'},
+  settingsRouteLabel: {color: '#8FA6BA', fontSize: 9, lineHeight: 12, marginTop: 5, textAlign: 'center'},
+  settingsRouteLabelCurrent: {color: '#8DE8DE', fontWeight: '900'},
   settingsPanel: {},
   settingsPreferencesPanel: {},
   settingsAccountPanel: {marginTop: 2},

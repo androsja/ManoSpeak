@@ -11,7 +11,8 @@ import {
 } from 'react-native';
 import {SkeletalAvatar} from './SkeletalAvatar';
 import {useI18n} from '../i18n/I18n';
-import type {PublishedSign} from '../services/SignLanguageService';
+import {isNewlyPublishedSign, type PublishedSign} from '../services/SignLanguageService';
+import {publishedAtForLscGloss} from '../services/LinguisticCatalogService';
 
 type Props = {
   sign: PublishedSign | null;
@@ -20,6 +21,12 @@ type Props = {
   downloadDisabled: boolean;
   downloadProgress: number;
   installedSignsSignature: string;
+  dailyLimit: number | null;
+  remainingCount?: number;
+  usageLoading: boolean;
+  usageError: boolean;
+  onRequestPlay: () => Promise<'allowed' | 'limit' | 'error'>;
+  onOpenPlus: () => void;
   onDownload: (sign: PublishedSign) => void;
   onClose: () => void;
 };
@@ -41,6 +48,12 @@ export function SignPreviewModal({
   downloadDisabled,
   downloadProgress,
   installedSignsSignature,
+  dailyLimit,
+  remainingCount,
+  usageLoading,
+  usageError,
+  onRequestPlay,
+  onOpenPlus,
   onDownload,
   onClose,
 }: Props) {
@@ -52,6 +65,9 @@ export function SignPreviewModal({
   const [speed, setSpeed] = useState(NORMAL_SPEED);
   const [avatarZoom, setAvatarZoom] = useState(1);
   const [avatarReady, setAvatarReady] = useState(false);
+  const [requestingPlay, setRequestingPlay] = useState(false);
+  const [requestError, setRequestError] = useState(false);
+  const [requestBlocked, setRequestBlocked] = useState(false);
 
   const signId = sign?.id;
   const hasPlayed = Boolean(signId && playedSignId === signId);
@@ -66,13 +82,41 @@ export function SignPreviewModal({
     setSpeed(NORMAL_SPEED);
     setAvatarZoom(1);
     setAvatarReady(false);
+    setRequestError(false);
+    setRequestBlocked(false);
   }, [signId]);
 
-  const handleReplay = useCallback(() => {
-    setPaused(false);
-    if (signId) setPlayedSignId(signId);
-    setPlaybackId(previous => previous + 1);
-  }, [signId]);
+  useEffect(() => {
+    if (dailyLimit === null || (remainingCount !== undefined && remainingCount > 0)) {
+      setRequestBlocked(false);
+    }
+  }, [dailyLimit, remainingCount]);
+
+  const handleReplay = useCallback(async () => {
+    if (!signId || requestingPlay || usageLoading) return;
+    if (dailyLimit !== null && (remainingCount === 0 || requestBlocked)) return;
+    setRequestError(false);
+    setRequestingPlay(true);
+    try {
+      const result = await onRequestPlay();
+      if (result === 'limit') {
+        setRequestBlocked(true);
+        return;
+      }
+      if (result === 'error') {
+        setRequestError(true);
+        return;
+      }
+      setRequestBlocked(false);
+      setPaused(false);
+      setPlayedSignId(signId);
+      setPlaybackId(previous => previous + 1);
+    } catch {
+      setRequestError(true);
+    } finally {
+      setRequestingPlay(false);
+    }
+  }, [dailyLimit, onRequestPlay, remainingCount, requestBlocked, requestingPlay, signId, usageLoading]);
 
   const handleTogglePause = useCallback(() => {
     setPaused(previous => !previous);
@@ -106,6 +150,9 @@ export function SignPreviewModal({
     ? sign.categories.map(value => value.replace(/_/g, ' ').toLocaleUpperCase('es-CO')).join(' · ')
     : t('library.preview.eyebrow');
   const speedDisplay = speed === SLOW_SPEED ? '0.7x' : '1x';
+  const newlyPublished = isNewlyPublishedSign(
+    sign.publishedAt ?? publishedAtForLscGloss(sign.gloss),
+  );
 
   return (
     <Modal
@@ -128,7 +175,14 @@ export function SignPreviewModal({
               <Text numberOfLines={1} style={styles.eyebrow}>
                 {categoryEyebrow}
               </Text>
-              <Text style={styles.title}>{sign.gloss}</Text>
+              <View style={styles.titleLine}>
+                <Text style={styles.title}>{sign.gloss}</Text>
+                {newlyPublished ? (
+                  <View accessibilityLabel={t('library.badge.newAccessibility')} style={styles.newSignBadge}>
+                    <Text style={styles.newSignBadgeText}>{t('library.badge.new')}</Text>
+                  </View>
+                ) : null}
+              </View>
               {aliases.length > 0 ? (
                 <Text numberOfLines={2} style={styles.subtitle}>
                   {t('library.alsoRecognizes', {aliases: aliases.join(', ')})}
@@ -189,15 +243,48 @@ export function SignPreviewModal({
           </View>
 
           {installed ? (
+            <View style={styles.usageStatus}>
+              <Text style={styles.usageStatusText}>
+                {usageLoading
+                  ? t('library.preview.usageChecking')
+                  : usageError || requestError
+                    ? t('library.preview.usageError')
+                    : dailyLimit === null
+                      ? t('library.preview.usageUnlimited')
+                      : remainingCount === 0 || requestBlocked
+                        ? t('library.preview.usageExhausted', {limit: dailyLimit})
+                        : t('library.preview.usageRemaining', {
+                          remaining: remainingCount ?? dailyLimit,
+                          limit: dailyLimit,
+                        })}
+              </Text>
+              {dailyLimit !== null && (remainingCount === 0 || requestBlocked) ? (
+                <TouchableOpacity
+                  accessibilityRole="button"
+                  onPress={onOpenPlus}
+                  style={styles.upgradeButton}
+                >
+                  <Text style={styles.upgradeButtonText}>{t('library.preview.usageUpgrade')}</Text>
+                </TouchableOpacity>
+              ) : null}
+            </View>
+          ) : null}
+          {installed ? (
             <View style={styles.controls}>
               <TouchableOpacity
                 accessibilityLabel={hasPlayed ? t('library.preview.replay') : t('library.preview.play')}
                 accessibilityRole="button"
+                accessibilityState={{disabled: usageLoading || (dailyLimit !== null && (remainingCount === 0 || requestBlocked))}}
+                disabled={usageLoading || requestingPlay || (dailyLimit !== null && (remainingCount === 0 || requestBlocked))}
                 onPress={handleReplay}
-                style={styles.replayButton}
+                style={[styles.replayButton, (usageLoading || requestingPlay || (dailyLimit !== null && (remainingCount === 0 || requestBlocked))) && styles.buttonDisabled]}
               >
                 <Text style={styles.replayButtonText}>
-                  {hasPlayed ? t('library.preview.replay') : t('library.preview.play')}
+                  {requestingPlay
+                    ? t('library.preview.usageChecking')
+                    : hasPlayed
+                      ? t('library.preview.replay')
+                      : t('library.preview.play')}
                 </Text>
               </TouchableOpacity>
               {hasPlayed ? (
@@ -302,6 +389,27 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     marginTop: 4,
   },
+  titleLine: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 9,
+  },
+  newSignBadge: {
+    backgroundColor: '#D9F99D',
+    borderColor: '#BEF264',
+    borderRadius: 999,
+    borderWidth: 1,
+    marginTop: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+  },
+  newSignBadgeText: {
+    color: '#365314',
+    fontSize: 9,
+    fontWeight: '900',
+    letterSpacing: 0.45,
+  },
   subtitle: {
     color: '#94A3B8',
     fontSize: 13,
@@ -382,6 +490,36 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
     marginTop: 16,
+  },
+  usageStatus: {
+    marginTop: 12,
+    paddingHorizontal: 13,
+    paddingVertical: 10,
+    borderRadius: 13,
+    backgroundColor: '#07111F',
+    borderWidth: 1,
+    borderColor: '#1E293B',
+    alignItems: 'center',
+    gap: 8,
+  },
+  usageStatusText: {
+    color: '#B9CCDB',
+    fontSize: 12,
+    lineHeight: 18,
+    textAlign: 'center',
+  },
+  upgradeButton: {
+    minHeight: 36,
+    paddingHorizontal: 14,
+    borderRadius: 11,
+    backgroundColor: '#153F49',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  upgradeButtonText: {
+    color: '#8DE8DE',
+    fontSize: 11,
+    fontWeight: '900',
   },
   zoomControls: {
     minHeight: 56,

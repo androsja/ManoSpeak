@@ -14,6 +14,14 @@ export type AnalyticsBreadcrumbMap = {
   library_language_selected: {language_id: string};
   library_catalog_opened: {language_id: string; installed_count: number};
   library_sign_preview_opened: {installed: boolean};
+  library_sign_preview_played: {
+    access_stage: 'guest' | 'trial' | 'free' | 'plus';
+    remaining_today?: number;
+  };
+  library_sign_preview_limit_reached: {
+    access_stage: 'guest' | 'trial' | 'free';
+    daily_limit: number;
+  };
   library_download_started: {language_id: string; is_update: boolean; pending_count: number};
   library_download_completed: {
     language_id: string;

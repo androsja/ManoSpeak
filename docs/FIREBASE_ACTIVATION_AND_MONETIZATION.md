@@ -42,6 +42,15 @@ phone clock or later time-zone change cannot create a new account period.
 Anonymous usage remains local to the device. Previous monthly usage does not
 carry into a new daily balance. Unused daily minutes do not accumulate.
 
+`free_daily_sign_preview_limit` and `trial_daily_sign_preview_limit` control
+how many times a user can start or replay a sign from the library each day.
+Both default to 30 and are separate Remote Config values so the free and
+initial-trial stages can be adjusted independently. The count is stored on the
+device under the signed-in account or anonymous device key and resets at local
+midnight. A verified Plus entitlement bypasses the counter. This counter is a
+client-side product limit, is not synchronized by a server, and may reset after
+reinstalling or changing devices.
+
 ### Daily usage measurement rule
 
 The free daily allowance is measured from active listening-session time, one
@@ -61,8 +70,10 @@ multi-minute balance as a raw number of seconds.
 `free_trial_days` defaults to 7 and is loaded by the shared Android/iOS Remote
 Config client. Account activation, Settings, and the Plus sheet read this value
 for their free-account policy copy. The listener calculates trial expiry from
-the account's saved trial anchor. After the trial expires, the daily allowance
-applies unless the account has a verified active Plus entitlement.
+the account's saved trial anchor. During the trial, active listening is
+unlimited while the separate daily sign-preview count still applies. After the
+trial expires, the free daily listening and preview allowances apply unless the
+account has a verified active Plus entitlement.
 
 Picture-in-Picture is currently disabled: `picture_in_picture_enabled = false`
 in both Remote Config and mobile fallback defaults. Plus does not override a

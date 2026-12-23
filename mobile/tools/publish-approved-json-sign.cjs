@@ -105,7 +105,7 @@ function runValidation(directory, log) {
 
 function sameSign(left, right) {
   return right !== undefined && ['id', 'gloss', 'sha256', 'profileSha256', 'speechAliases',
-    'categories', 'lexicalClass', 'verbType', 'requiresSubjectMarker', 'publicationStatus', 'reviewScope']
+    'categories', 'lexicalClass', 'verbType', 'requiresSubjectMarker', 'publishedAt', 'publicationStatus', 'reviewScope']
     .every(key => isDeepStrictEqual(left[key], right[key]));
 }
 

@@ -177,6 +177,7 @@ function buildRelease(releaseId, version, glosses, inputs = {}) {
         approved: true,
         compiled: true,
         published: true,
+        ...(input.metadata.publishedAt ? {publishedAt: input.metadata.publishedAt} : {}),
         ...(input.metadata.publicationStatus
           ? {publicationStatus: input.metadata.publicationStatus}
           : {}),

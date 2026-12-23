@@ -8,7 +8,7 @@ On supported Android devices, contextual sign selection may use Gemini Nano thro
 
 - Microphone audio and recognized phrases are processed in memory and are not uploaded or retained by VOZUAL.
 - Camera frames and extracted landmarks are processed in volatile memory and are not written to storage or sent to Firebase.
-- The local usage preview records only account-scoped playback duration in the app's private document directory. It does not contain audio, transcripts or sign content.
+- Local usage meters record account-scoped listening duration and sign-preview play counts in the app's private document directory. They do not contain audio, transcripts or sign content.
 - Core translation must continue when optional Firebase services are unavailable.
 
 ## 2. Optional network boundary
@@ -24,7 +24,7 @@ The app has deliberate network features and must not claim to be entirely networ
 | Google Play Billing and the purchase-verification function | Play purchase tokens, product/base-plan identifiers, subscription state and expiry, and an obfuscated VOZUAL account hash. Google processes payment details; VOZUAL never receives card numbers. |
 | Firebase Hosting | Public privacy and account-deletion pages; the hosting provider processes request IP addresses for delivery and abuse prevention. |
 
-The app uses Google Analytics for Firebase and Firebase Crashlytics solely for privacy-safe feature/screen breadcrumbs (`AnalyticsService`) and fatal/non-fatal diagnostics (`CrashlyticsService`) with Advertising ID (`AD_ID`), IDFA, ad personalization, and ad storage disabled, and still excludes advertising SDKs and cross-app tracking. Analytics and Crashlytics parameters/attributes must never contain audio, transcripts, recognized sign glosses/names, camera frames/landmarks, emails, UIDs, or raw receipts; Remote Config must never contain secrets, paid entitlements, raw receipts, audio, transcripts or per-user balances. Speech telemetry may record only outcome enums and coarse duration buckets.
+The app uses Google Analytics for Firebase and Firebase Crashlytics solely for privacy-safe feature/screen breadcrumbs (`AnalyticsService`) and fatal/non-fatal diagnostics (`CrashlyticsService`) with Advertising ID (`AD_ID`), IDFA, ad personalization, and ad storage disabled, and still excludes advertising SDKs and cross-app tracking. Analytics may include aggregate sign-preview play events, the access stage and the remaining daily count, without sign identity or content. Analytics and Crashlytics parameters/attributes must never contain audio, transcripts, recognized sign glosses/names, camera frames/landmarks, emails, UIDs, or raw receipts; Remote Config must never contain secrets, paid entitlements, raw receipts, audio, transcripts or per-user balances. Speech telemetry may record only outcome enums and coarse duration buckets.
 
 ## 3. Optional account data
 

@@ -28,7 +28,7 @@
     },
     "free_trial_days": {
       "defaultValue": { "value": "7" },
-      "description": "Full-access period in days for newly created accounts. Mobile account and Plus screens display this value; production enforcement requires trusted trial expiry.",
+      "description": "Initial account trial duration in days with unlimited active listening. Sign-library preview plays during the trial use trial_daily_sign_preview_limit. Production expiry requires trusted trial validation.",
       "valueType": "NUMBER"
     },
     "free_monthly_minutes": {
@@ -39,6 +39,16 @@
     "free_daily_minutes": {
       "defaultValue": { "value": "600" },
       "description": "Daily active listening time for free accounts, including silence while listening remains on. Signed-in accounts reset at server midnight in the pinned account time zone; anonymous use follows device local midnight.",
+      "valueType": "NUMBER"
+    },
+    "free_daily_sign_preview_limit": {
+      "defaultValue": { "value": "30" },
+      "description": "Daily sign-library preview plays for guests and accounts whose initial trial has ended. The local device counter resets at midnight.",
+      "valueType": "NUMBER"
+    },
+    "trial_daily_sign_preview_limit": {
+      "defaultValue": { "value": "30" },
+      "description": "Daily sign-library preview plays while the account's initial trial is active. The local device counter resets at midnight.",
       "valueType": "NUMBER"
     },
     "free_all_signs": {
@@ -93,6 +103,6 @@
     }
   },
   "version": {
-    "description": "Configure account trial duration, daily free translation allowance, and feature availability. Production trial and quota enforcement require the trusted backend. Retain the legacy monthly key for older app versions."
+    "description": "Configure account trial duration, daily free listening allowance, sign-library preview limits for trial/free users, and feature availability. Production trial and listening quota enforcement require the trusted backend. Retain the legacy monthly key for older app versions."
   }
 }

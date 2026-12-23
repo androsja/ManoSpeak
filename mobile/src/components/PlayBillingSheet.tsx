@@ -17,6 +17,7 @@ import {
 import {formatAccessDuration} from '../services/AccessTimeFormatter';
 import {logBreadcrumb, logScreenBreadcrumb} from '../services/AnalyticsService';
 import {recordNonFatalError} from '../services/CrashlyticsService';
+import {DEFAULT_APP_ACCESS_CONFIG} from '../services/AppAccessConfigService';
 import {AccessPolicyGuide} from './AccessPolicyGuide';
 
 type Props = {
@@ -26,6 +27,8 @@ type Props = {
   freeTrialMinutes?: number;
   freeTrialDays: number;
   freeDailyMinutes: number;
+  freeDailySignPreviewLimit?: number;
+  trialDailySignPreviewLimit?: number;
   accessPolicyTestMode?: boolean;
   quotaEnabled?: boolean;
   onClose: () => void;
@@ -40,7 +43,20 @@ const buyPlan = isApple ? purchaseApplePlan : purchasePlayPlan;
 const restorePurchases = isApple ? restoreApplePurchases : restorePlayPurchases;
 const changePlan = isApple ? switchApplePlan : switchPlayPlan;
 
-export function PlayBillingSheet({visible, uid, active, freeTrialMinutes = 0, freeTrialDays, freeDailyMinutes, accessPolicyTestMode = false, quotaEnabled = true, onClose, onSignIn}: Props) {
+export function PlayBillingSheet({
+  visible,
+  uid,
+  active,
+  freeTrialMinutes = 0,
+  freeTrialDays,
+  freeDailyMinutes,
+  freeDailySignPreviewLimit = DEFAULT_APP_ACCESS_CONFIG.freeDailySignPreviewLimit,
+  trialDailySignPreviewLimit = DEFAULT_APP_ACCESS_CONFIG.trialDailySignPreviewLimit,
+  accessPolicyTestMode = false,
+  quotaEnabled = true,
+  onClose,
+  onSignIn,
+}: Props) {
   const {t} = useI18n();
   const [plans, setPlans] = useState<PlayPlan[]>([]);
   const [loading, setLoading] = useState(false);
@@ -219,8 +235,11 @@ export function PlayBillingSheet({visible, uid, active, freeTrialMinutes = 0, fr
                 : freeTrialDays > 0 ? 'playBilling.trialAndQuota' : 'accessGuide.dailyTitle', {
               trialDays: freeTrialDays,
               trialMinutes: freeTrialMinutes,
-              minutes: freeDailyMinutes,
               dailyTime: formatAccessDuration(freeDailyMinutes * 60, t),
+              signPreviewLimit: accessPolicyTestMode
+                ? trialDailySignPreviewLimit
+                : freeDailySignPreviewLimit,
+              trialSignPreviewLimit: trialDailySignPreviewLimit,
             })}
           </Text>
           {paymentActionRequired && (
@@ -291,6 +310,7 @@ export function PlayBillingSheet({visible, uid, active, freeTrialMinutes = 0, fr
           {showAccessGuide && <AccessPolicyGuide config={{
             monetizationEnabled: quotaEnabled, quotaEnforcementEnabled: quotaEnabled,
             accessPolicyTestMode, freeTrialDays, freeTrialMinutes, freeDailyMinutes,
+            freeDailySignPreviewLimit, trialDailySignPreviewLimit,
           }} />}
           <Pressable accessibilityRole="link" onPress={() => { void Linking.openURL(VOZUAL_PRIVACY_POLICY_URL).catch(() => undefined); }} style={styles.linkButton}>
             <Text style={styles.link}>{t('activation.privacyPolicy')}</Text>
