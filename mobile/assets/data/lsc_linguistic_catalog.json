@@ -6954,6 +6954,45 @@
         "publicationStatus": "owner-approved-prototype",
         "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool."
       }
+    },
+    {
+      "id": "todos",
+      "gloss": "TODOS",
+      "categories": [
+        "conversacion_cotidiana"
+      ],
+      "lexicalClass": "pronoun",
+      "spanish": {
+        "lemmas": [
+          "todos"
+        ],
+        "synonyms": [],
+        "forms": [
+          {
+            "text": "todos"
+          }
+        ],
+        "overrideDefaults": true
+      },
+      "lsc": {
+        "verbType": "none",
+        "requiresSubjectMarker": false
+      },
+      "motion": {
+        "clip": "TODOS",
+        "published": true
+      },
+      "review": {
+        "status": "approved",
+        "regionalVariants": [],
+        "ownerApproval": {
+          "status": "approved",
+          "approvedBy": "project_owner",
+          "approvedAt": "2026-12-23T12:55:03.462Z"
+        },
+        "publicationStatus": "owner-approved-prototype",
+        "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool."
+      }
     }
   ]
 }

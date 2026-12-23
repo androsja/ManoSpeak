@@ -7,6 +7,7 @@ const {act, create} = require('react-test-renderer');
 jest.mock('react-native', () => ({
   ActivityIndicator: 'ActivityIndicator', Modal: 'Modal', Pressable: 'Pressable',
   ScrollView: 'ScrollView', Text: 'Text', View: 'View',
+  NativeModules: {},
   StyleSheet: {create: (styles: unknown) => styles}, Linking: {openURL: jest.fn()},
 }));
 jest.mock('../../i18n/I18n', () => {

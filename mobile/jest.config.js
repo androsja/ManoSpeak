@@ -10,5 +10,6 @@ module.exports = {
     '\\.tflite$': '<rootDir>/src/__mocks__/fileMock.js',
     '\\.onnx$': '<rootDir>/src/__mocks__/fileMock.js',
     '\\.(png|jpe?g)$': '<rootDir>/src/__mocks__/fileMock.js',
+    '^@react-native-firebase/remote-config$': '<rootDir>/src/__mocks__/remoteConfigMock.js',
   },
 };

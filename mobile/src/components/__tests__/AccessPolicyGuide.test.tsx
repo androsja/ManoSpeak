@@ -34,7 +34,7 @@ it('distinguishes guests, account creation, daily renewal, Plus and explicit pur
   expect(content).toContain('Sin iniciar sesión');
   expect(content).toContain('1 h de escucha y 30 reproducciones de señas gratis al día');
   expect(content).toContain('Cuenta nueva: 7 días sin límite de escucha');
-  expect(content).toContain('Con Google o Apple');
+  expect(content).toContain('cuenta con Google o Apple');
   expect(content).toContain('aunque no uses la app');
   expect(content).toContain('Después: 1 h gratis al día');
   expect(content).toContain('ambos saldos vuelven a estar disponibles a medianoche');
@@ -83,7 +83,7 @@ it('provides the same account and payment explanation in English', async () => {
   mockLocale = 'en-US';
   const content = await render();
   expect(content).toContain('New account: 7 days of unlimited listening');
-  expect(content).toContain('With Google or Apple');
+  expect(content).toContain('account with Google or Apple');
   expect(content).toContain('without the new-account trial');
   expect(content).toContain('reinstalling, or changing phones does not restart');
   expect(content).toContain('Plus is only purchased if you confirm it in the store');

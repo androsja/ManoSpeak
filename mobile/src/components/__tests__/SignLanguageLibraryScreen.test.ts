@@ -23,6 +23,11 @@ jest.mock('react-native', () => ({
 
 jest.mock('../../services/SignLanguageService', () => ({}));
 jest.mock('../../services/AndroidSpeechModelService', () => ({ensureAndroidSpeechModel: jest.fn()}));
+jest.mock('../../services/SignPreviewUsageService', () => ({
+  loadSignPreviewUsage: jest.fn(),
+  recordSignPreviewPlayback: jest.fn(),
+}));
+jest.mock('../../services/UsageMeterService', () => ({millisecondsUntilNextUsageDay: jest.fn()}));
 jest.mock('../SignPreviewModal', () => ({SignPreviewModal: () => null}));
 
 import {

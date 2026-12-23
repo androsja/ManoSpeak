@@ -19,6 +19,7 @@ jest.mock('react-native', () => ({
   ScrollView: 'ScrollView',
   Text: 'Text',
   View: 'View',
+  NativeModules: {},
   StyleSheet: {create: (styles: unknown) => styles},
   Linking: {openURL: jest.fn()},
 }));

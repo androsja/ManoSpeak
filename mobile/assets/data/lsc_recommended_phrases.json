@@ -760,6 +760,16 @@
         "AHORA",
         "POR FAVOR"
       ]
+    },
+    {
+      "id": "todos-queremos-aprender-aqui",
+      "spanish": "Todos queremos aprender aquí",
+      "glossSequence": [
+        "TODOS",
+        "QUERER",
+        "APRENDER",
+        "AQUÍ"
+      ]
     }
   ]
 }

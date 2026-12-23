@@ -1,0 +1,362 @@
+{
+  "gloss": "TODOS",
+  "status": "draft",
+  "language": "lsc-CO",
+  "referenceFile": "docs/references/lsc-manuals/diccionario-basico-lsc-insor-mineducacion.pdf",
+  "referencePdfPage": 65,
+  "referencePrintedPage": 13,
+  "referenceCitation": "Instituto Nacional para Sordos (INSOR) and Ministerio de Educación Nacional, Diccionario básico de la lengua de señas colombiana, entry TODOS, PDF page 65 (printed page 13).",
+  "sourceDescription": "The right hand in the 5 configuration, with the fingers together except for the thumb and the palm facing forward, makes a circle around the left hand. The left hand has the same configuration with its fingertips directed inward. At the end, the back of the moving right hand contacts the palm of the left hand.",
+  "motionInterpretation": "The seven stills guide the outward arc, wrist flexion toward the viewer, sweep under the rising left hand and return behind it. INSOR supplies the TODOS handshape and dorsal-to-palm contact. Depth, intermediate rotation and timing are estimated.",
+  "description": "The right palm opens beside the shoulder and sweeps outward. The fingers turn forward and down, pass under the left hand and rise behind it. The left hand moves slightly up and inward to meet the back of the right hand at the upper chest.",
+  "fps": 30,
+  "durationMs": 1533,
+  "strokeDurationMs": 1200,
+  "coordinateSpace": "normalized-body-x-right-y-down-z-away",
+  "keyframes": [
+    {
+      "ms": 0,
+      "label": "1-raised-palm",
+      "wrist": [
+        0.346,
+        0.771,
+        -0.397
+      ],
+      "elbow": [
+        0.142,
+        0.961,
+        -0.152
+      ],
+      "direction": [
+        0.395,
+        -0.917,
+        -0.04
+      ],
+      "thumbSide": [
+        0.92,
+        0.394,
+        0
+      ]
+    },
+    {
+      "ms": 200,
+      "label": "2-open-outward",
+      "wrist": [
+        0.242,
+        0.744,
+        -0.458
+      ],
+      "elbow": [
+        0.083,
+        0.938,
+        -0.194
+      ],
+      "direction": [
+        0.165,
+        -0.982,
+        -0.113
+      ],
+      "thumbSide": [
+        0.98,
+        0.162,
+        0
+      ]
+    },
+    {
+      "ms": 367,
+      "label": "3-palm-forward",
+      "wrist": [
+        0.213,
+        0.854,
+        -0.507
+      ],
+      "elbow": [
+        0.087,
+        0.982,
+        -0.239
+      ],
+      "direction": [
+        -0.104,
+        -0.865,
+        -0.49
+      ],
+      "thumbSide": [
+        0.993,
+        -0.099,
+        -0.04
+      ]
+    },
+    {
+      "ms": 500,
+      "label": "flex-toward-viewer",
+      "wrist": [
+        0.242,
+        0.901,
+        -0.516
+      ],
+      "elbow": [
+        0.099,
+        1.009,
+        -0.249
+      ],
+      "direction": [
+        0.475,
+        -0.065,
+        -0.878
+      ],
+      "thumbSide": [
+        0.847,
+        -0.246,
+        0.477
+      ]
+    },
+    {
+      "ms": 633,
+      "label": "4-fingers-down",
+      "wrist": [
+        0.288,
+        0.923,
+        -0.496
+      ],
+      "elbow": [
+        0.111,
+        1.026,
+        -0.241
+      ],
+      "direction": [
+        0.513,
+        0.689,
+        -0.512
+      ],
+      "thumbSide": [
+        0.835,
+        -0.522,
+        0.135
+      ]
+    },
+    {
+      "ms": 833,
+      "label": "5-sweep-under-left",
+      "wrist": [
+        0.365,
+        0.932,
+        -0.36
+      ],
+      "elbow": [
+        0.119,
+        1.027,
+        -0.188
+      ],
+      "direction": [
+        0.985,
+        0.075,
+        -0.15
+      ],
+      "thumbSide": [
+        0.156,
+        -0.963,
+        0.226
+      ]
+    },
+    {
+      "ms": 1033,
+      "label": "6-rise-behind-left",
+      "wrist": [
+        0.382,
+        0.817,
+        -0.333
+      ],
+      "elbow": [
+        0.147,
+        0.999,
+        -0.157
+      ],
+      "direction": [
+        0.888,
+        -0.457,
+        -0.04
+      ],
+      "thumbSide": [
+        -0.414,
+        -0.909,
+        0.04
+      ]
+    },
+    {
+      "ms": 1200,
+      "label": "7-dorsal-contact",
+      "wrist": [
+        0.418,
+        0.853,
+        -0.368
+      ],
+      "elbow": [
+        0.166,
+        0.998,
+        -0.175
+      ],
+      "direction": [
+        0.848,
+        -0.53,
+        0
+      ],
+      "thumbSide": [
+        -0.53,
+        -0.848,
+        0
+      ]
+    }
+  ],
+  "releaseMetadata": {
+    "speechAliases": [
+      "todos"
+    ]
+  },
+  "ownerVisualReference": "Seven sequential stills supplied by the owner on 2026-12-23 from a YouTube demonstration labeled TODO. Used as a visual guide to the motion only. Equivalence with TODOS is pending linguistic review.",
+  "leftKeyframes": [
+    {
+      "ms": 0,
+      "label": "horizontal-support",
+      "wrist": [
+        0.695,
+        0.954,
+        -0.374
+      ],
+      "elbow": [
+        0.843,
+        1.032,
+        -0.166
+      ],
+      "direction": [
+        -0.999,
+        -0.045,
+        0
+      ],
+      "thumbSide": [
+        0.045,
+        -0.999,
+        0
+      ]
+    },
+    {
+      "ms": 367,
+      "label": "lift",
+      "wrist": [
+        0.687,
+        0.924,
+        -0.39
+      ],
+      "elbow": [
+        0.842,
+        1.015,
+        -0.18
+      ],
+      "direction": [
+        -0.998,
+        -0.066,
+        0
+      ],
+      "thumbSide": [
+        0.066,
+        -0.998,
+        0
+      ]
+    },
+    {
+      "ms": 633,
+      "label": "clear-the-sweep",
+      "wrist": [
+        0.676,
+        0.866,
+        -0.405
+      ],
+      "elbow": [
+        0.839,
+        0.986,
+        -0.184
+      ],
+      "direction": [
+        -0.975,
+        -0.22,
+        0
+      ],
+      "thumbSide": [
+        0.22,
+        -0.975,
+        0
+      ]
+    },
+    {
+      "ms": 833,
+      "label": "angle-inward",
+      "wrist": [
+        0.66,
+        0.86,
+        -0.407
+      ],
+      "elbow": [
+        0.837,
+        0.981,
+        -0.19
+      ],
+      "direction": [
+        -0.947,
+        -0.321,
+        0
+      ],
+      "thumbSide": [
+        0.321,
+        -0.947,
+        0
+      ]
+    },
+    {
+      "ms": 1033,
+      "label": "receive",
+      "wrist": [
+        0.63,
+        0.872,
+        -0.401
+      ],
+      "elbow": [
+        0.832,
+        0.997,
+        -0.19
+      ],
+      "direction": [
+        -0.91,
+        -0.415,
+        0
+      ],
+      "thumbSide": [
+        0.415,
+        -0.91,
+        0
+      ]
+    },
+    {
+      "ms": 1200,
+      "label": "cover-right-hand",
+      "wrist": [
+        0.608,
+        0.879,
+        -0.398
+      ],
+      "elbow": [
+        0.823,
+        1.006,
+        -0.186
+      ],
+      "direction": [
+        -0.883,
+        -0.469,
+        0
+      ],
+      "thumbSide": [
+        0.469,
+        -0.883,
+        0
+      ]
+    }
+  ]
+}
