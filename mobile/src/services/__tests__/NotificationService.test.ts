@@ -78,7 +78,11 @@ function makeHarness(options: {
   const tokenListeners: Array<(token: string) => void> = [];
   const registrations: unknown[] = [];
   const removals: unknown[] = [];
+  const autoInitChanges: boolean[] = [];
   const permissionRequest = jest.fn(async () => options.permissionGranted ?? true);
+  const getToken = jest.fn(async () => FCM_TOKEN);
+  const deleteToken = jest.fn(async () => undefined);
+  const setAutoInitEnabled = jest.fn(async (enabled: boolean) => { autoInitChanges.push(enabled); });
   const ensureAppCheck = jest.fn(async () => {
     if (options.appCheckError) throw options.appCheckError;
   });
@@ -89,7 +93,9 @@ function makeHarness(options: {
       hasPermission: async () => options.permissionGranted ?? true,
     },
     messaging: {
-      getToken: async () => FCM_TOKEN,
+      getToken,
+      deleteToken,
+      setAutoInitEnabled,
       onTokenRefresh: listener => { tokenListeners.push(listener); return jest.fn(); },
       onMessage: listener => { messageListeners.push(listener); return jest.fn(); },
       onNotificationOpenedApp: listener => { openListeners.push(listener); return jest.fn(); },
@@ -106,7 +112,7 @@ function makeHarness(options: {
   });
   return {
     client, registrations, removals, permissionRequest, ensureAppCheck,
-    messageListeners, openListeners, tokenListeners,
+    getToken, deleteToken, setAutoInitEnabled, autoInitChanges, messageListeners, openListeners, tokenListeners,
     setInitialMessage: (message: unknown) => { initialMessage = message; },
     state: () => structuredClone(state),
   };
@@ -123,6 +129,8 @@ describe('NotificationService', () => {
     harness.client.startLifecycle();
     await flushLifecyclePromises();
     expect(harness.permissionRequest).not.toHaveBeenCalled();
+    expect(harness.getToken).not.toHaveBeenCalled();
+    expect(harness.autoInitChanges).toEqual([false]);
 
     const preferences = {
       ...defaultNotificationPreferences('America/Bogota'),
@@ -131,6 +139,8 @@ describe('NotificationService', () => {
     await expect(harness.client.savePreferences(preferences)).resolves.toBe('registered');
     expect(harness.permissionRequest).toHaveBeenCalledTimes(1);
     expect(harness.ensureAppCheck).toHaveBeenCalledTimes(1);
+    expect(harness.autoInitChanges).toEqual([false, true]);
+    expect(harness.getToken).toHaveBeenCalledTimes(1);
     expect(harness.registrations).toEqual([expect.objectContaining({
       installationId: 'installation-1234567890',
       fcmToken: FCM_TOKEN,
@@ -166,7 +176,9 @@ describe('NotificationService', () => {
       installationId: 'installation-1234567890',
       fcmToken: ROTATED_TOKEN,
     });
+    expect(harness.deleteToken).toHaveBeenCalledTimes(1);
     expect(harness.state().registrationState).toBe('off');
+    expect(harness.setAutoInitEnabled).toHaveBeenLastCalledWith(false);
   });
 
   it('keeps consent disabled when operating-system permission is denied', async () => {
@@ -175,6 +187,8 @@ describe('NotificationService', () => {
     await expect(harness.client.savePreferences(preferences)).resolves.toBe('permission-denied');
     expect(harness.registrations).toHaveLength(0);
     expect(harness.state().preferences.consented).toBe(false);
+    expect(harness.getToken).not.toHaveBeenCalled();
+    expect(harness.setAutoInitEnabled).toHaveBeenLastCalledWith(false);
   });
 
   it('waits for App Check and preserves a pending local opt-in when App Check fails', async () => {

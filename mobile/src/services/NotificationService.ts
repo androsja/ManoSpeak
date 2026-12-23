@@ -5,6 +5,7 @@ import {
   ReactNativeFirebaseAppCheckProvider,
 } from '@react-native-firebase/app-check';
 import {
+  deleteToken as deleteFcmToken,
   getMessaging,
   getToken as getFcmToken,
   getInitialNotification,
@@ -69,6 +70,8 @@ type NotificationClientDependencies = {
   };
   messaging: {
     getToken: () => Promise<string>;
+    deleteToken: () => Promise<void>;
+    setAutoInitEnabled: (enabled: boolean) => Promise<void>;
     onTokenRefresh: (listener: (token: string) => void) => () => void;
     onMessage: (listener: (message: unknown) => void) => () => void;
     onNotificationOpenedApp: (listener: (message: unknown) => void) => () => void;
@@ -259,6 +262,7 @@ export function createNotificationClient(dependencies: NotificationClientDepende
     await dependencies.ensureAppCheck();
     const fcmToken = state.registeredFcmToken ?? await dependencies.messaging.getToken();
     await dependencies.removeSubscription(installationId, fcmToken);
+    await dependencies.messaging.deleteToken().catch(() => undefined);
     await dependencies.store.write({...state, registeredFcmToken: undefined, registrationState: 'off'});
   }
 
@@ -266,6 +270,7 @@ export function createNotificationClient(dependencies: NotificationClientDepende
     const current = await dependencies.store.read();
     const frequency = current.preferences.frequencyByType.new_signs;
     if (!current.preferences.consented || frequency === 'off') {
+      await dependencies.messaging.setAutoInitEnabled(false);
       if (current.registeredFcmToken) await removeRemoteSubscription(current);
       return false;
     }
@@ -275,12 +280,14 @@ export function createNotificationClient(dependencies: NotificationClientDepende
         preferences: {...current.preferences, consented: false},
         registrationState: 'off' as const,
       };
+      await dependencies.messaging.setAutoInitEnabled(false);
       await dependencies.store.write(disabled);
       if (current.registeredFcmToken) await removeRemoteSubscription(disabled);
       return false;
     }
 
     await dependencies.ensureAppCheck();
+    await dependencies.messaging.setAutoInitEnabled(true);
     const installationId = await dependencies.getInstallationId();
     const fcmToken = fcmTokenOverride ?? await dependencies.messaging.getToken();
     const previousFcmToken = current.registeredFcmToken ?? fcmToken;
@@ -482,6 +489,8 @@ function productionDependencies(): NotificationClientDependencies {
     permission: {request: requestNewsPermission, hasPermission: hasNewsPermission},
     messaging: {
       getToken: () => getFcmToken(messaging),
+      deleteToken: () => deleteFcmToken(messaging),
+      setAutoInitEnabled: enabled => messaging.setAutoInitEnabled(enabled),
       onTokenRefresh: listener => onTokenRefresh(messaging, listener),
       onMessage: listener => onMessage(messaging, listener),
       onNotificationOpenedApp: listener => onNotificationOpenedApp(messaging, listener),
