@@ -21,10 +21,41 @@ The app has deliberate network features and must not claim to be entirely networ
 | Firebase Authentication | User ID and provider account fields needed to persist an optional account. |
 | Cloud Firestore | Account profile and published sign-language catalogue/resources. Authenticated Firestore requests include the Firebase user ID. |
 | Firebase Remote Config | A Firebase installation ID used to deliver non-secret rollout configuration. |
+| Firebase Cloud Messaging and Cloud Functions | When the user opts in and grants OS permission, Firebase Installation ID, FCM registration token, selected sign-language IDs, delivery frequency/schedule/time zone, quiet hours, consent state, and public sign-release event metadata support per-installation sign-update notifications. |
 | Google Play Billing and the purchase-verification function | Play purchase tokens, product/base-plan identifiers, subscription state and expiry, and an obfuscated VOZUAL account hash. Google processes payment details; VOZUAL never receives card numbers. |
 | Firebase Hosting | Public privacy and account-deletion pages; the hosting provider processes request IP addresses for delivery and abuse prevention. |
 
 The app uses Google Analytics for Firebase and Firebase Crashlytics solely for privacy-safe feature/screen breadcrumbs (`AnalyticsService`) and fatal/non-fatal diagnostics (`CrashlyticsService`) with Advertising ID (`AD_ID`), IDFA, ad personalization, and ad storage disabled, and still excludes advertising SDKs and cross-app tracking. Analytics may include aggregate sign-preview play events, the access stage and the remaining daily count, without sign identity or content. Analytics and Crashlytics parameters/attributes must never contain audio, transcripts, recognized sign glosses/names, camera frames/landmarks, emails, UIDs, or raw receipts; Remote Config must never contain secrets, paid entitlements, raw receipts, audio, transcripts or per-user balances. Speech telemetry may record only outcome enums and coarse duration buckets.
+
+Notification consent is separate from account sign-in and from the Android
+listening-service notification permission. The app requests notification
+permission after the user enables sign updates. After consent and permission,
+the app sends the installation ID, current FCM token, and validated
+preferences to `setNotificationSubscription`; it retains the token locally to
+prove token rotation and to remove its subscription later. The server stores
+that record under `notificationInstallations/{installationId}`, with no
+Firebase Authentication UID. Firestore clients cannot read or modify the
+subscription or delivery-attempt records. Public inbox events contain only
+published release metadata and stable sign IDs. Push title/body contain a
+generic distinct-sign count, not sign names, recognized phrases, account data,
+installation IDs, or tokens. App code does not add notification payloads to
+custom Analytics or Crashlytics parameters. Firebase SDKs may record generic
+notification interaction events automatically on supported platforms; account
+for the installed SDK behavior in store disclosures and do not add content or
+personal identifiers to those events.
+
+Users can turn sign notifications off in Settings. The client calls the
+App Check-protected removal function, which deletes the server installation
+subscription and clears the locally stored registered token. Invalid FCM
+tokens are removed after FCM reports them invalid. An uninstall cannot promise
+an immediate server deletion, and no server-side inactivity TTL is currently
+implemented. Account deletion does not automatically remove this
+per-installation subscription; the user should turn notifications off first.
+This retention behavior must be revisited before broad rollout. The native FCM
+SDK may generate or validate its installation/registration token before the
+app-level opt-in according to its auto-initialization behavior; consent gates
+VOZUAL's server subscription and notification delivery, not all Firebase SDK
+identifier processing.
 
 ## 3. Optional account data
 
@@ -49,6 +80,13 @@ from recreating deleted access. Deleting a VOZUAL account does not cancel a
 Google Play subscription: the app links to Google's subscription center, and
 the deletion notice must make this explicit.
 
+Notification subscriptions are installation-scoped, not account-scoped, and
+are not removed by account deletion. A user who wants to stop push delivery
+should disable it in Settings before deleting their account. The current
+notification backend removes subscriptions on explicit opt-out or when FCM
+reports an invalid token; it does not yet expire inactive installation records
+automatically.
+
 If server deletion cannot be confirmed, Authentication remains active and the UI provides the external request route. The public routes are:
 
 - Privacy policy: `https://vozual-lsc-prod.web.app/privacidad`
@@ -69,4 +107,5 @@ Support must verify ownership without requesting passwords, one-time codes or ac
 - Never log audio, transcripts, identity tokens, account identifiers or private deletion-request content.
 - Keep signing keys, service accounts and passwords outside git. OAuth client IDs and Firebase mobile configuration identify the project but do not authorize administrative access; they still belong only in the platform configuration locations.
 - Request microphone, camera and notification permissions only at the user action that needs them. Do not request storage or contact access.
+- Keep sign-update notifications opt-in per installation. Do not place notification title/body, sign IDs, recognized phrases, identifiers, or tokens in custom Analytics or Crashlytics events. Review automatic Firebase Messaging notification-interaction collection when changing SDK versions or completing store declarations.
 - Reconcile the privacy policy and Google Play Data safety form whenever Firebase or another SDK changes.

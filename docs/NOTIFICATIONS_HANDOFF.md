@@ -1,109 +1,183 @@
-# VOZUAL notification design handoff
+# VOZUAL notification delivery handoff
 
-Implementation handoff. The local implementation is tracked in DWP plan
-PLAN_001_notification_delivery_system. Firebase deployment and real-user
-delivery remain external release steps.
+The local implementation covers opt-in `new_signs` notifications, grouped
+release events, per-installation delivery preferences, Firebase Cloud Messaging
+(FCM), and an in-app inbox. Source and local validation are tracked in
+[DWP plan PLAN_001_notification_delivery_system](../.dwp/plans/PLAN_001_notification_delivery_system/README.md).
+Firebase Console setup, service deployment, store disclosures, and real-device
+delivery remain owner release actions. This feature does not provide an admin
+user console or manual broadcast campaigns.
 
-## Product intent and decisions
+## User behavior
 
-Group newly published signs across releases. Avoid a push for every sign or every day. Send nothing when there are no additions. Keep the inbox easy to find without crowding the listening screen. Allow future categories to reuse delivery and preferences.
+- Notification consent defaults to off. Settings offers immediate, daily,
+  weekly, and off for the `new_signs` type. The user can select a delivery time,
+  weekday, IANA time zone, quiet-hour interval, and sign-language catalogue.
+- The default is weekly, Wednesday at 18:00 in the installation time zone,
+  with quiet hours disabled. Times are offered in 15-minute increments.
+- Immediate mode sends for each qualifying release. Daily and weekly modes
+  group distinct new sign IDs across releases in that window. Empty windows
+  produce no message. Quiet hours defer immediate or scheduled delivery until
+  the configured end time. Delivery runs on a 15-minute Cloud Scheduler tick.
+- The inbox remains available when push consent is off or OS permission is
+  denied. Opening an event can navigate to the sign library; downloading signs
+  remains a user action. Foreground receipt refreshes inbox state without
+  showing a second alert.
+- The first active release seeds known IDs without a historical notification.
+  Later pointer activations create one immutable event only for IDs first
+  appearing in that release. Corrections, phrase-only releases, removals,
+  rollback reactivations, duplicate triggers, and a first seed do not create
+  news.
 
-## Implemented foundation
+## Data and storage contract
 
-The notification event contract and Firestore boundary live in
-functions/src/notification-contract.js and firestore.rules. Published
-`new_signs` events are public read-only metadata. Installation subscriptions
-and delivery attempts are server-only documents. The backend exposes App Check
-protected `setNotificationSubscription` and `removeNotificationSubscription`
-callables for guest installations and starts `dispatchNotificationDigests`
-every 15 minutes. `deliverNewSignNotifications` handles immediate mode.
+| Data | Location | Purpose and lifecycle |
+| --- | --- | --- |
+| Firebase Installation ID (`installationId`) and FCM registration token | App-private `vozual-notification-state-v1.json`; server-only `notificationInstallations/{installationId}` | Identify one app installation as the push destination and prove continuity during token rotation. No VOZUAL account is required. The app sends/updates the server subscription only after opt-in and permission approval. |
+| Preferences | Local state file and server subscription | `consented`, `frequencyByType`, `timeZone`, `deliveryTime`, `weeklyDay`, `quietHours`, and `languageIds`. Turning consent off or selecting `off` deletes the server subscription and clears the locally stored registered token. A denied OS permission resets consent and removes an existing server subscription. |
+| Release tracking state | Server-only `notificationReleaseState/{languageId}` | Previously seen stable sign IDs, last release ID, and update timestamp. Used to avoid historical, duplicate, and rollback notifications. |
+| Published event | Public read-only `notificationEvents/{eventId}` | Versioned event metadata: event/type/schema IDs, language and release IDs, new sign IDs, creation timestamp, and published state. The inbox queries events for selected languages. It is not tied to a person or account. |
+| Delivery attempt | Server-only `notificationDeliveryAttempts/{deliveryId}` | Delivery/window IDs, installation ID, event IDs, distinct sign count, language, frequency, scheduled time, status, attempt count, and operational timestamps. FCM payload contains only type, delivery ID, and language ID. |
+| Inbox and read state | App-private `vozual-notification-inbox-v1.json` | Up to the newest 100 validated public events and local read event IDs. Read state is not synchronized to Firebase. |
 
-The release pointer trigger now seeds the current catalog silently and
-compares later immutable manifests by stable sign ID. Corrections, phrase-only
-releases, rollbacks and duplicate pointer events do not add another event.
-The publisher remains independent from this retryable notification trigger.
+Push title and body are generic Spanish text derived from the distinct sign
+count in the qualifying public release events. They do not contain glosses,
+sign names, transcripts, account IDs, installation IDs, or FCM tokens. The
+current inbox supports one type, `new_signs`; additional types must be added to
+the versioned type registry, payload validation, copy, eligibility and
+destination rules before use. Preferences and delivery are not remotely
+configurable from an admin console.
 
-The backend persists each installation's FCM token and preferences in
-`notificationInstallations/{installationId}`. A callable update must prove
-possession of the installation's current FCM token; token rotation supplies
-the previous token for comparison. Clients cannot read or write that document
-directly. `notificationDeliveryAttempts/{deliveryId}` is also server-only.
-Delivery IDs are deterministic by installation, notification type and event
-or local digest window. A worker sends an immediate event once per opted-in
-installation, or a distinct-sign daily/weekly digest in the selected IANA time
-zone. Digests skip empty windows and omit signs no longer in the active JSON
-release. Optional quiet hours defer messages until their end. Transient FCM
-failures retry every 15 minutes for at most eight attempts; invalid tokens are
-removed. FCM can accept a message just before a function retry, so visible
-delivery is best effort and cannot be guaranteed exactly once.
+The app does not create a VOZUAL server subscription or authorize delivery
+until the user opts in and grants OS permission. The bundled native Firebase
+Messaging SDK can still generate or validate its installation/registration
+token according to platform auto-initialization behavior before the app-level
+opt-in. Include this SDK behavior in the privacy and store review; do not
+describe opt-in as preventing all Firebase SDK identifier processing.
 
-| Decision | Implemented backend defaults |
-| --- | --- |
-| Frequency | Consent starts off. The settings UI will offer immediate, daily, weekly and off; backend defaults are weekly. |
-| Schedule | Wednesday at 18:00 local time by default. Each installation may choose its day, time, time zone and optional quiet hours. |
-| Audience | Guests and signed-in users are registered per installation. A person with two opted-in devices may receive one message on each. |
-| First scope | `new_signs` is implemented. Announcements, user administration and an admin campaign console remain outside this feature. |
+### Retention and cleanup
 
-## What counts as new
+- Opt-out deletes the server subscription after the client proves the current
+  FCM token and passes App Check. FCM `registration-token-not-registered` and
+  `invalid-registration-token` errors also remove the subscription.
+- A token refresh updates the existing installation record after the client
+  supplies its previous token. Reinstalling or uninstalling does not guarantee
+  an immediate server deletion; an old token is removed when FCM later reports
+  it invalid.
+- There is currently no automatic inactivity expiry or TTL cleanup for
+  `notificationInstallations`, `notificationEvents`,
+  `notificationReleaseState`, or `notificationDeliveryAttempts`. Event and
+  delivery records can therefore persist after delivery. Choose and implement
+  a server retention policy before broad rollout. Do not describe account
+  deletion as removing installation subscriptions: subscriptions are per
+  installation and are not linked to Authentication users.
+- The local inbox cache is capped at 100 events. App-private state is not
+  uploaded as read history. Clearing app data or uninstalling removes local
+  files according to the platform's app-data behavior.
 
-1. Observe activation at `signJsonReleasePointers/lsc-co`. The [publisher](../mobile/tools/publish-json-motion-release.cjs) writes a complete manifest before uploading and verifying the motion chunks. A manifest marked published can still be inactive.
-2. Seed known sign IDs from the active release on rollout, without sending historical news. Compare the previous and next active manifests by language and stable sign ID. Record only first appearances. Exclude corrections, alias or profile edits, phrase-only releases, removals and rollback reactivations. If a manifest is missing, retry without treating the previous library as empty.
-3. Store one internal event per qualifying release, keyed by type, language and release ID. Handle duplicate and out-of-order activations. Before delivery, combine distinct additions still in the active catalog and exclude anything before subscription or already covered by a digest. A late addition belongs in the next eligible digest.
+## Delivery and reliability
 
-The [library service](../mobile/src/services/SignLanguageService.ts) includes local download gaps and edits in `pendingSigns`. The seven-day `NUEVA` label uses publication dates. Neither identifies first publications for a digest.
+`setNotificationSubscription` and `removeNotificationSubscription` are
+callables with `enforceAppCheck: true`. Their server handlers validate the
+installation ID, token, consent and preference schema. Firestore rules deny
+client access to installation and delivery records; published notification
+events are readable but cannot be written by clients.
 
-## Delivery and extensibility
+Immediate messages are sent by `deliverNewSignNotifications`. Daily/weekly
+digests and transient retries run through `dispatchNotificationDigests` every
+15 minutes. Retries occur after 15 minutes and stop after eight attempts.
+Deterministic delivery IDs and server claims suppress duplicate work. Invalid
+tokens are removed. FCM acceptance is not proof that a person saw a message;
+an FCM accept followed by a function retry can still result in visible
+best-effort delivery rather than an exactly-once guarantee. Publishing a sign
+release does not depend on notification success.
 
-- Register each type with a versioned payload, eligibility rule, grouping key, allowed frequencies, localized copy, expiry and permitted app destination. Share the scheduler, preference checks, inbox and Firebase Cloud Messaging (FCM) sender. Older apps should safely ignore unsupported actions. Restrict future announcement creation and audience selection to authorized server operations.
-- Start with one scheduled worker for due subscriptions in bounded batches. Track a cutoff for each digest. Claim a unique delivery per subscription, category and window before sending. Prevent overlapping runs, clock changes and retries from creating a second digest. Recheck consent, pause status and quiet hours at dispatch. Skip stale reminders after an outage or pause. Define a combined push limit before enabling additional categories.
-- Persist the inbox item independently of push delivery. Retry transient failures within the delivery window, remove invalid tokens and handle token rotation. FCM acceptance is not proof of receipt. Reuse the digest ID to suppress duplicates where possible. Keep only aggregate operational counts for eligible, skipped, accepted and failed deliveries.
-- Keep subscription writes tied to their installation or owner. Prevent clients from listing tokens, modifying other subscriptions or sending campaigns. Define expiration and cleanup for inactive devices, logout, account changes and deletion. Exclude tokens and personal content from logs. Review [privacy and store requirements](../AGENTS.md#10-telemetry-crashlytics-and-store-disclosure-rules) when introducing the SDK.
+The push channel is separate from Android's listening-service notification.
+Android uses `vozual_updates`; iOS delivery requires APNs through FCM. A
+notification tap is validated before routing to the inbox. Unknown or
+malformed payloads take the safe unsupported inbox path.
 
-### Firebase setup before deployment
+## Owner setup before live delivery
 
-1. Enable the Firebase Cloud Messaging API and configure APNs credentials for
-   the iOS app. Confirm the iOS target has Push Notifications and Background
-   Modes → Remote notifications enabled. Android 13 and later must request
-   `POST_NOTIFICATIONS` only after the user opts in.
-2. Register Android with Play Integrity and iOS with App Attest (with
-   DeviceCheck fallback where required) in Firebase App Check. Keep debug
-   provider tokens restricted to local development. The callable functions
-   enforce App Check and will reject requests until a valid provider is
-   configured.
-3. Initialize the native App Check provider before Firebase is configured in
-   each app. The mobile app now uses `@react-native-firebase/app-check`,
-   `functions`, `installations` and `messaging` at 26.4.0. Android release
-   builds use Play Integrity; iOS uses App Attest with DeviceCheck fallback;
-   local development uses the App Check debug provider. Restrict registered
-   debug tokens to development projects. The app requests notification
-   permission only after the user enables new-sign notifications in settings.
-   It stores the current FCM token locally and passes the previous token when
-   rotating it so the callable can verify control of the installation record.
-4. Deploy `firestore.rules` and `firestore.indexes.json`, then deploy Functions
-   including `setNotificationSubscription`, `removeNotificationSubscription`,
-   `deliverNewSignNotifications` and `dispatchNotificationDigests`. The
-   scheduled function uses Cloud Scheduler; first deployment can enable its
-   billing/API prerequisites.
-5. Verify using the Firebase Emulator and controlled test installations before
-   any broad rollout. A deployment or real-user send is not part of this DWP.
+The source contains App Check initialization and enforced callables, but local
+code does not prove Console registration, production credentials, deployment,
+or live delivery. The owner must complete these steps in the intended Firebase
+project:
 
-## Mobile experience
+1. Confirm the project, Android application ID, iOS bundle ID, Firebase app
+   registrations, and the Cloud Functions runtime region (`us-central1`).
+2. Enable/confirm Firebase Cloud Messaging and its HTTP v1 API. Configure the
+   iOS APNs authentication key or supported APNs credentials for the matching
+   Firebase iOS app. Keep the key and service-account credentials in the
+   provider Console/secret store; never add private keys or tokens to git.
+3. Register Android Play Integrity and Apple App Attest with DeviceCheck
+   fallback in Firebase App Check. Restrict debug-provider tokens to local
+   development. The app uses Play Integrity and App Attest/DeviceCheck in
+   non-debug builds. The two subscription callables reject requests without a
+   valid App Check token.
+4. Confirm Cloud Functions v2, Cloud Scheduler, required APIs, billing, and
+   least-privilege runtime service identity are available. Scheduled dispatch
+   must be deployed and enabled for daily/weekly preferences and retries.
+5. Review [Firestore rules](../firestore.rules) and
+   [indexes](../firestore.indexes.json), then deploy the rules, index, and only
+   the required functions (`observeSignJsonRelease`,
+   `setNotificationSubscription`, `removeNotificationSubscription`,
+   `deliverNewSignNotifications`, and `dispatchNotificationDigests`) using
+   the approved release procedure. Emulator evidence is not production
+   deployment evidence.
+6. Validate a controlled test installation on Android and iOS: App Check,
+   opt-in/opt-out, token refresh, immediate and digest schedule, quiet hours,
+   foreground/background/cold-start taps, denied permission, and invalid token
+   cleanup. Confirm APNs and Play Integrity on release-signed builds before
+   inviting a pilot. Do not use real users as test recipients.
+7. Update the public privacy policy and the owner-maintained Play Console and
+   App Store Connect privacy forms against the final SDK/runtime behavior.
+   See [Android Data safety](./ANDROID_DATA_SAFETY.md) and the owner checklist
+   below.
 
-- [ListenerScreen](../mobile/src/components/ListenerScreen.tsx) already has a download card. Try one small unread indicator on the existing library entry and a dedicated inbox inside the library. Keep download actions visible. Avoid a second banner. Put category controls under Settings → Preferences. Check small screens, large text and screen reader labels.
-- Show grouped entries with date, distinct sign count, read state and a library action. Keep read, dismissed and installed states independent. Leave the inbox available with push off. Include empty, offline and already installed states.
-- The Android listening service already uses notification permission and the `vozual_voice_listening` channel for its stop control. Use separate consent and a separate channel for news. Plan FCM integration for both platforms and APNs setup for iOS.
-- Route taps through [App.tsx](../mobile/App.tsx). Wait for initial setup and avoid interrupting active listening. Refresh availability on open, handle stale destinations and keep downloads user initiated. In the foreground, update the inbox without an extra alert.
+No project deployment, Console change, App Store/Play submission, or real-user
+message send is included in the DWP implementation.
 
-## First implementation checkpoint
+## Store disclosure checklist
 
-The mobile messaging client, consent gate, App Check initialization and
-foreground/background/cold-start routing are implemented in
-`mobile/src/services/NotificationService.ts`. The notification channel is
-separate from the Android listening-service control. iOS has remote-notification
-background mode and APNs/App Attest entitlements. These local settings do not
-prove Firebase App Check provider registration, an uploaded APNs key, or push
-delivery on a physical device; those remain external setup and release checks.
+`docs/ANDROID_DATA_SAFETY.md` is an engineering worksheet, not a submitted
+Play declaration. Before a store release, review every bundled Firebase SDK
+and the final artifact. Google Play classifies identifiers such as Firebase
+Installation ID as “Device or other IDs”; its disclosure form includes
+collection by libraries/SDKs and has separate purposes for app functionality
+and developer communications. Verify whether Firebase is acting as a service
+provider for the final transfer before choosing the shared answer. The FCM
+token is optional for the notification feature, although the same Play data
+type is already used by other Firebase features in this app.
 
-Start with the release comparison and a dry run against sample manifests. Three releases adding two signs, correcting one and adding three more should yield one weekly digest with five distinct signs. Replaying those triggers, publishing only phrases, or starting from an existing catalog should produce zero additional pushes.
+For App Store Connect, review the current Firebase Apple-platform collection
+guide and the release's actual SDK behavior. Account for the installation/FCM
+and APNs identifiers, user opt-in, and any SDK-recorded notification
+interaction event. VOZUAL does not add notification title/body, sign IDs,
+glosses, account identifiers, tokens, or installation IDs to custom Analytics
+or Crashlytics events. Do not mark this feature as tracking or advertising.
+The owner must submit both store forms; code changes do not update them.
 
-Before broad delivery, exercise opt-out just before dispatch, a time zone change, a withdrawn sign, a token refresh and taps from a closed app on Android and iOS. Use a restricted pilot audience and verify the pause switch. Keep publishing independent of notification failures.
+## Local validation evidence
+
+The implementation was validated locally with:
+
+```bash
+npm --prefix functions run check
+npm --prefix mobile test -- --runInBand
+npm --prefix mobile run typecheck
+npm --prefix mobile run lint
+```
+
+The functions check includes unit tests and Firestore Emulator rules tests. The
+mobile Jest suite includes notification delivery-client, inbox, preference,
+permission, routing, offline, and localization coverage. These gates do not
+validate Firebase Console setup, APNs credentials, production App Check,
+production deployment, or receipt of a real push on a store-installed build.
+
+## References
+
+- [Firebase Android Data safety disclosure guidance](https://firebase.google.com/docs/android/play-data-disclosure)
+- [Google Play Data safety requirements](https://support.google.com/googleplay/android-developer/answer/10787469)
+- [Firebase Apple-platform App Store privacy disclosure guidance](https://firebase.google.com/docs/ios/app-store-data-collection)
+- [Firebase Cloud Messaging HTTP v1](https://firebase.google.com/docs/cloud-messaging/migrate-v1)

@@ -16,6 +16,7 @@ This directory contains the standard specifications, guidelines, and policies fo
 | [PERFORMANCE.md](file:///Users/jflorezgaleano/Documents/JulianFlorez/TraductorSeñas/docs/PERFORMANCE.md) | Metrics budgets: FPS limitations, memory consumption targets. |
 | [DESIGN.md](file:///Users/jflorezgaleano/Documents/JulianFlorez/TraductorSeñas/docs/DESIGN.md) | Visual styles, TTS speech rate controls, and accent settings. |
 | [FIREBASE_ACTIVATION_AND_MONETIZATION.md](FIREBASE_ACTIVATION_AND_MONETIZATION.md) | Account access, Google Play billing and monetization rollout boundaries. |
+| [NOTIFICATIONS_HANDOFF.md](NOTIFICATIONS_HANDOFF.md) | Implemented opt-in sign notifications, privacy behavior, local gates, and owner setup before live delivery. |
 | [ANDROID_INTERNAL_BILLING_HANDOFF.md](ANDROID_INTERNAL_BILLING_HANDOFF.md) | Current internal billing evidence, device state and remaining store tests. |
 | [VOZUAL_PLUS_SANDBOX_VALIDATION.md](VOZUAL_PLUS_SANDBOX_VALIDATION.md) | Historical local simulator coverage; not store transaction evidence. |
 | [RECOGNITION_CONTRACT.md](RECOGNITION_CONTRACT.md) | Recognition levels, input/output semantics, boundaries, commits, and claim rules. |

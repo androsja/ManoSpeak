@@ -18,14 +18,62 @@ This document is the engineering source for VOZUAL's Google Play Data safety ans
 | Email address | Optional | No | No | Authentication, support and account recovery/deletion. |
 | User IDs | Optional for account; Firebase installation ID for Remote Config | No | Account ID optional | Authentication, security, profile access and remote configuration. |
 | Photos | Optional | No | No | Identity provider may attach a profile-photo URL to the Firebase Auth record; VOZUAL does not upload camera images. |
-| App interactions | Yes (anonymous product/screen breadcrumbs and network catalogue/config/account requests) | No | Automatic on app usage and user actions | Aggregated analytics, including sign-preview plays, access stage and remaining daily count; excludes sign identity, audio, transcripts, emails and account UIDs. |
-| Device or other IDs | Yes | No | Yes for Remote Config, Analytics and Crashlytics when bundled | Firebase / App Installation ID and Crashlytics Installation UUID for configuration delivery, non-advertising usage analytics and crash diagnostics (Android `AD_ID` permission is explicitly removed). |
+| App interactions | Yes (anonymous product/screen breadcrumbs, network catalogue/config/account requests, and Firebase Messaging interaction events where automatically collected by the bundled SDK) | Review service-provider treatment for Firebase | Existing SDK collection is automatic; notification enrollment is user-controlled | Analytics includes aggregate sign-preview plays, access stage and remaining daily count. VOZUAL does not add push title/body, sign IDs, recognized text, emails or account UIDs to custom notification analytics. |
+| Device or other IDs | Yes | Review Firebase service-provider treatment against current Play definitions | Existing Remote Config, Analytics and Crashlytics use is present; notification use is opt-in | Firebase Installation ID, FCM registration token for sign updates, and Crashlytics Installation UUID support configuration delivery, optional push delivery, non-advertising analytics and crash diagnostics. Android `AD_ID` permission is explicitly removed. |
 | Crash logs | Yes | No | Yes when Crashlytics is bundled | Fatal and non-fatal JS/native stack traces plus sanitized technical breadcrumbs (`CrashlyticsService`), excluding user IDs, emails, audio, transcripts and recognized sign glosses/names. |
 | Diagnostics / device metadata | Yes | No | Yes when Firebase is used | Firebase user agent, OS/device/app/SDK version, crash state/memory metadata and temporary security/abuse signals. |
 
 The following are **not collected off device by VOZUAL**: microphone audio, recognized speech text, camera frames, face/body/hand landmarks, local playback-duration ledger, local sign-preview count ledger, contacts, precise location, health data, messages, files, payment card data and browsing history.
 
 Google Play's definition of “collected” includes data transmitted from the device even when a service processes it transiently. Therefore the Console answers must not treat the local-first translation path as proof that all SDK behavior is offline.
+
+## Notification-specific owner review
+
+The source implementation stores a Firebase Installation ID and FCM token on
+the server only for an opted-in installation. The token, selected sign
+language, delivery frequency, local time/time zone, optional quiet hours and
+consent state are used to send grouped new-sign updates. Users can opt out in
+Settings; the app removes the server subscription. Invalid tokens are removed
+when FCM reports them invalid. Account deletion does not remove an
+installation subscription. Inactive installations currently have no automatic
+TTL cleanup, so do not claim one in the Console or public policy.
+
+The opt-in gate controls VOZUAL's server subscription and sends. The native
+Firebase Messaging SDK may generate or validate its registration token before
+the app-level opt-in under platform auto-initialization behavior. Include that
+SDK processing in the overall device-identifier answer; do not classify the
+entire device-ID data type as optional based only on the notification settings.
+
+Before updating Play Console, the owner should:
+
+1. Review the final release artifact and the current disclosure for each
+   Firebase SDK. Firebase's Android guide identifies an FCM token as collected
+   data; Play classifies Firebase Installation ID under “Device or other IDs.”
+2. Include the notification purpose as app functionality and/or developer
+   communications according to the actual user-facing behavior. The FCM
+   enrollment is optional, but the same data type is already used by bundled
+   Firebase features; answer the overall “required” question for all active
+   releases rather than assuming the notification flow alone decides it.
+3. Check whether Firebase is acting as a service provider for the project
+   before selecting “Shared.” Play excludes service-provider transfers from
+   sharing when the provider processes data on the developer's behalf. Do not
+   assume the answer without checking the applicable Firebase terms and
+   current Console definitions.
+4. Review whether the bundled Firebase Messaging/Analytics SDK automatically
+   records notification interactions. Include any such `App interactions`
+   collection while keeping notification text, sign IDs, tokens and account
+   identifiers out of custom event parameters.
+
+For App Store Connect, separately compare the final iOS artifact with
+[Firebase's Apple-platform disclosure guide](https://firebase.google.com/docs/ios/app-store-data-collection).
+That guide states Firebase Messaging records the APNs token and associates it
+with an app installation ID, and can automatically log notification
+interactions through Google Analytics when Analytics is present. Review the
+appropriate App Privacy identifier and app-interaction data types, purpose,
+linkage and tracking answers for this release. Notification collection is
+opt-in; VOZUAL does not use it for advertising or cross-app tracking. The
+owner must submit App Store Connect declarations separately; this worksheet
+does not change either store console.
 
 ## Account deletion answers
 
@@ -50,5 +98,7 @@ Google Play's definition of “collected” includes data transmitted from the d
 - [Google Play account deletion requirements](https://support.google.com/googleplay/android-developer/answer/13327111)
 - [Google Play User Data policy](https://support.google.com/googleplay/android-developer/answer/10144311)
 - [Firebase Android data disclosure guidance](https://firebase.google.com/docs/android/play-data-disclosure)
+- [Firebase Apple-platform data disclosure guidance](https://firebase.google.com/docs/ios/app-store-data-collection)
+- [Google Play Data safety definitions and form](https://support.google.com/googleplay/android-developer/answer/10787469)
 - [Firebase privacy and data-retention information](https://firebase.google.com/support/privacy/)
 - [Firebase user deletion and recent-sign-in requirement](https://firebase.google.com/docs/auth/android/manage-users)
