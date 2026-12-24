@@ -884,6 +884,15 @@ describe('SignLanguageService', () => {
     expect(require('react-native-fs').downloadFile).toHaveBeenCalledWith(expect.objectContaining({
       fromUrl: storageSign.downloadUrl,
     }));
+    const fileSystem = require('react-native-fs') as {
+      mkdir: jest.Mock;
+      downloadFile: jest.Mock;
+    };
+    const languageDirectoryCalls = fileSystem.mkdir.mock.calls
+      .map((args, index) => ({path: args[0], order: fileSystem.mkdir.mock.invocationCallOrder[index]}))
+      .filter(call => call.path === '/documents/vozual-sign-languages/lsc-co');
+    expect(languageDirectoryCalls).toHaveLength(2);
+    expect(languageDirectoryCalls[1].order).toBeLessThan(fileSystem.downloadFile.mock.invocationCallOrder[0]);
     const committed = JSON.parse(
       mockFiles.get('/documents/vozual-sign-languages/library.json') ?? '{}',
     ) as SignLibraryState;

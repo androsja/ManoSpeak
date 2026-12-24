@@ -77,10 +77,20 @@ describe('native speech privacy contract', () => {
     expect(serviceSource).toContain('ACTION_STOP_LISTENING');
     expect(serviceSource).toContain('.addAction(android.R.drawable.ic_media_pause, "Detener"');
     expect(serviceSource).toContain('sendSpeechEvent(EVENT_STOPPED)');
+    expect(listenerSource).toContain('NOTIFICATIONS_ENABLED && Number(Platform.Version) >= 33');
     expect(listenerSource).toContain('PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS');
     expect(listenerSource).toContain('Linking.openSettings()');
     expect(listenerSource).toContain("event.type === 'stopped'");
     expect(listenerSource).toContain('MICROPHONE_PERMISSION_ERROR');
+  });
+
+  it('ships product notifications disabled and does not initialize push handling', () => {
+    const flags = mobileSource('src/config/featureFlags.ts');
+    const entrypoint = mobileSource('index.js');
+
+    expect(flags).toContain('NOTIFICATIONS_ENABLED = false');
+    expect(entrypoint).toContain('if (NOTIFICATIONS_ENABLED)');
+    expect(entrypoint).not.toContain('initializeNotificationAppCheck();\nsetBackgroundMessageHandler');
   });
 
   it('requires on-device iOS recognition and checks device support', () => {

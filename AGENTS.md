@@ -83,6 +83,14 @@ See [docs/WORKSPACE_STRUCTURE.md](docs/WORKSPACE_STRUCTURE.md) before adding a n
 | Publish a Reviewed Draft | `npm run publish:draft -- "GLOSS"` | Reviews aliases and phrases, records approval, promotes the draft and runs the JSON publisher |
 | Verify Active JSON Release | `npm run publish:sign -- --verify-only` | Reads the JSON release and pointer; no publication |
 
+### Mobile Binary Device Acceptance Gate
+
+- Every new Android or iOS binary must be built from reviewed, committed release source and installed on a physical device before upload. Record the binary version, device, and evidence in the platform handoff.
+- On every candidate, confirm that opening the app leaves the microphone idle and does not request microphone or notification permission. The user must tap **HABLAR** before speech permissions or capture begin.
+- Tap **HABLAR**, say a spoken alias for an installed approved sign (for example, “hola”), and confirm the recognized phrase, planned LSC gloss, and avatar animation. A binary is not ready until this test passes on its target platform.
+- Include a sign download or update in the device check. Any `.motion.json.download` `ENOENT` failure blocks the candidate.
+- Keep `mobile/src/config/featureFlags.ts` `NOTIFICATIONS_ENABLED` set to `false` until notifications are approved and committed. With it false, do not initialize push registration, background push handling, the inbox, or request `POST_NOTIFICATIONS`. Android may show its required foreground-service status notification only while the user-started microphone service is active.
+
 ### Machine Learning Module (`ml/`)
 | Purpose | Command | Notes |
 | :--- | :--- | :--- |

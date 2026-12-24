@@ -154,6 +154,12 @@ describe('iOS recognized speech playback queue', () => {
       screen = create(<ListenerScreen accessConfig={accessConfig} installedSigns={installedSigns} />);
     });
     await act(async () => { avatar().props.onReady(); });
+    expect(NativeModules.VozualSpeechRecognizer.start).not.toHaveBeenCalled();
+    await act(async () => {
+      screen.root.findByProps({testID: 'listener-speech-button'}).props.onPress();
+      await Promise.resolve();
+      await Promise.resolve();
+    });
     expect(NativeModules.VozualSpeechRecognizer.start).toHaveBeenCalled();
     await emit('onVozualIosSpeechStart');
   });

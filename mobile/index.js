@@ -1,13 +1,16 @@
 import { AppRegistry } from 'react-native';
-import {getMessaging, setBackgroundMessageHandler} from '@react-native-firebase/messaging';
 import App from './App';
 import { name as appName } from './app.json';
-import {
-  handleBackgroundNotificationMessage,
-  initializeNotificationAppCheck,
-} from './src/services/NotificationService';
+import {NOTIFICATIONS_ENABLED} from './src/config/featureFlags';
 
-initializeNotificationAppCheck();
-setBackgroundMessageHandler(getMessaging(), handleBackgroundNotificationMessage);
+if (NOTIFICATIONS_ENABLED) {
+  const {getMessaging, setBackgroundMessageHandler} = require('@react-native-firebase/messaging');
+  const {
+    handleBackgroundNotificationMessage,
+    initializeNotificationAppCheck,
+  } = require('./src/services/NotificationService');
+  initializeNotificationAppCheck();
+  setBackgroundMessageHandler(getMessaging(), handleBackgroundNotificationMessage);
+}
 
 AppRegistry.registerComponent(appName, () => App);

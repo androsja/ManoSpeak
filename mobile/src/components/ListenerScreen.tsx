@@ -19,6 +19,7 @@ import {
   View,
 } from 'react-native';
 import RNFS from 'react-native-fs';
+import {NOTIFICATIONS_ENABLED} from '../config/featureFlags';
 import {ensureAndroidSpeechModel} from '../services/AndroidSpeechModelService';
 import {
   getAndroidLocalContextAiStatus,
@@ -204,8 +205,6 @@ type ListenerScreenProps = {
   installedSigns?: readonly InstalledSign[];
   installedPhrases?: readonly InstalledPhrase[];
   availableSignChangeCount?: number;
-  notificationUnreadCount?: number;
-  onOpenNotificationInbox?: () => void;
   onManageAccount?: (forPlus?: boolean) => void;
   onPlusActivationFlowOpened?: () => void;
   onAccessStageChange?: (stage: AccessGuideStage) => void;
@@ -222,8 +221,6 @@ export function ListenerScreen({
   installedSigns = [],
   installedPhrases: _installedPhrases = [],
   availableSignChangeCount = 0,
-  notificationUnreadCount = 0,
-  onOpenNotificationInbox,
   onManageAccount,
   onPlusActivationFlowOpened,
   onAccessStageChange,
@@ -241,7 +238,6 @@ export function ListenerScreen({
   const speechResultsHandler = useRef<(event: SpeechEvent, isFinal?: boolean, contextSettled?: boolean) => void>(() => undefined);
   const iosRecognitionRestartTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const iosStartRetryCount = useRef(0);
-  const iosPermissionRequestInFlight = useRef(false);
   const startActivityRecognitionRef = useRef<() => Promise<void>>(async () => undefined);
   const iosLastSpeechEvent = useRef<SpeechEvent | undefined>(undefined);
   const iosFinalResultHandled = useRef(false);
@@ -254,9 +250,6 @@ export function ListenerScreen({
   const lastRecognitionActivity = useRef(0);
   const nativeStartInFlight = useRef(false);
   const listeningStartInFlight = useRef(false);
-  const autoListeningAttempted = useRef(false);
-  const autoListeningRetryTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const autoListeningRetryCount = useRef(0);
   const listeningRef = useRef(false);
   const listeningModeRef = useRef<ListeningMode>('phrase');
   const phrasePartialTextRef = useRef('');
@@ -307,7 +300,6 @@ export function ListenerScreen({
   const [continuePhrase, setContinuePhrase] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [microphonePermissionBlocked, setMicrophonePermissionBlocked] = useState(false);
-  const [notificationPermissionBlocked, setNotificationPermissionBlocked] = useState(false);
   const [settingsVisible, setSettingsVisible] = useState(false);
   const [quotaBlockedModalVisible, setQuotaBlockedModalVisible] = useState(false);
   const [settingsActiveTab, setSettingsActiveTab] = useState<'plus' | 'preferences'>('plus');
@@ -323,11 +315,9 @@ export function ListenerScreen({
     Platform.OS !== 'ios'
       ? 'granted'
       : iosSpeechRecognizer
-        ? 'checking'
+        ? 'undetermined'
         : 'denied'
   ));
-  const iosPermissionsStatusRef = useRef<IosPermissionsStatus>(iosPermissionsStatus);
-  iosPermissionsStatusRef.current = iosPermissionsStatus;
   // Remount the full WebView after leaving PiP. Android can keep the compact
   // surface dimensions during the first layout pass when returning from PiP.
   const [avatarLayoutEpoch, setAvatarLayoutEpoch] = useState(0);
@@ -357,7 +347,7 @@ export function ListenerScreen({
   // start request is still unwinding. A terminal session must never leave the
   // primary action visually busy: only render its spinner while a session is
   // still active.
-  const iosPermissionsReady = Platform.OS !== 'ios' || iosPermissionsStatus === 'granted';
+  const iosPermissionsReady = Platform.OS !== 'ios' || iosPermissionsStatus !== 'checking';
   const speechActionBusy = starting || (listening && phraseFinalizing);
   const listenerFlowState = useMemo(() => deriveListenerFlowState({
     listening,
@@ -367,14 +357,12 @@ export function ListenerScreen({
     ambiguousCandidateCount: ambiguousCandidates.length,
     playingSign,
     microphonePermissionBlocked,
-    notificationPermissionBlocked,
     hasError: Boolean(errorMessage),
   }), [
     ambiguousCandidates.length,
     errorMessage,
     listening,
     microphonePermissionBlocked,
-    notificationPermissionBlocked,
     phraseFinalizing,
     playingSign,
     starting,
@@ -1740,19 +1728,21 @@ export function ListenerScreen({
           setErrorMessage('Debes permitir el micrófono en los ajustes del teléfono.');
           return;
         }
-        if (Number(Platform.Version) >= 33) {
-          const notificationPermission = await PermissionsAndroid.request(
-            PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS,
-            {
-              title: 'Control de escucha activa',
-              message: 'Permite las notificaciones para ver y detener la escucha de VOZUAL desde Android.',
-              buttonPositive: 'Permitir',
-              buttonNegative: 'Ahora no',
-            },
-          );
-          setNotificationPermissionBlocked(
-            notificationPermission !== PermissionsAndroid.RESULTS.GRANTED,
-          );
+        if (NOTIFICATIONS_ENABLED && Number(Platform.Version) >= 33) {
+          await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS);
+        }
+      } else if (Platform.OS === 'ios') {
+        setIosPermissionsStatus('checking');
+        const currentStatus = await iosSpeechRecognizer?.getPermissionsStatus?.()
+          .catch(() => 'denied' as const) ?? 'denied';
+        const permission = currentStatus === 'undetermined'
+          ? await iosSpeechRecognizer?.requestPermissions?.().catch(() => 'denied' as const) ?? 'denied'
+          : currentStatus;
+        setIosPermissionsStatus(permission);
+        if (permission !== 'granted') {
+          setMicrophonePermissionBlocked(true);
+          setErrorMessage('Debes permitir el micrófono y el reconocimiento de voz en los ajustes del iPhone.');
+          return;
         }
       }
       if (Platform.OS === 'android' && !pictureInPicture) {
@@ -1810,105 +1800,6 @@ export function ListenerScreen({
     resetSpeechPlaybackPosition,
     startListening,
   ]);
-
-  useEffect(() => {
-    if (Platform.OS !== 'ios' || !avatarReady || !iosSpeechRecognizer?.getPermissionsStatus) {
-      return undefined;
-    }
-    let mounted = true;
-    const ensureIosPermissions = async () => {
-      if (iosPermissionRequestInFlight.current) return;
-      const status = await iosSpeechRecognizer.getPermissionsStatus?.().catch(() => 'denied' as const);
-      if (!mounted) return;
-      if (status === 'granted') {
-        setIosPermissionsStatus('granted');
-        setMicrophonePermissionBlocked(false);
-        return;
-      }
-      if (status === 'denied') {
-        setIosPermissionsStatus('denied');
-        setMicrophonePermissionBlocked(true);
-        setErrorMessage('Debes permitir el micrófono y el reconocimiento de voz en los ajustes del iPhone.');
-        return;
-      }
-      // First-time install: keep HABLAR disabled while prompting permissions,
-      // then warm up the audio session and auto-start once both are granted.
-      setIosPermissionsStatus('undetermined');
-      iosPermissionRequestInFlight.current = true;
-      try {
-        const requested = await iosSpeechRecognizer.requestPermissions?.().catch(() => 'denied' as const);
-        if (!mounted) return;
-        if (requested === 'granted') {
-          setIosPermissionsStatus('granted');
-          setMicrophonePermissionBlocked(false);
-          setErrorMessage('');
-        } else if (requested === 'denied') {
-          setIosPermissionsStatus('denied');
-          setMicrophonePermissionBlocked(true);
-          setErrorMessage('Debes permitir el micrófono y el reconocimiento de voz en los ajustes del iPhone.');
-        }
-      } finally {
-        iosPermissionRequestInFlight.current = false;
-      }
-    };
-    void ensureIosPermissions();
-    const appStateSubscription = AppState.addEventListener('change', nextState => {
-      if (nextState === 'active' && iosPermissionsStatusRef.current === 'denied') {
-        void ensureIosPermissions();
-      }
-    });
-    return () => {
-      mounted = false;
-      appStateSubscription.remove();
-    };
-  }, [avatarReady]);
-
-  useEffect(() => {
-    const canAutoStart = Platform.OS === 'android'
-      ? androidAutoSignsAvailable
-      : iosPermissionsStatus === 'granted';
-    if (!canAutoStart || !avatarReady || autoListeningAttempted.current) return;
-    let mounted = true;
-    const attemptAutoStart = async () => {
-      if (!mounted || autoListeningAttempted.current) return;
-      if (listeningRef.current && recognitionReadyRef.current) {
-        autoListeningAttempted.current = true;
-        return;
-      }
-      speechDebug('listener-auto-start', {
-        platform: Platform.OS,
-        state: 'listener-ready',
-        attempt: autoListeningRetryCount.current + 1,
-      });
-      try {
-        await startPhraseListening();
-      } catch (error) {
-        speechDebug('listener-auto-start-failed', {platform: Platform.OS, error});
-      }
-      if (!mounted || autoListeningAttempted.current) return;
-      if (listeningRef.current && recognitionReadyRef.current) {
-        autoListeningAttempted.current = true;
-        autoListeningRetryCount.current = 0;
-        return;
-      }
-      if (autoListeningRetryCount.current >= 4) {
-        speechDebug('listener-auto-start-exhausted', {platform: Platform.OS});
-        setErrorMessage(previous => previous || 'La escucha no se activó. Toca HABLAR para intentarlo.');
-        return;
-      }
-      autoListeningRetryCount.current += 1;
-      autoListeningRetryTimer.current = setTimeout(() => {
-        autoListeningRetryTimer.current = undefined;
-        void attemptAutoStart();
-      }, 700);
-    };
-    void attemptAutoStart();
-    return () => {
-      mounted = false;
-      if (autoListeningRetryTimer.current) clearTimeout(autoListeningRetryTimer.current);
-      autoListeningRetryTimer.current = undefined;
-    };
-  }, [androidAutoSignsAvailable, avatarReady, iosPermissionsStatus, startPhraseListening]);
 
   const finishPhraseListening = useCallback(async () => {
     if (!listeningRef.current || listeningModeRef.current !== 'phrase' || phraseFinalizing) return;
@@ -2549,26 +2440,6 @@ export function ListenerScreen({
         {availableListeningModes.length > 1 && (
           <Text style={styles.modeHeading}>{t('listener.translationMode')}</Text>
         )}
-        <Pressable
-          testID="listener-notification-inbox-button"
-          accessibilityRole="button"
-          accessibilityLabel={t('listener.openNotifications', {count: notificationUnreadCount})}
-          accessibilityState={{disabled: !onOpenNotificationInbox}}
-          disabled={!onOpenNotificationInbox}
-          onPress={onOpenNotificationInbox}
-          style={styles.notificationInboxEntry}
-        >
-          <Text style={styles.notificationBell}>🔔</Text>
-          <Text style={styles.notificationEntryLabel}>{t('listener.notifications')}</Text>
-          {notificationUnreadCount > 0 && (
-            <View style={styles.notificationUnreadBadge}>
-              <Text style={styles.notificationUnreadCount}>
-                {notificationUnreadCount > 99 ? '99+' : notificationUnreadCount}
-              </Text>
-            </View>
-          )}
-          <Text style={styles.notificationEntryChevron}>›</Text>
-        </Pressable>
         {availableSignChangeCount > 0 && <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('listener.newSignsLabel', {count: availableSignChangeCount})}
@@ -2749,13 +2620,8 @@ export function ListenerScreen({
             </Pressable>
           </View>
         )}
-        {(microphonePermissionBlocked || notificationPermissionBlocked) && (
+        {microphonePermissionBlocked && (
           <View style={styles.permissionGuidance}>
-            {notificationPermissionBlocked && !microphonePermissionBlocked && (
-              <Text style={styles.permissionGuidanceText}>
-                La escucha funciona, pero debes permitir notificaciones para ver el botón DETENER de Android.
-              </Text>
-            )}
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Abrir los ajustes de permisos de VOZUAL"
@@ -3510,12 +3376,6 @@ const styles = StyleSheet.create({
   avatarAccountButtonText: {color: '#69DDD9'},
   avatarZoomButtonDisabled: { opacity: 0.38 },
   panel: { paddingHorizontal: 24, paddingTop: 6, paddingBottom: 12 },
-  notificationInboxEntry: { alignSelf: 'flex-end', minHeight: 42, paddingHorizontal: 12, paddingVertical: 7, marginBottom: 8, flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 21, borderWidth: 1, borderColor: '#31506A', backgroundColor: '#102337' },
-  notificationBell: {fontSize: 15},
-  notificationEntryLabel: {color: '#D8E1EC', fontSize: 11, fontWeight: '900', letterSpacing: 0.35},
-  notificationUnreadBadge: {minWidth: 24, minHeight: 24, paddingHorizontal: 6, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: '#16D9D1'},
-  notificationUnreadCount: {color: '#07111F', fontSize: 11, fontWeight: '900'},
-  notificationEntryChevron: {color: '#69DDD9', fontSize: 24, lineHeight: 27},
   modeHeading: { color: '#7F91A6', fontSize: 10, fontWeight: '800', letterSpacing: 0.7, marginBottom: 7 },
   listeningModeControl: { flexDirection: 'row', gap: 8, marginBottom: 2 },
   listeningModeOption: { flex: 1, minHeight: 48, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 12, borderWidth: 1, borderColor: '#31506A', backgroundColor: '#102337', alignItems: 'center', justifyContent: 'center' },

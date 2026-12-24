@@ -8,7 +8,6 @@ const idle = {
   ambiguousCandidateCount: 0,
   playingSign: false,
   microphonePermissionBlocked: false,
-  notificationPermissionBlocked: false,
   hasError: false,
 };
 

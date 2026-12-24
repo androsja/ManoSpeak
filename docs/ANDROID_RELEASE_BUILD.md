@@ -45,7 +45,31 @@ The AAB is written to `android/app/build/outputs/bundle/release/app-release.aab`
 - ARM64 and ARMv7 as the only packaged ABIs;
 - 16 KB ZIP alignment requested by the bundle and 16 KB ELF alignment for every ARM64 library;
 - embedded R8 mapping and native symbol tables;
+- the packaged `sherpa/silero_vad.onnx` asset required for local microphone capture;
 - removal of obsolete shared-storage permissions and development-only assets/markers.
+
+The VAD model is an ignored local input at
+`android/app/src/main/assets/sherpa/silero_vad.onnx`. Keep it out of Git. The
+Gradle prebuild gate checks its pinned SHA-256, and the AAB verifier rejects a
+bundle without it. A successful build alone does not prove microphone capture.
+
+## Physical device acceptance
+
+Do not upload an Android candidate until its exact binary has been installed and
+checked on a physical phone. On launch, confirm the microphone is idle and no
+microphone or notification permission prompt appears. Tap **HABLAR**, grant the
+microphone permission if requested, speak an alias for an installed approved
+sign such as “hola”, then confirm recognition, the planned LSC gloss, and the
+avatar animation. Also install or update at least one sign and verify there is
+no `.motion.json.download` `ENOENT` error. Record device and binary evidence in
+the Android handoff. A release check on a different artifact does not satisfy
+this gate.
+
+Keep `NOTIFICATIONS_ENABLED` in `mobile/src/config/featureFlags.ts` set to
+`false` while product notifications remain unapproved. This disables push
+initialization and handling, the inbox route, and the runtime request for
+`POST_NOTIFICATIONS`. Android's required foreground-service status notice can
+still appear only while the user has started microphone listening.
 
 The production AAB contains the R8 mapping and native symbol tables in `BUNDLE-METADATA`, allowing Google Play to deobfuscate Java/Kotlin and native crashes. A temporary validation key can prove the build pipeline locally, but an artifact signed with that temporary key must never be uploaded.
 

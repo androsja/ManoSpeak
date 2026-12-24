@@ -30,6 +30,15 @@ Apple-specific account-deletion dialog verified live). `S-21`/`S-23` remain bloc
 on App Store Connect Billing Grace Period enablement; `S-09` (reinstall), `S-11`,
 `S-13`, `S-24`, `S-26`, `S-28`, `X-01`..`X-06`, and `T-01`..`T-06` remain open.
 
+## Binary voice-to-avatar acceptance
+
+Every iOS binary must pass this physical-device check before upload or TestFlight
+distribution. Record the exact app version/build and device in the evidence log.
+
+| ID | Priority | Steps | Pass condition | Status |
+| --- | --- | --- | --- | --- |
+| T-00 | P0 | Install the exact candidate on a physical iPhone. Open VOZUAL, confirm the microphone stays idle and no permission prompt appears. Tap **HABLAR**, grant microphone/speech access if requested, say “hola”, and inspect recognition and the avatar. Then install or update a sign. | Speech starts only after the tap; “hola” is recognized and mapped to the approved HOLA sign; the avatar performs the sign; sign download completes without an error. | NOT RUN for the next iOS binary |
+
 Planned coverage: 6 Xcode simulation cases, 28 Apple Sandbox cases, 6 TestFlight
 cases, and 5 automated backend/service coverage items.
 

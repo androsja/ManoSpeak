@@ -872,3 +872,33 @@ approving test payment restores Plus. The final device state is Plus, listening
 stopped, with the always-approving test instrument selected. Firebase Remote
 Config, Play base-plan grace/hold settings, and retention offers were not
 changed.
+
+## Android 2.1.2 urgent candidate: avatar, speech, downloads, and notifications
+
+The 2.1.2 candidate is version code 31. It must pass on-device voice-to-avatar
+acceptance before upload; the store build remains untouched.
+
+- A staging debug APK (`com.androsja.vozual.staging`, version 2.1.2/code 31) was
+  installed on the Pixel 10a (`5A101JEA311006`). Its APK contains the avatar
+  runtime and the 643,854-byte Silero VAD asset. The VAD model is ignored local
+  build input, not a Git file. Gradle now checks its pinned SHA-256 and the AAB
+  verifier rejects a bundle that omits it.
+- The initial install exposed `ENOENT` for a sign's `.motion.json.download`
+  temporary file. Sign downloads now recreate the language directory before
+  each transfer. The repaired staging build downloaded all 64 signs, and the
+  log contained no repeat of that `ENOENT` failure.
+- `NOTIFICATIONS_ENABLED` is `false`. The staging app displayed no inbox and
+  did not request `POST_NOTIFICATIONS`; the Android permission remained denied
+  while the user-started microphone service ran. Product push initialization
+  and background handling are gated off. The Android service status notice can
+  still be shown by the OS during active, user-started capture.
+- With microphone permission revoked, a clean launch left the avatar visible,
+  the microphone idle, and no permission prompt on screen. Tapping **HABLAR**
+  then produced the microphone permission prompt. After granting it, the local
+  Sherpa recognizer started without the earlier missing-VAD failure; a spoken
+  `HOLA` was recognized and the avatar playback request fired.
+- The owner confirmed the on-device voice-to-avatar interaction works. Android
+  logs show the local recognizer emitting results and the avatar runtime
+  completing motion playback. Keep the matching physical iPhone voice-to-avatar
+  case mandatory for any iOS binary; the iOS plan marks it open until that
+  platform has its own binary-specific result.

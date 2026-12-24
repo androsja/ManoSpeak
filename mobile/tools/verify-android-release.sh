@@ -82,6 +82,17 @@ grep -Fxq 'BUNDLE-METADATA/com.android.tools.build.obfuscation/proguard.map' <<<
 grep -q '^BUNDLE-METADATA/com.android.tools.build.debugsymbols/arm64-v8a/.*\.so\.sym$' <<<"$bundle_entries" \
   || die "ARM64 native debug symbols are absent from BUNDLE-METADATA"
 
+for required_avatar_asset in \
+  base/assets/avatar/index.html \
+  base/assets/avatar/runtime.js \
+  base/assets/avatar/vozual_woman_avatar.glb; do
+  grep -Fxq "$required_avatar_asset" <<<"$bundle_entries" \
+    || die "required avatar runtime asset is absent: $required_avatar_asset"
+done
+
+grep -Fxq 'base/assets/sherpa/silero_vad.onnx' <<<"$bundle_entries" \
+  || die "required on-device speech asset is absent: base/assets/sherpa/silero_vad.onnx"
+
 for forbidden_asset in \
   base/assets/models/phonssm.onnx \
   base/assets/avatar/vozual_interpreter_base_v1.png \

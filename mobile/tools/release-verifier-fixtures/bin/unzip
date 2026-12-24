@@ -8,6 +8,15 @@ if [[ "${1:-}" == '-Z1' ]]; then
     'base/assets/index.android.bundle' \
     'BUNDLE-METADATA/com.android.tools.build.obfuscation/proguard.map' \
     'BUNDLE-METADATA/com.android.tools.build.debugsymbols/arm64-v8a/libfixture.so.sym'
+  if [[ "${MOCK_AVATAR_ASSETS:-1}" == '1' ]]; then
+    printf '%s\n' \
+      'base/assets/avatar/index.html' \
+      'base/assets/avatar/runtime.js' \
+      'base/assets/avatar/vozual_woman_avatar.glb'
+  fi
+  if [[ "${MOCK_SILERO_VAD:-1}" == '1' ]]; then
+    printf '%s\n' 'base/assets/sherpa/silero_vad.onnx'
+  fi
   exit 0
 fi
 

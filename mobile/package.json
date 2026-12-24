@@ -85,6 +85,9 @@
   },
   "overrides": {
     "@grpc/grpc-js": "1.14.6",
+    "react-native-svg": {
+      "css-select": "7.0.0"
+    },
     "body-parser": "2.4.0",
     "compression": "1.8.2",
     "joi": "17.13.9",

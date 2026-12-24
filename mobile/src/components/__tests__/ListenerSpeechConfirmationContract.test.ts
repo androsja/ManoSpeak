@@ -5,6 +5,7 @@ const listenerScreenSource = readFileSync(
   join(__dirname, '..', 'ListenerScreen.tsx'),
   'utf8',
 );
+const appSource = readFileSync(join(__dirname, '..', '..', '..', 'App.tsx'), 'utf8');
 
 describe('Listener speech confirmation contract', () => {
   it('keeps a final transcript pending until the user confirms, edits, or cancels it', () => {
@@ -53,9 +54,18 @@ describe('Listener speech confirmation contract', () => {
     expect(listenerScreenSource).toMatch(/detectedWordsText: \{[^}]*fontSize: 12/);
   });
 
-  it('keeps the speak button disabled on iOS until permissions are granted, then auto-starts', () => {
-    expect(listenerScreenSource).toMatch(/iosPermissionsReady = Platform\.OS !== 'ios' \|\| iosPermissionsStatus === 'granted'/);
+  it('keeps the microphone idle until the user presses HABLAR', () => {
+    expect(listenerScreenSource).toMatch(/iosPermissionsReady = Platform\.OS !== 'ios' \|\| iosPermissionsStatus !== 'checking'/);
     expect(listenerScreenSource).toMatch(/speechButtonDisabled[\s\S]*?!iosPermissionsReady/);
-    expect(listenerScreenSource).toMatch(/canAutoStart[\s\S]*?iosPermissionsStatus === 'granted'/);
+    expect(listenerScreenSource).not.toMatch(/listener-auto-start|canAutoStart|ensureIosPermissions/);
+    expect(listenerScreenSource).toMatch(/const startListening = useCallback[\s\S]*?requestPermissions\?\./);
+  });
+
+  it('keeps the unapproved notification inbox and push lifecycle out of the app', () => {
+    expect(listenerScreenSource).not.toMatch(/listener-notification-inbox-button|onOpenNotificationInbox/);
+    expect(appSource).not.toMatch(/initializeNotificationLifecycle|subscribeToNotificationInboxEvents|NotificationInboxScreen/);
+    expect(listenerScreenSource).toContain('if (NOTIFICATIONS_ENABLED && Number(Platform.Version) >= 33)');
+    expect(listenerScreenSource).not.toContain('setNotificationPermissionBlocked');
+    expect(appSource).not.toContain('NotificationService');
   });
 });

@@ -21,12 +21,11 @@ export type ListenerFlowInput = {
   ambiguousCandidateCount: number;
   playingSign: boolean;
   microphonePermissionBlocked: boolean;
-  notificationPermissionBlocked: boolean;
   hasError: boolean;
 };
 
 export function deriveListenerFlowState(input: ListenerFlowInput): ListenerFlowState {
-  if (input.microphonePermissionBlocked || input.notificationPermissionBlocked) {
+  if (input.microphonePermissionBlocked) {
     return 'permission-blocked';
   }
   if (input.transcriptConfirmationVisible) return 'confirming-transcript';

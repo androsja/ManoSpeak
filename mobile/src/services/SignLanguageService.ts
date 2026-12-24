@@ -998,6 +998,10 @@ export async function installSignLanguageChanges(
       const sign = status.pendingSigns[signIndex];
       emitProgress(completedBytes / totalBytes, 'downloading', signIndex, sign.gloss);
       const finalPath = immutableAssetPath(languageDirectory, sign);
+      // Recreate the destination directory immediately before each transfer.
+      // Native file downloads open the target path directly and fail with ENOENT
+      // if the directory was cleared after the batch setup.
+      await RNFS.mkdir(languageDirectory);
       const temporaryPath = `${finalPath}.download`;
       if (await RNFS.exists(temporaryPath)) await RNFS.unlink(temporaryPath);
       temporaryPaths.push(temporaryPath);
