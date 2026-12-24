@@ -71,26 +71,28 @@ describe('native speech privacy contract', () => {
     );
     const manifest = mobileSource('android/app/src/main/AndroidManifest.xml');
     const listenerSource = mobileSource('src/components/ListenerScreen.tsx');
+    const notificationSource = mobileSource('src/services/NotificationService.ts');
 
     expect(manifest).toContain('android.permission.POST_NOTIFICATIONS');
     expect(manifest).toContain('android:foregroundServiceType="microphone"');
     expect(serviceSource).toContain('ACTION_STOP_LISTENING');
     expect(serviceSource).toContain('.addAction(android.R.drawable.ic_media_pause, "Detener"');
     expect(serviceSource).toContain('sendSpeechEvent(EVENT_STOPPED)');
-    expect(listenerSource).toContain('NOTIFICATIONS_ENABLED && Number(Platform.Version) >= 33');
-    expect(listenerSource).toContain('PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS');
+    expect(listenerSource).not.toContain('PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS');
+    expect(notificationSource).toContain('PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS');
     expect(listenerSource).toContain('Linking.openSettings()');
     expect(listenerSource).toContain("event.type === 'stopped'");
     expect(listenerSource).toContain('MICROPHONE_PERMISSION_ERROR');
   });
 
-  it('ships product notifications disabled and does not initialize push handling', () => {
+  it('ships product notifications enabled and initializes push handling behind the feature flag', () => {
     const flags = mobileSource('src/config/featureFlags.ts');
     const entrypoint = mobileSource('index.js');
 
-    expect(flags).toContain('NOTIFICATIONS_ENABLED = false');
+    expect(flags).toContain('NOTIFICATIONS_ENABLED = true');
     expect(entrypoint).toContain('if (NOTIFICATIONS_ENABLED)');
-    expect(entrypoint).not.toContain('initializeNotificationAppCheck();\nsetBackgroundMessageHandler');
+    expect(entrypoint).toContain('initializeNotificationAppCheck');
+    expect(entrypoint).toContain('setBackgroundMessageHandler');
   });
 
   it('requires on-device iOS recognition and checks device support', () => {

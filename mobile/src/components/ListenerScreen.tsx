@@ -205,6 +205,8 @@ type ListenerScreenProps = {
   installedSigns?: readonly InstalledSign[];
   installedPhrases?: readonly InstalledPhrase[];
   availableSignChangeCount?: number;
+  notificationUnreadCount?: number;
+  onOpenNotificationInbox?: () => void;
   onManageAccount?: (forPlus?: boolean) => void;
   onPlusActivationFlowOpened?: () => void;
   onAccessStageChange?: (stage: AccessGuideStage) => void;
@@ -221,6 +223,8 @@ export function ListenerScreen({
   installedSigns = [],
   installedPhrases: _installedPhrases = [],
   availableSignChangeCount = 0,
+  notificationUnreadCount = 0,
+  onOpenNotificationInbox,
   onManageAccount,
   onPlusActivationFlowOpened,
   onAccessStageChange,
@@ -1728,9 +1732,6 @@ export function ListenerScreen({
           setErrorMessage('Debes permitir el micrófono en los ajustes del teléfono.');
           return;
         }
-        if (NOTIFICATIONS_ENABLED && Number(Platform.Version) >= 33) {
-          await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS);
-        }
       } else if (Platform.OS === 'ios') {
         setIosPermissionsStatus('checking');
         const currentStatus = await iosSpeechRecognizer?.getPermissionsStatus?.()
@@ -2440,6 +2441,26 @@ export function ListenerScreen({
         {availableListeningModes.length > 1 && (
           <Text style={styles.modeHeading}>{t('listener.translationMode')}</Text>
         )}
+        {NOTIFICATIONS_ENABLED && <Pressable
+          testID="listener-notification-inbox-button"
+          accessibilityRole="button"
+          accessibilityLabel={t('listener.openNotifications', {count: notificationUnreadCount})}
+          accessibilityState={{disabled: !onOpenNotificationInbox}}
+          disabled={!onOpenNotificationInbox}
+          onPress={onOpenNotificationInbox}
+          style={styles.notificationInboxEntry}
+        >
+          <Text style={styles.notificationBell}>🔔</Text>
+          <Text style={styles.notificationEntryLabel}>{t('listener.notifications')}</Text>
+          {notificationUnreadCount > 0 && (
+            <View style={styles.notificationUnreadBadge}>
+              <Text style={styles.notificationUnreadCount}>
+                {notificationUnreadCount > 99 ? '99+' : notificationUnreadCount}
+              </Text>
+            </View>
+          )}
+          <Text style={styles.notificationEntryChevron}>›</Text>
+        </Pressable>}
         {availableSignChangeCount > 0 && <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('listener.newSignsLabel', {count: availableSignChangeCount})}
@@ -3376,6 +3397,12 @@ const styles = StyleSheet.create({
   avatarAccountButtonText: {color: '#69DDD9'},
   avatarZoomButtonDisabled: { opacity: 0.38 },
   panel: { paddingHorizontal: 24, paddingTop: 6, paddingBottom: 12 },
+  notificationInboxEntry: { alignSelf: 'flex-end', minHeight: 42, paddingHorizontal: 12, paddingVertical: 7, marginBottom: 8, flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 21, borderWidth: 1, borderColor: '#31506A', backgroundColor: '#102337' },
+  notificationBell: {fontSize: 15},
+  notificationEntryLabel: {color: '#D8E1EC', fontSize: 11, fontWeight: '900', letterSpacing: 0.35},
+  notificationUnreadBadge: {minWidth: 24, minHeight: 24, paddingHorizontal: 6, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: '#16D9D1'},
+  notificationUnreadCount: {color: '#07111F', fontSize: 11, fontWeight: '900'},
+  notificationEntryChevron: {color: '#69DDD9', fontSize: 24, lineHeight: 27},
   modeHeading: { color: '#7F91A6', fontSize: 10, fontWeight: '800', letterSpacing: 0.7, marginBottom: 7 },
   listeningModeControl: { flexDirection: 'row', gap: 8, marginBottom: 2 },
   listeningModeOption: { flex: 1, minHeight: 48, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 12, borderWidth: 1, borderColor: '#31506A', backgroundColor: '#102337', alignItems: 'center', justifyContent: 'center' },

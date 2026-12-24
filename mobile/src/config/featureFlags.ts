@@ -1,2 +1,2 @@
-/** Product switches that are intentionally disabled until their release is approved. */
-export const NOTIFICATIONS_ENABLED = false;
+/** Product switches that have been approved for this release. */
+export const NOTIFICATIONS_ENABLED = true;

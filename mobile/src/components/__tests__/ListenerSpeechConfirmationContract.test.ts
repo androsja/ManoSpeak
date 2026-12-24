@@ -61,11 +61,13 @@ describe('Listener speech confirmation contract', () => {
     expect(listenerScreenSource).toMatch(/const startListening = useCallback[\s\S]*?requestPermissions\?\./);
   });
 
-  it('keeps the unapproved notification inbox and push lifecycle out of the app', () => {
-    expect(listenerScreenSource).not.toMatch(/listener-notification-inbox-button|onOpenNotificationInbox/);
-    expect(appSource).not.toMatch(/initializeNotificationLifecycle|subscribeToNotificationInboxEvents|NotificationInboxScreen/);
-    expect(listenerScreenSource).toContain('if (NOTIFICATIONS_ENABLED && Number(Platform.Version) >= 33)');
-    expect(listenerScreenSource).not.toContain('setNotificationPermissionBlocked');
-    expect(appSource).not.toContain('NotificationService');
+  it('exposes the opted-in notification inbox without coupling permission to HABLAR', () => {
+    expect(listenerScreenSource).toMatch(/listener-notification-inbox-button/);
+    expect(listenerScreenSource).toMatch(/onOpenNotificationInbox/);
+    expect(listenerScreenSource).not.toContain('PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS');
+    expect(appSource).toMatch(/initializeNotificationLifecycle/);
+    expect(appSource).toMatch(/subscribeToNotificationInboxEvents/);
+    expect(appSource).toMatch(/NotificationInboxScreen/);
+    expect(appSource).toContain('NOTIFICATIONS_ENABLED');
   });
 });
