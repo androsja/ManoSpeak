@@ -396,11 +396,29 @@ the next unused versionCode.
 
 The Play-installed code32 still places the notification button below the avatar
 and displays a generic inbox title for NOSOTROS-DOS. The current source changes
-for the header button and sign-name title postdate that AAB. The active JSON
-manifests v111/v112 also omit `publishedAt` for NOSOTROS and NOSOTROS-DOS, so
-the library does not show their expected NUEVA badges. These need a later app
-candidate and corrected publication metadata after the release state is
-reviewed.
+for the header button and sign-name title postdate that AAB. The missing badge
+metadata was corrected in immutable release `lsc-co-json-v114`, now active with
+67 signs and 77 phrases. NOSOTROS uses the first-release timestamp from v111
+(`2026-12-25T14:21:48.436Z`); NOSOTROS-DOS uses v112
+(`2026-12-25T14:27:43.976Z`). The publisher verified both fields after
+activation. The release observer knows all 67 sign IDs and created no new
+notification event for v114, so this metadata correction sent no push. The
+badge itself is rendered from release metadata and does not require an app
+binary update; reopen or refresh the library on code32 to check it.
+
+For every newly published sign, set `review.publishedAt` in the linguistic
+catalog to the UTC release-activation timestamp. The JSON publisher copies it
+into the sign manifest, where the library uses it for the seven-day NUEVA
+badge. Preserve existing timestamps on later releases. If a published sign is
+missing this field, recover its first-release timestamp from immutable release
+history before backfilling it.
+
+A new signed Android candidate is still needed to deliver the notification
+header and sign-name UI changes that postdate code32. The next local version
+is set to 3.0.1/versionCode 33; verify Play Console does not already use code
+33 before upload. The current agent shell has none of the four upload-signing
+values, so no uploadable AAB has been built. Never use a debug or temporary
+validation key for the Play candidate.
 
 #### Completed weekly digest test and cleanup
 
@@ -509,6 +527,22 @@ Large system text and iOS layout still need visual checks.
 The worktree contains unrelated owner changes. Do not clean, restore, or
 commit them. Notification files are mixed with those edits; review the scoped
 diff before any commit.
+
+## Owner-only direct FCM smoke test
+
+On December 25, 2026, the owner authorized one manual push to the sole
+registered, consented installation in `vozual-lsc-prod`. The connected Pixel
+10a was running VOZUAL 3.0.0 (version code 32), with Android notification
+permission granted. FCM HTTP v1 accepted the direct token-targeted message,
+and Android recorded it on channel `vozual_updates` with title
+`¡Nueva seña: NOSOTROS-DOS!`. The owner confirmed that the push arrived on
+the Pixel.
+
+This was a single-device display smoke test. It did not create a
+`notificationEvents` document or a `notificationDeliveryAttempts` record, and
+it does not validate scheduled digest dispatch, multi-device delivery,
+foreground receipt, or iOS/APNs. The existing weekly preference was not
+changed.
 
 ## References
 
