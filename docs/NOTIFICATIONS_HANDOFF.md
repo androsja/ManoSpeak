@@ -552,6 +552,45 @@ it does not validate scheduled digest dispatch, multi-device delivery,
 foreground receipt, or iOS/APNs. The existing weekly preference was not
 changed.
 
+## Android 3.0.3/code 35 candidate — 2026-12-25
+
+The push-consent control now appears directly below the notification-preferences
+intro. It is a prominent **ACTIVAR NOTIFICACIONES** action. Tapping it saves the
+explicit opt-in and immediately asks Android for permission; the screen no
+longer requires scrolling to the bottom and tapping **GUARDAR PREFERENCIAS** to
+reach the system prompt. The bottom save action still saves schedule, frequency,
+weekday and quiet-hours edits. When frequency is set to off, activation is
+disabled and the card explains that a frequency must be selected first. Push
+remains user-controlled, and the inbox remains usable without permission.
+
+Android candidate **3.0.3/versionCode 35** was built from committed source
+`aa32fac`. Artifact:
+`mobile/build/releases/vozual-3.0.3-googleplay-35.aab` (87,630,619 bytes;
+SHA-256 `ce0ec3f3aa965b7dd1741faaaa0180a15cb5d2c2e69cba5a1004e8da70ca8021`).
+It passed the release verifier: package `com.androsja.vozual`, API 36, signed
+with the non-debug upload certificate, ARM64 and ARMv7 only, and 26 ARM64
+libraries aligned to 16 KB. `bundletool` confirmed versionName `3.0.3` and
+versionCode `35`. It has not been uploaded. The owner reports that code 34 is in
+internal testing; confirm Play Console's track and current highest code before
+uploading this candidate.
+
+Validation on the committed candidate: notification screen tests passed (9/9);
+full Jest passed (152 suites, 1,161 passed, 1 skipped); TypeScript passed;
+ESLint passed with 77 warnings and no errors; dependency audit passed; compiled
+sign-resource checks passed (62 resources, 0 structural errors); Android
+Gradle `verifyReleaseUnitTestConfiguration`, `lintRelease` and `bundleRelease`
+passed. The notification activation UX and OS permission prompt have not yet
+been physically tested in code 35 from Play. The Android production delivery
+matrix remains open. No production push was sent while producing this
+candidate.
+
+For the next device session, install code 35 from the internal Play track on the
+Pixel 10a. In Preferences, confirm the activation action is visible directly
+under the intro. Tap it once and inspect Android's permission dialog; leave the
+Allow/Don't allow decision to the owner. Then verify the stored frequency and
+permission state. Also test the in-app update card from code 34 while code 35 is
+available, before updating to code 35.
+
 ## References
 
 - [Firebase Android Data safety disclosure guidance](https://firebase.google.com/docs/android/play-data-disclosure)

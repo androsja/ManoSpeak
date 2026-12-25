@@ -19,18 +19,22 @@
 ## Release boundary
 
 Android **3.0.1 (versionCode 33)** was delivered to the Pixel 10a through the
-internal Play test link. It crashes during startup when the update check resolves
-a Kotlin `LinkedHashMap` through the React Native bridge. The source fix now
-returns React Native `WritableMap` values, and the next candidate is **3.0.2
-(versionCode 34)**. Do not overwrite or reuse code 33.
+internal Play test link and crashed during startup when the update check resolved
+a Kotlin `LinkedHashMap` through the React Native bridge. The bridge fix now
+returns React Native `WritableMap` values. The owner reports that **3.0.2/code
+34** was uploaded to internal testing; code 34 was confirmed installed from Play
+on the Pixel 10a and launched successfully.
 
-The code 34 QA build launched on the Pixel and opened the notification inbox and
-preferences. It is not a Play-delivered validation. Confirm code 34 from Play
-before treating the startup fix or notifications as validated in the store
-track. A signed local candidate is at
-`mobile/build/releases/vozual-3.0.2-googleplay-34.aab`; it has not been uploaded.
-The app-update card itself needs an even newer version (code 35 or higher)
-available to the tester after code 34 is installed.
+The next candidate is **3.0.3 (versionCode 35)** from commit `aa32fac`. Its
+release-signed AAB is
+`mobile/build/releases/vozual-3.0.3-googleplay-35.aab` (SHA-256
+`ce0ec3f3aa965b7dd1741faaaa0180a15cb5d2c2e69cba5a1004e8da70ca8021`). It has
+not been uploaded. The candidate moves push activation to a clear action near
+the top of notification preferences. Confirm the current Play track in Console
+before uploading or describing code 35 as available.
+
+The app-update card itself can be tested after code 35 becomes available to the
+tester while code 34 remains installed.
 
 The iOS version check uses the public App Store listing. TestFlight-only builds
 do not appear in that lookup response, so iOS availability should be verified
@@ -40,12 +44,11 @@ after the corresponding version is public.
 
 ### Android / Google Play
 
-1. Install **3.0.2/code 34** from Google Play on the Pixel 10a using the
-   enrolled tester account. Confirm it launches without a crash, then check the
-   notification inbox and preferences. Confirm no notification permission is
-   requested until the owner-approved opt-in flow.
-2. To exercise in-app updates, publish a later code (for example 35) to the same
-   track and make it available to the tester.
+1. Confirm **3.0.2/code 34** is installed from the internal Play track on the
+   Pixel 10a using the enrolled tester account. It has launched successfully.
+2. After the owner uploads **3.0.3/code 35** to the same track, leave code 34
+   installed to exercise the in-app update prompt. Install code 35 from Play to
+   validate the new notification-preferences action and its first-use dialog.
 3. Open VOZUAL and confirm there is no modal or forced update. The Settings gear
    should show a small dot; Settings should show the update card.
 4. Tap **Actualizar** and accept the Google Play flexible update dialog.
