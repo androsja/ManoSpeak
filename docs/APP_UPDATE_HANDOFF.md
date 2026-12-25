@@ -18,12 +18,19 @@
 
 ## Release boundary
 
-The current Android source candidate is **3.0.1 (versionCode 33)**. It can carry
-this update flow if that candidate has not been built and uploaded yet. A binary
-that predates this feature cannot display the new prompt; users must first
-install a version that contains the updater. Later Android uploads must use a
-higher, Play Console-verified version code. Do not describe source code or a
-local build as available in Play.
+Android **3.0.1 (versionCode 33)** was delivered to the Pixel 10a through the
+internal Play test link. It crashes during startup when the update check resolves
+a Kotlin `LinkedHashMap` through the React Native bridge. The source fix now
+returns React Native `WritableMap` values, and the next candidate is **3.0.2
+(versionCode 34)**. Do not overwrite or reuse code 33.
+
+The code 34 QA build launched on the Pixel and opened the notification inbox and
+preferences. It is not a Play-delivered validation. Confirm code 34 from Play
+before treating the startup fix or notifications as validated in the store
+track. A signed local candidate is at
+`mobile/build/releases/vozual-3.0.2-googleplay-34.aab`; it has not been uploaded.
+The app-update card itself needs an even newer version (code 35 or higher)
+available to the tester after code 34 is installed.
 
 The iOS version check uses the public App Store listing. TestFlight-only builds
 do not appear in that lookup response, so iOS availability should be verified
@@ -33,10 +40,12 @@ after the corresponding version is public.
 
 ### Android / Google Play
 
-1. Install the older build from Google Play on the Pixel 10a using the tester's
-   enrolled Play account. Do not use a locally signed APK for this check.
-2. Publish a newer version code to the same track and make it available to that
-   tester.
+1. Install **3.0.2/code 34** from Google Play on the Pixel 10a using the
+   enrolled tester account. Confirm it launches without a crash, then check the
+   notification inbox and preferences. Confirm no notification permission is
+   requested until the owner-approved opt-in flow.
+2. To exercise in-app updates, publish a later code (for example 35) to the same
+   track and make it available to the tester.
 3. Open VOZUAL and confirm there is no modal or forced update. The Settings gear
    should show a small dot; Settings should show the update card.
 4. Tap **Actualizar** and accept the Google Play flexible update dialog.
@@ -68,5 +77,7 @@ for the complete Play availability and signing requirements.
 
 `AppUpdateService.test.ts` covers numeric version comparison, Android Play
 adapter calls, and the iOS App Store lookup decision. `AppUpdateCard.test.tsx`
-covers the non-blocking card and its user action. Native store delivery still
-requires the manual track tests above.
+covers the non-blocking card and its user action. The Android release
+configuration test guards against passing raw Kotlin maps through the React
+Native update bridge. Native store delivery still requires the manual track
+tests above.

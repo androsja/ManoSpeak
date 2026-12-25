@@ -6,6 +6,7 @@ import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.bridge.ReactContextBaseJavaModule
 import com.facebook.react.bridge.ReactMethod
+import com.facebook.react.bridge.Arguments
 import com.facebook.react.uimanager.ViewManager
 import com.facebook.react.modules.core.DeviceEventManagerModule
 import com.google.android.play.core.appupdate.AppUpdateManager
@@ -22,11 +23,12 @@ class VozualAppUpdateModule(
   private val appUpdateManager: AppUpdateManager = AppUpdateManagerFactory.create(reactContext)
   private val installListener = InstallStateUpdatedListener { state ->
     if (state.installStatus() == InstallStatus.DOWNLOADED || state.installStatus() == InstallStatus.DOWNLOADING) {
+      val payload = Arguments.createMap().apply {
+        putBoolean("downloaded", state.installStatus() == InstallStatus.DOWNLOADED)
+        putBoolean("downloading", state.installStatus() == InstallStatus.DOWNLOADING)
+      }
       reactContext.getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter::class.java)
-        .emit("VozualAppUpdateState", mapOf(
-          "downloaded" to (state.installStatus() == InstallStatus.DOWNLOADED),
-          "downloading" to (state.installStatus() == InstallStatus.DOWNLOADING),
-        ))
+        .emit("VozualAppUpdateState", payload)
     }
   }
 
@@ -43,12 +45,13 @@ class VozualAppUpdateModule(
         val downloaded = info.installStatus() == InstallStatus.DOWNLOADED
         val downloading = info.installStatus() == InstallStatus.DOWNLOADING
         val available = info.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE || downloaded || downloading
-        promise.resolve(mapOf(
-          "available" to available,
-          "downloaded" to downloaded,
-          "downloading" to downloading,
-          "versionCode" to info.availableVersionCode(),
-        ))
+        val payload = Arguments.createMap().apply {
+          putBoolean("available", available)
+          putBoolean("downloaded", downloaded)
+          putBoolean("downloading", downloading)
+          putInt("versionCode", info.availableVersionCode())
+        }
+        promise.resolve(payload)
       }
       .addOnFailureListener { error ->
         promise.reject("app-update-check-failed", error.message, error)

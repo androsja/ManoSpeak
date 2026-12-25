@@ -25,6 +25,13 @@ describe('Android release configuration', () => {
     ),
     'utf8',
   );
+  const appUpdateModule = fs.readFileSync(
+    path.join(
+      process.cwd(),
+      'android/app/src/main/java/com/androsja/vozual/VozualAppUpdateModule.kt',
+    ),
+    'utf8',
+  );
 
   it('targets the installed stable Android API 36', () => {
     expect(rootGradle).toContain('compileSdkVersion = 36');
@@ -62,5 +69,12 @@ describe('Android release configuration', () => {
     expect(mainActivity).toContain('window.isNavigationBarContrastEnforced = false');
     expect(mainActivity).toContain('isAppearanceLightStatusBars = false');
     expect(mainActivity).toContain('isAppearanceLightNavigationBars = false');
+  });
+
+  it('uses React Native writable maps for app-update bridge payloads', () => {
+    expect(appUpdateModule).toContain('Arguments.createMap()');
+    expect(appUpdateModule).toContain('promise.resolve(payload)');
+    expect(appUpdateModule).toContain('.emit("VozualAppUpdateState", payload)');
+    expect(appUpdateModule).not.toContain('mapOf(');
   });
 });

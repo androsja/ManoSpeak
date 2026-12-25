@@ -413,12 +413,20 @@ badge. Preserve existing timestamps on later releases. If a published sign is
 missing this field, recover its first-release timestamp from immutable release
 history before backfilling it.
 
-A new signed Android candidate is still needed to deliver the notification
-header and sign-name UI changes that postdate code32. The next local version
-is set to 3.0.1/versionCode 33; verify Play Console does not already use code
-33 before upload. The current agent shell has none of the four upload-signing
-values, so no uploadable AAB has been built. Never use a debug or temporary
-validation key for the Play candidate.
+A Play-delivered 3.0.1/versionCode 33 was installed on the Pixel 10a from the
+internal testing link. That build crashes at startup during the Android in-app
+update status check (`Cannot convert argument of type LinkedHashMap`), so push
+delivery and notification-permission behavior are not validated in that binary.
+The bridge now uses `WritableMap`; the next Android candidate is 3.0.2/code 34.
+The code 34 QA build launched and opened the notification inbox and preferences,
+but this local QA result is not Play delivery evidence. `POST_NOTIFICATIONS` was
+already granted on the QA package from prior setup; it remains denied on the
+Play-installed code 33 package, and no push was sent during this check. Recheck
+the inbox, preferences, push permission, and sign-name tap-through after code 34
+is available from Play. A signed local candidate is archived at
+`mobile/build/releases/vozual-3.0.2-googleplay-34.aab`; it has not been uploaded.
+Keep code 33 retired; any later upload must use a verified unused code above 34.
+Never use a debug or temporary validation key for a Play candidate.
 
 #### Completed weekly digest test and cleanup
 
