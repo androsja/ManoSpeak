@@ -234,7 +234,7 @@ export function NotificationPreferencesScreen({onClose}: PreferencesScreenProps)
     setError('');
   };
 
-  const save = async () => {
+  const save = async (consentedOverride?: boolean) => {
     if (!preferences) return;
     const deliveryMinute = parseMinuteOfDay(deliveryTime);
     const quietStartMinute = parseMinuteOfDay(quietStart);
@@ -247,6 +247,7 @@ export function NotificationPreferencesScreen({onClose}: PreferencesScreenProps)
     }
     const next: NotificationPreferences = {
       ...preferences,
+      consented: consentedOverride ?? preferences.consented,
       deliveryTime: {hour: Math.floor(deliveryMinute / 60), minute: deliveryMinute % 60},
       quietHours: {...preferences.quietHours, startMinute: quietStartMinute, endMinute: quietEndMinute},
     };
@@ -259,9 +260,11 @@ export function NotificationPreferencesScreen({onClose}: PreferencesScreenProps)
         setPreferences({...next, consented: false});
         setMessage(t('notifications.preferences.permissionDenied'));
       } else {
+        setPreferences(next);
         setMessage(t(result === 'off' ? 'notifications.preferences.pushOff' : 'notifications.preferences.saved'));
       }
     } catch {
+      setPreferences(next);
       setError(t('notifications.preferences.saveError'));
     } finally {
       setSaving(false);
@@ -299,6 +302,28 @@ export function NotificationPreferencesScreen({onClose}: PreferencesScreenProps)
       ) : (
         <ScrollView contentContainerStyle={styles.preferencesContent}>
           <View style={styles.introCard}><Text style={styles.introText}>{t('notifications.preferences.intro')}</Text></View>
+
+          <View style={styles.consentCard}>
+            <View style={styles.quietCopy}>
+              <Text style={styles.consentTitle}>{t('notifications.preferences.pushConsent')}</Text>
+              <Text style={styles.frequencyDetail}>{t('notifications.preferences.pushConsentDetail')}</Text>
+              {preferences.frequencyByType.new_signs === 'off'
+                ? <Text style={styles.frequencyDetail}>{t('notifications.preferences.pushNeedsFrequency')}</Text>
+                : null}
+            </View>
+            <Pressable testID="notification-push-activation" accessibilityRole="button"
+              accessibilityLabel={t(preferences.consented
+                ? 'notifications.preferences.pushDisable' : 'notifications.preferences.pushEnable')}
+              accessibilityState={{disabled: saving
+                || (!preferences.consented && preferences.frequencyByType.new_signs === 'off')}}
+              disabled={saving || (!preferences.consented && preferences.frequencyByType.new_signs === 'off')}
+              onPress={() => save(!preferences.consented)}
+              style={[styles.pushActionButton, saving && styles.saveButtonDisabled]}>
+              {saving ? <ActivityIndicator color="#07111F" />
+                : <Text style={styles.pushActionText}>{t(preferences.consented
+                  ? 'notifications.preferences.pushDisable' : 'notifications.preferences.pushEnable')}</Text>}
+            </Pressable>
+          </View>
 
           <View style={styles.preferenceSection}>
             <Text accessibilityRole="header" style={styles.sectionTitle}>{t('notifications.preferences.frequency')}</Text>
@@ -380,31 +405,11 @@ export function NotificationPreferencesScreen({onClose}: PreferencesScreenProps)
             </View>
           </View>
 
-          <View style={styles.consentCard}>
-            <View style={styles.quietCopy}>
-              <Text style={styles.consentTitle}>{t('notifications.preferences.pushConsent')}</Text>
-              <Text style={styles.frequencyDetail}>{t('notifications.preferences.pushConsentDetail')}</Text>
-            </View>
-            <Switch testID="notification-push-consent" accessibilityRole="switch"
-              accessibilityLabel={t('notifications.preferences.pushConsent')}
-              accessibilityState={{checked: preferences.consented,
-                disabled: saving || preferences.frequencyByType.new_signs === 'off'}}
-              value={preferences.consented}
-              disabled={saving || preferences.frequencyByType.new_signs === 'off'}
-              onValueChange={consented => {
-                setPreferences({...preferences, consented});
-                setMessage('');
-                setError('');
-              }}
-              trackColor={{false: '#405267', true: '#168D8B'}}
-              thumbColor={preferences.consented ? '#16D9D1' : '#B6C4D4'} />
-          </View>
-
           {message ? <Text accessibilityLiveRegion="polite" style={styles.successMessage}>{message}</Text> : null}
           {error ? <Text accessibilityRole="alert" style={styles.errorMessage}>{error}</Text> : null}
           <Pressable testID="notification-preferences-save" accessibilityRole="button"
             accessibilityLabel={t('notifications.preferences.save')} accessibilityState={{disabled: saving}}
-            disabled={saving} onPress={save}
+            disabled={saving} onPress={() => save()}
             style={[styles.saveButton, saving && styles.saveButtonDisabled]}>
             {saving ? <ActivityIndicator color="#07111F" />
               : <Text style={styles.saveButtonText}>{t('notifications.preferences.save')}</Text>}
@@ -502,8 +507,10 @@ const styles = StyleSheet.create({
   quietHeading: {flexDirection: 'row', alignItems: 'center', gap: 12},
   quietCopy: {flex: 1, gap: 5},
   timeFieldsRow: {flexDirection: 'row', gap: 12},
-  consentCard: {padding: 14, borderRadius: 16, flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#172638', borderWidth: 1, borderColor: '#2C3C50'},
+  consentCard: {padding: 14, borderRadius: 16, gap: 12, backgroundColor: '#15394B', borderWidth: 1, borderColor: '#168D8B'},
   consentTitle: {color: '#F7F9FC', fontSize: 14, fontWeight: '800'},
+  pushActionButton: {minHeight: 44, paddingHorizontal: 14, alignItems: 'center', justifyContent: 'center', borderRadius: 12, backgroundColor: '#16D9D1'},
+  pushActionText: {color: '#07111F', fontSize: 12, fontWeight: '900', letterSpacing: 0.5},
   successMessage: {paddingHorizontal: 4, color: '#69DDD9', fontSize: 13, lineHeight: 19},
   errorMessage: {paddingHorizontal: 4, color: '#FFB2A8', fontSize: 13, lineHeight: 19},
   saveButton: {minHeight: 50, alignItems: 'center', justifyContent: 'center', borderRadius: 14, backgroundColor: '#16D9D1'},

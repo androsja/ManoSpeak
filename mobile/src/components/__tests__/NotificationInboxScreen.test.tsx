@@ -191,13 +191,13 @@ describe('NotificationInboxScreen', () => {
     expect(frequencyOff.props.accessibilityState.selected).toBe(false);
     await act(async () => frequencyOff.props.onPress());
 
-    const consent = renderer.root.findByProps({testID: 'notification-push-consent'});
+    const consent = renderer.root.findByProps({testID: 'notification-push-activation'});
     expect(consent.props.disabled).toBe(true);
+    expect(renderer.root.findAll(node => String(node.type) === 'Text')
+      .some(node => node.props.children === 'notifications.preferences.pushNeedsFrequency')).toBe(true);
     expect(renderer.root.findByProps({testID: 'notification-quiet-start'}).props.disabled).toBe(false);
     expect(renderer.root.findByProps({testID: 'notification-frequency-off'}).props.accessibilityState.selected).toBe(true);
-    await act(async () => {
-      renderer.root.findByProps({testID: 'notification-preferences-save'}).props.onPress();
-    });
+    await act(async () => renderer.root.findByProps({testID: 'notification-preferences-save'}).props.onPress());
     expect(savePreferencesMock).toHaveBeenCalledWith(expect.objectContaining({
       consented: false,
       frequencyByType: {new_signs: 'off'},
@@ -221,21 +221,21 @@ describe('NotificationInboxScreen', () => {
     });
   });
 
-  it('records push consent only through explicit opt-in and shows permission denial', async () => {
+  it('shows push activation near the top and asks for permission directly from that action', async () => {
     loadPreferencesMock.mockResolvedValue(defaultPreferences());
     savePreferencesMock.mockResolvedValue('permission-denied');
     const renderer = await renderPreferences();
-    await act(async () => {
-      renderer.root.findByProps({testID: 'notification-push-consent'}).props.onValueChange(true);
-    });
-    await act(async () => {
-      renderer.root.findByProps({testID: 'notification-preferences-save'}).props.onPress();
-    });
+    const ids = renderer.root.findAll(node => typeof node.props.testID === 'string')
+      .map(node => node.props.testID);
+    expect(ids.indexOf('notification-push-activation'))
+      .toBeLessThan(ids.indexOf('notification-frequency-immediate'));
+    await act(async () => renderer.root.findByProps({testID: 'notification-push-activation'}).props.onPress());
     expect(savePreferencesMock).toHaveBeenCalledWith(expect.objectContaining({consented: true}));
     expect(renderer.root.findAll(node => String(node.type) === 'Text').some(
       node => node.props.children === 'notifications.preferences.permissionDenied',
     )).toBe(true);
-    expect(renderer.root.findByProps({testID: 'notification-push-consent'}).props.value).toBe(false);
+    expect(renderer.root.findByProps({testID: 'notification-push-activation'}).props.accessibilityLabel)
+      .toBe('notifications.preferences.pushEnable');
   });
 
   it('rejects invalid times before saving', async () => {
