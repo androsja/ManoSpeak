@@ -464,7 +464,13 @@ export function createFirebaseNotificationStore(db) {
   };
 }
 
-export function createNotificationDeliveryService({store, sendMessage, now = () => new Date(), logger = console}) {
+export function createNotificationDeliveryService({
+  store,
+  sendMessage,
+  validateToken = async () => undefined,
+  now = () => new Date(),
+  logger = console,
+}) {
   const getNow = () => dateValue(now());
 
   async function enforceCallableRateLimit(installationId) {
@@ -528,6 +534,17 @@ export function createNotificationDeliveryService({store, sendMessage, now = () 
         throw new HttpsError('permission-denied', 'installation-proof-invalid');
       }
       return {registered: false};
+    }
+    if (!existing || existing.fcmToken !== token) {
+      try {
+        await validateToken(token);
+      } catch (error) {
+        if (invalidRegistrationToken(error)) {
+          throw new HttpsError('failed-precondition', 'notification-fcm-token-invalid');
+        }
+        logger.error('FCM registration-token validation failed.', {code: safeErrorCode(error)});
+        throw new HttpsError('unavailable', 'notification-token-validation-unavailable');
+      }
     }
     const same = existing?.consented === true && samePreferences(existing, preferences);
     const frequency = preferences.frequencyByType.new_signs;

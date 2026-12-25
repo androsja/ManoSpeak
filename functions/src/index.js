@@ -55,6 +55,10 @@ const notificationOptions = {
 const notificationDelivery = createNotificationDeliveryService({
   store: createFirebaseNotificationStore(db),
   sendMessage: message => getMessaging().send(message),
+  validateToken: token => getMessaging().send({
+    token,
+    data: {vozualTokenValidation: 'true'},
+  }, true),
   logger: console,
 });
 const purchases = db.collection('playPurchases');

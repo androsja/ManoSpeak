@@ -41,7 +41,7 @@ function event(eventId, signIds, createdAt = '2026-12-23T12:00:00Z', languageId 
   };
 }
 
-function makeHarness({now = '2026-12-23T12:00:00.000Z', sendMessage, logger} = {}) {
+function makeHarness({now = '2026-12-23T12:00:00.000Z', sendMessage, validateToken, logger} = {}) {
   let current = new Date(now);
   const subscriptions = new Map();
   const deliveries = new Map();
@@ -49,6 +49,7 @@ function makeHarness({now = '2026-12-23T12:00:00.000Z', sendMessage, logger} = {
   const events = new Map();
   const messages = [];
   const errors = [];
+  const validatedTokens = [];
   const safeLogger = logger ?? {
     info: (...args) => errors.push(['info', ...args]),
     warn: (...args) => errors.push(['warn', ...args]),
@@ -134,6 +135,10 @@ function makeHarness({now = '2026-12-23T12:00:00.000Z', sendMessage, logger} = {
     store,
     now: () => new Date(current),
     logger: safeLogger,
+    validateToken: async token => {
+      validatedTokens.push(token);
+      if (validateToken) return validateToken(token);
+    },
     sendMessage: async message => {
       messages.push(message);
       if (sendMessage) return sendMessage(message, messages.length);
@@ -141,7 +146,7 @@ function makeHarness({now = '2026-12-23T12:00:00.000Z', sendMessage, logger} = {
     },
   });
   return {
-    service, store, subscriptions, deliveries, rateLimits, events, messages, errors,
+    service, store, subscriptions, deliveries, rateLimits, events, messages, errors, validatedTokens,
     setNow: value => { current = new Date(value); },
     current: () => new Date(current),
   };
@@ -225,6 +230,45 @@ test('callables reject missing App Check, invalid input and persist validated gu
     installationId: INSTALLATION_ID, fcmToken: TOKEN, preferences: preferences('daily'),
   }));
   assert.equal(harness.subscriptions.get(INSTALLATION_ID).nextDeliveryAt, before);
+});
+
+test('preflights new FCM tokens before storing them and skips unchanged tokens', async () => {
+  const harness = makeHarness();
+  await harness.service.setSubscription(checkedRequest({
+    installationId: INSTALLATION_ID, fcmToken: TOKEN, preferences: preferences('weekly'),
+  }));
+  assert.deepEqual(harness.validatedTokens, [TOKEN]);
+  const nextToken = 'rotated-token-' + 'v'.repeat(64);
+  await harness.service.setSubscription(checkedRequest({
+    installationId: INSTALLATION_ID,
+    fcmToken: nextToken,
+    previousFcmToken: TOKEN,
+    preferences: preferences('daily'),
+  }));
+  assert.deepEqual(harness.validatedTokens, [TOKEN, nextToken]);
+  await harness.service.setSubscription(checkedRequest({
+    installationId: INSTALLATION_ID,
+    fcmToken: nextToken,
+    previousFcmToken: nextToken,
+    preferences: preferences('weekly'),
+  }));
+  assert.deepEqual(harness.validatedTokens, [TOKEN, nextToken]);
+});
+
+test('rejects an FCM-unregistered token without persisting the subscription', async () => {
+  const harness = makeHarness({
+    validateToken: async () => {
+      throw Object.assign(new Error('registration-token-not-registered'), {
+        code: 'messaging/registration-token-not-registered',
+      });
+    },
+  });
+  await assert.rejects(harness.service.setSubscription(checkedRequest({
+    installationId: INSTALLATION_ID, fcmToken: TOKEN, preferences: preferences('weekly'),
+  })), error => error instanceof HttpsError
+    && error.code === 'failed-precondition'
+    && error.message === 'notification-fcm-token-invalid');
+  assert.equal(harness.subscriptions.has(INSTALLATION_ID), false);
 });
 
 test('valid subscription callables are rate-limited per installation and reset after the window', async () => {

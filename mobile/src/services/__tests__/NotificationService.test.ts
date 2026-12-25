@@ -89,6 +89,7 @@ function makeHarness(options: {
     if (options.appCheckError) throw options.appCheckError;
   });
   let initialMessage: unknown = null;
+  const setSubscription = jest.fn(async (request: unknown) => { registrations.push(request); });
   const client = createNotificationClient({
     permission: {
       request: permissionRequest,
@@ -105,7 +106,7 @@ function makeHarness(options: {
     },
     getInstallationId: async () => 'installation-1234567890',
     ensureAppCheck,
-    setSubscription: async request => { registrations.push(request); },
+    setSubscription,
     removeSubscription: async (installationId, fcmToken) => { removals.push({installationId, fcmToken}); },
     store: {
       read: async () => structuredClone(state),
@@ -114,7 +115,8 @@ function makeHarness(options: {
   });
   return {
     client, registrations, removals, permissionRequest, ensureAppCheck,
-    getToken, deleteToken, setAutoInitEnabled, autoInitChanges, messageListeners, openListeners, tokenListeners,
+    getToken, deleteToken, setSubscription, setAutoInitEnabled, autoInitChanges,
+    messageListeners, openListeners, tokenListeners,
     setInitialMessage: (message: unknown) => { initialMessage = message; },
     state: () => structuredClone(state),
   };
@@ -181,6 +183,46 @@ describe('NotificationService', () => {
     expect(harness.deleteToken).toHaveBeenCalledTimes(1);
     expect(harness.state().registrationState).toBe('off');
     expect(harness.setAutoInitEnabled).toHaveBeenLastCalledWith(false);
+  });
+
+  it('renews an FCM token once when server preflight marks it unregistered', async () => {
+    const harness = makeHarness();
+    const preferences = {...defaultNotificationPreferences('America/Bogota'), consented: true};
+    const invalidTokenError = Object.assign(new Error('notification-fcm-token-invalid'), {
+      code: 'functions/failed-precondition',
+    });
+    harness.getToken.mockResolvedValueOnce(FCM_TOKEN).mockResolvedValueOnce(ROTATED_TOKEN);
+    harness.setSubscription.mockImplementationOnce(async () => { throw invalidTokenError; });
+
+    await expect(harness.client.savePreferences(preferences)).resolves.toBe('registered');
+    expect(harness.deleteToken).toHaveBeenCalledTimes(1);
+    expect(harness.getToken).toHaveBeenCalledTimes(2);
+    expect(harness.setSubscription).toHaveBeenCalledTimes(2);
+    expect(harness.setSubscription).toHaveBeenNthCalledWith(2, expect.objectContaining({
+      fcmToken: ROTATED_TOKEN,
+      previousFcmToken: ROTATED_TOKEN,
+      preferences,
+    }));
+    expect(harness.state()).toEqual(expect.objectContaining({
+      registeredFcmToken: ROTATED_TOKEN,
+      registrationState: 'active',
+    }));
+  });
+
+  it('stops after one token renewal when FCM returns the same invalid token', async () => {
+    const harness = makeHarness();
+    const preferences = {...defaultNotificationPreferences('America/Bogota'), consented: true};
+    const invalidTokenError = Object.assign(new Error('notification-fcm-token-invalid'), {
+      code: 'functions/failed-precondition',
+    });
+    harness.setSubscription.mockImplementationOnce(async () => { throw invalidTokenError; });
+
+    await expect(harness.client.savePreferences(preferences)).rejects.toBe(invalidTokenError);
+    expect(harness.deleteToken).toHaveBeenCalledTimes(1);
+    expect(harness.getToken).toHaveBeenCalledTimes(2);
+    expect(harness.setSubscription).toHaveBeenCalledTimes(1);
+    expect(harness.state().registrationState).toBe('pending');
+    expect(harness.state().registeredFcmToken).toBeUndefined();
   });
 
   it('keeps consent disabled when operating-system permission is denied', async () => {

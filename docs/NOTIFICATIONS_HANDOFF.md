@@ -332,7 +332,7 @@ these statuses describe the evidence recorded so far.
 | Automated notification behavior and rules | Passed: 73 backend unit tests, 5 Firestore emulator integration tests, 155 mobile suites (1,169 passed, 1 skipped), typecheck, lint (77 warnings, 0 errors), and `:app:assembleQa`. The latest QA assembly was built with Node 20 and installed as `3.0.0-qa` (versionCode 32). |
 | Weekly grouped digest and empty weekly window on a physical Android device | Both passed on the connected Pixel 10a; see the recorded results below. |
 | Inbox sign names and clear-all on a physical Android device | Passed after the latest UI change; see the recorded result below. |
-| Android opt-out, denied/revoked permission, foreground receipt, cold-start tap, physical token rotation, and release-attested App Check | Not yet recorded as physical QA passes. Existing automated coverage is not physical-device evidence. |
+| Android opt-out, denied permission, QA foreground receipt and cold-start tap | Passed on the Pixel 10a. QA token rotation and release-attested App Check remain open. |
 | iOS/APNs delivery | Not configured or tested in `vozual-qa`. |
 
 ### Production Android Play-installed check — 2026-12-25
@@ -468,6 +468,10 @@ HOLA; ya están en tu biblioteca.” Tapping it opened the inbox; both synthetic
 inbox items were marked read. Only the two synthetic event documents were then
 deleted; the sent delivery attempt was kept as evidence.
 
+On December 25, 2026, the focused local scheduler regression was rerun with
+`node --test --test-name-pattern='daily and weekly modes suppress empty digests and send distinct signs in due digest windows' functions/test/notification-delivery.test.js`.
+The selected test passed (1 passed, 24 skipped by the name filter, 0 failed).
+
 The app preference was restored and verified in Firestore: weekly,
 `weeklyDay=3` (Wednesday), 18:00, `America/Bogota`, consent still on, with
 `nextDeliveryAt=2026-12-30T23:00:00.000Z`. There are no remaining
@@ -552,7 +556,7 @@ it does not validate scheduled digest dispatch, multi-device delivery,
 foreground receipt, or iOS/APNs. The existing weekly preference was not
 changed.
 
-## Android 3.0.3/code 35 candidate — 2026-12-25
+## Android 3.0.3/code 35 — Play delivery and device smoke test (2026-12-25)
 
 The push-consent control now appears directly below the notification-preferences
 intro. It is a prominent **ACTIVAR NOTIFICACIONES** action. Tapping it saves the
@@ -563,33 +567,160 @@ weekday and quiet-hours edits. When frequency is set to off, activation is
 disabled and the card explains that a frequency must be selected first. Push
 remains user-controlled, and the inbox remains usable without permission.
 
-Android candidate **3.0.3/versionCode 35** was built from committed source
-`aa32fac`. Artifact:
+Android **3.0.3/versionCode 35** was built from committed source `aa32fac`.
+Artifact:
 `mobile/build/releases/vozual-3.0.3-googleplay-35.aab` (87,630,619 bytes;
 SHA-256 `ce0ec3f3aa965b7dd1741faaaa0180a15cb5d2c2e69cba5a1004e8da70ca8021`).
 It passed the release verifier: package `com.androsja.vozual`, API 36, signed
 with the non-debug upload certificate, ARM64 and ARMv7 only, and 26 ARM64
 libraries aligned to 16 KB. `bundletool` confirmed versionName `3.0.3` and
-versionCode `35`. It has not been uploaded. The owner reports that code 34 is in
-internal testing; confirm Play Console's track and current highest code before
-uploading this candidate.
+versionCode `35`. The owner shared the internal-test link. On the Pixel 10a,
+Google Play showed **Vozual (versión Beta interna)** and **Actualizar** with code
+34 installed. After tapping it, package manager reported code 35/version 3.0.3
+with installer `com.android.vending`. This confirms delivery to the enrolled
+tester on that internal track; it does not establish a public production
+rollout or a Play Console production status.
 
 Validation on the committed candidate: notification screen tests passed (9/9);
 full Jest passed (152 suites, 1,161 passed, 1 skipped); TypeScript passed;
 ESLint passed with 77 warnings and no errors; dependency audit passed; compiled
 sign-resource checks passed (62 resources, 0 structural errors); Android
 Gradle `verifyReleaseUnitTestConfiguration`, `lintRelease` and `bundleRelease`
-passed. The notification activation UX and OS permission prompt have not yet
-been physically tested in code 35 from Play. The Android production delivery
-matrix remains open. No production push was sent while producing this
-candidate.
+passed. On code 35 from Play, the Pixel opened the app and the notification
+preferences screen showed the top-positioned **DESACTIVAR NOTIFICACIONES**
+action, confirming the updated control is visible with existing consent. The
+system permission was already granted, so a first-consent permission prompt was
+not exercised. The Android delivery matrix remains open. No push was sent while
+producing the candidate; the separate single-device smoke test below was run
+after the owner requested reception QA.
 
-For the next device session, install code 35 from the internal Play track on the
-Pixel 10a. In Preferences, confirm the activation action is visible directly
-under the intro. Tap it once and inspect Android's permission dialog; leave the
-Allow/Don't allow decision to the owner. Then verify the stored frequency and
-permission state. Also test the in-app update card from code 34 while code 35 is
-available, before updating to code 35.
+### Push reception after Play update
+
+The Pixel was on the home screen when one direct FCM HTTP v1 message was sent
+to exactly one consented registration associated with this device. FCM accepted
+the message, and Android's notification manager recorded the title
+`VOZUAL · prueba de recepción` and body
+`Confirmación de push en el Pixel 10a · 25 dic 2026.` on channel
+`vozual_updates`. This confirms background system-notification reception on the
+Pixel. The test used a direct token-targeted message: it did not create a sign
+publication event or delivery-attempt record and does not validate scheduled
+weekly dispatch, foreground handling, notification-tap routing, other devices,
+or iOS/APNs.
+
+After the Play update and app launch, the same consented registration remained
+present: `America/Bogota`, weekly frequency, and an FCM token. Its `lastSeenAt`
+advanced to `2026-12-25T21:25:20.345Z`; the notification preferences UI still
+showed consent enabled. No preference was changed during this check.
+
+### Android QA permission, token and tap results — 2026-12-25
+
+The separate `com.androsja.vozual.qa` package uses Firebase project
+`vozual-qa` and was version 3.0.2-qa/code 34. With QA consent disabled and the
+Android permission reset for that package, launching VOZUAL showed no system
+dialog. Tapping the top-positioned **ACTIVAR NOTIFICACIONES** action displayed
+Android's permission prompt. **Permitir** restored a consented weekly QA
+registration with an FCM token. In a second cycle, **No permitir** left the app
+usable, kept `POST_NOTIFICATIONS` denied and left zero QA installation records.
+The QA permission and weekly opt-in were restored afterward.
+
+A direct FCM message to the one consented QA token was accepted and appeared on
+Android. After terminating the QA process, a second message with the supported
+`new_signs` payload was accepted; tapping it relaunched QA and opened the inbox.
+These are QA-package results, not Play-signed production evidence.
+
+With QA in the foreground, one additional direct `new_signs` FCM message was
+accepted. Android logcat recorded `RNFirebaseMsgReceiver: broadcast received
+for message`; QA remained the top resumed activity and no new system
+notification was posted, which matches the foreground path's inbox-refresh
+behavior. This was package `com.androsja.vozual.qa`/code 34 and does not prove
+foreground delivery on the Play-installed code 35 binary.
+
+The Android production notification service regression file passed 25/25 tests.
+The focused mobile suites for `NotificationService`, `NotificationInboxService`,
+`NotificationInboxScreen`, `AppUpdateService` and `AppUpdateCard` passed 28/28.
+The `NotificationService` suite was rerun with Node 20.19.4 during the token
+review and passed 6/6, including the existing token-refresh and opt-out cases.
+These unit tests cover client calls and state changes; they cannot validate
+that FCM accepts a token obtained on the physical device.
+
+### Production token re-registration issue
+
+The owner-provided Firebase Console screenshot confirms project
+`vozual-lsc-prod`, project number `542813718733`, Android package
+`com.androsja.vozual`, and app ID
+`1:542813718733:android:c60dd5edc7031fbef60184`. The package and app ID match
+the production `google-services.json` and the embedded resources in the
+3.0.3/code 35 AAB. A project/app mismatch in that candidate is therefore
+unlikely.
+
+Source review found the expected token lifecycle: opt-out removes the server
+subscription, calls FCM `deleteToken()`, and clears the locally stored token;
+opt-in calls `getToken()` and registers that value, while token-refresh events
+queue a new registration. The source now validates a newly supplied or rotated
+token with Firebase Admin Messaging in dry-run mode before the callable stores
+it. A dry run asks FCM to validate the token without delivering a message. If
+FCM returns an unregistered-token error, the Android client deletes that token,
+requests a new one, and retries registration exactly once. Other validation
+failures do not trigger token rotation and are not persisted as successful
+registration.
+
+These changes are local source only. They are not in the Play-delivered
+3.0.3/code 35 binary and have not been deployed to `vozual-lsc-prod`. They do
+not prove why the code35 token became unregistered. Automated tests cover
+server preflight, rejection without persistence, one successful client refresh
+retry, and the single-retry limit. Do not send another production push until a
+later Play-installed candidate uses the server-side preflight and an owner-only
+delivery check succeeds. Never log or share raw FCM tokens.
+
+After QA permission checks, the production Play app's weekly opt-in and granted
+OS permission were restored. Its App Check-enforced registration call succeeded
+on code 35 (`lastSeenAt=2026-12-25T22:00:49.313Z`). A direct FCM send to the
+newly registered Pixel token returned HTTP 404 `NOT_FOUND`, FCM error
+`UNREGISTERED`, twice; neither attempt was delivered. A direct FCM message to
+the QA token was accepted. The earlier code 35 production background push had
+been accepted before the production opt-out/re-opt-in cycle. Keep the
+production delivery matrix open until the production token can be refreshed
+and a targeted FCM send succeeds. Do not send to the older unverified
+production registration.
+
+### Remaining Android checks
+
+- Re-test production token registration after the local server and mobile
+  changes have passed review, been deployed to the intended environment, and
+  are present in a Play-installed candidate. The code35 installation remains
+  consented weekly in `America/Bogota`, with `POST_NOTIFICATIONS` granted; its
+  newly registered token was rejected by FCM.
+- Test foreground delivery on Play-installed code 35. QA code 34 foreground
+  receipt passed; the production binary remains untested in foreground.
+- Exercise the code 31/no-notifications to code 35 upgrade. A prior Play run
+  upgraded code 31 to code 32, and the current run upgraded code 34 to code 35;
+  the exact old-to-current path was not run. The code 31 AAB is absent from this
+  workspace, and the Pixel now has only code 35 installed. Do not uninstall or
+  downgrade it without the owner's approval because local app data would be
+  erased. Prefer a second device with code 31 or an isolated signed setup.
+- The physical in-app update card flow was not exercised before the Pixel was
+  updated from Play; its service and component tests passed locally.
+- Configure QA iOS APNs and use an owner-controlled iPhone for iOS tests.
+
+### 2026-12-25 — FCM token preflight source fix
+
+- The subscription callable now performs an FCM dry-run for a new or rotated
+  token before persisting it. An FCM invalid-registration-token result is
+  returned as a stable failed-precondition error; other FCM validation failures
+  return an unavailable error. The dry-run does not deliver a message.
+- Android handles the specific invalid-token result by deleting the local FCM
+  token, requesting another token, and retrying registration once. It does not
+  loop, log token contents, or mark local registration active before the server
+  accepts the replacement.
+- Functions checks passed: 76 unit tests and 5 Firestore Emulator rule tests.
+  Mobile Jest passed 158 suites (1,179 passed, 1 skipped); typecheck passed;
+  lint reported 0 errors and 77 existing warnings. Focused token tests passed
+  27/27 in Functions and 8/8 in mobile.
+- This is local source only: no production function deployment, push, Play
+  upload, or AAB build was performed. The fix does not establish the cause of
+  the earlier code35 `UNREGISTERED` response. Play Console's next unused
+  versionCode remains unverified, so a release candidate must wait for that
+  read-back.
 
 ## References
 

@@ -99,6 +99,16 @@ function defaultTimeZone(): string {
   }
 }
 
+function isInvalidRegistrationTokenError(error: unknown): boolean {
+  if (typeof error !== 'object' || error === null) return false;
+  const value = error as {code?: unknown; message?: unknown; details?: unknown};
+  const code = typeof value.code === 'string' ? value.code : '';
+  const detailValues = [value.message, value.details];
+  const isTokenError = detailValues.some(detail => typeof detail === 'string'
+    && detail.includes('notification-fcm-token-invalid'));
+  return isTokenError && (code === 'failed-precondition' || code.endsWith('/failed-precondition'));
+}
+
 export function defaultNotificationPreferences(timeZone = defaultTimeZone()): NotificationPreferences {
   return {
     consented: false,
@@ -291,13 +301,32 @@ export function createNotificationClient(dependencies: NotificationClientDepende
     const installationId = await dependencies.getInstallationId();
     const fcmToken = fcmTokenOverride ?? await dependencies.messaging.getToken();
     const previousFcmToken = current.registeredFcmToken ?? fcmToken;
-    await dependencies.setSubscription({
+    const request = {
       installationId,
       fcmToken,
       previousFcmToken,
       preferences: current.preferences,
+    };
+    let registeredFcmToken = fcmToken;
+    try {
+      await dependencies.setSubscription(request);
+    } catch (error) {
+      if (!isInvalidRegistrationTokenError(error)) throw error;
+      await dependencies.messaging.deleteToken();
+      const refreshedToken = await dependencies.messaging.getToken();
+      if (refreshedToken === fcmToken) throw error;
+      await dependencies.setSubscription({
+        ...request,
+        fcmToken: refreshedToken,
+        previousFcmToken: current.registeredFcmToken ?? refreshedToken,
+      });
+      registeredFcmToken = refreshedToken;
+    }
+    await dependencies.store.write({
+      ...current,
+      registeredFcmToken,
+      registrationState: 'active',
     });
-    await dependencies.store.write({...current, registeredFcmToken: fcmToken, registrationState: 'active'});
     return true;
   }
 
