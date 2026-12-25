@@ -48,6 +48,7 @@ import {
   subscribeToNotificationInboxEvents,
 } from './src/services/NotificationService';
 import {
+  clearNotificationInboxEvents,
   loadNotificationInboxEvents,
   setNotificationInboxEventRead,
   type NotificationInboxItem,
@@ -114,6 +115,11 @@ function AppContent() {
       event.eventId === eventId ? {...event, read} : event
     )));
     setNotificationInboxEventRead(eventId, read).catch(() => refreshInbox());
+  }, [refreshInbox]);
+
+  const clearInboxEvents = useCallback(() => {
+    setNotificationEvents([]);
+    clearNotificationInboxEvents().catch(() => refreshInbox());
   }, [refreshInbox]);
 
   useEffect(() => {
@@ -306,6 +312,7 @@ function AppContent() {
             setLibraryOpen(true);
           }}
           onSetRead={setInboxEventRead}
+          onClearAll={clearInboxEvents}
         />
       </SafeAreaView>
     );

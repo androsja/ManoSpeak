@@ -20,6 +20,7 @@ export type NotificationInboxEvent = Readonly<{
   languageId: string;
   releaseId: string;
   signIds: readonly string[];
+  signNames: readonly string[];
   createdAt: number;
 }>;
 
@@ -30,6 +31,8 @@ type StoredInboxState = {
   schemaVersion: 1;
   events: NotificationInboxEvent[];
   readEventIds: string[];
+  clearedThroughCreatedAt: number | null;
+  clearedThroughEventIds: string[];
 };
 
 type InboxStore = {
@@ -49,6 +52,25 @@ type InboxLoadResult = Readonly<{
 
 function safeId(value: unknown): value is string {
   return typeof value === 'string' && SAFE_ID.test(value);
+}
+
+export function decodePublishedSignName(languageId: string, signId: string): string | null {
+  const prefix = `${languageId}-`;
+  if (!safeId(languageId) || !signId.startsWith(prefix)) return null;
+  const encoded = signId.slice(prefix.length);
+  if (encoded.length === 0 || encoded.length % 6 !== 0 || !/^[a-f\d]+$/iu.test(encoded)) return null;
+  const codePoints: number[] = [];
+  for (let offset = 0; offset < encoded.length; offset += 6) {
+    const codePoint = Number.parseInt(encoded.slice(offset, offset + 6), 16);
+    if (codePoint <= 0 || codePoint > 0x10ffff || (codePoint >= 0xd800 && codePoint <= 0xdfff)) return null;
+    codePoints.push(codePoint);
+  }
+  const value = String.fromCodePoint(...codePoints).trim();
+  if (!value || [...value].some(character => {
+    const codePoint = character.codePointAt(0) ?? 0;
+    return codePoint <= 0x1f || codePoint === 0x7f;
+  })) return null;
+  return value.toLocaleUpperCase(languageId === 'lsc-co' ? 'es-CO' : 'en-US');
 }
 
 function timestampMilliseconds(value: unknown): number | null {
@@ -94,12 +116,18 @@ export function parseNotificationInboxEvent(value: unknown): NotificationInboxEv
   }
   const createdAt = timestampMilliseconds(event.createdAt);
   if (createdAt === null) return null;
+  const signIds = event.signIds as string[];
+  const signNames = signIds.flatMap(signId => {
+    const name = decodePublishedSignName(event.languageId as string, signId);
+    return name ? [name] : [];
+  }).slice(0, 3);
   return Object.freeze({
     eventId: event.eventId,
     type: 'new_signs',
     languageId: event.languageId,
     releaseId: event.releaseId,
-    signIds: Object.freeze([...event.signIds]) as readonly string[],
+    signIds: Object.freeze([...signIds]),
+    signNames: Object.freeze(signNames),
     createdAt,
   });
 }
@@ -110,7 +138,20 @@ function emptyState(): StoredInboxState {
     schemaVersion: 1,
     events: [],
     readEventIds: [],
+    clearedThroughCreatedAt: null,
+    clearedThroughEventIds: [],
   };
+}
+
+function eventIsAfterClear(
+  event: NotificationInboxEvent,
+  clearedThroughCreatedAt: number | null,
+  clearedThroughEventIds: ReadonlySet<string>,
+): boolean {
+  if (clearedThroughCreatedAt === null) return true;
+  if (event.createdAt > clearedThroughCreatedAt) return true;
+  if (event.createdAt < clearedThroughCreatedAt) return false;
+  return !clearedThroughEventIds.has(event.eventId);
 }
 
 function parseStoredState(value: unknown): StoredInboxState {
@@ -118,6 +159,12 @@ function parseStoredState(value: unknown): StoredInboxState {
   const state = value as Partial<StoredInboxState>;
   if (state.schema !== 'vozual.notification-inbox-local-state' || state.schemaVersion !== 1
       || !Array.isArray(state.events) || !Array.isArray(state.readEventIds)) return emptyState();
+  const clearedThroughCreatedAt = typeof state.clearedThroughCreatedAt === 'number'
+      && Number.isFinite(state.clearedThroughCreatedAt) && state.clearedThroughCreatedAt > 0
+    ? state.clearedThroughCreatedAt : null;
+  const clearedThroughEventIds = Array.isArray(state.clearedThroughEventIds)
+    ? [...new Set(state.clearedThroughEventIds.filter(safeId))].slice(0, CACHE_LIMIT) : [];
+  const clearedThroughEventIdSet = new Set(clearedThroughEventIds);
   const events = state.events.flatMap(event => {
     const parsed = parseNotificationInboxEvent({
       ...event,
@@ -125,7 +172,8 @@ function parseStoredState(value: unknown): StoredInboxState {
       schemaVersion: 1,
       published: true,
     });
-    return parsed ? [parsed] : [];
+    return parsed && eventIsAfterClear(parsed, clearedThroughCreatedAt, clearedThroughEventIdSet)
+      ? [parsed] : [];
   });
   const knownIds = new Set(events.map(event => event.eventId));
   const readEventIds = state.readEventIds.filter(
@@ -136,6 +184,8 @@ function parseStoredState(value: unknown): StoredInboxState {
     schemaVersion: 1,
     events: events.slice(0, CACHE_LIMIT),
     readEventIds: [...new Set(readEventIds)],
+    clearedThroughCreatedAt,
+    clearedThroughEventIds,
   };
 }
 
@@ -176,7 +226,9 @@ export function createNotificationInboxClient(dependencies: InboxDependencies) {
         : []
     ));
     const uniqueEvents = new Map<string, NotificationInboxEvent>();
+    const clearedThroughEventIds = new Set(cached.clearedThroughEventIds);
     for (const event of [...remoteEvents, ...cached.events]) {
+      if (!eventIsAfterClear(event, cached.clearedThroughCreatedAt, clearedThroughEventIds)) continue;
       if (!uniqueEvents.has(event.eventId)) uniqueEvents.set(event.eventId, event);
     }
     const events = [...uniqueEvents.values()]
@@ -189,6 +241,8 @@ export function createNotificationInboxClient(dependencies: InboxDependencies) {
       schemaVersion: 1,
       events,
       readEventIds,
+      clearedThroughCreatedAt: cached.clearedThroughCreatedAt,
+      clearedThroughEventIds: cached.clearedThroughEventIds,
     };
     await dependencies.store.write(nextState).catch(() => undefined);
     return {
@@ -207,7 +261,28 @@ export function createNotificationInboxClient(dependencies: InboxDependencies) {
     await dependencies.store.write({...current, readEventIds: [...readEventIds]});
   }
 
-  return Object.freeze({load, setRead});
+  async function clearAll(): Promise<void> {
+    const current = await readState();
+    if (current.events.length === 0) return;
+    const newestCreatedAt = current.events.reduce(
+      (newest, event) => Math.max(newest, event.createdAt), current.clearedThroughCreatedAt ?? 0,
+    );
+    const clearedThroughEventIds = current.clearedThroughCreatedAt === newestCreatedAt
+      ? [...current.clearedThroughEventIds]
+      : [];
+    for (const event of current.events) {
+      if (event.createdAt === newestCreatedAt) clearedThroughEventIds.push(event.eventId);
+    }
+    await dependencies.store.write({
+      ...current,
+      events: [],
+      readEventIds: [],
+      clearedThroughCreatedAt: newestCreatedAt,
+      clearedThroughEventIds: [...new Set(clearedThroughEventIds)].slice(-CACHE_LIMIT),
+    });
+  }
+
+  return Object.freeze({load, setRead, clearAll});
 }
 
 const notificationInboxClient = createNotificationInboxClient({
@@ -242,4 +317,8 @@ export function loadNotificationInboxEvents(languageIds?: readonly string[]): Pr
 
 export function setNotificationInboxEventRead(eventId: string, read: boolean): Promise<void> {
   return notificationInboxClient.setRead(eventId, read);
+}
+
+export function clearNotificationInboxEvents(): Promise<void> {
+  return notificationInboxClient.clearAll();
 }

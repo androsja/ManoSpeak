@@ -3,6 +3,8 @@ import test from 'node:test';
 import {HttpsError} from 'firebase-functions/v2/https';
 import {
   createNotificationDeliveryService,
+  createFirebaseNotificationStore,
+  createSignNotificationMessage,
   isWithinQuietHours,
   nextNotificationAt,
   notificationWindowKey,
@@ -52,7 +54,19 @@ function makeHarness({now = '2026-12-23T12:00:00.000Z', sendMessage, logger} = {
   const store = {
     getSubscription: async id => subscriptions.has(id) ? structuredClone(subscriptions.get(id)) : undefined,
     putSubscription: async (id, value) => subscriptions.set(id, structuredClone(value)),
+    putSubscriptionIfTokenMatches: async (id, expectedToken, value) => {
+      const current = subscriptions.get(id);
+      if (current && current.fcmToken !== expectedToken) return false;
+      if (!current && value.fcmToken !== expectedToken) return false;
+      subscriptions.set(id, structuredClone(value));
+      return true;
+    },
     removeSubscription: async id => subscriptions.delete(id),
+    removeSubscriptionIfTokenMatches: async (id, expectedToken) => {
+      const current = subscriptions.get(id);
+      if (!current || current.fcmToken !== expectedToken) return false;
+      return subscriptions.delete(id);
+    },
     listConsentedSubscriptions: async (cursor, limit) => ({
       items: [...subscriptions.entries()].filter(([, value]) => value.consented)
         .slice(0, limit).map(([id, value]) => snapshot(id, value)),
@@ -76,6 +90,7 @@ function makeHarness({now = '2026-12-23T12:00:00.000Z', sendMessage, logger} = {
       cursor: undefined,
     }),
     getEventsByIds: async eventIds => eventIds.map(eventId => events.get(eventId)).filter(Boolean),
+    getActiveSignNames: async () => ({hola: 'HOLA', gracias: 'GRACIAS', 'por-favor': 'POR FAVOR'}),
     createDeferredDelivery: async (id, value) => {
       if (!deliveries.has(id)) deliveries.set(id, structuredClone(value));
     },
@@ -133,6 +148,45 @@ test('local schedule helpers account for time zones, daylight saving and overnig
     timeZone: 'America/New_York', deliveryTime: {hour: 2, minute: 30},
   }), '2026-03-08T05:00:00Z'), '2026-03-08T07:30:00.000Z');
   assert.equal(notificationWindowKey('weekly', '2026-12-23T23:00:00Z', 'America/Bogota'), 'weekly:2026-12-23');
+});
+
+test('push copy names one sign, previews grouped signs and falls back safely without names', () => {
+  const single = createSignNotificationMessage({
+    deliveryId: 'delivery-one', languageId: 'lsc-co', signCount: 1, signNames: ['HOLA'],
+  });
+  assert.equal(single.notification.title, '¡Nueva seña: HOLA!');
+  assert.equal(single.notification.body, 'Ya puedes descubrirla en tu biblioteca.');
+  assert.equal(single.data.signCount, '1');
+  assert.equal(single.data.signNames, '["HOLA"]');
+  assert.equal(single.android.notification.channelId, 'vozual_updates');
+  assert.equal(single.apns.payload.aps.sound, 'default');
+  assert.equal(single.apns.headers['apns-collapse-id'], 'delivery-one');
+
+  const grouped = createSignNotificationMessage({
+    deliveryId: 'delivery-many', languageId: 'lsc-co', signCount: 5,
+    signNames: ['HOLA', 'GRACIAS', 'POR FAVOR', 'NO DEBE MOSTRARSE'],
+  });
+  assert.equal(grouped.notification.title, '¡5 nuevas señas en VOZUAL!');
+  assert.equal(grouped.notification.body, 'Incluye HOLA, GRACIAS y 3 más; ya están en tu biblioteca.');
+  assert.equal(grouped.data.signNames, '["HOLA","GRACIAS","POR FAVOR"]');
+
+  const fallback = createSignNotificationMessage({
+    deliveryId: 'delivery-no-names', languageId: 'lsc-co', signCount: 2,
+  });
+  assert.equal(fallback.notification.body, 'Ya puedes explorar 2 señas nuevas en tu biblioteca.');
+  assert.equal(fallback.data.signNames, '[]');
+
+  const unnamedSingle = createSignNotificationMessage({
+    deliveryId: 'delivery-unnamed', languageId: 'lsc-co', signCount: 1,
+  });
+  assert.equal(unnamedSingle.notification.title, 'Nueva seña en VOZUAL');
+  assert.equal(unnamedSingle.notification.body, 'Ya puedes descubrirla en tu biblioteca.');
+
+  const sanitized = createSignNotificationMessage({
+    deliveryId: 'delivery-sanitized', languageId: 'lsc-co', signCount: 3,
+    signNames: ['HOLA', 'hola', 'GRACIAS\nOYENTE', 'GRACIAS'],
+  });
+  assert.equal(sanitized.data.signNames, '["HOLA","GRACIAS"]');
 });
 
 test('callables reject missing App Check, invalid input and persist validated guest preferences', async () => {
@@ -205,6 +259,175 @@ test('FCM token rotation requires the previously registered token', async () => 
   assert.equal(harness.subscriptions.has(INSTALLATION_ID), false);
 });
 
+test('a new installation cannot claim a different previous token', async () => {
+  const harness = makeHarness();
+  await assert.rejects(harness.service.setSubscription(checkedRequest({
+    installationId: INSTALLATION_ID,
+    fcmToken: TOKEN,
+    previousFcmToken: 'stolen-previous-token-' + 'a'.repeat(64),
+    preferences: preferences('weekly'),
+  })), error => error instanceof HttpsError && error.code === 'permission-denied');
+  assert.equal(harness.subscriptions.has(INSTALLATION_ID), false);
+});
+
+test('turning notifications off while the token rotates removes the proven old subscription', async () => {
+  const harness = makeHarness();
+  const rotatedToken = 'rotated-token-' + 'm'.repeat(64);
+  await harness.service.setSubscription(checkedRequest({
+    installationId: INSTALLATION_ID, fcmToken: TOKEN, preferences: preferences('weekly'),
+  }));
+  const result = await harness.service.setSubscription(checkedRequest({
+    installationId: INSTALLATION_ID,
+    fcmToken: rotatedToken,
+    previousFcmToken: TOKEN,
+    preferences: preferences('off'),
+  }));
+  assert.deepEqual(result, {registered: false});
+  assert.equal(harness.subscriptions.has(INSTALLATION_ID), false);
+});
+
+test('concurrent first registrations cannot replace a token after the installation is claimed', async () => {
+  const harness = makeHarness();
+  const competingToken = 'competing-token-' + 'q'.repeat(64);
+  const outcomes = await Promise.allSettled([
+    harness.service.setSubscription(checkedRequest({
+      installationId: INSTALLATION_ID, fcmToken: TOKEN, preferences: preferences('weekly'),
+    })),
+    harness.service.setSubscription(checkedRequest({
+      installationId: INSTALLATION_ID, fcmToken: competingToken, preferences: preferences('daily'),
+    })),
+  ]);
+  assert.equal(outcomes.filter(outcome => outcome.status === 'fulfilled').length, 1);
+  assert.equal(outcomes.filter(outcome => outcome.status === 'rejected'
+    && outcome.reason.code === 'permission-denied').length, 1);
+  assert.ok([TOKEN, competingToken].includes(harness.subscriptions.get(INSTALLATION_ID).fcmToken));
+});
+
+test('subscription writes discard caller-controlled server fields and require consent', async () => {
+  const harness = makeHarness();
+  const forged = {
+    ...preferences('daily'),
+    schema: 'attacker.schema',
+    installationId: 'other-installation-123',
+    fcmToken: 'forged-token',
+    createdAt: '1970-01-01T00:00:00Z',
+    consentedAt: '1970-01-01T00:00:00Z',
+    admin: true,
+  };
+  await harness.service.setSubscription(checkedRequest({
+    installationId: INSTALLATION_ID, fcmToken: TOKEN, preferences: forged,
+  }));
+  const stored = harness.subscriptions.get(INSTALLATION_ID);
+  assert.equal(stored.schema, 'vozual.notification-subscription');
+  assert.equal(stored.installationId, INSTALLATION_ID);
+  assert.equal(stored.fcmToken, TOKEN);
+  assert.notEqual(stored.createdAt, forged.createdAt);
+  assert.equal(Object.hasOwn(stored, 'admin'), false);
+
+  const noConsent = makeHarness();
+  const result = await noConsent.service.setSubscription(checkedRequest({
+    installationId: INSTALLATION_ID,
+    fcmToken: TOKEN,
+    preferences: preferences('weekly', {consented: false}),
+  }));
+  assert.deepEqual(result, {registered: false});
+  assert.equal(noConsent.subscriptions.size, 0);
+});
+
+test('bad token and oversized language inputs are rejected before any write', async () => {
+  const harness = makeHarness();
+  const invalidTokens = [
+    'x'.repeat(31),
+    'x'.repeat(4097),
+    'x'.repeat(32) + '\u0000',
+    'x'.repeat(32) + '\n',
+  ];
+  for (const fcmToken of invalidTokens) {
+    await assert.rejects(harness.service.setSubscription(checkedRequest({
+      installationId: INSTALLATION_ID, fcmToken, preferences: preferences('weekly'),
+    })), error => error instanceof HttpsError && error.code === 'invalid-argument');
+  }
+  await assert.rejects(harness.service.setSubscription(checkedRequest({
+    installationId: INSTALLATION_ID,
+    fcmToken: TOKEN,
+    preferences: preferences('weekly', {languageIds: Array.from({length: 33}, (_, index) => 'lang-' + index)}),
+  })), error => error instanceof HttpsError && error.code === 'invalid-argument');
+  assert.equal(harness.subscriptions.size, 0);
+});
+
+test('a token change racing with opt-out cannot delete another token owner subscription', async () => {
+  const harness = makeHarness();
+  const rotatedToken = 'rotated-token-' + 'r'.repeat(64);
+  await harness.service.setSubscription(checkedRequest({
+    installationId: INSTALLATION_ID, fcmToken: TOKEN, preferences: preferences('weekly'),
+  }));
+  const originalGet = harness.store.getSubscription;
+  let replaceAfterRead = true;
+  harness.store.getSubscription = async id => {
+    const value = await originalGet(id);
+    if (replaceAfterRead) {
+      replaceAfterRead = false;
+      harness.subscriptions.set(id, {...value, fcmToken: rotatedToken});
+    }
+    return value;
+  };
+  await assert.rejects(harness.service.removeSubscription(checkedRequest({
+    installationId: INSTALLATION_ID, fcmToken: TOKEN,
+  })), error => error instanceof HttpsError && error.code === 'permission-denied');
+  assert.equal(harness.subscriptions.get(INSTALLATION_ID).fcmToken, rotatedToken);
+});
+
+test('cleanup for an invalid old FCM token cannot delete a concurrently rotated token', async () => {
+  const rotatedToken = 'rotated-token-' + 'v'.repeat(64);
+  let harness;
+  harness = makeHarness({sendMessage: () => {
+    harness.subscriptions.set(INSTALLATION_ID, {
+      ...harness.subscriptions.get(INSTALLATION_ID), fcmToken: rotatedToken,
+    });
+    throw Object.assign(new Error('unregistered'), {
+      code: 'messaging/registration-token-not-registered',
+    });
+  }});
+  await harness.service.setSubscription(checkedRequest({
+    installationId: INSTALLATION_ID, fcmToken: TOKEN, preferences: preferences('immediate'),
+  }));
+  await harness.service.onSignReleaseEvent(event('release-stale-token', ['hola'], '2026-12-23T12:01:00Z'));
+  assert.equal(harness.subscriptions.get(INSTALLATION_ID).fcmToken, rotatedToken);
+  assert.equal([...harness.deliveries.values()][0].status, 'invalid-token');
+});
+
+test('forged or malformed release events never reach FCM', async () => {
+  const harness = makeHarness();
+  await harness.service.setSubscription(checkedRequest({
+    installationId: INSTALLATION_ID, fcmToken: TOKEN, preferences: preferences('immediate'),
+  }));
+  for (const invalidEvent of [
+    {...event('unpublished', ['hola']), published: false},
+    {...event('wrong-type', ['hola']), type: 'admin_broadcast'},
+    {...event('duplicate-sign', ['hola', 'hola'])},
+    {...event('unsafe-language', ['hola']), languageId: '../other'},
+  ]) {
+    await assert.rejects(harness.service.onSignReleaseEvent(invalidEvent));
+  }
+  assert.equal(harness.messages.length, 0);
+  assert.equal(harness.deliveries.size, 0);
+});
+
+test('push payloads do not contain recipient tokens, installation IDs or event IDs', async () => {
+  const harness = makeHarness();
+  harness.events.set('private-event-id', event('private-event-id', ['hola'], '2026-12-23T12:01:00Z'));
+  await harness.service.setSubscription(checkedRequest({
+    installationId: INSTALLATION_ID, fcmToken: TOKEN, preferences: preferences('immediate'),
+  }));
+  await harness.service.onSignReleaseEvent(harness.events.get('private-event-id'));
+  const message = harness.messages[0];
+  assert.equal(message.token, TOKEN);
+  const publicPayload = JSON.stringify({notification: message.notification, data: message.data});
+  assert.equal(publicPayload.includes(TOKEN), false);
+  assert.equal(publicPayload.includes(INSTALLATION_ID), false);
+  assert.equal(publicPayload.includes('private-event-id'), false);
+});
+
 test('immediate mode groups one release event and deterministic retries do not duplicate accepted delivery', async () => {
   const harness = makeHarness();
   await harness.service.setSubscription(checkedRequest({
@@ -214,7 +437,9 @@ test('immediate mode groups one release event and deterministic retries do not d
   assert.deepEqual(await harness.service.onSignReleaseEvent(releaseEvent), {eligible: 1, accepted: 1});
   assert.deepEqual(await harness.service.onSignReleaseEvent(releaseEvent), {eligible: 1, accepted: 0});
   assert.equal(harness.messages.length, 1);
-  assert.match(harness.messages[0].notification.body, /2 señas/);
+  assert.equal(harness.messages[0].notification.title, '¡2 nuevas señas en VOZUAL!');
+  assert.equal(harness.messages[0].notification.body, 'Incluye HOLA y GRACIAS; ya están en tu biblioteca.');
+  assert.equal(harness.messages[0].data.signNames, '["HOLA","GRACIAS"]');
   assert.equal(harness.messages[0].data.notificationType, 'new_signs');
   assert.equal([...harness.deliveries.values()][0].status, 'sent');
 });
@@ -235,6 +460,7 @@ test('immediate delivery waits until quiet hours end', async () => {
   harness.setNow('2026-12-23T12:00:00Z');
   await harness.service.runScheduled();
   assert.equal(harness.messages.length, 1);
+  assert.equal(harness.messages[0].notification.title, '¡Nueva seña: HOLA!');
   assert.equal([...harness.deliveries.values()][0].status, 'sent');
 });
 
@@ -295,7 +521,9 @@ test('daily and weekly modes suppress empty digests and send distinct signs in d
   weekly.setNow('2026-12-23T23:05:00Z');
   await weekly.service.runScheduled();
   assert.equal(weekly.messages.length, 1);
-  assert.match(weekly.messages[0].notification.body, /3 señas/);
+  assert.equal(weekly.messages[0].notification.title, '¡3 nuevas señas en VOZUAL!');
+  assert.match(weekly.messages[0].notification.body, /HOLA, GRACIAS y POR FAVOR/);
+  assert.equal(weekly.messages[0].data.signNames, '["HOLA","GRACIAS","POR FAVOR"]');
   assert.equal(weekly.subscriptions.get(INSTALLATION_ID).nextDeliveryAt, '2026-12-30T23:00:00.000Z');
 });
 
@@ -356,7 +584,9 @@ test('events arriving during a scheduled retry remain available for the next loc
   harness.setNow('2026-12-24T23:05:00Z');
   await harness.service.runScheduled();
   assert.equal(harness.messages.length, 3);
-  assert.match(harness.messages[2].notification.body, /una seña nueva/);
+  assert.equal(harness.messages[2].notification.title, '¡Nueva seña: GRACIAS!');
+  assert.equal(harness.messages[2].data.signNames, '["GRACIAS"]');
+  assert.equal(harness.messages[2].data.signCount, '1');
 });
 
 test('invalid FCM tokens remove the subscription and operational logs exclude IDs and token values', async () => {
@@ -381,5 +611,75 @@ test('immediate and digest messages omit signs that are no longer in the active 
   }));
   await harness.service.onSignReleaseEvent(event('release-filter', ['hola', 'gracias'], '2026-12-23T12:01:00Z'));
   assert.equal(harness.messages.length, 1);
-  assert.match(harness.messages[0].notification.body, /una seña nueva/);
+  assert.equal(harness.messages[0].notification.body, 'Ya puedes descubrirla en tu biblioteca.');
+  assert.equal(harness.messages[0].notification.title, '¡Nueva seña: GRACIAS!');
+  assert.equal(harness.messages[0].data.signNames, '["GRACIAS"]');
+});
+
+test('Firebase notification store resolves names only from the active published release', async () => {
+  const documents = new Map([
+    ['signJsonReleasePointers/lsc-co', {
+      schema: 'vozual.sign-json-release-pointer', languageId: 'lsc-co',
+      releaseId: 'release-active', published: true,
+    }],
+    ['signJsonReleases/release-active', {
+      schema: 'vozual.sign-json-release', languageId: 'lsc-co',
+      releaseId: 'release-active', published: true,
+      signs: [
+        {id: 'lsc-co-hola', gloss: 'HOLA'},
+        {id: 'lsc-co-gracias', gloss: 'GRACIAS'},
+      ],
+    }],
+  ]);
+  const store = createFirebaseNotificationStore({
+    collection: () => ({}),
+    doc: path => ({
+      get: async () => ({exists: documents.has(path), data: () => documents.get(path)}),
+    }),
+  });
+
+  assert.deepEqual({...await store.getActiveSignNames('lsc-co')}, {
+    'lsc-co-hola': 'HOLA',
+    'lsc-co-gracias': 'GRACIAS',
+  });
+  assert.deepEqual(await store.getActiveSignIds('lsc-co'), ['lsc-co-hola', 'lsc-co-gracias']);
+});
+
+test('Firebase subscription store checks token continuity inside Firestore transactions', async () => {
+  const documents = new Map();
+  const reference = path => ({
+    get: async () => ({exists: documents.has(path), data: () => documents.get(path)}),
+    set: async value => documents.set(path, structuredClone(value)),
+    delete: async () => documents.delete(path),
+  });
+  const db = {
+    runTransaction: async callback => callback({
+      get: async ref => ref.get(),
+      set: (ref, value) => documents.set(ref.path, structuredClone(value)),
+      delete: ref => documents.delete(ref.path),
+    }),
+    doc: path => reference(path),
+  };
+  const baseRef = reference;
+  db.collection = name => ({doc: id => ({
+    ...baseRef(name + '/' + id),
+    path: name + '/' + id,
+  })});
+  const store = createFirebaseNotificationStore(db);
+  const path = 'notificationInstallations/' + INSTALLATION_ID;
+  const rotatedToken = 'rotated-token-' + 's'.repeat(64);
+  const initial = {installationId: INSTALLATION_ID, fcmToken: TOKEN, consented: true};
+  assert.equal(await store.putSubscriptionIfTokenMatches(INSTALLATION_ID, TOKEN, initial), true);
+  assert.equal(await store.putSubscriptionIfTokenMatches(INSTALLATION_ID, rotatedToken, {
+    ...initial, fcmToken: rotatedToken,
+  }), false);
+  assert.equal(documents.get(path).fcmToken, TOKEN);
+  assert.equal(await store.putSubscriptionIfTokenMatches(INSTALLATION_ID, TOKEN, {
+    ...initial, fcmToken: rotatedToken,
+  }), true);
+  assert.equal(documents.get(path).fcmToken, rotatedToken);
+  assert.equal(await store.removeSubscriptionIfTokenMatches(INSTALLATION_ID, TOKEN), false);
+  assert.equal(documents.has(path), true);
+  assert.equal(await store.removeSubscriptionIfTokenMatches(INSTALLATION_ID, rotatedToken), true);
+  assert.equal(documents.has(path), false);
 });

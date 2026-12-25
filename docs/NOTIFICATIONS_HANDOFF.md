@@ -37,13 +37,16 @@ user console or manual broadcast campaigns.
 | Preferences | Local state file and server subscription | `consented`, `frequencyByType`, `timeZone`, `deliveryTime`, `weeklyDay`, `quietHours`, and `languageIds`. Turning consent off or selecting `off` deletes the server subscription and clears the locally stored registered token. A denied OS permission resets consent and removes an existing server subscription. |
 | Release tracking state | Server-only `notificationReleaseState/{languageId}` | Previously seen stable sign IDs, last release ID, and update timestamp. Used to avoid historical, duplicate, and rollback notifications. |
 | Published event | Public read-only `notificationEvents/{eventId}` | Versioned event metadata: event/type/schema IDs, language and release IDs, new sign IDs, creation timestamp, and published state. The inbox queries events for selected languages. It is not tied to a person or account. |
-| Delivery attempt | Server-only `notificationDeliveryAttempts/{deliveryId}` | Delivery/window IDs, installation ID, event IDs, distinct sign count, language, frequency, scheduled time, status, attempt count, and operational timestamps. FCM payload contains only type, delivery ID, and language ID. |
+| Delivery attempt | Server-only `notificationDeliveryAttempts/{deliveryId}` | Delivery/window IDs, installation ID, event IDs, distinct sign count, language, frequency, scheduled time, status, attempt count, and operational timestamps. FCM payload contains the type, delivery ID, language ID, sign count, and up to three published sign glosses. |
 | Inbox and read state | App-private `vozual-notification-inbox-v1.json` | Up to the newest 100 validated public events and local read event IDs. Read state is not synchronized to Firebase. |
 
-Push title and body are generic Spanish text derived from the distinct sign
-count in the qualifying public release events. They do not contain glosses,
-sign names, transcripts, account IDs, installation IDs, or FCM tokens. The
-current inbox supports one type, `new_signs`; additional types must be added to
+Push title and body use published glosses from the active JSON release. A
+single-sign notice names that sign; grouped notices preview up to three names
+and state how many more are included. Invalid or missing glosses fall back to
+count-based Spanish copy. The FCM data payload carries the same bounded name
+preview and count. Notifications contain public sign names, not transcripts,
+account IDs, installation IDs, or FCM tokens. The current inbox supports one
+type, `new_signs`; additional types must be added to
 the versioned type registry, payload validation, copy, eligibility and
 destination rules before use. Preferences and delivery are not remotely
 configurable from an admin console.
@@ -177,6 +180,234 @@ mobile Jest suite includes notification delivery-client, inbox, preference,
 permission, routing, offline, and localization coverage. These gates do not
 validate Firebase Console setup, APNs credentials, production App Check,
 production deployment, or receipt of a real push on a store-installed build.
+
+| Test type | Coverage |
+| --- | --- |
+| Backend unit | Safe name extraction from active published manifests; single-sign copy; bounded grouped previews; missing-name fallback; public FCM data shape. |
+| Backend service | Immediate, daily and weekly delivery; digest aggregation and deduplication; active-release filtering; quiet hours; retries and invalid-token removal. |
+| Firestore Emulator | Public published-event reads and server-only installation/delivery records. |
+| Mobile Jest | Consent and OS permission; App Check; token rotation and opt-out; acceptance of the enriched payload while preserving validated tap routing. |
+
+### Security adversarial coverage added
+
+The notification tests also exercise these abuse and race cases:
+
+1. A first registration cannot claim a different previous FCM token.
+2. Concurrent first registrations cannot replace the token that wins the
+   installation claim.
+3. A stale token cannot remove a subscription after token rotation races with
+   opt-out.
+4. Caller-supplied schema, timestamps, installation IDs, tokens, and admin
+   fields are discarded; registration without consent creates no record.
+5. Short, oversized, whitespace/control-character tokens and excessive
+   language lists are rejected before persistence.
+6. Unpublished, wrong-type, duplicate-sign, or unsafe-language events cannot
+   trigger FCM delivery.
+7. Push data excludes the recipient token, installation ID, and release event
+   ID.
+8. The Firestore adapter checks token continuity inside transactions for
+   registration, rotation, and removal.
+9. Clients cannot list, create, or delete installation and delivery records.
+10. Event collection reads require the public-event predicates; unfiltered
+    collection queries and drafts are denied.
+
+These checks validate application behavior and Firestore rules in local tests.
+They do not prove that production App Check, service-account IAM, Cloud Run
+invoker settings, rate limits, or Firebase Console credentials are configured
+correctly. Review those settings in the target Firebase project before any
+production send. App Check is required on both subscription callables, but it
+does not replace abuse monitoring or an operational rate-limit policy.
+
+### Controlled physical-device staging matrix
+
+Run each relevant case on an Android release-signed staging build and an iOS
+staging/TestFlight build, using only owner-controlled test devices and test
+installations. Record app version, OS, Firebase project alias, expected result,
+and observed result; never include full FCM tokens in screenshots or logs.
+
+| # | Scenario | Expected result |
+| --- | --- | --- |
+| 1 | Clean install and upgrade from the existing app | User sees a clear explanation; upgrade keeps working and does not silently opt in. |
+| 2 | First opt-in and OS permission | OS prompt appears only after the user enables notifications; an approved prompt creates one installation subscription. |
+| 3 | Deny or revoke OS permission | App remains usable, no new push subscription is kept, and the UI reflects the denied state. |
+| 4 | Valid App Check on a release build | Attested calls register successfully; no debug token is used. |
+| 5 | Invalid/missing App Check | Subscription create/remove calls fail and make no server-side change. |
+| 6 | Preference changes and app restart | Frequency, time, weekday, quiet hours, and language choices persist as selected. |
+| 7 | FCM token rotation | The current installation updates with the previous token proof; stale-token requests fail. |
+| 8 | Opt out / set frequency off | Server subscription and local token state are removed; later release events send nothing to that installation. |
+| 9 | Immediate single-sign release | One push arrives with the published sign name and opens the validated inbox destination. |
+| 10 | Several signs in one digest window | One grouped push arrives with a bounded name preview and correct count. |
+| 11 | Empty daily/weekly window | No push arrives and the next delivery time advances. |
+| 12 | Local delivery time and quiet hours | Digest follows the selected local schedule; immediate delivery waits until quiet hours end. |
+| 13 | App foreground and background receipt | Foreground does not show a duplicate alert; background delivery displays once. |
+| 14 | Tap from background and cold start | Tap opens the inbox, rejects malformed payloads safely, and does not expose private identifiers. |
+
+Do not treat the device matrix as passed until both platforms have recorded
+results. The notification test suites can pass locally while APNs, Play
+Integrity, production IAM, or production deployment is still incomplete.
+
+Physical Android and iOS delivery remains a separate staging smoke test after
+the function deployment and the corresponding FCM/APNs setup. These automated
+checks do not claim a real-device delivery result.
+
+### QA environment status — 2026-12-24
+
+- Firebase project `vozual-qa` has Blaze billing enabled and a Firestore
+  database in `southamerica-east1`. The five notification functions are
+  deployed and active in `us-central1`; Firestore rules and indexes are also
+  deployed there.
+- The QA project contains a copy of the active public LSC JSON release
+  `lsc-co-json-v110` (version 110): 64 signs, 74 phrases, 190 motion chunks,
+  and 72 compressed chunks. Only release documents were copied; no user or
+  billing records were copied. The release observer seeded its baseline state
+  with zero new signs, so the initial copy created no notification event.
+  A later controlled QA event for the existing HOLA sign produced one
+  successful immediate delivery; it did not change the active release.
+- Android QA uses the separate `qa` build type and package
+  `com.androsja.vozual.qa`. Its Firebase config is under
+  `mobile/android/app/src/qa/`; the existing debug config for
+  `test-project-44eb8` is preserved. The QA APK is locally debug-signed and
+  depends on Metro; it is not a store candidate. The QA `google-services.json`
+  is gitignored and must be regenerated locally with:
+
+  ```bash
+  firebase apps:sdkconfig ANDROID 1:798865578531:android:839f5156b76bf5b5b0af96 --project vozual-qa --out mobile/android/app/src/qa/google-services.json
+  ```
+- On the connected Android device, the QA app loaded the release, downloaded
+  and verified all 64 signs, and saved/reloaded weekly preferences. The owner
+  enabled push consent and accepted `POST_NOTIFICATIONS`. Firebase App Check
+  was enabled for the QA project and the device's debug token was registered
+  server-side; the secret is not stored in the repository.
+- A controlled HOLA event reached the device while the app was in the
+  background. The notification displayed “¡Nueva seña: HOLA!”, the delivery
+  attempt completed with `sent`, tapping it opened the inbox, and the item was
+  marked read. This proves Android QA delivery for one controlled event, not
+  release-triggered publication or the full device matrix. iOS/APNs is not
+  configured in this QA project.
+
+### Agent resume checkpoint — 2026-12-25
+
+Use this section to resume the physical QA work without repeating the already
+completed setup. The generic 14-case matrix above is the full staging plan;
+these statuses describe the evidence recorded so far.
+
+| Area | Current evidence |
+| --- | --- |
+| Android QA preference save and reload | Passed on the connected Pixel 10a. Consent is enabled and Android notification permission is granted. App Check used the QA app's registered debug token. |
+| Android immediate single-sign push | Passed once with HOLA: notification arrived in background, opened the inbox, and was marked read. |
+| Automated notification behavior and rules | Passed: 73 backend unit tests, 5 Firestore emulator integration tests, 155 mobile suites (1,169 passed, 1 skipped), typecheck, lint (77 warnings, 0 errors), and `:app:assembleQa`. The latest QA assembly was built with Node 20 and installed as `3.0.0-qa` (versionCode 32). |
+| Weekly grouped digest and empty weekly window on a physical Android device | Both passed on the connected Pixel 10a; see the recorded results below. |
+| Inbox sign names and clear-all on a physical Android device | Passed after the latest UI change; see the recorded result below. |
+| Android opt-out, denied/revoked permission, foreground receipt, cold-start tap, physical token rotation, and release-attested App Check | Not yet recorded as physical QA passes. Existing automated coverage is not physical-device evidence. |
+| iOS/APNs delivery | Not configured or tested in `vozual-qa`. |
+
+#### Completed weekly digest test and cleanup
+
+The Pixel exposed an off-by-one weekday-label bug: `Date.UTC(...)` was formatted
+in the device's local time zone, so a server Sunday-zero weekday index could be
+shown as the previous day. `NotificationInboxScreen.tsx` now formats the day
+labels in UTC, and its focused Jest suite passed 8/8 on Node 20.19.4. On the
+Pixel, the saved server value `weeklyDay=3` now appears as Wednesday (`mié`).
+
+To trigger the QA scheduler without waiting a week, the owner-controlled QA
+subscription was temporarily changed in the app to Thursday at 19:00 in
+`America/Bogota`. Firestore confirmed `frequency=weekly`, `weeklyDay=4`, and
+`nextDeliveryAt=2026-12-25T00:00:00.000Z`. The first run correctly sent nothing
+because the synthetic events used readable glosses where the release requires
+its canonical encoded sign IDs. The test data was corrected to use the active
+manifest IDs; no production data or release was changed. Two synthetic public
+QA events used three distinct signs already in `lsc-co-json-v110`:
+
+- `qa-weekly-digest-20261224-a`: `hola`, `gracias`
+- `qa-weekly-digest-20261224-b`: `gracias`, `por-favor`
+
+The active manifest IDs were used for HOLA, GRACIAS, and POR FAVOR. The event
+created trigger skipped them for immediate delivery because the subscription
+was weekly. After the first empty window advanced `lastDigestAt`, the two
+events were updated with timestamps after that cutoff and the QA-only
+`nextDeliveryAt` field was moved just into the past. This let the deployed
+scheduled worker test grouping immediately without changing the saved
+preference. The Cloud Scheduler job was invoked with:
+
+```bash
+gcloud scheduler jobs run firebase-schedule-dispatchNotificationDigests-us-central1 \
+  --location=us-central1 --project=vozual-qa
+```
+
+This produced one `sent` weekly delivery attempt with `signCount=3`, two event
+IDs, and `scheduledFor=2026-12-25T00:03:26.577Z`. The Pixel displayed one
+notification: “¡3 nuevas señas en VOZUAL!” with “Incluye GRACIAS, POR FAVOR y
+HOLA; ya están en tu biblioteca.” Tapping it opened the inbox; both synthetic
+inbox items were marked read. Only the two synthetic event documents were then
+deleted; the sent delivery attempt was kept as evidence.
+
+The app preference was restored and verified in Firestore: weekly,
+`weeklyDay=3` (Wednesday), 18:00, `America/Bogota`, consent still on, with
+`nextDeliveryAt=2026-12-30T23:00:00.000Z`. There are no remaining
+`qa-weekly-digest-*` event documents. Do not touch production.
+
+#### Completed empty weekly window test
+
+After cleanup, the QA event window contained no eligible events. The internal
+QA `nextDeliveryAt` field was moved five seconds into the past and the deployed
+scheduler was run once. It processed the subscription, created no additional
+delivery attempt, advanced `lastDigestAt`, and left the next normal delivery
+at `2026-12-30T23:00:00.000Z`. The Pixel notification shade contained no VOZUAL
+push after this run. This physical empty-window case passed; no synthetic
+events remain.
+
+#### Inbox names and clear-all validation
+
+Published sign IDs encode the normalized gloss as six-hex-digit Unicode code
+points. The inbox decodes that existing ID locally, so it needs no additional
+Firebase read and does not depend on the sign being installed on the device.
+Cards show up to three names and a `+N more` suffix for larger releases.
+
+The `Borrar todo` action appears only while the inbox has events and asks for
+confirmation. Confirming clears the device-local inbox and stores a timestamp
+watermark so old remote events do not return on the next refresh. It does not
+delete public Firebase events or delivery-attempt records.
+
+On the Pixel 10a, the cards showed `GRACIAS · POR FAVOR` and `HOLA · GRACIAS`.
+The owner confirmed the clear action; the inbox displayed its empty state. The
+app was force-stopped and reopened, and the empty state persisted with no
+event cards or clear button.
+
+#### Listener header layout
+
+Notification access is a 44 dp bell button in the listener header with a
+bounded unread badge. The wide notification row was removed from the panel
+under the avatar. Playback speed is now a compact current-speed button; it
+opens a wrapping, scrollable picker so the five speed choices fit narrow
+screens and larger text settings. Selecting a speed continues to save the same
+local playback preference. The bell remains behind `NOTIFICATIONS_ENABLED`.
+
+Automated coverage checks the compact picker interaction, selected speed,
+preference persistence, and that notification access lives in the header.
+On December 24, the Pixel 10a was updated to the QA build and opened the
+listener screen. The compact picker opened, changed to 3×, and was restored to
+2×; the bell opened the inbox. The device was left on the listener screen.
+Large system text and iOS layout still need visual checks.
+
+#### Remaining physical QA order
+
+1. On Android QA, turn consent off and confirm the server subscription is
+   removed and later test events produce no delivery. Re-enable only through
+   the user's explicit opt-in flow.
+2. Revoke Android notification permission in system settings; confirm the app
+   stays usable and does not retain an active push subscription. Restore the
+   permission only if needed for later approved QA.
+3. Check Android foreground receipt, background receipt, and a tap after a
+   force-stop/cold start. The existing background receipt and tap passed.
+4. Record token rotation and release-attested App Check separately; the
+   current debug-signed QA app does not prove Play Integrity behavior.
+5. Configure the QA iOS Firebase app with APNs credentials, then repeat the
+   opt-in, digest, permission, foreground/background, cold-start, and opt-out
+   cases on an owner-controlled iPhone.
+
+The worktree contains unrelated owner changes. Do not clean, restore, or
+commit them. Notification files are mixed with those edits; review the scoped
+diff before any commit.
 
 ## References
 

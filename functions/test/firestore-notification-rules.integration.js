@@ -21,6 +21,14 @@ async function request(path, {method = 'GET', body, owner = false} = {}) {
   return response;
 }
 
+async function runQuery(structuredQuery) {
+  return fetch(apiBase + ':runQuery', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({structuredQuery}),
+  });
+}
+
 async function seed(path, id, fields) {
   const response = await request(path + '?documentId=' + id, {
     method: 'POST',
@@ -81,4 +89,34 @@ test('installation tokens and delivery records are private to server operations'
     body: document({fcmToken: {stringValue: 'changed-token'}}),
   })).status, 403);
   assert.equal((await request('notificationDeliveryAttempts/private-delivery')).status, 403);
+});
+
+test('clients cannot list, create or delete private installation and delivery records', async () => {
+  assert.equal((await request('notificationInstallations')).status, 403);
+  assert.equal((await request('notificationInstallations?documentId=attacker-installation', {
+    method: 'POST',
+    body: document({fcmToken: {stringValue: 'attacker-controlled'}}),
+  })).status, 403);
+  assert.equal((await request('notificationInstallations/private-installation', {method: 'DELETE'})).status, 403);
+  assert.equal((await request('notificationDeliveryAttempts')).status, 403);
+  assert.equal((await request('notificationDeliveryAttempts/private-delivery', {method: 'DELETE'})).status, 403);
+});
+
+test('event collection queries require the public event predicates and exclude drafts', async () => {
+  const filters = [
+    ['schema', {stringValue: 'vozual.notification-event'}],
+    ['schemaVersion', {integerValue: '1'}],
+    ['type', {stringValue: 'new_signs'}],
+    ['published', {booleanValue: true}],
+  ].map(([fieldPath, value]) => ({
+    fieldFilter: {field: {fieldPath}, op: 'EQUAL', value},
+  }));
+  const response = await runQuery({
+    from: [{collectionId: 'notificationEvents'}],
+    where: {compositeFilter: {op: 'AND', filters}},
+  });
+  assert.equal(response.status, 200);
+  const rows = await response.json();
+  assert.deepEqual(rows.filter(row => row.document).map(row => row.document.name.split('/').at(-1)), ['public-event']);
+  assert.equal((await runQuery({from: [{collectionId: 'notificationEvents'}]})).status, 403);
 });

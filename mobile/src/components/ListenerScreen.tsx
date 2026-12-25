@@ -297,6 +297,7 @@ export function ListenerScreen({
   const [playingSign, setPlayingSign] = useState(false);
   const [playbackPaused, setPlaybackPaused] = useState(false);
   const [playbackSpeed, setPlaybackSpeed] = useState<(typeof PLAYBACK_SPEEDS)[number]>(2);
+  const [speedMenuVisible, setSpeedMenuVisible] = useState(false);
   const [avatarZoom, setAvatarZoom] = useState(DEFAULT_AVATAR_ZOOM);
   const avatarRenderMode: AvatarRenderMode = 'rigged';
   const [activeClip, setActiveClip] = useState<AvatarClip>('IDLE');
@@ -2351,21 +2352,37 @@ export function ListenerScreen({
       {!compactMode && <View style={styles.header}>
         <View style={styles.headerRow}>
           <Text style={styles.logo}>VOZUAL</Text>
-          <View style={styles.headerSpeedControl}>
-            <Text style={styles.speedLabel}>{t('listener.speed')}</Text>
-            <View style={styles.speedOptions}>
-              {PLAYBACK_SPEEDS.map((speed) => (
-                <Pressable
-                  key={speed}
-                  accessibilityRole="button"
-                  accessibilityLabel={t('listener.speedLabel', {speed})}
-                  onPress={() => choosePlaybackSpeed(speed)}
-                  style={[styles.speedOption, playbackSpeed === speed && styles.speedOptionActive]}
-                >
-                  <Text style={[styles.speedOptionText, playbackSpeed === speed && styles.speedOptionTextActive]}>{speed}×</Text>
-                </Pressable>
-              ))}
-            </View>
+          <View style={styles.headerActions}>
+            <Pressable
+              testID="listener-speed-button"
+              accessibilityRole="button"
+              accessibilityLabel={t('listener.speedLabel', {speed: playbackSpeed})}
+              accessibilityHint={t('listener.changeSpeed')}
+              accessibilityState={{expanded: speedMenuVisible}}
+              onPress={() => setSpeedMenuVisible(true)}
+              style={styles.speedSelectorButton}
+            >
+              <Text style={styles.speedSelectorText}>{playbackSpeed}×</Text>
+              <Text accessible={false} style={styles.speedSelectorChevron}>⌄</Text>
+            </Pressable>
+            {NOTIFICATIONS_ENABLED && <Pressable
+              testID="listener-notification-inbox-button"
+              accessibilityRole="button"
+              accessibilityLabel={t('listener.openNotifications', {count: notificationUnreadCount})}
+              accessibilityState={{disabled: !onOpenNotificationInbox}}
+              disabled={!onOpenNotificationInbox}
+              onPress={onOpenNotificationInbox}
+              style={styles.notificationInboxButton}
+            >
+              <Text accessible={false} style={styles.notificationBell}>🔔</Text>
+              {notificationUnreadCount > 0 && (
+                <View style={styles.notificationUnreadBadge}>
+                  <Text style={styles.notificationUnreadCount}>
+                    {notificationUnreadCount > 99 ? '99+' : notificationUnreadCount}
+                  </Text>
+                </View>
+              )}
+            </Pressable>}
           </View>
         </View>
         <Text style={styles.subtitle}>{t('listener.subtitle')}</Text>
@@ -2441,26 +2458,6 @@ export function ListenerScreen({
         {availableListeningModes.length > 1 && (
           <Text style={styles.modeHeading}>{t('listener.translationMode')}</Text>
         )}
-        {NOTIFICATIONS_ENABLED && <Pressable
-          testID="listener-notification-inbox-button"
-          accessibilityRole="button"
-          accessibilityLabel={t('listener.openNotifications', {count: notificationUnreadCount})}
-          accessibilityState={{disabled: !onOpenNotificationInbox}}
-          disabled={!onOpenNotificationInbox}
-          onPress={onOpenNotificationInbox}
-          style={styles.notificationInboxEntry}
-        >
-          <Text style={styles.notificationBell}>🔔</Text>
-          <Text style={styles.notificationEntryLabel}>{t('listener.notifications')}</Text>
-          {notificationUnreadCount > 0 && (
-            <View style={styles.notificationUnreadBadge}>
-              <Text style={styles.notificationUnreadCount}>
-                {notificationUnreadCount > 99 ? '99+' : notificationUnreadCount}
-              </Text>
-            </View>
-          )}
-          <Text style={styles.notificationEntryChevron}>›</Text>
-        </Pressable>}
         {availableSignChangeCount > 0 && <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('listener.newSignsLabel', {count: availableSignChangeCount})}
@@ -2774,6 +2771,57 @@ export function ListenerScreen({
           </View>
         </View>
       </Modal>
+      {!compactMode && <Modal
+        animationType="fade"
+        transparent
+        visible={speedMenuVisible}
+        onRequestClose={() => setSpeedMenuVisible(false)}
+      >
+        <View style={styles.speedPickerOverlay}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('listener.closeSpeedMenu')}
+            onPress={() => setSpeedMenuVisible(false)}
+            style={StyleSheet.absoluteFill}
+          />
+          <View testID="listener-speed-picker" style={styles.speedPickerCard}>
+            <View style={styles.speedPickerHeader}>
+              <Text style={styles.speedPickerTitle}>{t('listener.speed')}</Text>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t('listener.closeSpeedMenu')}
+                onPress={() => setSpeedMenuVisible(false)}
+                style={styles.speedPickerCloseButton}
+              >
+                <Text accessible={false} style={styles.speedPickerCloseText}>×</Text>
+              </Pressable>
+            </View>
+            <ScrollView
+              style={styles.speedPickerScroll}
+              contentContainerStyle={styles.speedPickerOptions}
+              showsVerticalScrollIndicator
+              alwaysBounceVertical={false}
+            >
+              {PLAYBACK_SPEEDS.map((speed) => (
+                <Pressable
+                  key={speed}
+                  testID={`listener-speed-option-${speed}`}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('listener.speedLabel', {speed})}
+                  accessibilityState={{selected: playbackSpeed === speed}}
+                  onPress={() => {
+                    choosePlaybackSpeed(speed);
+                    setSpeedMenuVisible(false);
+                  }}
+                  style={[styles.speedPickerOption, playbackSpeed === speed && styles.speedPickerOptionActive]}
+                >
+                  <Text style={[styles.speedPickerOptionText, playbackSpeed === speed && styles.speedPickerOptionTextActive]}>{speed}×</Text>
+                </Pressable>
+              ))}
+            </ScrollView>
+          </View>
+        </View>
+      </Modal>}
       {!compactMode && <Modal
         animationType="fade"
         transparent
@@ -3382,8 +3430,9 @@ const styles = StyleSheet.create({
   // App.tsx owns the system inset. Keeping a second SafeAreaView and adding
   // StatusBar.currentHeight here stacked the top inset on Android phones.
   header: { paddingHorizontal: 24, paddingTop: 14, paddingBottom: 8 },
-  headerRow: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 16 },
-  logo: { color: '#F7F9FC', fontSize: 26, fontWeight: '800', letterSpacing: 1 },
+  headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 },
+  logo: { color: '#F7F9FC', fontSize: 26, fontWeight: '800', letterSpacing: 1, flexShrink: 1 },
+  headerActions: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 8, marginLeft: 'auto', flexShrink: 1 },
   subtitle: { color: '#16D9D1', fontSize: 10, fontWeight: '700', letterSpacing: 1, marginTop: 5 },
   avatarCard: { flex: 1, margin: 16, borderRadius: 24, overflow: 'hidden', backgroundColor: '#202A38', alignItems: 'center', justifyContent: 'center', position: 'relative' },
   avatarCardCompact: { margin: 0, borderRadius: 0 },
@@ -3397,12 +3446,10 @@ const styles = StyleSheet.create({
   avatarAccountButtonText: {color: '#69DDD9'},
   avatarZoomButtonDisabled: { opacity: 0.38 },
   panel: { paddingHorizontal: 24, paddingTop: 6, paddingBottom: 12 },
-  notificationInboxEntry: { alignSelf: 'flex-end', minHeight: 42, paddingHorizontal: 12, paddingVertical: 7, marginBottom: 8, flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 21, borderWidth: 1, borderColor: '#31506A', backgroundColor: '#102337' },
-  notificationBell: {fontSize: 15},
-  notificationEntryLabel: {color: '#D8E1EC', fontSize: 11, fontWeight: '900', letterSpacing: 0.35},
-  notificationUnreadBadge: {minWidth: 24, minHeight: 24, paddingHorizontal: 6, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: '#16D9D1'},
+  notificationInboxButton: {width: 44, height: 44, position: 'relative', borderRadius: 22, borderWidth: 1, borderColor: '#31506A', backgroundColor: '#102337', alignItems: 'center', justifyContent: 'center'},
+  notificationBell: {fontSize: 16},
+  notificationUnreadBadge: {position: 'absolute', top: -3, right: -4, minWidth: 19, minHeight: 19, paddingHorizontal: 4, borderWidth: 2, borderColor: '#07111F', borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: '#16D9D1'},
   notificationUnreadCount: {color: '#07111F', fontSize: 11, fontWeight: '900'},
-  notificationEntryChevron: {color: '#69DDD9', fontSize: 24, lineHeight: 27},
   modeHeading: { color: '#7F91A6', fontSize: 10, fontWeight: '800', letterSpacing: 0.7, marginBottom: 7 },
   listeningModeControl: { flexDirection: 'row', gap: 8, marginBottom: 2 },
   listeningModeOption: { flex: 1, minHeight: 48, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 12, borderWidth: 1, borderColor: '#31506A', backgroundColor: '#102337', alignItems: 'center', justifyContent: 'center' },
@@ -3412,13 +3459,9 @@ const styles = StyleSheet.create({
   listeningModeLabelActive: { color: '#69DDD9' },
   listeningModeDetail: { color: '#7F91A6', fontSize: 10, fontWeight: '700', marginTop: 3, textAlign: 'center' },
   listeningModeDetailActive: { color: '#D8E1EC' },
-  headerSpeedControl: { alignItems: 'flex-end', marginLeft: 16 },
-  speedLabel: { color: '#A9B8C9', fontSize: 10, fontWeight: '800', letterSpacing: 0.5 },
-  speedOptions: { flexDirection: 'row', gap: 5 },
-  speedOption: { minWidth: 44, minHeight: 44, paddingVertical: 8, paddingHorizontal: 10, borderRadius: 9, backgroundColor: '#20344B', alignItems: 'center', justifyContent: 'center' },
-  speedOptionActive: { backgroundColor: '#16D9D1' },
-  speedOptionText: { color: '#D8E1EC', fontSize: 12, fontWeight: '800' },
-  speedOptionTextActive: { color: '#07111F' },
+  speedSelectorButton: {minHeight: 44, minWidth: 60, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, borderRadius: 22, borderWidth: 1, borderColor: '#31506A', backgroundColor: '#102337'},
+  speedSelectorText: {color: '#D8E1EC', fontSize: 12, fontWeight: '900'},
+  speedSelectorChevron: {color: '#69DDD9', fontSize: 14, fontWeight: '900'},
   avatarSignCountBadge: { position: 'absolute', top: 14, right: 14, zIndex: 3, minWidth: 44, minHeight: 44, paddingHorizontal: 10, borderRadius: 22, backgroundColor: '#16D9D1', alignItems: 'center', justifyContent: 'center' },
   signCountText: { color: '#07111F', fontSize: 14, fontWeight: '900' },
   avatarSignCountHint: { position: 'absolute', right: 14, top: 52, borderRadius: 8, backgroundColor: '#102337', borderWidth: 1, borderColor: '#1A4960', paddingVertical: 7, paddingHorizontal: 10, zIndex: 3 },
@@ -3484,6 +3527,18 @@ const styles = StyleSheet.create({
   quotaModalPrimaryText: {color: '#07111F', fontSize: 13, fontWeight: '900', letterSpacing: 0.3, textAlign: 'center'},
   quotaModalSecondaryButton: {minHeight: 44, marginTop: 5, alignItems: 'center', justifyContent: 'center'},
   quotaModalSecondaryText: {color: '#A9B8C9', fontSize: 12, fontWeight: '800', letterSpacing: 0.2},
+  speedPickerOverlay: {flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20, backgroundColor: '#020812CC'},
+  speedPickerCard: {width: '100%', maxWidth: 400, maxHeight: '85%', padding: 20, borderRadius: 22, backgroundColor: '#102337', borderWidth: 1, borderColor: '#31506A', shadowColor: '#000000', shadowOpacity: 0.3, shadowRadius: 24, shadowOffset: {width: 0, height: 12}, elevation: 18},
+  speedPickerHeader: {minHeight: 48, marginBottom: 10, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10},
+  speedPickerTitle: {flex: 1, color: '#F7F9FC', fontSize: 18, fontWeight: '900'},
+  speedPickerCloseButton: {minWidth: 44, minHeight: 44, borderRadius: 22, backgroundColor: '#20344B', alignItems: 'center', justifyContent: 'center'},
+  speedPickerCloseText: {color: '#D8E1EC', fontSize: 24, lineHeight: 28},
+  speedPickerScroll: {flexShrink: 1, maxHeight: 330},
+  speedPickerOptions: {flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 10},
+  speedPickerOption: {flexGrow: 1, flexBasis: '28%', minWidth: 84, maxWidth: 120, minHeight: 58, paddingHorizontal: 12, borderRadius: 12, borderWidth: 1, borderColor: '#31506A', backgroundColor: '#20344B', alignItems: 'center', justifyContent: 'center'},
+  speedPickerOptionActive: {borderColor: '#16D9D1', backgroundColor: '#16D9D1'},
+  speedPickerOptionText: {color: '#D8E1EC', fontSize: 16, fontWeight: '900'},
+  speedPickerOptionTextActive: {color: '#07111F'},
   settingsSheet: { width: '100%', maxWidth: 720, maxHeight: '92%', flexShrink: 1, margin: 8, paddingTop: 18, paddingHorizontal: 18, paddingBottom: 12, borderRadius: 24, backgroundColor: '#102337', borderWidth: 1, borderColor: '#31506A' },
   settingsHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12, minHeight: 48 },
   settingsHeaderCopy: { flex: 1, flexShrink: 1, paddingRight: 12 },

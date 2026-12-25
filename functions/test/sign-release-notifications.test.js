@@ -5,6 +5,7 @@ import {
   isPublishedPointer,
   notificationEventId,
   parsePublishedSignIds,
+  parsePublishedSignNames,
 } from '../src/sign-release-notifications.js';
 
 const languageId = 'lsc-co';
@@ -87,6 +88,21 @@ test('manifest sign IDs are validated, stable and unique', () => {
   assert.throws(() => parsePublishedSignIds(manifest('v1', ['hola', 'hola']), languageId), /duplicate-published-sign-id/);
   assert.throws(() => parsePublishedSignIds(manifest('v1', ['../secret']), languageId), /invalid-published-sign-id/);
   assert.throws(() => parsePublishedSignIds({...manifest('v1', []), published: false}, languageId), /invalid-published-sign-manifest/);
+});
+
+test('published glosses provide safe user-facing names keyed by stable sign ID', () => {
+  const value = manifest('v1', ['hola', 'por-favor']);
+  value.signs[0].gloss = '  Hola   cordial  ';
+  value.signs[1].gloss = 'Por favor';
+  assert.deepEqual({...parsePublishedSignNames(value, languageId)}, {
+    hola: 'Hola cordial',
+    'por-favor': 'Por favor',
+  });
+
+  const partial = manifest('v1', ['hola', 'gracias', 'por-favor']);
+  partial.signs[1].gloss = ' ';
+  partial.signs[2].gloss = 'Gracias\nOyente';
+  assert.deepEqual({...parsePublishedSignNames(partial, languageId)}, {hola: 'HOLA'});
 });
 
 test('initial activation seeds known signs without an event', async () => {

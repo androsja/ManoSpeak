@@ -172,6 +172,42 @@ describe('iOS recognized speech playback queue', () => {
     jest.clearAllMocks();
   });
 
+  it('changes and saves playback speed through the compact selector', async () => {
+    const speedButton = screen.root.findByProps({testID: 'listener-speed-button'});
+    expect(speedButton.props.accessibilityState.expanded).toBe(false);
+
+    await act(async () => { speedButton.props.onPress(); });
+    expect(screen.root.findByProps({testID: 'listener-speed-picker'})).toBeTruthy();
+    expect(screen.root.findByProps({testID: 'listener-speed-option-2'}).props.accessibilityState.selected).toBe(true);
+
+    await act(async () => {
+      screen.root.findByProps({testID: 'listener-speed-option-3'}).props.onPress();
+    });
+
+    expect(avatar().props.playbackSpeed).toBe(3);
+    expect(JSON.parse(mockUsageFiles.get('/tmp/vozual-playback-speed.json') ?? '{}').speed).toBe(3);
+    expect(screen.root.findByProps({testID: 'listener-speed-button'}).props.accessibilityState.expanded).toBe(false);
+    expect(screen.root.findAllByType('Modal').filter((modal: {props: {visible: boolean}}) => modal.props.visible)).toHaveLength(0);
+  });
+
+  it('opens notifications from the compact header button and exposes unread count', async () => {
+    const onOpenNotificationInbox = jest.fn();
+    await act(async () => {
+      screen.update(<ListenerScreen
+        accessConfig={accessConfig}
+        installedSigns={installedSigns}
+        notificationUnreadCount={12}
+        onOpenNotificationInbox={onOpenNotificationInbox}
+      />);
+    });
+
+    const notificationButton = screen.root.findByProps({testID: 'listener-notification-inbox-button'});
+    expect(notificationButton.props.style).toMatchObject({width: 44, height: 44});
+    expect(screen.root.findAllByType('Text').some((node: {props: {children?: unknown}}) => node.props.children === 12)).toBe(true);
+    await act(async () => { notificationButton.props.onPress(); });
+    expect(onOpenNotificationInbox).toHaveBeenCalledTimes(1);
+  });
+
   it('renews the displayed allowance at local midnight while the screen stays open', async () => {
     const date = new Date(2026, 7, 25, 23, 59, 59);
     jest.setSystemTime(date);

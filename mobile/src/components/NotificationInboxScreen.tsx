@@ -1,5 +1,6 @@
 import React, {useEffect, useMemo, useState} from 'react';
 import {
+  Alert,
   ActivityIndicator,
   Pressable,
   ScrollView,
@@ -26,6 +27,7 @@ type InboxScreenProps = {
   onOpenPreferences: () => void;
   onOpenLibrary: () => void;
   onSetRead: (eventId: string, read: boolean) => void;
+  onClearAll: () => void;
 };
 
 type PreferencesScreenProps = {onClose: () => void};
@@ -76,7 +78,7 @@ function formatDeliveryTime(preferences: NotificationPreferences): string {
 }
 
 export function NotificationInboxScreen({
-  events, loading, offline, onClose, onOpenPreferences, onOpenLibrary, onSetRead,
+  events, loading, offline, onClose, onOpenPreferences, onOpenLibrary, onSetRead, onClearAll,
 }: InboxScreenProps) {
   const {locale, t} = useI18n();
   const groups = useMemo(() => groupNotificationEventsByDate(events, locale), [events, locale]);
@@ -110,6 +112,22 @@ export function NotificationInboxScreen({
           <Text style={styles.offlineNoticeText}>{t('notifications.inbox.offline')}</Text>
         </View>
       )}
+      {events.length > 0 && (
+        <View style={styles.inboxActions}>
+          <Pressable testID="notification-inbox-clear-all" accessibilityRole="button"
+            accessibilityLabel={t('notifications.inbox.clearAll')}
+            onPress={() => Alert.alert(
+              t('notifications.inbox.clearAllTitle'),
+              t('notifications.inbox.clearAllDetail'),
+              [
+                {text: t('notifications.inbox.clearAllCancel'), style: 'cancel'},
+                {text: t('notifications.inbox.clearAll'), style: 'destructive', onPress: onClearAll},
+              ],
+            )} style={styles.clearAllButton}>
+            <Text style={styles.clearAllText}>{t('notifications.inbox.clearAll')}</Text>
+          </Pressable>
+        </View>
+      )}
 
       <ScrollView contentContainerStyle={styles.scrollContent} accessibilityLabel={t('notifications.inbox.title')}>
         {loading && events.length === 0 && (
@@ -134,6 +152,14 @@ export function NotificationInboxScreen({
                 <View style={styles.eventHeading}>
                   <View style={styles.eventCopy}>
                     <Text style={styles.eventTitle}>{t('notifications.inbox.eventTitle', {count: event.signIds.length})}</Text>
+                    {event.signNames.length > 0 && (
+                      <Text style={styles.eventSignNames}>
+                        {event.signNames.join(' · ')}
+                        {event.signIds.length > event.signNames.length
+                          ? ` ${t('notifications.inbox.moreSignNames', {count: event.signIds.length - event.signNames.length})}`
+                          : ''}
+                      </Text>
+                    )}
                     <Text style={styles.eventTime}>
                       {new Intl.DateTimeFormat(locale, {hour: 'numeric', minute: '2-digit'}).format(new Date(event.createdAt))}
                     </Text>
@@ -306,7 +332,7 @@ export function NotificationPreferencesScreen({onClose}: PreferencesScreenProps)
                   <Text style={styles.fieldLabel}>{t('notifications.preferences.weeklyDay')}</Text>
                   <View style={styles.weekdayOptions}>
                     {Array.from({length: 7}, (_, day) => {
-                      const label = new Intl.DateTimeFormat(locale, {weekday: 'short'})
+                      const label = new Intl.DateTimeFormat(locale, {weekday: 'short', timeZone: 'UTC'})
                         .format(new Date(Date.UTC(2024, 0, 7 + day)));
                       const selected = preferences.weeklyDay === day;
                       return (
@@ -374,7 +400,7 @@ export function NotificationPreferencesScreen({onClose}: PreferencesScreenProps)
               thumbColor={preferences.consented ? '#16D9D1' : '#B6C4D4'} />
           </View>
 
-          {message ? <Text accessibilityRole="status" style={styles.successMessage}>{message}</Text> : null}
+          {message ? <Text accessibilityLiveRegion="polite" style={styles.successMessage}>{message}</Text> : null}
           {error ? <Text accessibilityRole="alert" style={styles.errorMessage}>{error}</Text> : null}
           <Pressable testID="notification-preferences-save" accessibilityRole="button"
             accessibilityLabel={t('notifications.preferences.save')} accessibilityState={{disabled: saving}}
@@ -417,6 +443,9 @@ const styles = StyleSheet.create({
   unreadSummary: {marginHorizontal: 16, marginTop: 12, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 9, borderRadius: 12, backgroundColor: '#15394B'},
   unreadDot: {width: 8, height: 8, borderRadius: 4, backgroundColor: '#16D9D1'},
   unreadSummaryText: {color: '#D8E1EC', fontSize: 13, fontWeight: '700'},
+  inboxActions: {alignItems: 'flex-end', paddingHorizontal: 16, paddingTop: 8},
+  clearAllButton: {minHeight: 36, paddingHorizontal: 12, justifyContent: 'center', borderRadius: 10, borderWidth: 1, borderColor: '#405267', backgroundColor: '#172638'},
+  clearAllText: {color: '#D8E1EC', fontSize: 12, fontWeight: '700'},
   offlineNotice: {marginHorizontal: 16, marginTop: 10, padding: 12, borderRadius: 12, backgroundColor: '#3A2D1A', borderWidth: 1, borderColor: '#8D6B32'},
   offlineNoticeText: {color: '#F3D9A4', fontSize: 13, lineHeight: 19},
   scrollContent: {padding: 16, paddingBottom: 32, gap: 18},
@@ -433,6 +462,7 @@ const styles = StyleSheet.create({
   eventHeading: {flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12},
   eventCopy: {flex: 1, gap: 4},
   eventTitle: {color: '#F7F9FC', fontSize: 16, fontWeight: '800', lineHeight: 22},
+  eventSignNames: {color: '#69DDD9', fontSize: 13, fontWeight: '700', lineHeight: 19},
   eventTime: {color: '#91A2B6', fontSize: 12},
   statusBadge: {minHeight: 28, paddingHorizontal: 9, justifyContent: 'center', borderRadius: 14, backgroundColor: '#243449'},
   statusBadgeUnread: {backgroundColor: '#16D9D1'},

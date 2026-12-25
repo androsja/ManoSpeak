@@ -70,4 +70,18 @@ describe('Listener speech confirmation contract', () => {
     expect(appSource).toMatch(/NotificationInboxScreen/);
     expect(appSource).toContain('NOTIFICATIONS_ENABLED');
   });
+
+  it('keeps notification access in the header and playback speed behind a compact responsive picker', () => {
+    const headerStart = listenerScreenSource.indexOf('{!compactMode && <View style={styles.header}>');
+    const avatarStart = listenerScreenSource.indexOf('<View style={[styles.avatarCard', headerStart);
+    const headerSource = listenerScreenSource.slice(headerStart, avatarStart);
+
+    expect(headerSource).toContain('listener-notification-inbox-button');
+    expect(headerSource).toMatch(/NOTIFICATIONS_ENABLED && <Pressable/);
+    expect(listenerScreenSource.match(/listener-notification-inbox-button/g)).toHaveLength(1);
+    expect(headerSource).toContain('listener-speed-button');
+    expect(listenerScreenSource).toContain('listener-speed-picker');
+    expect(listenerScreenSource).toContain('flexWrap: \'wrap\'');
+    expect(listenerScreenSource).toContain('speedPickerOption');
+  });
 });

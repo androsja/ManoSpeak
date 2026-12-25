@@ -15,6 +15,7 @@ jest.mock('react-native-fs', () => ({
 
 import {
   createNotificationInboxClient,
+  decodePublishedSignName,
   parseNotificationInboxEvent,
   type NotificationInboxEvent,
 } from '../NotificationInboxService';
@@ -46,19 +47,25 @@ function makeHarness(options: {
     events: options.cached ?? [],
     readEventIds: options.readEventIds ?? [],
   };
+  let remoteEvents = options.remote ?? [];
   const remoteLoads: string[] = [];
   const client = createNotificationInboxClient({
     loadPublicEvents: async languageId => {
       remoteLoads.push(languageId);
       if (options.failLanguages?.includes(languageId)) throw new Error('network-unavailable');
-      return options.remote ?? [];
+      return remoteEvents;
     },
     store: {
       read: async () => structuredClone(state),
       write: async next => { state = structuredClone(next); },
     },
   });
-  return {client, remoteLoads, state: () => structuredClone(state)};
+  return {
+    client,
+    remoteLoads,
+    state: () => structuredClone(state),
+    setRemoteEvents: (events: unknown[]) => { remoteEvents = events; },
+  };
 }
 
 describe('NotificationInboxService event validation', () => {
@@ -74,6 +81,20 @@ describe('NotificationInboxService event validation', () => {
     expect(parseNotificationInboxEvent(rawEvent({type: 'announcement'}))).toBeNull();
     expect(parseNotificationInboxEvent(rawEvent({eventId: '../private'}))).toBeNull();
     expect(parseNotificationInboxEvent(rawEvent({signIds: ['HOLA', 'HOLA']}))).toBeNull();
+  });
+
+  it('decodes published sign IDs into readable names and ignores malformed IDs', () => {
+    expect(decodePublishedSignName('lsc-co', 'lsc-co-00006800006f00006c000061')).toBe('HOLA');
+    expect(decodePublishedSignName('lsc-co', 'lsc-co-00007000006f00007200002000006600006100007600006f000072'))
+      .toBe('POR FAVOR');
+    expect(decodePublishedSignName('lsc-co', 'lsc-co-not-encoded')).toBeNull();
+    const parsed = parseNotificationInboxEvent(rawEvent({signIds: [
+      'lsc-co-00006800006f00006c000061',
+      'lsc-co-000067000072000061000063000069000061000073',
+      'lsc-co-00007000006f00007200002000006600006100007600006f000072',
+      'lsc-co-00006800006100007300007400006100002000006c00007500006500006700006f',
+    ]}));
+    expect(parsed?.signNames).toEqual(['HOLA', 'GRACIAS', 'POR FAVOR']);
   });
 
   it('loads an empty public feed without coupling it to push permission state', async () => {
@@ -95,6 +116,23 @@ describe('NotificationInboxService event validation', () => {
     expect(next.events[0].read).toBe(true);
     expect((harness.state() as {readEventIds: string[]}).readEventIds)
       .toEqual(['release_2026_12_23']);
+  });
+
+  it('clears the local list without allowing old remote events to reappear', async () => {
+    const oldEvent = rawEvent();
+    const harness = makeHarness({remote: [oldEvent]});
+    await expect(harness.client.load(['lsc-co'])).resolves.toMatchObject({offline: false});
+    await harness.client.clearAll();
+    expect((harness.state() as {events: unknown[]}).events).toEqual([]);
+    await expect(harness.client.load(['lsc-co'])).resolves.toMatchObject({events: [], offline: false});
+
+    harness.setRemoteEvents([rawEvent({
+      eventId: 'release_2026_12_24',
+      releaseId: 'release_2026_12_24',
+      createdAt: '2026-12-24T16:00:00.000Z',
+    })]);
+    const next = await harness.client.load(['lsc-co']);
+    expect(next.events.map(event => event.eventId)).toEqual(['release_2026_12_24']);
   });
 
   it('serves validated cached events when the network is unavailable', async () => {

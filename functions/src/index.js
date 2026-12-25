@@ -288,11 +288,13 @@ export const observeSignJsonRelease = onDocumentWritten({
 
 export const setNotificationSubscription = onCall({
   ...notificationOptions,
+  invoker: 'public',
   enforceAppCheck: true,
 }, request => notificationDelivery.setSubscription(request));
 
 export const removeNotificationSubscription = onCall({
   ...notificationOptions,
+  invoker: 'public',
   enforceAppCheck: true,
 }, request => notificationDelivery.removeSubscription(request));
 

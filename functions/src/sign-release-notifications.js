@@ -29,6 +29,19 @@ export function parsePublishedSignIds(manifest, languageId) {
   return signIds;
 }
 
+export function parsePublishedSignNames(manifest, languageId) {
+  const signIds = new Set(parsePublishedSignIds(manifest, languageId));
+  const namesById = Object.create(null);
+  for (const sign of manifest.signs) {
+    if (!signIds.has(sign.id) || typeof sign.gloss !== 'string') continue;
+    if (/[\u0000-\u001f\u007f]/u.test(sign.gloss)) continue;
+    const name = sign.gloss.trim().replace(/\s+/gu, ' ');
+    if (!name || name.length > 64) continue;
+    namesById[sign.id] = name;
+  }
+  return Object.freeze(namesById);
+}
+
 export function notificationEventId(languageId, releaseId) {
   return 'new-signs-' + requireId(languageId, 'invalid-language-id')
     + '-' + requireId(releaseId, 'invalid-release-id');

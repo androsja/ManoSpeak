@@ -42,6 +42,8 @@ function validMessage(overrides: Record<string, unknown> = {}) {
       notificationType: 'new_signs',
       notificationId: DELIVERY_ID,
       languageId: 'lsc-co',
+      signCount: '1',
+      signNames: '["HOLA"]',
       ...overrides,
     },
   };

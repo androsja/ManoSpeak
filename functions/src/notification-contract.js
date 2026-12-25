@@ -3,6 +3,7 @@ export const NOTIFICATION_SUBSCRIPTION_SCHEMA = 'vozual.notification-subscriptio
 export const NOTIFICATION_SCHEMA_VERSION = 1;
 export const NOTIFICATION_FREQUENCIES = Object.freeze(['immediate', 'daily', 'weekly', 'off']);
 export const SCHEDULE_MINUTES = Object.freeze([0, 15, 30, 45]);
+const MAX_NOTIFICATION_LANGUAGES = 32;
 
 export const NOTIFICATION_TYPES = Object.freeze({
   new_signs: Object.freeze({
@@ -119,7 +120,8 @@ export function parseNotificationPreferences(value) {
   if (!Number.isInteger(preferences.weeklyDay) || preferences.weeklyDay < 0 || preferences.weeklyDay > 6) {
     throw new NotificationContractError('invalid-weekday');
   }
-  if (!Array.isArray(preferences.languageIds) || preferences.languageIds.length === 0) {
+  if (!Array.isArray(preferences.languageIds) || preferences.languageIds.length === 0
+      || preferences.languageIds.length > MAX_NOTIFICATION_LANGUAGES) {
     throw new NotificationContractError('invalid-languages');
   }
   const languageIds = preferences.languageIds.map(id => requireSafeId(id, 'invalid-language-id'));
@@ -171,7 +173,7 @@ export function validateInstallationId(value) {
 
 export function validateFcmToken(value) {
   if (typeof value !== 'string' || value.length < 32 || value.length > 4096
-      || /\s/.test(value)) {
+      || /[\s\u0000-\u001f\u007f]/u.test(value)) {
     throw new NotificationContractError('invalid-fcm-token');
   }
   return value;

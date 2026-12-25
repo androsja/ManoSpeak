@@ -1,4 +1,5 @@
 jest.mock('react-native', () => ({
+  Alert: {alert: jest.fn()},
   ActivityIndicator: 'ActivityIndicator',
   Pressable: 'Pressable',
   ScrollView: 'ScrollView',
@@ -31,6 +32,7 @@ jest.mock('../../services/NotificationService', () => ({
 }));
 
 import React from 'react';
+import {Alert} from 'react-native';
 import {act, create} from 'react-test-renderer';
 import {
   NotificationInboxScreen,
@@ -68,6 +70,7 @@ function event(eventId: string, createdAt: number, read: boolean): NotificationI
     languageId: 'lsc-co',
     releaseId: eventId,
     signIds: ['HOLA', 'GRACIAS'],
+    signNames: ['HOLA', 'GRACIAS'],
     createdAt,
     read,
   };
@@ -85,6 +88,7 @@ describe('NotificationInboxScreen', () => {
   it('shows distinct loading, empty and offline feed states', () => {
     const props = {
       events: [], onClose: jest.fn(), onOpenPreferences: jest.fn(), onOpenLibrary: jest.fn(), onSetRead: jest.fn(),
+      onClearAll: jest.fn(),
     };
     let loading!: ReturnType<typeof create>;
     act(() => { loading = create(<NotificationInboxScreen {...props} loading offline={false} />); });
@@ -115,6 +119,7 @@ describe('NotificationInboxScreen', () => {
       renderer = create(<NotificationInboxScreen
         events={[event('today', today, false)]} loading={false} offline={false}
         onClose={jest.fn()} onOpenPreferences={jest.fn()} onOpenLibrary={openLibrary} onSetRead={setRead}
+        onClearAll={jest.fn()}
       />);
     });
     expect(renderer.root.findByProps({testID: 'notification-event-today'})).toBeTruthy();
@@ -125,6 +130,29 @@ describe('NotificationInboxScreen', () => {
       ?.props.onPress();
     expect(openLibrary).toHaveBeenCalledTimes(1);
     expect(setRead).toHaveBeenCalledWith('today', true);
+    expect(renderer.root.findAll(node => String(node.type) === 'Text')
+      .some(node => String(node.props.children).includes('HOLA · GRACIAS'))).toBe(true);
+  });
+
+  it('confirms clearing the inbox before calling the clear action', () => {
+    const clearAll = jest.fn();
+    let renderer!: ReturnType<typeof create>;
+    act(() => {
+      renderer = create(<NotificationInboxScreen
+        events={[event('today', Date.parse('2026-12-23T16:00:00.000Z'), false)]}
+        loading={false} offline={false} onClose={jest.fn()} onOpenPreferences={jest.fn()}
+        onOpenLibrary={jest.fn()} onSetRead={jest.fn()} onClearAll={clearAll}
+      />);
+    });
+    act(() => renderer.root.findByProps({testID: 'notification-inbox-clear-all'}).props.onPress());
+    expect(Alert.alert).toHaveBeenCalledWith(
+      'notifications.inbox.clearAllTitle',
+      'notifications.inbox.clearAllDetail',
+      expect.any(Array),
+    );
+    const actions = (Alert.alert as jest.Mock).mock.calls[0][2] as Array<{style?: string; onPress?: () => void}>;
+    act(() => actions.find(action => action.style === 'destructive')?.onPress?.());
+    expect(clearAll).toHaveBeenCalledTimes(1);
   });
 
   it('loads the saved schedule and lets a user edit weekly delivery and quiet hours', async () => {
@@ -182,6 +210,15 @@ describe('NotificationInboxScreen', () => {
     await act(async () => renderer.root.findByProps({testID: 'notification-frequency-daily'}).props.onPress());
     expect(renderer.root.findByProps({testID: 'notification-delivery-time'})).toBeTruthy();
     expect(renderer.root.findAll(node => node.props.testID === 'notification-weekday-0')).toHaveLength(0);
+  });
+
+  it('labels weekly days with the same Sunday-zero indexes stored by the notification service', async () => {
+    loadPreferencesMock.mockResolvedValue(defaultPreferences());
+    const renderer = await renderPreferences();
+    const expectedLabels = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    expectedLabels.forEach((label, day) => {
+      expect(renderer.root.findByProps({testID: `notification-weekday-${day}`}).props.accessibilityLabel).toBe(label);
+    });
   });
 
   it('records push consent only through explicit opt-in and shows permission denial', async () => {

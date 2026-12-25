@@ -8,7 +8,11 @@ import {
   validateFcmToken,
   validateInstallationId,
 } from './notification-contract.js';
-import {isPublishedPointer, parsePublishedSignIds} from './sign-release-notifications.js';
+import {
+  isPublishedPointer,
+  parsePublishedSignIds,
+  parsePublishedSignNames,
+} from './sign-release-notifications.js';
 
 const WEEKDAYS = Object.freeze({Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6});
 const PAGE_SIZE = 200;
@@ -161,18 +165,61 @@ export function createSignDigest(events) {
   });
 }
 
-export function createSignNotificationMessage({deliveryId, languageId, signCount}) {
+const MAX_NOTIFICATION_SIGN_NAMES = 3;
+
+function normalizedSignNames(signNames, signCount) {
+  if (!Array.isArray(signNames)) return [];
+  const seen = new Set();
+  const names = [];
+  for (const rawName of signNames) {
+    if (typeof rawName !== 'string' || /[\u0000-\u001f\u007f]/u.test(rawName)) continue;
+    const name = rawName.trim().replace(/\s+/gu, ' ');
+    const key = name.toLocaleLowerCase('es-CO');
+    if (!name || name.length > 64 || seen.has(key)) continue;
+    seen.add(key);
+    names.push(name);
+    if (names.length >= Math.min(MAX_NOTIFICATION_SIGN_NAMES, signCount)) break;
+  }
+  return names;
+}
+
+function joinSpanishNames(names) {
+  if (names.length < 2) return names[0] ?? '';
+  if (names.length === 2) return names[0] + ' y ' + names[1];
+  return names.slice(0, -1).join(', ') + ' y ' + names.at(-1);
+}
+
+export function createSignNotificationMessage({deliveryId, languageId, signCount, signNames = []}) {
   if (signCount < 1) throw new Error('empty-notification-digest');
-  const title = signCount === 1 ? 'Nueva seña en VOZUAL' : 'Nuevas señas en VOZUAL';
-  const body = signCount === 1
-    ? 'Ya puedes explorar una seña nueva en tu biblioteca.'
-    : 'Ya puedes explorar ' + signCount + ' señas nuevas en tu biblioteca.';
+  const names = normalizedSignNames(signNames, signCount);
+  let title;
+  if (signCount === 1) {
+    title = names.length === 1 ? '¡Nueva seña: ' + names[0] + '!' : 'Nueva seña en VOZUAL';
+  } else {
+    title = '¡' + signCount + ' nuevas señas en VOZUAL!';
+  }
+  let body;
+  if (signCount === 1) {
+    body = 'Ya puedes descubrirla en tu biblioteca.';
+  } else if (names.length === 0) {
+    body = 'Ya puedes explorar ' + signCount + ' señas nuevas en tu biblioteca.';
+  } else {
+    const visibleNames = names.length === signCount ? names : names.slice(0, Math.min(2, names.length));
+    const remainingCount = Math.max(0, signCount - visibleNames.length);
+    const joinedNames = joinSpanishNames(visibleNames);
+    const preview = visibleNames.length === 2 && remainingCount > 0
+      ? visibleNames.join(', ') : joinedNames;
+    const remaining = remainingCount > 0 ? ' y ' + remainingCount + ' más' : '';
+    body = 'Incluye ' + preview + remaining + '; ya están en tu biblioteca.';
+  }
   return {
     notification: {title, body},
     data: {
       notificationType: 'new_signs',
       notificationId: deliveryId,
       languageId,
+      signCount: String(signCount),
+      signNames: JSON.stringify(names),
     },
     android: {
       notification: {
@@ -234,6 +281,17 @@ export function createFirebaseNotificationStore(db) {
   const events = db.collection('notificationEvents');
   const deliveries = db.collection('notificationDeliveryAttempts');
 
+  async function getActiveManifest(languageId) {
+    const pointerSnapshot = await db.doc('signJsonReleasePointers/' + languageId).get();
+    const pointer = pointerSnapshot.exists ? pointerSnapshot.data() : undefined;
+    if (!isPublishedPointer(pointer, languageId)) return undefined;
+    const manifestSnapshot = await db.doc('signJsonReleases/' + pointer.releaseId).get();
+    if (!manifestSnapshot.exists) throw new Error('active-notification-release-missing');
+    const manifest = manifestSnapshot.data();
+    if (manifest.releaseId !== pointer.releaseId) throw new Error('active-notification-release-mismatch');
+    return manifest;
+  }
+
   return {
     async getSubscription(installationId) {
       const snapshot = await subscriptions.doc(installationId).get();
@@ -242,8 +300,30 @@ export function createFirebaseNotificationStore(db) {
     async putSubscription(installationId, value) {
       await subscriptions.doc(installationId).set(value);
     },
+    async putSubscriptionIfTokenMatches(installationId, expectedToken, value) {
+      const reference = subscriptions.doc(installationId);
+      return db.runTransaction(async transaction => {
+        const snapshot = await transaction.get(reference);
+        if (snapshot.exists) {
+          if (snapshot.data().fcmToken !== expectedToken) return false;
+        } else if (value.fcmToken !== expectedToken) {
+          return false;
+        }
+        transaction.set(reference, value);
+        return true;
+      });
+    },
     async removeSubscription(installationId) {
       await subscriptions.doc(installationId).delete();
+    },
+    async removeSubscriptionIfTokenMatches(installationId, expectedToken) {
+      const reference = subscriptions.doc(installationId);
+      return db.runTransaction(async transaction => {
+        const snapshot = await transaction.get(reference);
+        if (!snapshot.exists || snapshot.data().fcmToken !== expectedToken) return false;
+        transaction.delete(reference);
+        return true;
+      });
     },
     async listConsentedSubscriptions(cursor, limit = PAGE_SIZE) {
       let query = subscriptions.where('consented', '==', true)
@@ -298,14 +378,12 @@ export function createFirebaseNotificationStore(db) {
       return snapshots.filter(snapshot => snapshot.exists).map(snapshot => snapshot.data());
     },
     async getActiveSignIds(languageId) {
-      const pointerSnapshot = await db.doc('signJsonReleasePointers/' + languageId).get();
-      const pointer = pointerSnapshot.exists ? pointerSnapshot.data() : undefined;
-      if (!isPublishedPointer(pointer, languageId)) return [];
-      const manifestSnapshot = await db.doc('signJsonReleases/' + pointer.releaseId).get();
-      if (!manifestSnapshot.exists) throw new Error('active-notification-release-missing');
-      const manifest = manifestSnapshot.data();
-      if (manifest.releaseId !== pointer.releaseId) throw new Error('active-notification-release-mismatch');
-      return parsePublishedSignIds(manifest, languageId);
+      const manifest = await getActiveManifest(languageId);
+      return manifest ? parsePublishedSignIds(manifest, languageId) : [];
+    },
+    async getActiveSignNames(languageId) {
+      const manifest = await getActiveManifest(languageId);
+      return manifest ? parsePublishedSignNames(manifest, languageId) : Object.freeze(Object.create(null));
     },
     async createDeferredDelivery(deliveryId, value) {
       const reference = deliveries.doc(deliveryId);
@@ -365,7 +443,10 @@ export function createNotificationDeliveryService({store, sendMessage, now = () 
     const existing = await store.getSubscription(installationId);
     if (!existing) return {registered: false};
     if (existing.fcmToken !== token) throw new HttpsError('permission-denied', 'installation-proof-invalid');
-    await store.removeSubscription(installationId);
+    const removed = store.removeSubscriptionIfTokenMatches
+      ? await store.removeSubscriptionIfTokenMatches(installationId, token)
+      : (await store.removeSubscription(installationId), true);
+    if (!removed) throw new HttpsError('permission-denied', 'installation-proof-invalid');
     return {registered: false};
   }
 
@@ -389,8 +470,16 @@ export function createNotificationDeliveryService({store, sendMessage, now = () 
     if (existing && existing.fcmToken !== previousToken) {
       throw new HttpsError('permission-denied', 'installation-proof-invalid');
     }
+    if (!existing && previousToken !== token) {
+      throw new HttpsError('permission-denied', 'installation-proof-invalid');
+    }
     if (!isNotificationEnabled(preferences)) {
-      await store.removeSubscription(installationId);
+      const removed = store.removeSubscriptionIfTokenMatches
+        ? await store.removeSubscriptionIfTokenMatches(installationId, previousToken)
+        : (await store.removeSubscription(installationId), true);
+      if (!removed && await store.getSubscription(installationId)) {
+        throw new HttpsError('permission-denied', 'installation-proof-invalid');
+      }
       return {registered: false};
     }
     const same = existing?.consented === true && samePreferences(existing, preferences);
@@ -400,7 +489,7 @@ export function createNotificationDeliveryService({store, sendMessage, now = () 
         ? existing.nextDeliveryAt : nextNotificationAt(frequency, preferences, getNow())
       : null;
     const nowIso = getNow().toISOString();
-    await store.putSubscription(installationId, {
+    const value = {
       schema: 'vozual.notification-subscription',
       schemaVersion: 1,
       installationId,
@@ -417,11 +506,24 @@ export function createNotificationDeliveryService({store, sendMessage, now = () 
       lastDigestAt: existing?.lastDigestAt ?? nowIso,
       nextDeliveryAt,
       lastSeenAt: nowIso,
-    });
+    };
+    const stored = store.putSubscriptionIfTokenMatches
+      ? await store.putSubscriptionIfTokenMatches(installationId, previousToken, value)
+      : (await store.putSubscription(installationId, value), true);
+    if (!stored) throw new HttpsError('permission-denied', 'installation-proof-invalid');
     return {registered: true, frequency};
   }
 
-  async function createDelivery(subscription, {windowKey, eventIds, signCount, languageId, frequency, scheduledFor}) {
+  async function signNamesFor(languageId, signIds) {
+    if (typeof store.getActiveSignNames !== 'function') return [];
+    const namesById = await store.getActiveSignNames(languageId);
+    if (!namesById || typeof namesById !== 'object') return [];
+    return signIds.map(signId => namesById[signId]).filter(name => typeof name === 'string');
+  }
+
+  async function createDelivery(subscription, {
+    windowKey, eventIds, signCount, signNames = [], languageId, frequency, scheduledFor,
+  }) {
     if (signCount < 1) return {status: 'empty'};
     const deliveryId = notificationDeliveryId(subscription.installationId, windowKey);
     const nowDate = getNow();
@@ -451,7 +553,7 @@ export function createNotificationDeliveryService({store, sendMessage, now = () 
     try {
       await sendMessage({
         token: subscription.fcmToken,
-        ...createSignNotificationMessage({deliveryId, languageId, signCount}),
+        ...createSignNotificationMessage({deliveryId, languageId, signCount, signNames}),
       });
       const sentAt = getNow().toISOString();
       await store.updateDelivery(deliveryId, {
@@ -464,7 +566,11 @@ export function createNotificationDeliveryService({store, sendMessage, now = () 
       return {status: 'sent', deliveryId};
     } catch (error) {
       if (invalidRegistrationToken(error)) {
-        await store.removeSubscription(subscription.installationId);
+        if (store.removeSubscriptionIfTokenMatches) {
+          await store.removeSubscriptionIfTokenMatches(subscription.installationId, subscription.fcmToken);
+        } else {
+          await store.removeSubscription(subscription.installationId);
+        }
         await store.updateDelivery(deliveryId, {
           status: 'invalid-token',
           retryAfter: null,
@@ -524,6 +630,7 @@ export function createNotificationDeliveryService({store, sendMessage, now = () 
       ? new Set(await store.getActiveSignIds(event.languageId)) : new Set(event.signIds);
     const activeEventSignIds = event.signIds.filter(signId => activeSignIds.has(signId));
     if (activeEventSignIds.length === 0) return {eligible: 0, accepted: 0};
+    const signNames = await signNamesFor(event.languageId, activeEventSignIds);
     let cursor;
     let examined = 0;
     let sent = 0;
@@ -543,6 +650,7 @@ export function createNotificationDeliveryService({store, sendMessage, now = () 
           windowKey: 'immediate:' + event.eventId,
           eventIds: [event.eventId],
           signCount: activeEventSignIds.length,
+          signNames,
           languageId: event.languageId,
           frequency: 'immediate',
         });
@@ -637,6 +745,7 @@ export function createNotificationDeliveryService({store, sendMessage, now = () 
       windowKey: record.windowKey,
       eventIds: digest.eventIds,
       signCount: digest.signCount,
+      signNames: await signNamesFor(record.languageId, digest.signIds),
       languageId: record.languageId,
       frequency: record.frequency,
       scheduledFor: record.scheduledFor,
@@ -674,6 +783,7 @@ export function createNotificationDeliveryService({store, sendMessage, now = () 
       windowKey: notificationWindowKey(frequency, scheduledFor, preferences.timeZone),
       eventIds: digest.eventIds,
       signCount: digest.signCount,
+      signNames: await signNamesFor(subscription.languageIds[0], digest.signIds),
       languageId: subscription.languageIds[0],
       frequency,
       scheduledFor,
