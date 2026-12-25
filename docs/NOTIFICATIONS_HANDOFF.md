@@ -716,11 +716,31 @@ production registration.
   Mobile Jest passed 158 suites (1,179 passed, 1 skipped); typecheck passed;
   lint reported 0 errors and 77 existing warnings. Focused token tests passed
   27/27 in Functions and 8/8 in mobile.
-- This is local source only: no production function deployment, push, Play
-  upload, or AAB build was performed. The fix does not establish the cause of
-  the earlier code35 `UNREGISTERED` response. Play Console's next unused
-  versionCode remains unverified, so a release candidate must wait for that
-  read-back.
+- The server preflight is still local source and has not been deployed. The
+  mobile retry is included in the local 3.0.4/code36 AAB documented below, but
+  it cannot exercise the new stable server error until the callable is
+  deployed. The fix does not establish the cause of the earlier code35
+  `UNREGISTERED` response.
+
+### Android 3.0.4/code 36 candidate — 2026-12-25
+
+- Commits: `888fe64` (FCM token preflight/retry source and handoff) and
+  `9a2dfdb` (version name/code). Built from the clean committed worktree; the
+  QA-only working-tree changes were excluded.
+- Artifact: `mobile/build/releases/vozual-3.0.4-googleplay-36.aab`,
+  87,631,325 bytes, SHA-256
+  `290832ed7a5e3c85688742df2a612494544e07b674e1490628e7ec5c236218a5`.
+- The official Android release gate passed with Node 24: 152 Jest suites,
+  1,163 passed and 1 skipped; typecheck; lint; dependency and avatar-resource
+  audits; Gradle release tests/lint/bundle; signed AAB verification for API
+  36, two ABIs and 16 KB ARM64 alignment. The bundle manifest confirms
+  package `com.androsja.vozual`, version `3.0.4` and code `36`; production
+  Firebase project configuration is `vozual-lsc-prod`.
+- The owner asked for the candidate to upload to internal testing. No Play
+  upload, Firebase function deployment or push was performed. Play Console's
+  highest uploaded versionCode was not accessible for verification; code36 is
+  provisional until the owner checks App Bundle Explorer. Physical code36
+  install and notification delivery checks remain open.
 
 ## References
 
