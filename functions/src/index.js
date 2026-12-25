@@ -47,6 +47,7 @@ const options = {
 };
 const notificationOptions = {
   region: 'us-central1',
+  serviceAccount: 'vozual-notification-runtime@vozual-lsc-prod.iam.gserviceaccount.com',
   maxInstances: 10,
   memory: '256MiB',
   timeoutSeconds: 60,

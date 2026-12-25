@@ -1,12 +1,14 @@
 # VOZUAL notification delivery handoff
 
-The local implementation covers opt-in `new_signs` notifications, grouped
-release events, per-installation delivery preferences, Firebase Cloud Messaging
-(FCM), and an in-app inbox. Source and local validation are tracked in
+The implementation covers opt-in `new_signs` notifications, grouped release
+events, per-installation delivery preferences, Firebase Cloud Messaging (FCM),
+and an in-app inbox. Production Firestore rules/indexes, TTL policies, the five
+notification functions, and the 15-minute digest scheduler are deployed in
+`vozual-lsc-prod`. Source and rollout evidence are tracked in
 [DWP plan PLAN_001_notification_delivery_system](../.dwp/plans/PLAN_001_notification_delivery_system/README.md).
-Firebase Console setup, service deployment, store disclosures, and real-device
-delivery remain owner release actions. This feature does not provide an admin
-user console or manual broadcast campaigns.
+Android/iOS device delivery and store privacy disclosures remain to be
+validated. This feature does not provide an admin user console or manual
+broadcast campaigns.
 
 ## User behavior
 
@@ -37,8 +39,8 @@ user console or manual broadcast campaigns.
 | Preferences | Local state file and server subscription | `consented`, `frequencyByType`, `timeZone`, `deliveryTime`, `weeklyDay`, `quietHours`, and `languageIds`. Turning consent off or selecting `off` deletes the server subscription and clears the locally stored registered token. A denied OS permission resets consent and removes an existing server subscription. |
 | Release tracking state | Server-only `notificationReleaseState/{languageId}` | Previously seen stable sign IDs, last release ID, and update timestamp. Used to avoid historical, duplicate, and rollback notifications. |
 | Published event | Public read-only `notificationEvents/{eventId}` | Versioned event metadata: event/type/schema IDs, language and release IDs, new sign IDs, creation timestamp, and published state. The inbox queries events for selected languages. It is not tied to a person or account. |
-| Delivery attempt | Server-only `notificationDeliveryAttempts/{deliveryId}` | Delivery/window IDs, installation ID, event IDs, distinct sign count, language, frequency, scheduled time, status, attempt count, and operational timestamps. Source writes a fixed `expireAt` 30 days after the attempt is first created; production cleanup requires a separately verified Firestore TTL policy. FCM payload contains the type, delivery ID, language ID, sign count, and up to three published sign glosses. |
-| Callable abuse counter | Server-only `notificationRequestLimits/{sha256(installationId)}` | Counts valid App Check-protected subscription updates/removals in a one-hour window. The limit is 30 calls per installation per hour. Source writes `expireAt` 24 hours after the window starts; production cleanup requires the Firestore TTL policy. The hashed document ID does not store the raw installation ID. |
+| Delivery attempt | Server-only `notificationDeliveryAttempts/{deliveryId}` | Delivery/window IDs, installation ID, event IDs, distinct sign count, language, frequency, scheduled time, status, attempt count, and operational timestamps. Source writes a fixed `expireAt` 30 days after the attempt is first created; the production TTL policy is active and deletion is asynchronous. FCM payload contains the type, delivery ID, language ID, sign count, and up to three published sign glosses. |
+| Callable abuse counter | Server-only `notificationRequestLimits/{sha256(installationId)}` | Counts valid App Check-protected subscription updates/removals in a one-hour window. The limit is 30 calls per installation per hour. Source writes `expireAt` 24 hours after the window starts; the production TTL policy is active. The hashed document ID does not store the raw installation ID. |
 | Inbox and read state | App-private `vozual-notification-inbox-v1.json` | Up to the newest 100 validated public events and local read event IDs. Read state is not synchronized to Firebase. |
 
 Push title and body use published glosses from the active JSON release. A
@@ -77,11 +79,11 @@ notification opt-in does not disable those services.
   inactive. Do not describe account deletion as removing an installation
   subscription.
 - `notificationDeliveryAttempts` carry 30-day expiry timestamps and
-  `notificationRequestLimits` carry 24-hour expiry timestamps. Firestore TTL
-  policies must be enabled and verified in the target project; deletion is
-  asynchronous and records can remain for a period after `expireAt`. Public
-  `notificationEvents` and `notificationReleaseState` follow their own release
-  lifecycle and do not use these TTL policies.
+  `notificationRequestLimits` carry 24-hour expiry timestamps. Production TTL
+  policies are active for both collections; deletion is asynchronous and
+  records can remain for a period after `expireAt`. Public `notificationEvents`
+  and `notificationReleaseState` follow their own release lifecycle and do not
+  use these TTL policies.
 - The local inbox cache is capped at 100 events. App-private state is not
   uploaded as read history. Clearing app data or uninstalling removes local
   files according to the platform's app-data behavior.
@@ -108,49 +110,65 @@ Android uses `vozual_updates`; iOS delivery requires APNs through FCM. A
 notification tap is validated before routing to the inbox. Unknown or
 malformed payloads take the safe unsupported inbox path.
 
-## Owner setup before live delivery
+## Production backend status and next stages
 
-The source contains App Check initialization and enforced callables, but local
-code does not prove Console registration, production credentials, deployment,
-or live delivery. The owner must complete these steps in the intended Firebase
-project:
+Verified on 2026-12-25 in `vozual-lsc-prod`:
 
-1. Confirm the project, Android application ID, iOS bundle ID, Firebase app
-   registrations, and the Cloud Functions runtime region (`us-central1`).
-2. Enable/confirm Firebase Cloud Messaging and its HTTP v1 API. Configure the
-   iOS APNs authentication key or supported APNs credentials for the matching
-   Firebase iOS app. Keep the key and service-account credentials in the
-   provider Console/secret store; never add private keys or tokens to git.
-3. Register Android Play Integrity and Apple App Attest with DeviceCheck
-   fallback in Firebase App Check. Restrict debug-provider tokens to local
-   development. The app uses Play Integrity and App Attest/DeviceCheck in
-   non-debug builds. The two subscription callables reject requests without a
-   valid App Check token.
-4. Confirm Cloud Functions v2, Cloud Scheduler, required APIs, billing, and
-   least-privilege runtime service identity are available. Scheduled dispatch
-   must be deployed and enabled for daily/weekly preferences and retries.
-5. Review [Firestore rules](../firestore.rules) and
-   [indexes](../firestore.indexes.json), then deploy the rules, index, and only
-   the required functions (`observeSignJsonRelease`,
-   `setNotificationSubscription`, `removeNotificationSubscription`,
-   `deliverNewSignNotifications`, and `dispatchNotificationDigests`) using
-   the approved release procedure. Configure and verify Firestore TTL on
-   `notificationDeliveryAttempts.expireAt` (30 days) and
-   `notificationRequestLimits.expireAt` (24 hours). Emulator evidence is not
-   production deployment evidence.
-6. Validate a controlled test installation on Android and iOS: App Check,
-   opt-in/opt-out, token refresh, immediate and digest schedule, quiet hours,
-   foreground/background/cold-start taps, denied permission, and invalid token
-   cleanup. Confirm APNs and Play Integrity on release-signed builds before
-   inviting a pilot. Do not use real users as test recipients.
-7. Update the public privacy policy and the owner-maintained Play Console and
-   App Store Connect privacy forms against the final SDK/runtime behavior.
-   See [Android Data safety](./ANDROID_DATA_SAFETY.md) and the owner checklist
-   below.
+- The registered Firebase apps are Android and iOS `com.androsja.vozual`.
+  Android Play Integrity and iOS App Attest/DeviceCheck App Check provider
+  configurations exist. Both subscription callables enforce App Check; a
+  negative request without a token returned `UNAUTHENTICATED` and created no
+  records.
+- Firestore rules match the repository ruleset. Both notification-event
+  composite indexes are `READY`. TTL is `ACTIVE` on
+  `notificationDeliveryAttempts.expireAt` (30 days) and
+  `notificationRequestLimits.expireAt` (24 hours).
+- `observeSignJsonRelease`, `setNotificationSubscription`,
+  `removeNotificationSubscription`, `deliverNewSignNotifications`, and
+  `dispatchNotificationDigests` are active in `us-central1`, using the
+  dedicated `vozual-notification-runtime` service account. Its project roles
+  are limited to the required Firestore data operations and FCM send permission,
+  plus the Eventarc receiver role for Firestore-trigger delivery. Cloud Run
+  Invoker is granted only on the two Eventarc target services.
+- `firebase-schedule-dispatchNotificationDigests-us-central1` is enabled every
+  15 minutes. During rollout, the production sign pointer moved to
+  `lsc-co-json-v112` (66 signs, 76 phrases). Codex did not publish the release.
+  Once Eventarc delivery was authorized, the observer created exactly one
+  public `new_signs` event for `NOSOTROS-DOS`. This was a real pointer
+  activation, not a synthetic event. No production push was sent.
+- The observer state records 66 known sign IDs. `notificationInstallations`,
+  `notificationDeliveryAttempts`, and `notificationRequestLimits` remain empty,
+  so there is no registered destination and no FCM delivery attempt.
+- The first Eventarc attempts returned 403 while receiver/invoker IAM was
+  incomplete. The dedicated service account now has Eventarc Event Receiver
+  and per-service Cloud Run Invoker on both trigger targets. One retry returned
+  403 about a minute after the final binding; the next observer delivery
+  returned 204 and created the single-sign event. The unauthenticated callable
+  check returned the expected 401. Log review did not expose or detect
+  token-like values or email addresses.
 
-Check the DWP production evidence for the current project, deployment, App
-Check, TTL, store-disclosure and device state. Local source or emulator results
-do not establish that any production Console change or store release is live.
+This confirms the production backend is ready to observe real sign releases,
+but it does not prove a release-signed app can register an installation or a
+person can receive a push. Remaining rollout work:
+
+1. **Android internal Play test:** upload the chosen candidate through the
+   owner's Play Console workflow, verify its exact track/status there, install
+   it from Play, and test release-attested App Check, first opt-in, Android
+   permission, subscription persistence, opt-out, and one controlled delivery
+   to an owner-controlled device. The backend has no production installation
+   subscription yet. Do not call a version uploaded or available until Play
+   Console confirms it.
+2. **iOS device/TestFlight test:** confirm APNs credentials for the registered
+   production Firebase iOS app, then test release App Check, consent, token
+   registration, foreground/background/cold-start delivery, and opt-out on an
+   owner-controlled device.
+3. **Privacy and operations:** update the live privacy policy and owner-managed
+   Play Console/App Store Connect declarations against the final SDK behavior;
+   review production function logs and delivery monitoring without exposing
+   tokens or installation IDs. See [Android Data safety](./ANDROID_DATA_SAFETY.md).
+
+Use the DWP evidence for current production state and exact verification
+results. Local test success is separate from store-installed device evidence.
 
 ## Store disclosure checklist
 
@@ -224,11 +242,11 @@ The notification tests also exercise these abuse and race cases:
     updates; quiet-hour deferred records also receive an expiry.
 
 These checks validate application behavior and Firestore rules in local tests.
-They do not prove that production App Check, service-account IAM, Cloud Run
-invoker settings, Firestore TTL policies, or Firebase Console credentials are
-configured correctly. Review those settings in the target Firebase project
-before any production send. App Check and the per-installation callable limit
-reduce abuse but do not replace project-level monitoring and response.
+The production backend, IAM, App Check configuration, indexes, TTL, and
+scheduler were separately verified as described above. Local tests still do
+not prove release-build attestation, APNs/Play delivery, or store declarations.
+App Check and the per-installation callable limit reduce abuse but do not
+replace project-level monitoring and response.
 
 ### Controlled physical-device staging matrix
 
@@ -255,12 +273,13 @@ and observed result; never include full FCM tokens in screenshots or logs.
 | 14 | Tap from background and cold start | Tap opens the inbox, rejects malformed payloads safely, and does not expose private identifiers. |
 
 Do not treat the device matrix as passed until both platforms have recorded
-results. The notification test suites can pass locally while APNs, Play
-Integrity, production IAM, or production deployment is still incomplete.
+results. The notification test suites can pass locally while release-device
+App Check attestation, APNs/Play delivery, or store disclosures remain
+unverified.
 
-Physical Android and iOS delivery remains a separate staging smoke test after
-the function deployment and the corresponding FCM/APNs setup. These automated
-checks do not claim a real-device delivery result.
+Physical Android and iOS delivery remains a separate staged test on
+store-signed builds. These automated checks do not claim a real-device delivery
+result.
 
 ### QA environment status — 2026-12-24
 
