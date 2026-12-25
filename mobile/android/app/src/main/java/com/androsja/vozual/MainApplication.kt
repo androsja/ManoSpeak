@@ -25,6 +25,7 @@ class MainApplication : Application(), ReactApplication {
           add(LocalContextAiPackage())
           add(PlayBillingPackage())
           add(VozualBuildConfigPackage())
+          add(VozualAppUpdatePackage())
         },
     )
   }

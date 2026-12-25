@@ -306,6 +306,8 @@ tasks.configureEach { task ->
 dependencies {
     // The version of react-native is set by the React Native Gradle Plugin
     implementation("com.facebook.react:react-android")
+    // Google Play user-consented flexible in-app update flow.
+    implementation("com.google.android.play:app-update:2.1.0")
     // Native checkout uses server-verified, account-bound Play subscriptions.
     implementation("com.android.billingclient:billing:9.1.0")
     implementation("com.google.mlkit:genai-prompt:1.0.0-beta4")

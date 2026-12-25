@@ -79,6 +79,7 @@ import {
 } from '../services/UsageMeterService';
 import {BillingSandboxSheet} from './BillingSandboxSheet';
 import {PlayBillingSheet} from './PlayBillingSheet';
+import {AppUpdateCard} from './AppUpdateCard';
 import {AccessPolicyGuide, type AccessGuideStage} from './AccessPolicyGuide';
 import {
   analyticsDurationBucket,
@@ -93,6 +94,12 @@ import {
 } from '../services/CrashlyticsService';
 import {isPlayBillingSupported} from '../services/PlayBillingService';
 import {isAppleBillingSupported} from '../services/AppleBillingService';
+import {
+  checkForAppUpdate,
+  completeAndroidAppUpdate,
+  startAppUpdate,
+  type AppUpdateStatus,
+} from '../services/AppUpdateService';
 import {
   activateBillingSandboxEntitlement,
   clearBillingSandboxEntitlement,
@@ -308,6 +315,13 @@ export function ListenerScreen({
   const [settingsVisible, setSettingsVisible] = useState(false);
   const [quotaBlockedModalVisible, setQuotaBlockedModalVisible] = useState(false);
   const [settingsActiveTab, setSettingsActiveTab] = useState<'plus' | 'preferences'>('plus');
+  const [appUpdateStatus, setAppUpdateStatus] = useState<AppUpdateStatus>({
+    available: false,
+    downloaded: false,
+    downloading: false,
+  });
+  const [appUpdateActionPending, setAppUpdateActionPending] = useState(false);
+  const [appUpdateActionError, setAppUpdateActionError] = useState(false);
   const [settingsAccountPage, setSettingsAccountPage] = useState(false);
   const [settingsAccessGuide, setSettingsAccessGuide] = useState(false);
   const [licensesVisible, setLicensesVisible] = useState(false);
@@ -546,6 +560,31 @@ export function ListenerScreen({
       ? t('listener.accessTime.accountTrial', {remaining: formatAccessDuration(accountTrialRemainingSeconds, t)})
       : t('listener.accessTime.free');
   const canPreviewPlus = billingSandboxEnabled && hasDailyUsageLimit;
+  const refreshAppUpdate = useCallback(async () => {
+    try {
+      setAppUpdateStatus(await checkForAppUpdate());
+      setAppUpdateActionError(false);
+    } catch {
+      // Store availability checks are optional and should not interrupt app use.
+    }
+  }, []);
+  const handleAppUpdatePress = useCallback(async () => {
+    setAppUpdateActionPending(true);
+    setAppUpdateActionError(false);
+    try {
+      if (appUpdateStatus.downloading) return;
+      if (appUpdateStatus.downloaded) {
+        await completeAndroidAppUpdate();
+        return;
+      }
+      await startAppUpdate();
+      await refreshAppUpdate();
+    } catch {
+      setAppUpdateActionError(true);
+    } finally {
+      setAppUpdateActionPending(false);
+    }
+  }, [appUpdateStatus.downloaded, appUpdateStatus.downloading, refreshAppUpdate]);
   const openPlayBilling = useCallback((source: 'settings' | 'quota_modal' | 'account_flow' = 'settings') => {
     logBreadcrumb('plus_sheet_opened', {source});
     setSettingsAccessGuide(false);
@@ -553,11 +592,12 @@ export function ListenerScreen({
     setPlayBillingVisible(true);
   }, []);
   const openSettings = useCallback(() => {
+    refreshAppUpdate().catch(() => undefined);
     setSettingsAccessGuide(false);
     setSettingsActiveTab('plus');
     setSettingsAccountPage(false);
     setSettingsVisible(true);
-  }, []);
+  }, [refreshAppUpdate]);
   const showQuotaBlockedModal = useCallback(() => {
     logBreadcrumb('quota_blocked_shown', {
       has_account: Boolean(account?.uid),
@@ -565,6 +605,30 @@ export function ListenerScreen({
     });
     setQuotaBlockedModalVisible(true);
   }, [account?.uid, hasActivePlus]);
+
+  useEffect(() => {
+    refreshAppUpdate().catch(() => undefined);
+    const updateSubscription = DeviceEventEmitter.addListener(
+      'VozualAppUpdateState',
+      (event: {downloaded?: unknown; downloading?: unknown}) => {
+        if (event.downloaded === true || event.downloading === true) {
+          setAppUpdateStatus(current => ({
+            ...current,
+            available: true,
+            downloaded: event.downloaded === true,
+            downloading: event.downloading === true,
+          }));
+        }
+      },
+    );
+    const appStateSubscription = AppState.addEventListener('change', nextState => {
+      if (nextState === 'active') refreshAppUpdate().catch(() => undefined);
+    });
+    return () => {
+      updateSubscription.remove();
+      appStateSubscription.remove();
+    };
+  }, [refreshAppUpdate]);
 
   useEffect(() => {
     let active = true;
@@ -2391,13 +2455,17 @@ export function ListenerScreen({
       <View style={[styles.avatarCard, compactMode && styles.avatarCardCompact]}>
         {!compactMode && <View pointerEvents="box-none" style={styles.avatarToolbar}>
           <Pressable
+            testID="listener-settings-button"
             accessibilityRole="button"
-            accessibilityLabel={t('listener.openSettings')}
+            accessibilityLabel={appUpdateStatus.available
+              ? t('listener.openSettingsUpdate')
+              : t('listener.openSettings')}
             onPress={openSettings}
             style={styles.avatarSettingsButton}
           >
             <Text style={styles.avatarSettingsIcon}>⚙</Text>
             <Text style={styles.avatarSettingsText}>{t('listener.settings')}</Text>
+            {appUpdateStatus.available && <View testID="app-update-dot" style={styles.appUpdateDot} />}
           </Pressable>
           <Pressable
             testID="listener-access-time-button"
@@ -2878,6 +2946,33 @@ export function ListenerScreen({
                 </Pressable>
               ))}
             </View>
+            {appUpdateStatus.available && !settingsAccountPage && !settingsAccessGuide && (
+              <AppUpdateCard
+                title={appUpdateStatus.downloaded
+                  ? t('settings.update.downloadedTitle')
+                  : appUpdateStatus.downloading
+                    ? t('settings.update.downloadingTitle')
+                    : t('settings.update.availableTitle')}
+                detail={appUpdateActionError
+                  ? t('settings.update.error')
+                  : appUpdateStatus.downloaded
+                    ? t('settings.update.downloadedDetail')
+                    : appUpdateStatus.downloading
+                      ? t('settings.update.downloadingDetail')
+                    : appUpdateStatus.versionName
+                      ? t('settings.update.availableVersion', {version: appUpdateStatus.versionName})
+                      : t('settings.update.availableDetail')}
+                actionLabel={appUpdateActionPending
+                  ? t('settings.update.opening')
+                  : appUpdateStatus.downloaded
+                    ? t('settings.update.install')
+                    : appUpdateStatus.downloading
+                      ? t('settings.update.downloadingAction')
+                    : t('settings.update.action')}
+                disabled={appUpdateActionPending || appUpdateStatus.downloading}
+                onPress={() => { handleAppUpdatePress().catch(() => undefined); }}
+              />
+            )}
             <View style={styles.settingsTabContent}>
               {settingsActiveTab === 'plus' && settingsAccessGuide && (
                 <View style={styles.settingsGuidePanel}>
@@ -3437,7 +3532,8 @@ const styles = StyleSheet.create({
   avatarCard: { flex: 1, margin: 16, borderRadius: 24, overflow: 'hidden', backgroundColor: '#202A38', alignItems: 'center', justifyContent: 'center', position: 'relative' },
   avatarCardCompact: { margin: 0, borderRadius: 0 },
   avatarToolbar: { position: 'absolute', left: 13, top: 13, right: 58, zIndex: 3, flexDirection: 'row', alignItems: 'center', gap: 8 },
-  avatarSettingsButton: { minHeight: 44, paddingHorizontal: 12, borderRadius: 22, flexDirection: 'row', alignItems: 'center', gap: 7, backgroundColor: '#102337D9', borderWidth: 1, borderColor: '#31506A', flexShrink: 1 },
+  avatarSettingsButton: { minHeight: 44, paddingHorizontal: 12, borderRadius: 22, flexDirection: 'row', alignItems: 'center', gap: 7, backgroundColor: '#102337D9', borderWidth: 1, borderColor: '#31506A', flexShrink: 1, position: 'relative' },
+  appUpdateDot: {position: 'absolute', width: 9, height: 9, top: 2, right: 2, borderRadius: 5, backgroundColor: '#FFCE4A', borderWidth: 1, borderColor: '#07111F'},
   avatarTimeButton: { minHeight: 44, paddingHorizontal: 8, justifyContent: 'center', flexShrink: 1 },
   avatarTimeText: { color: '#69DDD9', fontSize: 12, fontWeight: '800' },
   avatarSettingsIcon: { color: '#D8E1EC', fontSize: 17, lineHeight: 21 },
