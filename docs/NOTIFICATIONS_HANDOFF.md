@@ -151,13 +151,16 @@ This confirms the production backend is ready to observe real sign releases,
 but it does not prove a release-signed app can register an installation or a
 person can receive a push. Remaining rollout work:
 
-1. **Android internal Play test:** upload the chosen candidate through the
-   owner's Play Console workflow, verify its exact track/status there, install
-   it from Play, and test release-attested App Check, first opt-in, Android
-   permission, subscription persistence, opt-out, and one controlled delivery
-   to an owner-controlled device. The backend has no production installation
-   subscription yet. Do not call a version uploaded or available until Play
-   Console confirms it.
+1. **Android internal Play test:** the owner-provided tester link opened on the
+   connected Pixel 10a and Play displayed `Vozual (versión Beta interna)`.
+   Play installed version 3.0.0/code 32 from `com.android.vending`; first
+   launch displayed Colombia's catalogue with 66 signs. No notification
+   permission dialog appeared, `POST_NOTIFICATIONS` remains denied, and no
+   production installation was registered. Release App Check, explicit opt-in,
+   token persistence, opt-out, and delivery remain untested. Continue after
+   owner approval to opt in and grant Android permission. A controlled push
+   test needs a new approved sign release after registration; the existing
+   `NOSOTROS-DOS` event predates the subscription and will not be resent.
 2. **iOS device/TestFlight test:** confirm APNs credentials for the registered
    production Firebase iOS app, then test release App Check, consent, token
    registration, foreground/background/cold-start delivery, and opt-out on an
