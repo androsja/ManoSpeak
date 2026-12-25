@@ -6,6 +6,9 @@ import {
   createFirebaseNotificationStore,
   createSignNotificationMessage,
   isWithinQuietHours,
+  NOTIFICATION_CALLABLE_RATE_LIMIT,
+  NOTIFICATION_CALLABLE_RATE_WINDOW_MS,
+  NOTIFICATION_DELIVERY_RETENTION_MS,
   nextNotificationAt,
   notificationWindowKey,
   quietHoursEnd,
@@ -42,6 +45,7 @@ function makeHarness({now = '2026-12-23T12:00:00.000Z', sendMessage, logger} = {
   let current = new Date(now);
   const subscriptions = new Map();
   const deliveries = new Map();
+  const rateLimits = new Map();
   const events = new Map();
   const messages = [];
   const errors = [];
@@ -52,6 +56,17 @@ function makeHarness({now = '2026-12-23T12:00:00.000Z', sendMessage, logger} = {
   };
   const snapshot = (id, value) => ({id, data: () => structuredClone(value)});
   const store = {
+    consumeCallableRateLimit: async (id, nowIso) => {
+      const nowMs = Date.parse(nowIso);
+      const previous = rateLimits.get(id);
+      const activeWindow = previous && nowMs >= previous.windowStartedAt
+        && nowMs - previous.windowStartedAt < NOTIFICATION_CALLABLE_RATE_WINDOW_MS;
+      if (activeWindow && previous.requestCount >= NOTIFICATION_CALLABLE_RATE_LIMIT) return false;
+      const windowStartedAt = activeWindow ? previous.windowStartedAt : nowMs;
+      const requestCount = activeWindow ? previous.requestCount + 1 : 1;
+      rateLimits.set(id, {windowStartedAt, requestCount});
+      return requestCount <= NOTIFICATION_CALLABLE_RATE_LIMIT;
+    },
     getSubscription: async id => subscriptions.has(id) ? structuredClone(subscriptions.get(id)) : undefined,
     putSubscription: async (id, value) => subscriptions.set(id, structuredClone(value)),
     putSubscriptionIfTokenMatches: async (id, expectedToken, value) => {
@@ -103,6 +118,7 @@ function makeHarness({now = '2026-12-23T12:00:00.000Z', sendMessage, logger} = {
       if (previous.status === 'pending' && previous.retryAfter > nowIso) return {claimed: false};
       const attempts = (previous.attempts ?? 0) + 1;
       deliveries.set(id, {...structuredClone(record), createdAt: previous.createdAt ?? record.createdAt,
+        expireAt: previous.expireAt ?? record.expireAt,
         status: 'sending', attempts, leaseUntil: leaseUntilIso});
       return {claimed: true, attempts};
     },
@@ -125,7 +141,7 @@ function makeHarness({now = '2026-12-23T12:00:00.000Z', sendMessage, logger} = {
     },
   });
   return {
-    service, store, subscriptions, deliveries, events, messages, errors,
+    service, store, subscriptions, deliveries, rateLimits, events, messages, errors,
     setNow: value => { current = new Date(value); },
     current: () => new Date(current),
   };
@@ -209,6 +225,41 @@ test('callables reject missing App Check, invalid input and persist validated gu
     installationId: INSTALLATION_ID, fcmToken: TOKEN, preferences: preferences('daily'),
   }));
   assert.equal(harness.subscriptions.get(INSTALLATION_ID).nextDeliveryAt, before);
+});
+
+test('valid subscription callables are rate-limited per installation and reset after the window', async () => {
+  const harness = makeHarness();
+  await assert.rejects(harness.service.setSubscription(checkedRequest({
+    installationId: 'short', fcmToken: TOKEN, preferences: preferences(),
+  })), error => error.code === 'invalid-argument');
+  await harness.service.setSubscription(checkedRequest({
+    installationId: INSTALLATION_ID, fcmToken: TOKEN, preferences: preferences('weekly'),
+  }));
+  await assert.rejects(harness.service.setSubscription(checkedRequest({
+    installationId: INSTALLATION_ID,
+    fcmToken: 'another-token-' + 'y'.repeat(64),
+    preferences: preferences('daily'),
+  })), error => error.code === 'permission-denied');
+  const concurrentCalls = await Promise.all(Array.from(
+    {length: NOTIFICATION_CALLABLE_RATE_LIMIT - 1}, () => harness.service.setSubscription(checkedRequest({
+      installationId: INSTALLATION_ID, fcmToken: TOKEN, preferences: preferences('weekly'),
+    })),
+  ));
+  assert.equal(concurrentCalls.length, NOTIFICATION_CALLABLE_RATE_LIMIT - 1);
+  await assert.rejects(harness.service.setSubscription(checkedRequest({
+    installationId: INSTALLATION_ID, fcmToken: TOKEN, preferences: preferences('daily'),
+  })), error => error instanceof HttpsError
+    && error.code === 'resource-exhausted'
+    && error.message === 'notification-rate-limit-exceeded');
+  await assert.rejects(harness.service.removeSubscription(checkedRequest({
+    installationId: INSTALLATION_ID, fcmToken: TOKEN,
+  })), error => error.code === 'resource-exhausted');
+
+  harness.setNow(new Date(harness.current().getTime() + NOTIFICATION_CALLABLE_RATE_WINDOW_MS + 1));
+  await harness.service.removeSubscription(checkedRequest({
+    installationId: INSTALLATION_ID, fcmToken: TOKEN,
+  }));
+  assert.equal(harness.subscriptions.has(INSTALLATION_ID), false);
 });
 
 test('off removes the installation subscription and removal requires App Check', async () => {
@@ -441,7 +492,11 @@ test('immediate mode groups one release event and deterministic retries do not d
   assert.equal(harness.messages[0].notification.body, 'Incluye HOLA y GRACIAS; ya están en tu biblioteca.');
   assert.equal(harness.messages[0].data.signNames, '["HOLA","GRACIAS"]');
   assert.equal(harness.messages[0].data.notificationType, 'new_signs');
-  assert.equal([...harness.deliveries.values()][0].status, 'sent');
+  const delivery = [...harness.deliveries.values()][0];
+  assert.equal(delivery.status, 'sent');
+  assert.equal(delivery.expireAt.toISOString(), new Date(
+    Date.parse('2026-12-23T12:00:00.000Z') + NOTIFICATION_DELIVERY_RETENTION_MS,
+  ).toISOString());
 });
 
 test('immediate delivery waits until quiet hours end', async () => {
@@ -457,6 +512,9 @@ test('immediate delivery waits until quiet hours end', async () => {
   const deferred = [...harness.deliveries.values()][0];
   assert.equal(deferred.status, 'pending');
   assert.equal(deferred.retryAfter, '2026-12-23T12:00:00.000Z');
+  assert.equal(deferred.expireAt.toISOString(), new Date(
+    Date.parse('2026-12-23T03:00:00.000Z') + NOTIFICATION_DELIVERY_RETENTION_MS,
+  ).toISOString());
   harness.setNow('2026-12-23T12:00:00Z');
   await harness.service.runScheduled();
   assert.equal(harness.messages.length, 1);
@@ -539,10 +597,12 @@ test('transient FCM failures retry on the worker and stop after a bounded number
   await harness.service.onSignReleaseEvent(event('release-retry', ['hola'], '2026-12-23T12:01:00Z'));
   assert.equal([...harness.deliveries.values()][0].status, 'pending');
   assert.equal([...harness.deliveries.values()][0].retryAfter, '2026-12-23T12:15:00.000Z');
+  const originalExpiry = [...harness.deliveries.values()][0].expireAt.toISOString();
   shouldFail = false;
   harness.setNow('2026-12-23T12:15:00Z');
   await harness.service.runScheduled();
   assert.equal([...harness.deliveries.values()][0].status, 'sent');
+  assert.equal([...harness.deliveries.values()][0].expireAt.toISOString(), originalExpiry);
 
   const exhausted = makeHarness({sendMessage: () => {
     throw Object.assign(new Error('network unavailable'), {code: 'messaging/server-unavailable'});
@@ -647,17 +707,22 @@ test('Firebase notification store resolves names only from the active published 
 
 test('Firebase subscription store checks token continuity inside Firestore transactions', async () => {
   const documents = new Map();
+  let transactionTail = Promise.resolve();
   const reference = path => ({
     get: async () => ({exists: documents.has(path), data: () => documents.get(path)}),
     set: async value => documents.set(path, structuredClone(value)),
     delete: async () => documents.delete(path),
   });
   const db = {
-    runTransaction: async callback => callback({
-      get: async ref => ref.get(),
-      set: (ref, value) => documents.set(ref.path, structuredClone(value)),
-      delete: ref => documents.delete(ref.path),
-    }),
+    runTransaction: callback => {
+      const result = transactionTail.then(() => callback({
+        get: async ref => ref.get(),
+        set: (ref, value) => documents.set(ref.path, structuredClone(value)),
+        delete: ref => documents.delete(ref.path),
+      }));
+      transactionTail = result.catch(() => undefined);
+      return result;
+    },
     doc: path => reference(path),
   };
   const baseRef = reference;
@@ -682,4 +747,26 @@ test('Firebase subscription store checks token continuity inside Firestore trans
   assert.equal(documents.has(path), true);
   assert.equal(await store.removeSubscriptionIfTokenMatches(INSTALLATION_ID, rotatedToken), true);
   assert.equal(documents.has(path), false);
+
+  for (let request = 0; request < NOTIFICATION_CALLABLE_RATE_LIMIT; request += 1) {
+    assert.equal(await store.consumeCallableRateLimit(
+      INSTALLATION_ID, '2026-12-23T12:00:00.000Z',
+    ), true);
+  }
+  assert.equal(await store.consumeCallableRateLimit(
+    INSTALLATION_ID, '2026-12-23T12:00:00.000Z',
+  ), false);
+  const rateLimitEntries = [...documents.entries()]
+    .filter(([documentPath]) => documentPath.startsWith('notificationRequestLimits/'));
+  assert.equal(rateLimitEntries.length, 1);
+  assert.equal(rateLimitEntries[0][0].includes(INSTALLATION_ID), false);
+  assert.equal(rateLimitEntries[0][1].requestCount, NOTIFICATION_CALLABLE_RATE_LIMIT);
+  assert.ok(rateLimitEntries[0][1].expireAt instanceof Date);
+  assert.equal(await store.consumeCallableRateLimit(
+    INSTALLATION_ID, '2026-12-23T13:00:00.001Z',
+  ), true);
+  const concurrent = await Promise.all(Array.from({length: 40}, () =>
+    store.consumeCallableRateLimit('install_concurrent_123456', '2026-12-23T14:00:00.000Z')));
+  assert.equal(concurrent.filter(Boolean).length, NOTIFICATION_CALLABLE_RATE_LIMIT);
+  assert.equal(concurrent.filter(allowed => !allowed).length, 10);
 });

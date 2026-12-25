@@ -37,7 +37,8 @@ user console or manual broadcast campaigns.
 | Preferences | Local state file and server subscription | `consented`, `frequencyByType`, `timeZone`, `deliveryTime`, `weeklyDay`, `quietHours`, and `languageIds`. Turning consent off or selecting `off` deletes the server subscription and clears the locally stored registered token. A denied OS permission resets consent and removes an existing server subscription. |
 | Release tracking state | Server-only `notificationReleaseState/{languageId}` | Previously seen stable sign IDs, last release ID, and update timestamp. Used to avoid historical, duplicate, and rollback notifications. |
 | Published event | Public read-only `notificationEvents/{eventId}` | Versioned event metadata: event/type/schema IDs, language and release IDs, new sign IDs, creation timestamp, and published state. The inbox queries events for selected languages. It is not tied to a person or account. |
-| Delivery attempt | Server-only `notificationDeliveryAttempts/{deliveryId}` | Delivery/window IDs, installation ID, event IDs, distinct sign count, language, frequency, scheduled time, status, attempt count, and operational timestamps. FCM payload contains the type, delivery ID, language ID, sign count, and up to three published sign glosses. |
+| Delivery attempt | Server-only `notificationDeliveryAttempts/{deliveryId}` | Delivery/window IDs, installation ID, event IDs, distinct sign count, language, frequency, scheduled time, status, attempt count, and operational timestamps. Source writes a fixed `expireAt` 30 days after the attempt is first created; production cleanup requires a separately verified Firestore TTL policy. FCM payload contains the type, delivery ID, language ID, sign count, and up to three published sign glosses. |
+| Callable abuse counter | Server-only `notificationRequestLimits/{sha256(installationId)}` | Counts valid App Check-protected subscription updates/removals in a one-hour window. The limit is 30 calls per installation per hour. Source writes `expireAt` 24 hours after the window starts; production cleanup requires the Firestore TTL policy. The hashed document ID does not store the raw installation ID. |
 | Inbox and read state | App-private `vozual-notification-inbox-v1.json` | Up to the newest 100 validated public events and local read event IDs. Read state is not synchronized to Firebase. |
 
 Push title and body use published glosses from the active JSON release. A
@@ -70,13 +71,17 @@ notification opt-in does not disable those services.
   supplies its previous token. Reinstalling or uninstalling does not guarantee
   an immediate server deletion; an old token is removed when FCM later reports
   it invalid.
-- There is currently no automatic inactivity expiry or TTL cleanup for
-  `notificationInstallations`, `notificationEvents`,
-  `notificationReleaseState`, or `notificationDeliveryAttempts`. Event and
-  delivery records can therefore persist after delivery. Choose and implement
-  a server retention policy before broad rollout. Do not describe account
-  deletion as removing installation subscriptions: subscriptions are per
-  installation and are not linked to Authentication users.
+- Active `notificationInstallations` records remain until explicit opt-out or
+  FCM reports an invalid token. They are installation-scoped, not tied to an
+  Authentication account, and do not currently expire solely because an app is
+  inactive. Do not describe account deletion as removing an installation
+  subscription.
+- `notificationDeliveryAttempts` carry 30-day expiry timestamps and
+  `notificationRequestLimits` carry 24-hour expiry timestamps. Firestore TTL
+  policies must be enabled and verified in the target project; deletion is
+  asynchronous and records can remain for a period after `expireAt`. Public
+  `notificationEvents` and `notificationReleaseState` follow their own release
+  lifecycle and do not use these TTL policies.
 - The local inbox cache is capped at 100 events. App-private state is not
   uploaded as read history. Clearing app data or uninstalling removes local
   files according to the platform's app-data behavior.
@@ -129,8 +134,10 @@ project:
    the required functions (`observeSignJsonRelease`,
    `setNotificationSubscription`, `removeNotificationSubscription`,
    `deliverNewSignNotifications`, and `dispatchNotificationDigests`) using
-   the approved release procedure. Emulator evidence is not production
-   deployment evidence.
+   the approved release procedure. Configure and verify Firestore TTL on
+   `notificationDeliveryAttempts.expireAt` (30 days) and
+   `notificationRequestLimits.expireAt` (24 hours). Emulator evidence is not
+   production deployment evidence.
 6. Validate a controlled test installation on Android and iOS: App Check,
    opt-in/opt-out, token refresh, immediate and digest schedule, quiet hours,
    foreground/background/cold-start taps, denied permission, and invalid token
@@ -141,8 +148,9 @@ project:
    See [Android Data safety](./ANDROID_DATA_SAFETY.md) and the owner checklist
    below.
 
-No project deployment, Console change, App Store/Play submission, or real-user
-message send is included in the DWP implementation.
+Check the DWP production evidence for the current project, deployment, App
+Check, TTL, store-disclosure and device state. Local source or emulator results
+do not establish that any production Console change or store release is live.
 
 ## Store disclosure checklist
 
@@ -210,13 +218,17 @@ The notification tests also exercise these abuse and race cases:
 9. Clients cannot list, create, or delete installation and delivery records.
 10. Event collection reads require the public-event predicates; unfiltered
     collection queries and drafts are denied.
+11. Valid subscription updates/removals are limited to 30 per installation per
+    hour; rate-limit keys hash the installation ID and expire after 24 hours.
+12. Delivery attempts keep a fixed 30-day expiry across retries and terminal
+    updates; quiet-hour deferred records also receive an expiry.
 
 These checks validate application behavior and Firestore rules in local tests.
 They do not prove that production App Check, service-account IAM, Cloud Run
-invoker settings, rate limits, or Firebase Console credentials are configured
-correctly. Review those settings in the target Firebase project before any
-production send. App Check is required on both subscription callables, but it
-does not replace abuse monitoring or an operational rate-limit policy.
+invoker settings, Firestore TTL policies, or Firebase Console credentials are
+configured correctly. Review those settings in the target Firebase project
+before any production send. App Check and the per-installation callable limit
+reduce abuse but do not replace project-level monitoring and response.
 
 ### Controlled physical-device staging matrix
 

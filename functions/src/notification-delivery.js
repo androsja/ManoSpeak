@@ -19,6 +19,10 @@ const PAGE_SIZE = 200;
 const DELIVERY_LEASE_MS = 5 * 60 * 1000;
 const DELIVERY_RETRY_MS = 15 * 60 * 1000;
 const MAX_DELIVERY_ATTEMPTS = 8;
+export const NOTIFICATION_CALLABLE_RATE_LIMIT = 30;
+export const NOTIFICATION_CALLABLE_RATE_WINDOW_MS = 60 * 60 * 1000;
+export const NOTIFICATION_RATE_LIMIT_RETENTION_MS = 24 * 60 * 60 * 1000;
+export const NOTIFICATION_DELIVERY_RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
 
 function dateValue(value) {
   if (value instanceof Date) return value;
@@ -280,6 +284,7 @@ export function createFirebaseNotificationStore(db) {
   const subscriptions = db.collection('notificationInstallations');
   const events = db.collection('notificationEvents');
   const deliveries = db.collection('notificationDeliveryAttempts');
+  const requestLimits = db.collection('notificationRequestLimits');
 
   async function getActiveManifest(languageId) {
     const pointerSnapshot = await db.doc('signJsonReleasePointers/' + languageId).get();
@@ -293,6 +298,37 @@ export function createFirebaseNotificationStore(db) {
   }
 
   return {
+    async consumeCallableRateLimit(installationId, nowIso) {
+      const key = createHash('sha256')
+        .update('vozual-notification-callable-v1\u0000' + installationId)
+        .digest('hex');
+      const reference = requestLimits.doc(key);
+      const nowDate = dateValue(nowIso);
+      const nowMs = nowDate.getTime();
+      return db.runTransaction(async transaction => {
+        const snapshot = await transaction.get(reference);
+        const previous = snapshot.exists ? snapshot.data() : {};
+        const previousStart = typeof previous.windowStartedAt === 'string'
+          ? Date.parse(previous.windowStartedAt) : NaN;
+        const activeWindow = Number.isFinite(previousStart)
+          && nowMs >= previousStart
+          && nowMs - previousStart < NOTIFICATION_CALLABLE_RATE_WINDOW_MS;
+        if (activeWindow && Number.isInteger(previous.requestCount)
+          && previous.requestCount >= NOTIFICATION_CALLABLE_RATE_LIMIT) return false;
+        const windowStartedAtMs = activeWindow ? previousStart : nowMs;
+        const requestCount = activeWindow && Number.isInteger(previous.requestCount)
+          ? previous.requestCount + 1 : 1;
+        transaction.set(reference, {
+          schema: 'vozual.notification-request-limit',
+          schemaVersion: 1,
+          windowStartedAt: new Date(windowStartedAtMs).toISOString(),
+          requestCount,
+          updatedAt: nowDate,
+          expireAt: new Date(windowStartedAtMs + NOTIFICATION_RATE_LIMIT_RETENTION_MS),
+        });
+        return requestCount <= NOTIFICATION_CALLABLE_RATE_LIMIT;
+      });
+    },
     async getSubscription(installationId) {
       const snapshot = await subscriptions.doc(installationId).get();
       return snapshot.exists ? snapshot.data() : undefined;
@@ -405,6 +441,7 @@ export function createFirebaseNotificationStore(db) {
           ...record,
           status: 'sending',
           createdAt: previous.createdAt ?? record.createdAt,
+          expireAt: previous.expireAt ?? record.expireAt,
           attempts,
           leaseUntil: leaseUntilIso,
           updatedAt: nowIso,
@@ -430,6 +467,14 @@ export function createFirebaseNotificationStore(db) {
 export function createNotificationDeliveryService({store, sendMessage, now = () => new Date(), logger = console}) {
   const getNow = () => dateValue(now());
 
+  async function enforceCallableRateLimit(installationId) {
+    if (typeof store.consumeCallableRateLimit !== 'function') {
+      throw new HttpsError('unavailable', 'notification-rate-limiter-unavailable');
+    }
+    const allowed = await store.consumeCallableRateLimit(installationId, getNow().toISOString());
+    if (!allowed) throw new HttpsError('resource-exhausted', 'notification-rate-limit-exceeded');
+  }
+
   async function removeSubscription(request) {
     if (!request.app?.appId) throw new HttpsError('failed-precondition', 'app-check-required');
     let installationId;
@@ -443,6 +488,7 @@ export function createNotificationDeliveryService({store, sendMessage, now = () 
     const existing = await store.getSubscription(installationId);
     if (!existing) return {registered: false};
     if (existing.fcmToken !== token) throw new HttpsError('permission-denied', 'installation-proof-invalid');
+    await enforceCallableRateLimit(installationId);
     const removed = store.removeSubscriptionIfTokenMatches
       ? await store.removeSubscriptionIfTokenMatches(installationId, token)
       : (await store.removeSubscription(installationId), true);
@@ -473,6 +519,7 @@ export function createNotificationDeliveryService({store, sendMessage, now = () 
     if (!existing && previousToken !== token) {
       throw new HttpsError('permission-denied', 'installation-proof-invalid');
     }
+    await enforceCallableRateLimit(installationId);
     if (!isNotificationEnabled(preferences)) {
       const removed = store.removeSubscriptionIfTokenMatches
         ? await store.removeSubscriptionIfTokenMatches(installationId, previousToken)
@@ -542,6 +589,7 @@ export function createNotificationDeliveryService({store, sendMessage, now = () 
       ...(scheduledFor ? {scheduledFor} : {}),
       retryAfter: nowIso,
       createdAt: nowIso,
+      expireAt: new Date(nowDate.getTime() + NOTIFICATION_DELIVERY_RETENTION_MS),
     };
     const claim = await store.claimDelivery(
       deliveryId,
@@ -606,6 +654,7 @@ export function createNotificationDeliveryService({store, sendMessage, now = () 
     const dueAt = quietHoursEnd(getNow(), subscription.timeZone, subscription.quietHours);
     const windowKey = 'immediate:' + event.eventId;
     const deliveryId = notificationDeliveryId(subscription.installationId, windowKey);
+    const nowDate = getNow();
     await store.createDeferredDelivery(deliveryId, {
       schema: 'vozual.notification-delivery',
       schemaVersion: 1,
@@ -620,7 +669,8 @@ export function createNotificationDeliveryService({store, sendMessage, now = () 
       status: 'pending',
       attempts: 0,
       retryAfter: dueAt.toISOString(),
-      createdAt: getNow().toISOString(),
+      createdAt: nowDate.toISOString(),
+      expireAt: new Date(nowDate.getTime() + NOTIFICATION_DELIVERY_RETENTION_MS),
     });
   }
 

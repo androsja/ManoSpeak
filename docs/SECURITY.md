@@ -37,8 +37,9 @@ that record under `notificationInstallations/{installationId}`, with no
 Firebase Authentication UID. Firestore clients cannot read or modify the
 subscription or delivery-attempt records. Public inbox events contain only
 published release metadata and stable sign IDs. Push title/body contain a
-generic distinct-sign count, not sign names, recognized phrases, account data,
-installation IDs, or tokens. App code does not add notification payloads to
+distinct-sign count and may preview up to three public published sign names;
+they exclude recognized phrases, account data, installation IDs, and tokens.
+App code does not add notification payloads to
 custom Analytics or Crashlytics parameters. Firebase SDKs may record generic
 notification interaction events automatically on supported platforms; account
 for the installed SDK behavior in store disclosures and do not add content or
@@ -48,16 +49,26 @@ Users can turn sign notifications off in Settings. The client calls the
 App Check-protected removal function, which deletes the server installation
 subscription, disables native FCM auto-init, attempts to delete the native
 FCM token, and clears the locally stored registered token after server removal
-succeeds. Invalid FCM tokens are removed after FCM reports them invalid. An uninstall cannot promise
-an immediate server deletion, and no server-side inactivity TTL is currently
-implemented. Account deletion does not automatically remove this
-per-installation subscription; the user should turn notifications off first.
-This retention behavior must be revisited before broad rollout. Native FCM
-auto-init is disabled in the Android manifest and iOS `Info.plist`; the client
-enables it only after in-app consent and OS permission, and disables it on
-opt-out. It attempts to delete the native FCM token on opt-out. Other Firebase
-products still use an installation ID for their separate configuration,
-analytics, and diagnostics purposes.
+succeeds. Valid subscription update/removal requests are limited to 30 per
+installation in a rolling one-hour window. A server-only rate-limit document
+uses a SHA-256 installation key and receives a 24-hour `expireAt` timestamp;
+production cleanup requires the Firestore TTL policy. App Check and this
+per-installation limit reduce abuse but do not prevent a distributed attacker
+from creating many valid app installations. Invalid FCM tokens are
+removed after FCM reports them invalid. Active subscriptions do not expire just
+because an installation is inactive; uninstall cannot promise immediate server
+deletion. Account deletion does not automatically remove this per-installation
+subscription; the user should turn notifications off first. Delivery-attempt
+records receive a fixed 30-day `expireAt` timestamp in source. Production
+cleanup requires enabling and verifying the Firestore TTL policy; deletion is
+asynchronous, so expired records can remain temporarily after `expireAt`.
+Public release events and release tracking state do not use these TTL settings.
+Native FCM auto-init is
+disabled in the Android manifest and iOS `Info.plist`; the client enables it
+only after in-app consent and OS permission, and disables it on opt-out. It
+attempts to delete the native FCM token on opt-out. Other Firebase products
+still use an installation ID for their separate configuration, analytics, and
+diagnostics purposes.
 
 ## 3. Optional account data
 
