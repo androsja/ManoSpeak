@@ -5,11 +5,7 @@ import {NOTIFICATIONS_ENABLED} from './src/config/featureFlags';
 
 if (NOTIFICATIONS_ENABLED) {
   const {getMessaging, setBackgroundMessageHandler} = require('@react-native-firebase/messaging');
-  const {
-    handleBackgroundNotificationMessage,
-    initializeNotificationAppCheck,
-  } = require('./src/services/NotificationService');
-  initializeNotificationAppCheck();
+  const {handleBackgroundNotificationMessage} = require('./src/services/NotificationService');
   setBackgroundMessageHandler(getMessaging(), handleBackgroundNotificationMessage);
 }
 

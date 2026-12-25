@@ -335,6 +335,73 @@ these statuses describe the evidence recorded so far.
 | Android opt-out, denied/revoked permission, foreground receipt, cold-start tap, physical token rotation, and release-attested App Check | Not yet recorded as physical QA passes. Existing automated coverage is not physical-device evidence. |
 | iOS/APNs delivery | Not configured or tested in `vozual-qa`. |
 
+### Production Android Play-installed check — 2026-12-25
+
+The owner-authorized production opt-in check used the Pixel 10a with Play-installed
+version 3.0.0/code 32 (Android 17/API 37). The Colombia catalogue downloaded 66
+signs. At startup, Android did not prompt for notification permission. In
+Preferences, weekly delivery was selected for Tuesday at 18:00 in
+`America/Bogota`; the owner enabled push consent and accepted the
+`POST_NOTIFICATIONS` system prompt. The permission is granted on the device.
+
+Saving preferences failed with the in-app message “No se pudieron guardar las
+preferencias. Inténtalo de nuevo.” Logcat showed the release App Check provider
+could not fetch a token (`Too many attempts`). A read-only Firestore check of
+`vozual-lsc-prod` found zero `notificationInstallations` and zero
+`notificationDeliveryAttempts`. No push was sent. Production registration is
+blocked until the Play Integrity/App Check failure is diagnosed. Do not retry
+rapidly, register a debug token, or disable App Check enforcement.
+
+Read-only configuration checks confirmed the Firebase App Check Play Integrity
+config exists with a 3600-second token TTL, the installed Play APK's signing
+SHA-256 is registered on the Firebase Android app, and the device-integrity
+minimum is `NO_INTEGRITY`. These checks do not identify the failed token
+exchange. Check the App Check/Play Integrity metrics or a diagnostic from the
+original provider failure before retrying.
+
+The read-only enabled-services list for `vozual-lsc-prod` did not include
+`playintegrity.googleapis.com`. This is a lead, not a confirmed cause. Check
+Google Play Console → App integrity → Play Integrity API and confirm it is
+linked to this same Firebase project before another registration attempt.
+
+The owner later provided a Play Console screenshot showing project VOZUAL
+(`542813718733`) linked, with Play Integrity responses enabled for license,
+application integrity, and device integrity. Google Cloud now reports
+`playintegrity.googleapis.com` enabled. One save retry after linking failed
+with `RNFBAppCheck: Too many attempts`. After force-stopping and cold-launching
+the same Play-installed code32, Play Integrity returned a token and the
+App Check-enforced subscription callable registered the device. Firestore
+then had 1 installation and 0 delivery attempts. A read-only Cloud Logging
+query returned no `ExchangePlayIntegrityToken` entries. The link plus cold
+restart recovered registration; the initial throttling cause is not proven.
+No push was sent.
+
+The registered preferences are weekly at 18:00 in `America/Bogota`, consented.
+Firestore stores `weeklyDay=3` with `nextDeliveryAt=2026-12-30T23:00:00Z`,
+which is Wednesday at 18:00 local. Code32 showed Tuesday for selected index 3
+because its weekday labels are one day behind the backend's Sunday-zero
+schedule. Do not change the saved day through that stale UI. Current source
+formats weekday labels in UTC; on a later candidate, verify Wednesday for the
+existing value, then select Tuesday if that remains the owner's preference.
+
+Follow-up code review found that `mobile/index.js` initialized App Check at
+every app launch while notifications were enabled, before the user opted in.
+That eager call has been removed; the consent- and permission-gated subscription
+path initializes App Check when registration is requested. Background FCM
+message handling remains registered. Full mobile Jest passed (155 suites,
+1,169 passed, 1 skipped), typecheck passed, and lint passed (77 existing
+warnings, 0 errors) under Node 20.19.4. The Play-installed code32 does not
+include this change. Validate the fix in a later Play candidate after checking
+the next unused versionCode.
+
+The Play-installed code32 still places the notification button below the avatar
+and displays a generic inbox title for NOSOTROS-DOS. The current source changes
+for the header button and sign-name title postdate that AAB. The active JSON
+manifests v111/v112 also omit `publishedAt` for NOSOTROS and NOSOTROS-DOS, so
+the library does not show their expected NUEVA badges. These need a later app
+candidate and corrected publication metadata after the release state is
+reviewed.
+
 #### Completed weekly digest test and cleanup
 
 The Pixel exposed an off-by-one weekday-label bug: `Date.UTC(...)` was formatted

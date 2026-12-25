@@ -85,13 +85,13 @@ describe('native speech privacy contract', () => {
     expect(listenerSource).toContain('MICROPHONE_PERMISSION_ERROR');
   });
 
-  it('ships product notifications enabled and initializes push handling behind the feature flag', () => {
+  it('ships product notifications enabled without eagerly initializing App Check', () => {
     const flags = mobileSource('src/config/featureFlags.ts');
     const entrypoint = mobileSource('index.js');
 
     expect(flags).toContain('NOTIFICATIONS_ENABLED = true');
     expect(entrypoint).toContain('if (NOTIFICATIONS_ENABLED)');
-    expect(entrypoint).toContain('initializeNotificationAppCheck');
+    expect(entrypoint).not.toContain('initializeNotificationAppCheck');
     expect(entrypoint).toContain('setBackgroundMessageHandler');
   });
 
