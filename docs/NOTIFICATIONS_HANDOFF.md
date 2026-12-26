@@ -736,11 +736,13 @@ production registration.
   36, two ABIs and 16 KB ARM64 alignment. The bundle manifest confirms
   package `com.androsja.vozual`, version `3.0.4` and code `36`; production
   Firebase project configuration is `vozual-lsc-prod`.
-- The owner asked for the candidate to upload to internal testing. No Play
-  upload, Firebase function deployment or push was performed. Play Console's
-  highest uploaded versionCode was not accessible for verification; code36 is
-  provisional until the owner checks App Bundle Explorer. Physical code36
-  install and notification delivery checks remain open.
+- The owner-provided Play Console screenshot shows the internal track active
+  with latest version 35 (3.0.3), available to internal testers, published
+  December 25 at 16:08. The code36 candidate has not been uploaded. This
+  confirms code36 is next in the internal track; other tracks were not shown,
+  so global versionCode uniqueness remains to be confirmed in App Bundle
+  Explorer. No Firebase function deployment or push was performed. Physical
+  code36 install and notification delivery checks remain open.
 
 ## References
 
