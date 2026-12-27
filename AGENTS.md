@@ -18,6 +18,7 @@ Welcome to the **Vozual** repository. This file serves as the main entry point a
 | [FIREBASE_BACKUPS.md](docs/FIREBASE_BACKUPS.md) | Local Firebase data backups and JSON release archives after every 20 sign publications. |
 | [WORKSPACE_STRUCTURE.md](docs/WORKSPACE_STRUCTURE.md) | Canonical repository layout, file destinations, and what must stay uncommitted. |
 | [ANDROID_INTERNAL_BILLING_HANDOFF.md](docs/ANDROID_INTERNAL_BILLING_HANDOFF.md) | Latest Google Play internal billing status, device evidence and remaining sandbox cases. |
+| [LSC_SIGN_INTERPRETATION_MANUAL.md](docs/LSC_SIGN_INTERPRETATION_MANUAL.md) | Authoring & interpretation guide distilled from INSOR DBLSC (neutral vs. discourse forms, 7 verb types, intensity, quantity, modality, aspect, classifiers, and flexible non-manual rules). |
 | [IOS_APP_STORE_BILLING_HANDOFF.md](docs/IOS_APP_STORE_BILLING_HANDOFF.md) | iOS StoreKit implementation contract and owner-led App Store Connect/Sandbox setup. |
 | [iOS billing test plan](pruebas/ios/TEST_PLAN.md) | Xcode, App Store Sandbox, TestFlight, and backend test cases with execution status. |
 | [VOZUAL_PLUS_SANDBOX_VALIDATION.md](docs/VOZUAL_PLUS_SANDBOX_VALIDATION.md) | Earlier development simulator scenarios; not evidence of real store billing. |
@@ -85,11 +86,12 @@ See [docs/WORKSPACE_STRUCTURE.md](docs/WORKSPACE_STRUCTURE.md) before adding a n
 
 ### Mobile Binary Device Acceptance Gate
 
-- Every new Android or iOS binary must be built from reviewed, committed release source and installed on a physical device before upload. Record the binary version, device, and evidence in the platform handoff.
-- On every candidate, confirm that opening the app leaves the microphone idle and does not request microphone or notification permission. The user must tap **HABLAR** before speech permissions or capture begin.
-- Tap **HABLAR**, say a spoken alias for an installed approved sign (for example, “hola”), and confirm the recognized phrase, planned LSC gloss, and avatar animation. A binary is not ready until this test passes on its target platform.
-- Include a sign download or update in the device check. Any `.motion.json.download` `ENOENT` failure blocks the candidate.
-- Keep `mobile/src/config/featureFlags.ts` `NOTIFICATIONS_ENABLED` set to `false` until notifications are approved and committed. With it false, do not initialize push registration, background push handling, the inbox, or request `POST_NOTIFICATIONS`. Android may show its required foreground-service status notification only while the user-started microphone service is active.
+- Build Android and iOS store candidates only from committed source. Review the source diff first; commit the approved release changes before producing the final artifact.
+- Before uploading any Android APK/AAB or iOS archive, run its platform release gate, inspect the exact artifact, and install the candidate on a physical device. On Android, keep any Play-installed app intact and use a separate staging package or test device. After internal-track delivery, verify the Play-delivered candidate before widening rollout.
+- For every new Android and iOS binary, manually test speech-to-avatar playback: open the app and confirm the microphone is idle with no permission prompt; tap **HABLAR**; speak an alias for an approved sign installed on the device; verify the recognized text and expected LSC sequence; then verify the avatar is visible and performs the sign. A preview button alone does not pass this check. Record build, device/OS, spoken test phrase, recognized sequence, result, and visual evidence in the release handoff.
+- Confirm at least one approved sign can be installed or updated on the candidate, then confirm its avatar playback. Treat any download error, including an `ENOENT` for a `.motion.json.download` file, as a release blocker.
+- Keep the unapproved notification inbox and push registration out of a release until the owner has approved and committed them. Android may show its foreground-service notification and request `POST_NOTIFICATIONS` only after the user taps **HABLAR** to start listening; never start listening or request microphone/notification permissions on app launch.
+- Never upload or roll out a candidate that fails any device check. Stop rollout if any device shows a blank/error avatar such as `net::ERR_FILE_NOT_FOUND`.
 
 ### Machine Learning Module (`ml/`)
 | Purpose | Command | Notes |
@@ -103,9 +105,20 @@ See [docs/WORKSPACE_STRUCTURE.md](docs/WORKSPACE_STRUCTURE.md) before adding a n
 
 Follow this end-to-end workflow whenever creating, refining, or publishing a Colombian Sign Language (LSC) sign:
 
+0. **Track Progress Against the INSOR Dictionary (`INSOR_PROGRESS.md`):**
+   - A complete structured index of all 1,184 entries from `docs/references/lsc-manuals/diccionario-basico-lsc-insor-mineducacion.pdf` (with printed page, PDF page `printedPage + 52`, thematic section, and current Vozual status) is maintained at `docs/references/lsc-manuals/insor-dictionary-index.json` and summarized in `docs/references/lsc-manuals/INSOR_PROGRESS.md`.
+   - Whenever the owner asks *"¿qué seña continuamos?"* (or asks which sign to work on next), read `docs/references/lsc-manuals/INSOR_PROGRESS.md` (and query `insor-dictionary-index.json` if needed) instead of scanning the PDF:
+     1. First check **Currently In Progress / Pending / Blocked** (for example, unpromoted drafts under `mobile/assets/motions/drafts/`).
+     2. Then recommend the next `not_started` INSOR entries in thematic/page order—prioritizing partially completed sections (such as `I. HOMBRE > Tiempo: Meses del año` -> `OCTUBRE`, `NOVIEMBRE`, `DICIEMBRE`, then `Días de la semana`, `Fórmulas de cortesía`, `Familia`, etc.)—and include their exact INSOR printed page and PDF page (`printedPage + 52`).
+   - Refresh both tracker files whenever a sign is drafted, approved, or published:
+     ```bash
+     python3 scripts/build-insor-dictionary-index.py
+     ```
+
 1. **Research the LSC Reference First:**
+   - Read [docs/LSC_SIGN_INTERPRETATION_MANUAL.md](docs/LSC_SIGN_INTERPRETATION_MANUAL.md) before authoring or refining a sign so you evaluate its neutral vs. discourse form, entry type/compound/doublet status, motivation (`racional`), spatial/verb class, modifiability (intensity, quantity, modality, aspect), classifier scope, and non-manual markers consistently.
    - Look up the sign in the local references under `docs/references/lsc-manuals/` (`diccionario-basico-lsc-insor-mineducacion.pdf`, `diccionario-lsc-signwriting-2023.pdf`, `elementos-didactica-lsc-y-matematicas-estudiantes-sordos.pdf`) or in an owner-provided video/description.
-   - Record the exact source citation and page number in the authoring recipe and documentation. Do not invent handshapes or claim linguistic approval without owner review.
+   - Record the exact source citation and page number in the authoring recipe and documentation. Note any described non-manual markers (facial expression, mouth/lip shape, gaze, brow, cheek, or head movement) alongside manual parameters. Do not invent handshapes or claim linguistic approval without owner review.
 
 2. **Create a Procedural Authoring Draft (`drafts/`):**
    - Add an editable keyframe recipe at `mobile/assets/motions/drafts/<category>/<slug>.authoring.json` and a deterministic generator script at `mobile/tools/generate-<slug>-motion-draft.cjs` (follow existing courtesy examples such as `mobile/tools/generate-gracias-motion-draft.cjs` and `mobile/tools/generate-querer-motion-draft.cjs`).
@@ -113,13 +126,23 @@ Follow this end-to-end workflow whenever creating, refining, or publishing a Col
      - Keep uncaptured `face` landmarks as zeros unless explicitly captured, and drive facial expressions/handshapes via `avatarProfile` (`activeHand`, `forceTwoHands`, `rigArmDepthSpace: "shoulder-relative"`, `rigRightHandShape`, `rigLeftHandShape`, `rigHandKeyframes`, `contactAnchor`).
      - Set `publicationReview.status` to `"draft"`.
      - Add a unit test under `mobile/tools/__tests__/<slug>-authored-motion.test.ts` validating deterministic rebuilds, geometric/contact invariants, and `parseJsonMotionDocument`.
+   - **Flexible Facial, Lip, and Non-Manual Muscle Rule (New and Refined Signs):**
+     - Whenever generating or refining a sign, actively evaluate what the face, lips, and surrounding muscles should do—never treat them as an afterthought, and never apply a rigid one-size-fits-all expression.
+     - Consider all relevant possibilities according to the LSC reference, the sign's meaning, and natural signing context:
+       - **Neutral or relaxed baseline:** appropriate when a sign carries no marked expression (do not force artificial smiles or exaggerated faces).
+       - **Lips and mouth:** partial or full mouthing, lip rounding/puckering, lip stretching/spreading, pressing/closing, vertical mouth/jaw opening, asymmetric shapes, or blowing/air-release gestures when described.
+       - **Eyebrows and forehead:** relaxed, raised, lowered, or furrowed (e.g., questions, negation, emphasis, emotion).
+       - **Eyes and gaze:** natural openness, widening, narrowing/squinting, or gaze directed toward the listener, the hands, or a signing locus.
+       - **Cheeks, jaw, nose, and head posture:** cheek puff/tension, jaw drop/shift, nose wrinkle, or head nod/shake/tilt when linguistically relevant.
+       - **Timing and optionality:** distinguish obligatory markers from optional/contextual ones (noting variations across tone or sentence context), and transition muscle intensity smoothly through onset, hold, and release instead of snapping abruptly or freezing a stiff mask.
+     - Drive supported facial controls in `rigHandKeyframes` (`smile`, `mouthPucker`, `mouthOpening`, `eyeWidening`, `browRaise` — see `mobile/src/services/AvatarMotionPresentation.ts`). If the reference calls for a facial, lip, gaze, or head action that the current rig cannot yet animate directly (for example, lip stretching, cheek puff, or gaze direction), document it explicitly in the authoring recipe notes so the linguistic requirement is preserved for future rig capabilities and owner review rather than silently dropped.
 
 3. **Preview on the 3D Avatar and Get Owner Approval:**
    - Start the local 3D pose reference preview from `mobile/`:
      ```bash
      npm run pose:reference
      ```
-   - Open `http://127.0.0.1:4175/hand-pose-reference?gloss=<URL_ENCODED_GLOSS>&draft=1` (or share the preview with the owner) and refine timing, coordinates, palm orientation, and finger curls until the owner explicitly approves the sign visually.
+   - Open `http://127.0.0.1:4175/hand-pose-reference?gloss=<URL_ENCODED_GLOSS>&draft=1` (or share the preview with the owner) and refine timing, coordinates, palm orientation, finger curls, and facial/lip/brow/eye expression (checking that it feels natural, readable, and neither stiff nor overly rigid) until the owner explicitly approves the sign visually.
    - Never treat a draft as approved or publish it to Firebase without explicit owner approval.
 
 4. **Promote the Approved Sign and Validate Locally:**
@@ -127,6 +150,7 @@ Follow this end-to-end workflow whenever creating, refining, or publishing a Col
    - Write the approved motion to `mobile/assets/motions/<gloss_lowercase>.motion.json` with `publicationReview.status = "approved"`.
    - Update `mobile/assets/data/lsc_linguistic_catalog.json` (`review.status = "approved"`, `ownerApproval`, `synonyms`, `forms`), `mobile/assets/motions/published_signs.json`, `mobile/assets/motions/avatar_profile_overrides.json` (if runtime profile overrides are needed), and `mobile/assets/data/lsc_recommended_phrases.json` (when adding reviewed phrases).
    - Before every Firebase sign publication, inspect the catalog entry's lemma, synonyms and forms, then verify the staged `speechAliases`. Include approved singular/plural and spelling variants in `forms`; add synonyms only when they are source-supported or explicitly reviewed by the owner. Do not assume that a related or affectionate term (for example, a diminutive) is an approved synonym or maps to the same LSC sign. Tell the owner which aliases the release will carry and call out any candidate variants that are not included.
+- For a newly published sign, record the release activation UTC timestamp as `review.publishedAt`. Preserve that timestamp for existing signs. The library marks a sign `NUEVA` for seven days after its `publishedAt` time.
 - A normalized spoken alias must map to only one published gloss. `build:published-signs` rejects cross-sign alias collisions before publication; the reviewed contextual homograph `como` remains allowed only for `COMER` and `¿CÓMO?`, which the runtime disambiguates by context.
    - For each newly published sign, include at least one new recommended phrase containing its gloss in the same Firebase release. Use at least four words in the Spanish recommendation. Review its ordered LSC gloss sequence, verify that every required gloss will be playable in the release, and obtain explicit owner approval of the phrase and sequence before adding it to `lsc_recommended_phrases.json`.
    - Also inspect `lsc_recommended_phrases.json` for reviewed local phrases containing the selected gloss and compare them with the active release's phrase IDs/count before publication. The publisher automatically adds eligible local phrases containing a requested gloss, so report the exact new phrase IDs (or explicitly say there are none and existing phrases will only be retained). Never create or publish a phrase without a reviewed gloss sequence and owner approval of that phrase. Do not claim that a new word produced a new phrase unless the release manifest confirms it.

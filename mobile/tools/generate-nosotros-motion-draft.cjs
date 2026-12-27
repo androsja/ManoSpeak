@@ -45,8 +45,8 @@ function buildAnalyticOpenHand(wrist, direction, side, acrossDirection) {
 }
 
 /**
- * Builds 21 right-hand landmarks in configuration '1' (extended index pointing
- * downward along `direction`, middle/ring/pinky curled, thumb folded inward).
+ * Builds 21 right-hand landmarks in configuration 'H' (extended index and middle
+ * fingers pointing downward together along `direction`, ring/pinky curled, thumb folded inward).
  */
 function buildRightOneHand(wrist, direction, acrossDirection, fistBlend) {
   const {forward, across} = orthogonalFrame(direction, acrossDirection);
@@ -70,6 +70,13 @@ function buildRightOneHand(wrist, direction, acrossDirection, fistBlend) {
     [0.035, 0.16, 0],
   ].map(([u, v, w]) => point(u, v, w));
 
+  const middleCoords = [
+    [0.012, 0.036, 0],
+    [0.012, 0.09, 0],
+    [0.012, 0.138, 0],
+    [0.012, 0.172, 0],
+  ].map(([u, v, w]) => point(u, v, w));
+
   const closedFinger = (u, mcpV, lenScale) => [
     point(u, mcpV, 0),
     point(u, mcpV + 0.052 * lenScale * (1 - 0.72 * fistBlend), 0.028 * fistBlend),
@@ -81,7 +88,7 @@ function buildRightOneHand(wrist, direction, acrossDirection, fistBlend) {
     [...wrist],
     ...thumb,
     ...indexCoords,
-    ...closedFinger(0.012, 0.036, 1.05),
+    ...middleCoords,
     ...closedFinger(-0.012, 0.033, 0.96),
     ...closedFinger(-0.035, 0.028, 0.82),
   ];
@@ -175,13 +182,7 @@ function buildFrames(recipe) {
     bodyHands[15] = pose.leftWrist;
     bodyHands[16] = pose.rightWrist;
 
-    const fistBlend = ms <= 67
-      ? 0
-      : ms >= 367 && ms <= 1600
-        ? 1
-        : ms < 367
-          ? (ms - 67) / 300
-          : Math.max(0, 1 - (ms - 1600) / 333);
+    const fistBlend = 1;
 
     buildAnalyticOpenHand(pose.leftWrist, pose.leftDirection, 'left', pose.leftAcross)
       .forEach((point, i) => { bodyHands[33 + i] = point; });
@@ -213,7 +214,7 @@ function handPose(indexBend, fistBend, thumbBend, forearmAxialRollDegrees) {
     fingerJoints: {
       thumb: [round(0.45 * thumbBend), round(0.88 * thumbBend), round(0.9 * thumbBend)],
       index: [round(indexBend), round(indexBend), round(indexBend)],
-      middle: fingerCurl(fistBend, 1),
+      middle: [round(indexBend), round(indexBend), round(indexBend)],
       ring: fingerCurl(fistBend, 1),
       pinky: fingerCurl(fistBend, 1),
     },
@@ -250,7 +251,7 @@ function buildMotion(recipe) {
       recipe: 'nosotros.authoring.json',
       referencePage: 11,
       speechAliases: recipe.releaseMetadata.speechAliases,
-      strokes: [{fromMs: 433, toMs: 1567}],
+      strokes: [{fromMs: 0, toMs: recipe.durationMs}],
     },
     avatarProfile: {
       activeHand: 'right',

@@ -716,11 +716,10 @@ production registration.
   Mobile Jest passed 158 suites (1,179 passed, 1 skipped); typecheck passed;
   lint reported 0 errors and 77 existing warnings. Focused token tests passed
   27/27 in Functions and 8/8 in mobile.
-- The server preflight is still local source and has not been deployed. The
-  mobile retry is included in the local 3.0.4/code36 AAB documented below, but
-  it cannot exercise the new stable server error until the callable is
-  deployed. The fix does not establish the cause of the earlier code35
-  `UNREGISTERED` response.
+- The mobile retry is included in the local 3.0.4/code36 AAB documented below.
+  The `setNotificationSubscription` server preflight was deployed later; see
+  the production promotion readiness record below. The fix does not establish
+  the cause of the earlier code35 `UNREGISTERED` response.
 
 ### Android 3.0.4/code 36 candidate — 2026-12-25
 
@@ -736,13 +735,295 @@ production registration.
   36, two ABIs and 16 KB ARM64 alignment. The bundle manifest confirms
   package `com.androsja.vozual`, version `3.0.4` and code `36`; production
   Firebase project configuration is `vozual-lsc-prod`.
-- The owner-provided Play Console screenshot shows the internal track active
-  with latest version 35 (3.0.3), available to internal testers, published
-  December 25 at 16:08. The code36 candidate has not been uploaded. This
-  confirms code36 is next in the internal track; other tracks were not shown,
-  so global versionCode uniqueness remains to be confirmed in App Bundle
-  Explorer. No Firebase function deployment or push was performed. Physical
-  code36 install and notification delivery checks remain open.
+- The owner-provided Play Console screenshot showed the internal track active
+  with version 35 (3.0.3), available to internal testers, published December
+  25 at 16:08. The owner later reported uploading code36. Play installed
+  version 3.0.4/code36 on the Pixel 10a and the device launched it. Other
+  tracks were not shown, so global versionCode uniqueness remains to be
+  confirmed in App Bundle Explorer. The production Functions were not
+  deployed as part of this Android push check.
+
+### Android 3.0.4/code 36 — Pixel 10a delivery and tap — 2026-12-25
+
+- After launching the Play-installed code36 app, its consented Pixel
+  registration was current. Exactly one direct FCM HTTP v1 message was sent
+  to that registration; no other registration was targeted and the request was
+  not retried.
+- FCM accepted the send. Android's notification manager showed
+  `VOZUAL · prueba de recepción` / `Push de prueba enviada al Pixel 10a.` on
+  channel `vozual_updates` while VOZUAL was in the background.
+- Tapping that system notification relaunched/resumed `com.androsja.vozual` and
+  opened the VOZUAL **Notificaciones** inbox. The screen showed three unread
+  sign notices: `ADULTO`, `SEPTIEMBRE`, and `NOSOTROS-DOS`.
+- This validates direct Android background delivery and tap-to-inbox routing
+  on the Play-installed code36 build. The diagnostic message was sent directly
+  to the token; it did not create a sign-release event or a delivery-attempt
+  record. It does not validate sign-publication observation, digest grouping,
+  scheduled delivery, foreground delivery, or iOS/APNs.
+- The server-side FCM token preflight change described above remains
+  undeployed. This successful delivery proves the current Pixel registration
+  accepted one FCM message; it does not validate that pending Functions change.
+
+### Production read-only rollout check — 2026-12-25
+
+- `observeSignJsonRelease`, `deliverNewSignNotifications`,
+  `dispatchNotificationDigests`, `setNotificationSubscription`, and
+  `removeNotificationSubscription` were ACTIVE in `us-central1`. The Cloud
+  Scheduler digest job was ENABLED every 15 minutes in UTC.
+- Firestore contained two notification installation records with consent and
+  an FCM token; both had `lastSeenAt` within the preceding seven days. The
+  aggregate check did not identify which physical device owns the second
+  record. A no-delivery FCM validation of the older token returned `NOT_FOUND`;
+  the newer Pixel token remains the only confirmed valid registration. If a
+  production digest runs before stale-record cleanup, FCM may reject the older
+  token, but that record is not a confirmed deliverable device.
+- The deployed `setNotificationSubscription` update time precedes commit
+  `888fe64`, which introduced the FCM token preflight. The preflight source is
+  therefore still undeployed. No production function or scheduler was changed
+  during this audit. The older-token check used `validate_only`; no additional
+  message was sent.
+
+### Android 3.0.4/code 36 — Redmi Note 8 Pro upgrade and registration — 2026-12-25 (America/Bogota)
+
+- The Redmi accepted the internal-test invitation. Play first installed the
+  public 2.1.2/code 31 build, then showed the internal beta listing and
+  updated the existing installation to 3.0.4/code 36. `dumpsys package`
+  confirmed code 36; the app launched with the 69-sign catalogue and its
+  notification inbox. The app was not uninstalled between versions.
+- The device runs Android API 30, where `POST_NOTIFICATIONS` is not a runtime
+  permission. The in-app push consent is still required.
+- The Redmi's in-app notification setting was enabled with weekly frequency.
+  The screen then displayed “No se pudieron guardar las preferencias. Inténtalo
+  de nuevo.” A subsequent explicit save attempt showed the same error. Firestore
+  remained at two older consented token records; the newest `lastSeenAt` was
+  about 61 minutes old, so no Redmi registration was created. No push was sent
+  to the Redmi.
+- No `setNotificationSubscription` Cloud Run request appeared during the five
+  minutes after the save attempt, and device logcat had no App Check/Functions
+  detail. Root cause is not isolated. Keep Redmi push reception pending; do not
+  treat its local “disable notifications” button state as server registration.
+
+### Android 3.0.4/code 36 — Pixel preference save comparison — 2026-12-25 (America/Bogota)
+
+- On the Play-installed Pixel 10a, the existing production notification
+  preferences were saved again without changing their values. The app showed
+  “Preferencias guardadas.” The production `setNotificationSubscription`
+  logs recorded callable request verification at `2026-12-26T02:56:13Z`.
+- No push was sent during this save check. This confirms the Pixel could pass
+  the production callable path at that time; it does not validate automatic
+  sign-release delivery or the Redmi's registration.
+- The failed Redmi save attempt at approximately `2026-12-26T02:49Z` has no
+  matching production callable log. A later cold launch reproduced the
+  underlying failure in logcat: Play Integrity returned HTTP 403 `App
+  attestation failed`; App Check then returned `Too many attempts` on the next
+  request. The first rejection is the primary failure; the rate-limit message
+  followed it. No registration or push resulted. Do not retry rapidly.
+- Read-only device details: Android 11/API 30, package `com.androsja.vozual`
+  version 3.0.4/code 36 installed by `com.android.vending`, Play Store
+  `55.1.15-29`, Google Play Services `26.49.34`, `ro.build.tags=release-keys`,
+  and verified boot state `green`. These facts do not reveal the Play Integrity
+  verdict or Play Protect certification, so the App Check cause remains open.
+- The owner checked Play Protect and reported `Not certified`. On the Play
+  Store certification repair screen, the Redmi showed “No se corrigió el
+  problema de certificación. Se produjo un error. Vuelve a intentarlo más
+  tarde.” Logcat around that repair attempt shows repeated Play Store
+  `ExpressIntegrityException` failures with `io.grpc.StatusRuntimeException:
+  UNKNOWN` and failed token-provider warmups. This is a generic repair-service
+  failure, not a device-specific explanation. No more repair or App Check
+  attempts were made afterward; the device remains uncertified.
+- The release UI still displays only the generic save error and preserves its
+  local opt-in appearance after remote registration fails. Exact client error
+  correlation and a truthful failed-registration state remain open.
+- Current read-only device snapshot: only the Pixel 10a is connected to ADB.
+  Its Play-installed production package is 3.0.4/code 36 and
+  `POST_NOTIFICATIONS` is granted. The separate QA package is also installed.
+  The Redmi is not connected, so this session ran no further Redmi checks.
+  A later foreground test was also received on the Pixel; no synthetic sign
+  event or catalogue change was created.
+- When querying Cloud Functions from this workspace, pass
+  `--project=vozual-lsc-prod`; the local default `gcloud` project is
+  `test-project-44eb8` and its logs are not production evidence.
+
+### Android production promotion readiness — code 36 — 2026-12-25
+
+- The owner reports that 3.0.4/code 36 was uploaded to the internal track;
+  Play installed it on the Pixel 10a. The existing release AAB is
+  `mobile/build/releases/vozual-3.0.4-googleplay-36.aab`, SHA-256
+  `290832ed7a5e3c85688742df2a612494544e07b674e1490628e7ec5c236218a5`.
+  Its release gate passed. Play Console production status and global
+  versionCode uniqueness still require Console confirmation; no Play Console
+  session is connected here.
+- Production package checks passed on the Pixel: preference registration
+  succeeded; a direct background FCM push arrived and tapping it opened the
+  notification inbox; a later direct foreground FCM push was received while
+  the inbox was open. Android notification permission is granted. Neither
+  direct test created a sign-release event.
+- The `setNotificationSubscription` preflight from commit `888fe64` is now
+  deployed to `vozual-lsc-prod` in `us-central1`. The active Firebase
+  Functions hash is `02d30b38b220115fafd3f3c5f467f0d7cff63a89`. Deployment
+  predeploy passed 76 Functions tests and 5 Firestore Emulator rule tests.
+  After deployment, the Pixel saved preferences successfully; Cloud Logging
+  recorded `Callable request verification passed` at
+  `2026-12-26T04:37:46Z`. A non-delivering FCM `validate_only` check of the
+  freshly active Pixel token returned HTTP 200. This verifies the deployed
+  FCM preflight against the current token; live token-rotation recovery remains
+  untested because the token did not change.
+- One direct foreground FCM test returned HTTP 200 and Android logcat recorded
+  `RNFirebaseMsgReceiver: broadcast received for message` at
+  `2026-12-26T04:51:35Z`. The Pixel stayed in the inbox with four unread items;
+  no system notification appeared and no sign/event was written to production.
+- Store disclosures remain an owner-side release check: review the FCM token,
+  Firebase Installation ID and notification-purpose answers against
+  `docs/ANDROID_DATA_SAFETY.md`, and confirm the updated privacy policy is
+  deployed. This workspace has no Play Console evidence for those changes.
+- Remaining DWP production-device evidence: production token recovery with an
+  actually rotated token; a safe
+  automatic sign-release observation (use QA for a synthetic event, or wait
+  for a genuine production sign); and the exact old-install/first-consent
+  cases that have not been exercised on the Pixel with code36. QA evidence is
+  separate and cannot replace Play-installed production evidence.
+- Do not remove or republish a production sign to manufacture a test event.
+  The candidate is suitable for internal-track testing and can be promoted as
+  the same binary without rebuilding once the owner confirms Play Console
+  state and chooses to proceed. The DWP device acceptance criterion remains
+  open until the listed evidence is completed or explicitly accepted as a
+  release limitation.
+
+### iOS/APNs production audit — 2026-12-26
+
+- The local Xcode app target and the registered production Firebase iOS app
+  both use bundle ID `com.androsja.vozual`. A read-only `firebase apps:list`
+  against `vozual-lsc-prod`, followed by the iOS SDK-config bundle-ID check,
+  confirmed the Firebase registration. This does not verify App Store Connect
+  availability or APNs credentials.
+- `AppDelegate.mm` initializes Firebase and the RNFirebase App Check module.
+  The Firebase delegate proxy has not been disabled, so RNFirebase's default
+  APNs registration/swizzling remains in place. The `Info.plist` keeps FCM
+  auto-init false and includes `remote-notification`; the explicit system
+  permission request remains in the in-app notification preference action.
+  Foreground messages refresh the inbox without presenting a second alert;
+  background and cold-start taps use the validated inbox request path. These
+  conclusions are source review, not physical APNs delivery evidence.
+- The target now explicitly declares Push Notifications and Background Modes
+  in Xcode `SystemCapabilities`. The entitlement input still says
+  `aps-environment=development`; Xcode derives the effective APNs environment
+  from the provisioning profile, and TestFlight/distribution must be verified
+  as production on the signed artifact. No signed distribution artifact was
+  created in this session.
+- `NotificationService.ts` requests iOS notification permission only after a
+  consented preference save. Denial resets consent; an observed revocation on
+  foreground causes subscription removal, FCM auto-init disablement and local
+  token cleanup. Token rotation submits the prior token for replacement. Jest
+  covers these branches, but no iPhone has yet exercised them in this session.
+- Existing 2026-12-25 production evidence says App Attest and DeviceCheck App
+  Check configuration resources existed with 3600-second TTLs. This session
+  did not verify the current provider association in Firebase Console. The
+  installed Firebase CLI has no App Check listing command and the installed
+  gcloud CLI has no `firebase appcheck` group. The callable source keeps App
+  Check enforcement enabled; the prior production negative request returned
+  401 without creating notification records.
+- Firebase's current Apple disclosure guide says Messaging records the APNs
+  token with the Firebase installation ID and may log notification
+  interactions through Analytics. It also lists DeviceCheck and App Attest
+  proof objects as provider-dependent App Check data. Owner review is recorded
+  in `docs/ANDROID_DATA_SAFETY.md`; App Store Connect submission has not been
+  confirmed.
+- Notification Service, inbox service and inbox screen Jest passed 25/25;
+  mobile typecheck passed; ESLint passed with 77 warnings and 0 errors. The
+  iOS Simulator Debug build passed using the CocoaPods workspace on the
+  available iPad simulator. The simulator build has no APNs device token and
+  does not validate APNs sandbox or production.
+- Current owner-provided App Store Connect/TestFlight evidence is unavailable
+  in this session. No signed TestFlight build, physical iPhone notification
+  evidence, token rotation, or owner-authorized direct production push is
+  recorded. Keep the iOS integrity and device matrix open.
+
+#### Firebase Console APNs credential check — 2026-12-26
+
+- Owner-provided Firebase Project Settings → Cloud Messaging screenshots show
+  the FCM HTTP v1 API enabled and the selected Apple app registered as
+  `com.androsja.vozual`.
+- The APNs authentication-key table reports no development key and no
+  production key. The APNs certificate table also reports no development or
+  production certificates. APNs credentials are confirmed absent in Firebase
+  for both environments, so iOS production notification delivery is blocked.
+- Owner action: use an APNs private key from the Apple Developer team that
+  owns `com.androsja.vozual`; upload it in Firebase for the matching iOS app
+  with its Key ID and Apple Team ID. Keep the `.p8` file in owner-managed
+  secure storage; do not send it in chat or add it to the repository. After
+  upload, provide a redacted Firebase status screenshot showing a production
+  authentication key is present. App Check provider association and
+  TestFlight/device evidence remain separate open checks.
+
+#### Apple Developer APNs key evidence — 2026-12-26
+
+- An owner-provided Apple Developer Keys screenshot shows an existing APNs
+  key configured as **Team Scoped (All topics)** for **Sandbox & Production**.
+  This is the appropriate key scope for the VOZUAL bundle if it belongs to the
+  same Apple Developer team.
+- The screenshot does not show the private `.p8` file or establish that the
+  key's team matches VOZUAL. The earlier Firebase screenshot still shows no
+  APNs key uploaded there. If the owner has the `.p8` securely and confirms
+  the matching team, upload this existing key to Firebase's production row;
+  Firebase's development row can also use it for sandbox testing. If the
+  private file is no longer available, create a new APNs key if Apple's
+  per-environment key limit permits it; keep the existing key until the new
+  credential has been uploaded and verified.
+- Owner reports creating a Production, Topic Specific key for
+  `com.androsja.vozual` and storing its `.p8` in an encrypted APFS disk image.
+  The key ID, team ID, and key contents are not recorded here. Firebase's
+  Production upload remains pending.
+- A subsequent owner-provided Firebase Console screenshot shows the
+  production APNs authentication-key row populated for the selected VOZUAL
+  iOS app. The Development row remains empty, which is sufficient for the
+  current TestFlight/production path. The visible key identifier is omitted.
+  Firebase now confirms stored production credential configuration; actual
+  device delivery and the iOS App Check provider association remain untested.
+
+#### iOS App Check registration state — 2026-12-26
+
+- An owner-provided Firebase Console **App Check → Apps** screenshot shows
+  VOZUAL iOS as **not registered** (no provider shown; Register action
+  available). Existing registered Android apps use Play Integrity; that does
+  not register the iOS app.
+- Source review of `mobile/src/services/NotificationService.ts` confirms the
+  production Apple provider is `appAttestWithDeviceCheckFallback`: App Attest
+  on iOS 14 and later, with DeviceCheck fallback on older supported iOS.
+  Firebase registration should use App Attest for this production client.
+- The provider registration is a production Firebase configuration change.
+  The screenshot documents the current blocker; no registration or enforcement
+  setting was changed. Callable enforcement remains enabled in source.
+- The owner authorized and completed App Check registration. A later
+  owner-provided Firebase screenshot shows VOZUAL iOS **Registered** with
+  **App Attest**. This confirms provider association in Firebase. It does not
+  prove a signed iOS build can obtain a valid token or that APNs delivers to a
+  device; those checks remain open. No API enforcement setting was changed.
+- The committed iOS target is version **3.0.0 (35)**. The latest owner
+  TestFlight screenshot shows **2.1.0 (34)** as “Ready to Submit”; it is not
+  evidence that the current candidate has been uploaded or delivered to a
+  tester. No signed 3.0.0 (35) archive or owner-iPhone matrix result is
+  available yet.
+
+#### App Store Connect app-list evidence — 2026-12-26
+
+- The owner-provided App Store Connect Apps screenshot shows **Vozual**, iOS
+  **2.1.0**, with status **Ready for Distribution**. This confirms the app
+  listing and that displayed version's status in App Store Connect.
+- The screenshot does not show the build number, TestFlight build status, or
+  whether version 2.1.0 contains the current notification changes. A signed
+  notification-enabled candidate and its TestFlight/device evidence remain
+  unconfirmed.
+
+#### TestFlight build-list evidence — 2026-12-26
+
+- A subsequent owner-provided screenshot of TestFlight → iOS shows version
+  **2.1.0**, build **34**, with status **Ready to Submit** (Spanish UI:
+  “Lista para enviar”). This confirms the build is listed in App Store
+  Connect, but the screenshot does not show tester availability or installs.
+- The screenshot alone does not establish that build 34 contains the current
+  notification changes, that it has been installed on an owner iPhone, or
+  that APNs production delivery works. Keep signed-build review and the device
+  matrix open.
 
 ## References
 
@@ -750,3 +1031,7 @@ production registration.
 - [Google Play Data safety requirements](https://support.google.com/googleplay/android-developer/answer/10787469)
 - [Firebase Apple-platform App Store privacy disclosure guidance](https://firebase.google.com/docs/ios/app-store-data-collection)
 - [Firebase Cloud Messaging HTTP v1](https://firebase.google.com/docs/cloud-messaging/migrate-v1)
+- [Firebase Cloud Messaging for Apple platforms](https://firebase.google.com/docs/cloud-messaging/ios/get-started)
+- [Create an Apple Developer private key](https://developer.apple.com/help/account/keys/create-a-private-key)
+- [React Native Firebase Messaging usage and iOS APNs registration](https://rnfirebase.io/messaging/usage)
+- [Apple APS environment entitlement](https://developer.apple.com/documentation/bundleresources/entitlements/aps-environment)

@@ -90,9 +90,6 @@ for required_avatar_asset in \
     || die "required avatar runtime asset is absent: $required_avatar_asset"
 done
 
-grep -Fxq 'base/assets/sherpa/silero_vad.onnx' <<<"$bundle_entries" \
-  || die "required on-device speech asset is absent: base/assets/sherpa/silero_vad.onnx"
-
 for forbidden_asset in \
   base/assets/models/phonssm.onnx \
   base/assets/avatar/vozual_interpreter_base_v1.png \

@@ -1,0 +1,144 @@
+{
+  "slug": "adulto",
+  "gloss": "ADULTO",
+  "status": "draft",
+  "language": "lsc-CO",
+  "reference": "docs/references/lsc-manuals/diccionario-basico-lsc-insor-mineducacion.pdf",
+  "referenceCitation": "Instituto Nacional para Sordos and Instituto Caro y Cuervo, Diccionario básico de la Lengua de Señas Colombiana, Ministerio de Educación Nacional, 2006.",
+  "referenceSection": "I. HOMBRE — 1. SER HUMANO — Cuerpo Humano",
+  "referencePage": 5,
+  "referencePdfPage": 57,
+  "referenceUrl": "https://www.colombiaaprende.edu.co/sites/default/files/files_public/2022-04/Diccionario-lengua-de-senas.pdf#page=57",
+  "description": "La mano derecha en '5' doblada (cuatro dedos unidos, extendidos y doblados ~85° solo en los nudillos hacia atrás, con el pulgar extendido hacia arriba) inicia apoyada sobre la mejilla derecha. Sube pegada a la mejilla hasta la altura del pómulo/sien y continúa subiendo a unos ~95°–100° por encima y al costado derecho de la cabeza, manteniendo el dorso hacia la cámara y el pulgar apuntando hacia arriba y afuera.",
+  "authoringNotes": "Aligned with owner 3-photo front sequence (2026-12-25): dorsal hand faces camera throughout (rightDirection [0.65, -0.74, 0.15], rightAcross [-0.74, -0.65, 0.15]), 4 straight adducted fingers bend 85 deg back (+z) at MCP with rigHandKeyframes fingerCurls [0,0,0] (no double-bend), and top wrist at [0.27, 0.38, -0.24] clears the side of the head.",
+  "fps": 30,
+  "durationMs": 1000,
+  "coordinateSpace": "normalized-body-x-right-y-down-z-away",
+  "releaseMetadata": {
+    "speechAliases": [
+      "adulto",
+      "adulta",
+      "adultos",
+      "adultas"
+    ]
+  },
+  "strokes": [
+    {
+      "fromMs": 150,
+      "toMs": 600
+    }
+  ],
+  "keyframes": [
+    {
+      "ms": 0,
+      "label": "cheek-contact-start",
+      "tangentMode": "zero",
+      "rightWrist": [0.35, 0.64, -0.21],
+      "rightElbow": [0.14, 0.86, -0.14],
+      "rightDirection": [0.65, -0.74, 0.15],
+      "rightAcross": [-0.74, -0.65, 0.15],
+      "leftWrist": [0.735, 1.36, 0],
+      "leftElbow": [0.75, 1.07, 0],
+      "leftDirection": [-0.08, 0.9968, 0],
+      "leftAcross": [0, 0, -1],
+      "headPitch": 0
+    },
+    {
+      "ms": 150,
+      "label": "cheek-contact-hold",
+      "tangentMode": "zero",
+      "rightWrist": [0.35, 0.64, -0.21],
+      "rightElbow": [0.14, 0.86, -0.14],
+      "rightDirection": [0.65, -0.74, 0.15],
+      "rightAcross": [-0.74, -0.65, 0.15],
+      "leftWrist": [0.735, 1.36, 0],
+      "leftElbow": [0.75, 1.07, 0],
+      "leftDirection": [-0.08, 0.9968, 0],
+      "leftAcross": [0, 0, -1],
+      "headPitch": 0
+    },
+    {
+      "ms": 350,
+      "label": "clear-cheek-at-frame-11",
+      "rightWrist": [0.32, 0.51, -0.22],
+      "rightElbow": [0.15, 0.75, -0.14],
+      "rightDirection": [0.65, -0.74, 0.15],
+      "rightAcross": [-0.74, -0.65, 0.15],
+      "leftWrist": [0.735, 1.36, 0],
+      "leftElbow": [0.75, 1.07, 0],
+      "leftDirection": [-0.08, 0.9968, 0],
+      "leftAcross": [0, 0, -1],
+      "headPitch": 0
+    },
+    {
+      "ms": 600,
+      "label": "top-98deg-rise-hold",
+      "tangentMode": "zero",
+      "rightWrist": [0.27, 0.38, -0.24],
+      "rightElbow": [0.16, 0.64, -0.15],
+      "rightDirection": [0.66, -0.73, 0.16],
+      "rightAcross": [-0.73, -0.66, 0.18],
+      "leftWrist": [0.735, 1.36, 0],
+      "leftElbow": [0.75, 1.07, 0],
+      "leftDirection": [-0.08, 0.9968, 0],
+      "leftAcross": [0, 0, -1],
+      "headPitch": 0
+    },
+    {
+      "ms": 1000,
+      "label": "hold-end",
+      "tangentMode": "zero",
+      "rightWrist": [0.27, 0.38, -0.24],
+      "rightElbow": [0.16, 0.64, -0.15],
+      "rightDirection": [0.66, -0.73, 0.16],
+      "rightAcross": [-0.73, -0.66, 0.18],
+      "leftWrist": [0.735, 1.36, 0],
+      "leftElbow": [0.75, 1.07, 0],
+      "leftDirection": [-0.08, 0.9968, 0],
+      "leftAcross": [0, 0, -1],
+      "headPitch": 0
+    }
+  ],
+  "handKeyframes": [
+    {
+      "frame": 0,
+      "transitionFrames": 0,
+      "smile": 0,
+      "mouthOpening": 0,
+      "mouthPucker": 0.15,
+      "eyeWidening": 0,
+      "browRaise": 0,
+      "fingerCurls": [0, 0, 0]
+    },
+    {
+      "frame": 5,
+      "transitionFrames": 4,
+      "smile": 0,
+      "mouthOpening": 0,
+      "mouthPucker": 0.15,
+      "eyeWidening": 0,
+      "browRaise": 0,
+      "fingerCurls": [0, 0, 0]
+    },
+    {
+      "frame": 18,
+      "transitionFrames": 12,
+      "smile": 0,
+      "mouthOpening": 0,
+      "mouthPucker": 0.15,
+      "eyeWidening": 0,
+      "browRaise": 0,
+      "fingerCurls": [0, 0, 0]
+    },
+    {
+      "frame": 30,
+      "transitionFrames": 6,
+      "smile": 0,
+      "mouthOpening": 0,
+      "mouthPucker": 0,
+      "eyeWidening": 0,
+      "browRaise": 0,
+      "fingerCurls": [0, 0, 0]
+    }
+  ]
+}

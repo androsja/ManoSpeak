@@ -1,0 +1,60 @@
+{
+  "gloss": "HOLA",
+  "status": "draft",
+  "language": "lsc-CO",
+  "reference": "http://127.0.0.1:4175/hand-pose-reference?gloss=HOLA",
+  "description": "Begin at the right-hand pose shown in the owner reference, without a lead-in arm raise. Keep the left arm straight down at the side, with the open hand and fingers pointing down.",
+  "fps": 30,
+  "source": {
+    "motion": "assets/motions/drafts/courtesy/hola.reference.motion.json",
+    "storedFramesStart": 17,
+    "referenceFrame": 17,
+    "referenceTimestampMs": 582,
+    "referenceDurationMs": 2400
+  },
+  "endReference": {
+    "draftFrame": 19,
+    "playbackTimestampMs": 663,
+    "playbackDurationMs": 1833
+  },
+  "rightHand": {
+    "fist": 0,
+    "thumbExtension": 1,
+    "fingers": {
+      "thumb": 0,
+      "index": 0,
+      "middle": 0,
+      "ring": 0,
+      "pinky": 0
+    },
+    "wristPitch": -17,
+    "wristYaw": 85,
+    "wristRoll": 4,
+    "elbowRotation": 0,
+    "elbowHorizontalOffset": 0,
+    "elbowVerticalOffset": 0,
+    "elbowDepthOffset": 0,
+    "horizontalOffset": 0,
+    "verticalOffset": 0,
+    "depthOffset": 0,
+    "forearmAxialRollDegrees": 0,
+    "palmAxialRollDegrees": 0
+  },
+  "leftHand": {
+    "elbow": [0.73, 0.91, -0.03],
+    "wrist": [0.75, 1.14, -0.03],
+    "direction": [0, 1, 0],
+    "across": [0, 0, -1]
+  },
+  "expression": {
+    "keyframes": [
+      {"frame": 0, "transitionFrames": 1, "smile": 0.94, "eyeWidening": 0.45, "mouthOpening": 0.1, "mouthPucker": 0.05},
+      {"frame": 4, "transitionFrames": 3, "smile": 1, "eyeWidening": 0.55, "mouthOpening": 0.65, "mouthPucker": 0.45},
+      {"frame": 8, "transitionFrames": 2, "smile": 1, "eyeWidening": -1, "mouthOpening": 0.62, "mouthPucker": 0.32},
+      {"frame": 10, "transitionFrames": 2, "smile": 0.98, "eyeWidening": 0.55, "mouthOpening": 0.82, "mouthPucker": 0},
+      {"frame": 15, "transitionFrames": 3, "smile": 0.98, "eyeWidening": 0.5, "mouthOpening": 0.42, "mouthPucker": 0},
+      {"frame": 19, "transitionFrames": 3, "smile": 0.92, "eyeWidening": 0.45, "mouthOpening": 0.03, "mouthPucker": 0}
+    ]
+  },
+  "ownerReference": "Owner-provided local pose description: start from reference frame 17 at 582 ms of a 2400 ms capture. The supplied frame is the first frame of the authored motion; no earlier arm-raising movement is included."
+}

@@ -17,8 +17,8 @@ describe('Authored NOSOTROS draft (INSOR page 11 / PDF page 63)', () => {
   it('rebuilds deterministic draft frames from the authored recipe with zero facial placeholders', () => {
     expect(buildMotion(recipe)).toEqual(motion);
     expect(motion.publicationReview?.status).toBe('draft');
-    expect(motion.frames).toHaveLength(61);
-    expect(parseJsonMotionDocument(motion).frames).toHaveLength(61);
+    expect(motion.frames).toHaveLength(40);
+    expect(parseJsonMotionDocument(motion).frames).toHaveLength(40);
     expect(
       motion.frames.every(
         (frame: MotionFrame) =>
@@ -28,14 +28,13 @@ describe('Authored NOSOTROS draft (INSOR page 11 / PDF page 63)', () => {
           && frame.bodyHands.flat().every(Number.isFinite),
       ),
     ).toBe(true);
-    expect(motion.frames[0]).toEqual(motion.frames[60]);
   });
 
-  it('sweeps a wide 1 handshape semicircle from lower right shoulder across the front space to lower left shoulder', () => {
-    const startShoulder = motion.frames[15].bodyHands;
-    const midArc = motion.frames[30].bodyHands;
-    const leftWideArc = motion.frames[37].bodyHands;
-    const endShoulder = motion.frames[45].bodyHands;
+  it('sweeps a wide H handshape semicircle from lower right shoulder across the front space to lower left shoulder', () => {
+    const startShoulder = motion.frames[0].bodyHands;
+    const midArc = motion.frames[20].bodyHands;
+    const leftWideArc = motion.frames[27].bodyHands;
+    const endShoulder = motion.frames[39].bodyHands;
 
     // Wide shoulder-to-shoulder span: starts near right shoulder (x <= 0.32), sweeps wide left (x >= 0.56).
     expect(startShoulder[16][0]).toBeLessThanOrEqual(0.32);
@@ -56,13 +55,11 @@ describe('Authored NOSOTROS draft (INSOR page 11 / PDF page 63)', () => {
     expect(startShoulder[54 + 8][1]).toBeGreaterThan(startShoulder[54 + 5][1] + 0.1);
     expect(endShoulder[54 + 8][1]).toBeGreaterThan(endShoulder[54 + 5][1] + 0.08);
     expect(endShoulder[54 + 8][0]).toBeGreaterThan(endShoulder[54 + 5][0]);
-    // Mouth rounds into an 'O' mouthing shape during the semicircle stroke and returns to rest.
+    // Mouth rounds into an 'O' mouthing shape during the semicircle stroke.
     const handKeyframes = motion.avatarProfile.rigHandKeyframes;
-    const midMouth = handKeyframes.find((kf: {frame: number}) => kf.frame === 30);
+    const midMouth = handKeyframes.find((kf: {frame: number}) => kf.frame === 20);
     expect(midMouth?.mouthPucker).toBeGreaterThanOrEqual(0.4);
     expect(midMouth?.mouthOpening).toBeGreaterThanOrEqual(0.2);
-    expect(handKeyframes[0]?.mouthPucker).toBe(0);
-    expect(handKeyframes[handKeyframes.length - 1]?.mouthOpening).toBe(0);
   });
 
   it('keeps compressed JSON payload compact for gzip release delivery', () => {

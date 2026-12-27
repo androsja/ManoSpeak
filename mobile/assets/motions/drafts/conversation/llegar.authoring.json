@@ -1,0 +1,156 @@
+{
+  "slug": "llegar",
+  "gloss": "LLEGAR",
+  "status": "draft",
+  "language": "lsc-CO",
+  "reference": "owner-provided-5-frame-sequence-2026-12-25",
+  "referenceCitation": "Owner-provided 5-frame LSC reference sequence + taco-arrival close-up (2026-12-25); not listed as a standalone headword in INSOR DBLSC (used in INSOR example glosses such as p.5 'ALGUNOS PERSONA(x3) LLEGAR TARDE REUNIÓN').",
+  "referenceSection": "Owner-provided reference — Movimiento / Llegada",
+  "description": "La mano izquierda espera frente al abdomen/pecho en forma de cuenquita o 'U' grande (palma hacia arriba, cuatro dedos juntos y curvados hacia arriba, pulgar abierto en el lado opuesto). La mano derecha abierta con los dedos unidos parte cerca del hombro derecho, describe un arco hacia adelante y en diagonal hasta encajar dentro de la cuenquita de la mano izquierda. Durante el movimiento, la boca articula suavemente como diciendo 'llegué', los ojos se entrecierran, el ceño se frunce levemente y la cabeza asiente al llegar.",
+  "authoringNotes": "Fixed left hand cup orientation from owner screenshot feedback (2026-12-25): leftDirection [-0.45, 0.05, -0.89] (pointing forward-inward) and leftAcross [0.85, -0.25, -0.45] (thumb on outer-up side) so left palm faces UP (-y) in a large U-shaped cup ('cuenquita' / 'taco mexicano') with curved fingers ([0.45, 0.42, 0.32]) ready to catch the arriving right hand.",
+  "fps": 30,
+  "durationMs": 1300,
+  "coordinateSpace": "normalized-body-x-right-y-down-z-away",
+  "releaseMetadata": {
+    "speechAliases": [
+      "llegar",
+      "llego",
+      "llegas",
+      "llega",
+      "llegamos",
+      "llegan",
+      "llegue",
+      "llegó",
+      "llegaron"
+    ]
+  },
+  "strokes": [
+    {
+      "fromMs": 150,
+      "toMs": 900
+    }
+  ],
+  "keyframes": [
+    {
+      "ms": 0,
+      "label": "ready-at-right-shoulder",
+      "tangentMode": "zero",
+      "rightWrist": [0.33, 0.72, -0.24],
+      "rightElbow": [0.22, 0.96, -0.14],
+      "rightDirection": [0.1, -0.95, -0.28],
+      "rightAcross": [0, -0.28, 0.96],
+      "leftWrist": [0.64, 0.93, -0.3],
+      "leftElbow": [0.76, 1.08, -0.14],
+      "leftDirection": [-0.45, 0.05, -0.89],
+      "leftAcross": [0.85, -0.25, -0.45],
+      "headPitch": -0.04,
+      "headYaw": 0
+    },
+    {
+      "ms": 150,
+      "label": "hold-start",
+      "tangentMode": "zero",
+      "rightWrist": [0.33, 0.72, -0.24],
+      "rightElbow": [0.22, 0.96, -0.14],
+      "rightDirection": [0.1, -0.95, -0.28],
+      "rightAcross": [0, -0.28, 0.96],
+      "leftWrist": [0.64, 0.93, -0.3],
+      "leftElbow": [0.76, 1.08, -0.14],
+      "leftDirection": [-0.45, 0.05, -0.89],
+      "leftAcross": [0.85, -0.25, -0.45],
+      "headPitch": -0.03,
+      "headYaw": 0
+    },
+    {
+      "ms": 500,
+      "label": "arc-in-front-of-face",
+      "rightWrist": [0.43, 0.65, -0.35],
+      "rightElbow": [0.27, 0.92, -0.18],
+      "rightDirection": [0.42, -0.5, -0.76],
+      "rightAcross": [0.05, -0.84, 0.54],
+      "leftWrist": [0.63, 0.92, -0.31],
+      "leftElbow": [0.76, 1.08, -0.14],
+      "leftDirection": [-0.45, 0.05, -0.89],
+      "leftAcross": [0.85, -0.25, -0.45],
+      "headPitch": 0.04,
+      "headYaw": 0.04
+    },
+    {
+      "ms": 850,
+      "label": "arrive-on-top-of-left-palm",
+      "tangentMode": "zero",
+      "rightWrist": [0.51, 0.9, -0.32],
+      "rightElbow": [0.32, 0.99, -0.22],
+      "rightDirection": [0.55, 0.18, -0.81],
+      "rightAcross": [0.05, -0.96, -0.25],
+      "leftWrist": [0.6, 0.94, -0.31],
+      "leftElbow": [0.76, 1.09, -0.14],
+      "leftDirection": [-0.45, 0.05, -0.89],
+      "leftAcross": [0.85, -0.25, -0.45],
+      "headPitch": 0.12,
+      "headYaw": 0.08
+    },
+    {
+      "ms": 1300,
+      "label": "hold-arrival",
+      "tangentMode": "zero",
+      "rightWrist": [0.51, 0.9, -0.32],
+      "rightElbow": [0.32, 0.99, -0.22],
+      "rightDirection": [0.55, 0.18, -0.81],
+      "rightAcross": [0.05, -0.96, -0.25],
+      "leftWrist": [0.6, 0.94, -0.31],
+      "leftElbow": [0.76, 1.09, -0.14],
+      "leftDirection": [-0.45, 0.05, -0.89],
+      "leftAcross": [0.85, -0.25, -0.45],
+      "headPitch": 0.12,
+      "headYaw": 0.08
+    }
+  ],
+  "handKeyframes": [
+    {
+      "frame": 0,
+      "transitionFrames": 0,
+      "smile": 0,
+      "mouthOpening": 0.1,
+      "mouthPucker": 0.05,
+      "eyeWidening": 0,
+      "browRaise": 0
+    },
+    {
+      "frame": 6,
+      "transitionFrames": 5,
+      "smile": 0.12,
+      "mouthOpening": 0.24,
+      "mouthPucker": 0.05,
+      "eyeWidening": -0.15,
+      "browRaise": -0.12
+    },
+    {
+      "frame": 16,
+      "transitionFrames": 8,
+      "smile": 0.08,
+      "mouthOpening": 0.34,
+      "mouthPucker": 0.18,
+      "eyeWidening": -0.45,
+      "browRaise": -0.35
+    },
+    {
+      "frame": 26,
+      "transitionFrames": 8,
+      "smile": 0,
+      "mouthOpening": 0.02,
+      "mouthPucker": 0.32,
+      "eyeWidening": -0.45,
+      "browRaise": -0.35
+    },
+    {
+      "frame": 39,
+      "transitionFrames": 10,
+      "smile": 0,
+      "mouthOpening": 0,
+      "mouthPucker": 0,
+      "eyeWidening": 0,
+      "browRaise": 0
+    }
+  ]
+}

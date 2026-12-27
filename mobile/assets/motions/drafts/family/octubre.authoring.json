@@ -1,0 +1,232 @@
+{
+  "gloss": "OCTUBRE",
+  "status": "draft",
+  "language": "lsc-CO",
+  "categories": [
+    "tiempo_lugares"
+  ],
+  "lexicalClass": "noun",
+  "reference": "docs/references/lsc-manuals/diccionario-basico-lsc-insor-mineducacion.pdf",
+  "referenceCitation": "Instituto Nacional para Sordos (INSOR) and Instituto Caro y Cuervo. (2006). Diccionario básico de la Lengua de Señas Colombiana. Ministerio de Educación Nacional.",
+  "referenceSection": "Tiempo — Meses del año — OCTUBRE",
+  "referencePage": 138,
+  "referencePdfPage": 190,
+  "referenceUrl": "https://www.colombiaaprende.edu.co/sites/default/files/files_public/2022-04/Diccionario-lengua-de-senas.pdf#page=190",
+  "description": "The right hand is raised beside the right side of the face, forms a clear open O handshape visible from the front, and traces two large circles.",
+  "authoringNotes": "INSOR printed page 138 (PDF page 190) and owner reference video/photos: right hand raised beside the right side of the face/head, morphs into a clear rounded O handshape angled so the O opening is visible from the front, holds briefly, then traces large circles (~3x larger circumference than initial draft). Neutral, relaxed facial expression. Single noun, initialized from manual alphabet O, verbType none. Pending owner visual review and Deaf-led regional review.",
+  "fps": 30,
+  "durationMs": 2100,
+  "morphDurationMs": 350,
+  "coordinateSpace": "normalized-body-x-right-y-down-z-away",
+  "leftRest": {
+    "leftWrist": [0.735, 1.36, 0],
+    "leftElbow": [0.75, 1.07, 0],
+    "leftDirection": [-0.08, 0.9968, 0],
+    "leftAcross": [0, 0, -1]
+  },
+  "motion": {
+    "wristPitchDegrees": 14,
+    "wristYawDegrees": 10,
+    "wristRollDegrees": -9,
+    "forearmRollDegrees": 62,
+    "handDepthOffset": 0
+  },
+  "keyframes": [
+    {
+      "ms": 0,
+      "label": "ready",
+      "rightWrist": [0.27, 0.56, -0.32],
+      "rightElbow": [0.2, 0.9, -0.18],
+      "rightDirection": [0, -1, 0],
+      "rightAcross": [1, 0, 0],
+      "leftWrist": [0.735, 1.36, 0],
+      "leftElbow": [0.75, 1.07, 0],
+      "leftDirection": [-0.08, 0.9968, 0],
+      "leftAcross": [0, 0, -1],
+      "headPitch": 0,
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 350,
+      "label": "o-formed",
+      "rightWrist": [0.27, 0.56, -0.32],
+      "rightElbow": [0.2, 0.9, -0.18],
+      "rightDirection": [0, -1, 0],
+      "rightAcross": [1, 0, 0],
+      "leftWrist": [0.735, 1.36, 0],
+      "leftElbow": [0.75, 1.07, 0],
+      "leftDirection": [-0.08, 0.9968, 0],
+      "leftAcross": [0, 0, -1],
+      "headPitch": 0,
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 480,
+      "label": "o-hold",
+      "rightWrist": [0.27, 0.45, -0.32],
+      "rightElbow": [0.2, 0.84, -0.18],
+      "rightDirection": [0, -1, 0],
+      "rightAcross": [1, 0, 0],
+      "leftWrist": [0.735, 1.36, 0],
+      "leftElbow": [0.75, 1.07, 0],
+      "leftDirection": [-0.08, 0.9968, 0],
+      "leftAcross": [0, 0, -1],
+      "headPitch": 0,
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 670,
+      "label": "circle1-right",
+      "rightWrist": [0.395, 0.56, -0.32],
+      "rightElbow": [0.24, 0.9, -0.18],
+      "rightDirection": [0, -1, 0],
+      "rightAcross": [1, 0, 0],
+      "leftWrist": [0.735, 1.36, 0],
+      "leftElbow": [0.75, 1.07, 0],
+      "leftDirection": [-0.08, 0.9968, 0],
+      "leftAcross": [0, 0, -1],
+      "headPitch": 0
+    },
+    {
+      "ms": 860,
+      "label": "circle1-bottom",
+      "rightWrist": [0.27, 0.675, -0.32],
+      "rightElbow": [0.2, 0.96, -0.18],
+      "rightDirection": [0, -1, 0],
+      "rightAcross": [1, 0, 0],
+      "leftWrist": [0.735, 1.36, 0],
+      "leftElbow": [0.75, 1.07, 0],
+      "leftDirection": [-0.08, 0.9968, 0],
+      "leftAcross": [0, 0, -1],
+      "headPitch": 0
+    },
+    {
+      "ms": 1050,
+      "label": "circle1-left",
+      "rightWrist": [0.145, 0.56, -0.32],
+      "rightElbow": [0.15, 0.9, -0.18],
+      "rightDirection": [0, -1, 0],
+      "rightAcross": [1, 0, 0],
+      "leftWrist": [0.735, 1.36, 0],
+      "leftElbow": [0.75, 1.07, 0],
+      "leftDirection": [-0.08, 0.9968, 0],
+      "leftAcross": [0, 0, -1],
+      "headPitch": 0
+    },
+    {
+      "ms": 1240,
+      "label": "circle1-top",
+      "rightWrist": [0.27, 0.45, -0.32],
+      "rightElbow": [0.2, 0.84, -0.18],
+      "rightDirection": [0, -1, 0],
+      "rightAcross": [1, 0, 0],
+      "leftWrist": [0.735, 1.36, 0],
+      "leftElbow": [0.75, 1.07, 0],
+      "leftDirection": [-0.08, 0.9968, 0],
+      "leftAcross": [0, 0, -1],
+      "headPitch": 0
+    },
+    {
+      "ms": 1430,
+      "label": "circle2-right",
+      "rightWrist": [0.395, 0.56, -0.32],
+      "rightElbow": [0.24, 0.9, -0.18],
+      "rightDirection": [0, -1, 0],
+      "rightAcross": [1, 0, 0],
+      "leftWrist": [0.735, 1.36, 0],
+      "leftElbow": [0.75, 1.07, 0],
+      "leftDirection": [-0.08, 0.9968, 0],
+      "leftAcross": [0, 0, -1],
+      "headPitch": 0
+    },
+    {
+      "ms": 1620,
+      "label": "circle2-bottom",
+      "rightWrist": [0.27, 0.675, -0.32],
+      "rightElbow": [0.2, 0.96, -0.18],
+      "rightDirection": [0, -1, 0],
+      "rightAcross": [1, 0, 0],
+      "leftWrist": [0.735, 1.36, 0],
+      "leftElbow": [0.75, 1.07, 0],
+      "leftDirection": [-0.08, 0.9968, 0],
+      "leftAcross": [0, 0, -1],
+      "headPitch": 0
+    },
+    {
+      "ms": 1810,
+      "label": "circle2-left",
+      "rightWrist": [0.145, 0.56, -0.32],
+      "rightElbow": [0.15, 0.9, -0.18],
+      "rightDirection": [0, -1, 0],
+      "rightAcross": [1, 0, 0],
+      "leftWrist": [0.735, 1.36, 0],
+      "leftElbow": [0.75, 1.07, 0],
+      "leftDirection": [-0.08, 0.9968, 0],
+      "leftAcross": [0, 0, -1],
+      "headPitch": 0
+    },
+    {
+      "ms": 1980,
+      "label": "circle2-top",
+      "rightWrist": [0.27, 0.45, -0.32],
+      "rightElbow": [0.2, 0.84, -0.18],
+      "rightDirection": [0, -1, 0],
+      "rightAcross": [1, 0, 0],
+      "leftWrist": [0.735, 1.36, 0],
+      "leftElbow": [0.75, 1.07, 0],
+      "leftDirection": [-0.08, 0.9968, 0],
+      "leftAcross": [0, 0, -1],
+      "headPitch": 0
+    },
+    {
+      "ms": 2100,
+      "label": "finish-hold",
+      "rightWrist": [0.27, 0.45, -0.32],
+      "rightElbow": [0.2, 0.84, -0.18],
+      "rightDirection": [0, -1, 0],
+      "rightAcross": [1, 0, 0],
+      "leftWrist": [0.735, 1.36, 0],
+      "leftElbow": [0.75, 1.07, 0],
+      "leftDirection": [-0.08, 0.9968, 0],
+      "leftAcross": [0, 0, -1],
+      "headPitch": 0,
+      "tangentMode": "zero"
+    }
+  ],
+  "openHandPose": {
+    "sourceModel": "mobile/assets/models/vozual_woman_avatar_hands_v4.glb",
+    "coordinateSpace": "wrist-relative-x-index-y-down-z-away",
+    "palmScale": 1,
+    "jointRotationsDegrees": {
+      "thumb": [[8, 12, -6], [6, 0, 0], [6, 0, 0]],
+      "index": [[8, 0, 0], [10, 0, 0], [6, 0, 0]],
+      "middle": [[8, 0, 0], [10, 0, 0], [6, 0, 0]],
+      "ring": [[8, 0, 0], [10, 0, 0], [6, 0, 0]],
+      "pinky": [[8, 0, 0], [10, 0, 0], [6, 0, 0]]
+    }
+  },
+  "handPose": {
+    "sourceModel": "mobile/assets/models/vozual_woman_avatar_hands_v4.glb",
+    "coordinateSpace": "wrist-relative-x-index-y-down-z-away",
+    "palmScale": 1,
+    "jointRotationsDegrees": {
+      "thumb": [[22, 34, -28], [32, 0, 0], [44, 0, 0]],
+      "index": [[32, 0, 0], [74, 0, 0], [58, 0, 0]],
+      "middle": [[32, 0, 0], [74, 0, 0], [58, 0, 0]],
+      "ring": [[32, 0, 0], [74, 0, 0], [58, 0, 0]],
+      "pinky": [[20, 0, 0], [56, 0, 0], [44, 0, 0]]
+    }
+  },
+  "releaseMetadata": {
+    "languageId": "lsc-co",
+    "gloss": "OCTUBRE",
+    "speechAliases": ["octubre"],
+    "categories": ["tiempo_lugares"],
+    "lexicalClass": "noun",
+    "verbType": "none",
+    "requiresSubjectMarker": false,
+    "motionFormat": "legacy-json-v2",
+    "jsonCompression": "gzip",
+    "reviewStatus": "draft"
+  }
+}

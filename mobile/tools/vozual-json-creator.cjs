@@ -156,7 +156,7 @@ function buildRuntimePreview(gloss, motion, baseName, handReference = false) {
 
 function buildHandPoseReference(gloss, draft = false) {
   const name = safeGloss(gloss || 'DIEZ');
-  const draftPaths = ['numbers', 'courtesy', 'family', 'conversation'].map(category =>
+  const draftPaths = ['numbers', 'courtesy', 'family', 'conversation', 'food'].map(category =>
     path.join(MOBILE_ROOT, 'assets/motions/drafts', category, `${safeFileId(name)}.motion.json`));
   const motionPath = name === 'DIEZ' ? DIEZ_MOTION_PATH : draft
     ? draftPaths.find(candidate => fs.existsSync(candidate)) || draftPaths[0]
@@ -165,7 +165,9 @@ function buildHandPoseReference(gloss, draft = false) {
   const motion = JSON.parse(fs.readFileSync(motionPath, 'utf8'));
   const baseName = name === 'DIEZ' ? 'hand-pose-reference' : `hand-pose-reference-${safeFileId(name)}`;
   const url = buildRuntimePreview(name, motion, baseName, true);
-  return name === 'HOLA' ? `${url}&zoom=60&reference_frame=${motion.avatarProfile.contactStartFrame}` : url;
+  if (name === 'HOLA') return `${url}&zoom=60&reference_frame=${motion.avatarProfile.contactStartFrame}`;
+  if (name === 'TODOS') return `${url}&zoom=70`;
+  return url;
 }
 
 function normalizeAuthoringDocument(raw) {

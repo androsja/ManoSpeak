@@ -1,0 +1,127 @@
+{
+  "gloss": "NOSOTROS-DOS",
+  "status": "draft",
+  "language": "lsc-CO",
+  "reference": "https://www.colombiaaprende.edu.co/sites/default/files/files_public/2022-04/Diccionario-lengua-de-senas.pdf#page=63",
+  "referencePage": 11,
+  "description": "INSOR DBLSC p. 11 (PDF p. 63): La mano derecha en 'V' con la palma hacia afuera toca con el dedo medio el pecho y luego se mueve hacia adelante. El movimiento se repite.",
+  "fps": 30,
+  "durationMs": 1400,
+  "coordinateSpace": "normalized-body-x-right-y-down-z-away",
+  "keyframes": [
+    {
+      "ms": 0,
+      "label": "chest-touch-1",
+      "rightWrist": [0.46, 0.78, -0.302],
+      "rightElbow": [0.274, 0.94, -0.154],
+      "leftWrist": [0.8, 1.28, -0.08],
+      "leftElbow": [0.76, 1.0, -0.06],
+      "rightDirection": [0, -0.92, 0.39],
+      "rightAcross": [0.087, 0, 0.996],
+      "leftDirection": [0.12, 0.96, -0.24],
+      "leftAcross": [0, -0.24, 0.97],
+      "headPitch": 0.02,
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 367,
+      "label": "forward-out-1",
+      "rightWrist": [0.46, 0.78, -0.581],
+      "rightElbow": [0.264, 0.94, -0.247],
+      "leftWrist": [0.8, 1.28, -0.08],
+      "leftElbow": [0.76, 1.0, -0.06],
+      "rightDirection": [0, -0.96, -0.28],
+      "rightAcross": [0.087, 0, 0.996],
+      "leftDirection": [0.12, 0.96, -0.24],
+      "leftAcross": [0, -0.24, 0.97],
+      "headPitch": 0.03,
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 700,
+      "label": "chest-touch-2",
+      "rightWrist": [0.46, 0.78, -0.302],
+      "rightElbow": [0.274, 0.94, -0.154],
+      "leftWrist": [0.8, 1.28, -0.08],
+      "leftElbow": [0.76, 1.0, -0.06],
+      "rightDirection": [0, -0.92, 0.39],
+      "rightAcross": [0.087, 0, 0.996],
+      "leftDirection": [0.12, 0.96, -0.24],
+      "leftAcross": [0, -0.24, 0.97],
+      "headPitch": 0.02,
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 1067,
+      "label": "forward-out-2",
+      "rightWrist": [0.46, 0.78, -0.581],
+      "rightElbow": [0.264, 0.94, -0.247],
+      "leftWrist": [0.8, 1.28, -0.08],
+      "leftElbow": [0.76, 1.0, -0.06],
+      "rightDirection": [0, -0.96, -0.28],
+      "rightAcross": [0.087, 0, 0.996],
+      "leftDirection": [0.12, 0.96, -0.24],
+      "leftAcross": [0, -0.24, 0.97],
+      "headPitch": 0.03,
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 1400,
+      "label": "forward-hold-end",
+      "rightWrist": [0.46, 0.78, -0.581],
+      "rightElbow": [0.264, 0.94, -0.247],
+      "leftWrist": [0.8, 1.28, -0.08],
+      "leftElbow": [0.76, 1.0, -0.06],
+      "rightDirection": [0, -0.96, -0.28],
+      "rightAcross": [0.087, 0, 0.996],
+      "leftDirection": [0.12, 0.96, -0.24],
+      "leftAcross": [0, -0.24, 0.97],
+      "headPitch": 0.03,
+      "tangentMode": "zero"
+    }
+  ],
+  "handKeyframes": [
+    {
+      "frame": 0,
+      "transitionFrames": 1,
+      "smile": 0.08,
+      "mouthPucker": 0.28,
+      "mouthOpening": 0.08,
+      "eyeWidening": 0.04,
+      "indexBend": 0,
+      "fistBend": 1,
+      "thumbBend": 1,
+      "forearmAxialRollDegrees": 0
+    },
+    {
+      "frame": 42,
+      "transitionFrames": 1,
+      "smile": 0.08,
+      "mouthPucker": 0.28,
+      "mouthOpening": 0.08,
+      "eyeWidening": 0.04,
+      "indexBend": 0,
+      "fistBend": 1,
+      "thumbBend": 1,
+      "forearmAxialRollDegrees": 0
+    }
+  ],
+  "releaseMetadata": {
+    "languageId": "lsc-co",
+    "gloss": "NOSOTROS-DOS",
+    "speechAliases": [
+      "NOSOTROS-DOS",
+      "nosotros dos",
+      "nosotras dos"
+    ],
+    "categories": [
+      "personas_pronombres"
+    ],
+    "lexicalClass": "pronoun",
+    "verbType": "none",
+    "requiresSubjectMarker": false,
+    "motionFormat": "legacy-json-v2",
+    "jsonCompression": "gzip",
+    "reviewStatus": "draft"
+  }
+}

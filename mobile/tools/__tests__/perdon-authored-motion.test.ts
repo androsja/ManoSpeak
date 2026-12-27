@@ -1,94 +1,78 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import zlib from 'node:zlib';
 import {parseJsonMotionDocument} from '../../src/services/JsonMotionLoader';
+import type {MotionFrame} from '../../src/services/CompactSignMotion';
 
 const directory = path.resolve(__dirname, '../../assets/motions/drafts/courtesy');
 const recipe = JSON.parse(
   fs.readFileSync(path.join(directory, 'perdon.authoring.json'), 'utf8'),
 );
-const bytes = fs.readFileSync(path.join(directory, 'perdon.motion.json'));
-const motion = parseJsonMotionDocument(JSON.parse(bytes.toString()));
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-const {buildMotion} = require('../generate-perdon-motion-draft.cjs') as {
-  buildMotion: (recipe: unknown) => typeof motion;
-};
+const motion = JSON.parse(
+  fs.readFileSync(path.join(directory, 'perdon.motion.json'), 'utf8'),
+);
+const {buildMotion} = require('../generate-perdon-motion-draft.cjs');
 
-describe('Authored PERDÓN draft — owner fist-on-left-pectoral variant', () => {
-  it('reproduces a playable JSON without recorded facial landmarks', () => {
+describe('Authored PERDÓN draft (INSOR p.491 PEDIR-PERDÓN)', () => {
+  it('rebuilds a deterministic playable JSON draft with empty uncaptured face landmarks', () => {
     expect(buildMotion(recipe)).toEqual(motion);
-    expect(motion.frames).toHaveLength(73);
+    expect(motion.frames).toHaveLength(66);
+    expect(parseJsonMotionDocument(motion).frames).toHaveLength(66);
     expect(
-      motion.frames.every(frame => frame.face.flat().every(value => value === 0)),
-    ).toBe(true);
-    // first and last frames must be identical (rest)
-    expect(motion.frames[0]).toEqual(motion.frames[72]);
-  });
-
-  it('uses a right-hand fist with no active left hand', () => {
-    expect(motion.avatarProfile.activeHand).toBe('right');
-    expect(motion.avatarProfile.forceTwoHands).toBe(false);
-    expect(motion.avatarProfile.rigRightHandShape).toBe('fist');
-    const states = motion.avatarProfile.rigRightFingerStates;
-    expect(states.thumb).toBe('closed');
-    expect(states.index).toBe('closed');
-    expect(states.middle).toBe('closed');
-    expect(states.ring).toBe('closed');
-    expect(states.pinky).toBe('closed');
-    // left-hand slot (bodyHands[33..53]) must be all zeros in every frame
-    expect(
-      motion.frames.every(frame =>
-        frame.bodyHands.slice(33, 54).every(pt => pt.every(v => v === 0)),
+      motion.frames.every(
+        (frame: MotionFrame) =>
+          frame.bodyHands.length === 75
+          && frame.face.length === 468
+          && frame.face.flat().every((value: number) => value === 0)
+          && frame.bodyHands.flat().every(Number.isFinite),
       ),
     ).toBe(true);
+    expect(motion.publicationReview.status).toBe('draft');
+    expect(motion.authoring.referencePage).toBe(491);
+    expect(motion.authoring.referencePdfPage).toBe(543);
   });
 
-  it('places the fist in front of the avatar\'s left pectoral (opposite chest side) tracing a frontal XY circle', () => {
-    // During the circle phase (frames 12-47) the right wrist (bodyHands[16])
-    // must trace an XY circle centered at [0.58, 0.83] with constant Z=-0.38
-    // in front of the chest mesh so the hand and forearm do not clip the torso.
-    const xs: number[] = [];
-    const ys: number[] = [];
-    for (let i = 12; i <= 47; i++) {
-      const wrist = motion.frames[i].bodyHands[16];
-      xs.push(wrist[0]);
-      ys.push(wrist[1]);
-      expect(wrist[0]).toBeGreaterThan(0.51);        // opposite chest side (left of center 0.50)
-      expect(wrist[0]).toBeLessThan(0.65);
-      expect(wrist[1]).toBeGreaterThan(0.77);        // y-down: below collarbone
-      expect(wrist[1]).toBeLessThan(0.89);           // y-down: upper chest
-      expect(wrist[2]).toBeCloseTo(-0.38, 3);        // z: clear in front of chest, constant
-    }
-    expect(Math.max(...xs) - Math.min(...xs)).toBeGreaterThan(0.10);
-    expect(Math.max(...ys) - Math.min(...ys)).toBeGreaterThan(0.09);
-    // Entry and exit must connect continuously to the circle start point (frame 12)
-    expect(motion.frames[11].bodyHands[16][1]).toBeGreaterThan(motion.frames[12].bodyHands[16][1]);
-    expect(motion.frames[48].bodyHands[16]).toEqual(motion.frames[12].bodyHands[16]);
-  });
+  it('brushes fingertips three times forward-away and back with E->O mouthing and sad markers', () => {
+    const profile = motion.avatarProfile;
+    expect(profile.forceTwoHands).toBe(true);
 
-  it('traces two complete circles (turn boundaries align)', () => {
-    // Turn 1 start (frame 12) must equal Turn 2 start (frame 30)
-    expect(motion.frames[12].bodyHands[16]).toEqual(motion.frames[30].bodyHands[16]);
+    const startRight = motion.frames[0].bodyHands[54] as number[];
+    const forward1 = motion.frames[13].bodyHands[54] as number[];
+    const return1 = motion.frames[21].bodyHands[54] as number[];
+    const forward2 = motion.frames[29].bodyHands[54] as number[];
+    const return2 = motion.frames[37].bodyHands[54] as number[];
+    const forward3 = motion.frames[45].bodyHands[54] as number[];
 
-    // Turn 1 end (frame 29) ≈ Turn 2 end (frame 47)
-    const end1 = motion.frames[29].bodyHands[16];
-    const end2 = motion.frames[47].bodyHands[16];
-    expect(end1[0]).toBeCloseTo(end2[0], 3);
-    expect(end1[1]).toBeCloseTo(end2[1], 3);
-    expect(end1[2]).toBeCloseTo(end2[2], 3);
-  });
+    // Moves clearly forward (-z) and outward (-x) away from the left hand three times
+    expect(forward1[2]).toBeLessThan(startRight[2] - 0.18);
+    expect(return1[2]).toBeGreaterThan(forward1[2] + 0.18);
+    expect(forward2[2]).toBeLessThan(return1[2] - 0.18);
+    expect(return2[2]).toBeGreaterThan(forward2[2] + 0.18);
+    expect(forward3[2]).toBeLessThan(return2[2] - 0.18);
 
-  it('starts and ends at the abdomen rest position', () => {
-    expect(motion.frames[0].bodyHands[16]).toEqual([0.4, 1.13, -0.36]);
-    expect(motion.frames[72].bodyHands[16]).toEqual([0.4, 1.13, -0.36]);
-  });
+    // Left palm faces UPWARD: cross(leftForward, leftAcross)[1] < 0
+    const left0 = motion.frames[0].bodyHands[33] as number[];
+    const leftMiddleMcp = motion.frames[0].bodyHands[42] as number[];
+    const leftIndexMcp = motion.frames[0].bodyHands[38] as number[];
+    const leftPinkyMcp = motion.frames[0].bodyHands[50] as number[];
+    const lf = leftMiddleMcp.map((v, i) => v - left0[i]);
+    const la = leftIndexMcp.map((v, i) => v - leftPinkyMcp[i]);
+    const leftPalmY = lf[2] * la[0] - lf[0] * la[2];
+    expect(leftPalmY).toBeLessThan(0);
 
-  it('includes the approved sign in the released library and reduces download size', () => {
-    const published = JSON.parse(
-      fs.readFileSync(path.resolve(directory, '../../published_signs.json'), 'utf8'),
-    ) as {publishedGlosses: string[]};
-    expect(published.publishedGlosses).toContain('PERDÓN');
-    // The gzipped motion must be much smaller than the old 669 KB recorded motion
-    expect(zlib.gzipSync(bytes, {level: 9}).length).toBeLessThan(669_720 * 0.1);
+    // Right fingertips meet left fingertips at the same height
+    expect(startRight[1]).toBeLessThanOrEqual(left0[1]);
+
+    // E -> O mouthing ("pErdOn") + compungida inner-brow lift + tilted head
+    const eKey = profile.rigHandKeyframes.find((kf: {frame: number}) => kf.frame === 10);
+    expect(eKey).toMatchObject({smile: 0.12, mouthOpening: 0.38, mouthPucker: 0.15});
+    const oKey = profile.rigHandKeyframes.find((kf: {frame: number}) => kf.frame === 53);
+    expect(oKey).toMatchObject({
+      smile: 0,
+      mouthOpening: 0.32,
+      mouthPucker: 0.85,
+      browRaise: 0.65,
+      eyeWidening: -0.35,
+    });
+    expect(motion.frames[13].headOrientation.roll).toBeGreaterThan(0.15);
   });
 });

@@ -405,7 +405,8 @@
           "approvedAt": "2026-12-20T18:19:56.300Z"
         },
         "publicationStatus": "owner-approved-prototype",
-        "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool."
+        "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool.",
+        "publishedAt": "2026-12-20T18:28:25.506Z"
       }
     },
     {
@@ -2768,15 +2769,15 @@
         "published": true
       },
       "review": {
-        "status": "legacy_approved",
+        "status": "approved",
         "regionalVariants": [],
         "ownerApproval": {
           "status": "approved",
           "approvedBy": "project_owner",
-          "approvedAt": "2026-09-03T02:30:50+00:00",
-          "reviewFingerprint": "01ded5c2d9361929c9b2bfb75554e81cd5558d2c91c0386de6c6dc1366b8a804",
-          "reviewedAt": "2026-11-14T04:47:02+00:00"
-        }
+          "approvedAt": "2026-12-20T19:08:29.627Z"
+        },
+        "publicationStatus": "owner-approved-prototype",
+        "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool."
       }
     },
     {
@@ -3146,7 +3147,14 @@
       },
       "review": {
         "status": "approved",
-        "regionalVariants": []
+        "regionalVariants": [],
+        "ownerApproval": {
+          "status": "approved",
+          "approvedBy": "project_owner",
+          "approvedAt": "2026-12-26T15:45:31.711Z"
+        },
+        "publicationStatus": "owner-approved-prototype",
+        "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool."
       }
     },
     {
@@ -4444,11 +4452,10 @@
         "ownerApproval": {
           "status": "approved",
           "approvedBy": "project_owner",
-          "approvedAt": "2026-11-27T00:34:00+00:00",
-          "reviewedAt": "2026-11-27T00:34:00+00:00",
-          "reviewFingerprint": "974f7a26975383dc7f81bf9d7553ba37662941a6e5a616a9a741a70600971578"
+          "approvedAt": "2026-12-27T05:34:18.545Z"
         },
-        "reviewScope": "Owner visual approval of the authored fist-on-left-pectoral JSON preview."
+        "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool.",
+        "publicationStatus": "owner-approved-prototype"
       }
     },
     {
@@ -6901,7 +6908,8 @@
           "approvedAt": "2026-12-19T20:21:02.730Z"
         },
         "publicationStatus": "owner-approved-prototype",
-        "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool."
+        "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool.",
+        "publishedAt": "2026-12-20T18:28:25.506Z"
       }
     },
     {
@@ -6952,6 +6960,86 @@
           "approvedAt": "2026-12-20T04:17:48.421Z"
         },
         "publicationStatus": "owner-approved-prototype",
+        "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool.",
+        "publishedAt": "2026-12-20T18:28:25.506Z"
+      }
+    },
+    {
+      "id": "febrero",
+      "gloss": "FEBRERO",
+      "categories": [
+        "tiempo_lugares"
+      ],
+      "lexicalClass": "noun",
+      "spanish": {
+        "lemmas": [
+          "febrero"
+        ],
+        "synonyms": [],
+        "forms": [
+          {
+            "text": "febrero"
+          }
+        ],
+        "overrideDefaults": true
+      },
+      "lsc": {
+        "verbType": "none",
+        "requiresSubjectMarker": false
+      },
+      "motion": {
+        "clip": "FEBRERO",
+        "published": true
+      },
+      "review": {
+        "status": "approved",
+        "regionalVariants": [],
+        "ownerApproval": {
+          "status": "approved",
+          "approvedBy": "project_owner",
+          "approvedAt": "2026-12-22T03:14:58.419Z"
+        },
+        "publicationStatus": "owner-approved-prototype",
+        "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool."
+      }
+    },
+    {
+      "id": "agosto",
+      "gloss": "AGOSTO",
+      "categories": [
+        "tiempo_lugares"
+      ],
+      "lexicalClass": "noun",
+      "spanish": {
+        "lemmas": [
+          "agosto"
+        ],
+        "synonyms": [],
+        "forms": [
+          {
+            "text": "agosto"
+          }
+        ],
+        "overrideDefaults": true
+      },
+      "lsc": {
+        "verbType": "none",
+        "requiresSubjectMarker": false
+      },
+      "motion": {
+        "clip": "AGOSTO",
+        "published": true
+      },
+      "review": {
+        "status": "approved",
+        "regionalVariants": [],
+        "ownerApproval": {
+          "status": "approved",
+          "approvedBy": "project_owner",
+          "approvedAt": "2026-12-22T05:14:55.160Z"
+        },
+        "publishedAt": "2026-12-22T05:19:28.560Z",
+        "publicationStatus": "owner-approved-prototype",
         "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool."
       }
     },
@@ -6989,6 +7077,405 @@
           "status": "approved",
           "approvedBy": "project_owner",
           "approvedAt": "2026-12-23T12:55:03.462Z"
+        },
+        "publicationStatus": "owner-approved-prototype",
+        "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool."
+      }
+    },
+    {
+      "id": "nosotros",
+      "gloss": "NOSOTROS",
+      "categories": [
+        "personas_pronombres"
+      ],
+      "lexicalClass": "pronoun",
+      "spanish": {
+        "lemmas": [
+          "nosotros"
+        ],
+        "synonyms": [],
+        "forms": [
+          {
+            "text": "NOSOTROS"
+          },
+          {
+            "text": "nosotros"
+          },
+          {
+            "text": "nosotras"
+          }
+        ],
+        "overrideDefaults": true
+      },
+      "lsc": {
+        "verbType": "none",
+        "requiresSubjectMarker": false
+      },
+      "motion": {
+        "clip": "NOSOTROS",
+        "published": true
+      },
+      "review": {
+        "status": "approved",
+        "regionalVariants": [],
+        "ownerApproval": {
+          "status": "approved",
+          "approvedBy": "project_owner",
+          "approvedAt": "2026-12-25T14:21:01.810Z"
+        },
+        "publicationStatus": "owner-approved-prototype",
+        "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool.",
+        "publishedAt": "2026-12-25T14:21:48.436Z"
+      }
+    },
+    {
+      "id": "nosotros-dos",
+      "gloss": "NOSOTROS-DOS",
+      "categories": [
+        "personas_pronombres"
+      ],
+      "lexicalClass": "pronoun",
+      "spanish": {
+        "lemmas": [
+          "nosotros-dos"
+        ],
+        "synonyms": [],
+        "forms": [
+          {
+            "text": "NOSOTROS-DOS"
+          },
+          {
+            "text": "nosotros dos"
+          },
+          {
+            "text": "nosotras dos"
+          }
+        ],
+        "overrideDefaults": true
+      },
+      "lsc": {
+        "verbType": "none",
+        "requiresSubjectMarker": false
+      },
+      "motion": {
+        "clip": "NOSOTROS-DOS",
+        "published": true
+      },
+      "review": {
+        "status": "approved",
+        "regionalVariants": [],
+        "ownerApproval": {
+          "status": "approved",
+          "approvedBy": "project_owner",
+          "approvedAt": "2026-12-25T14:26:59.062Z"
+        },
+        "publicationStatus": "owner-approved-prototype",
+        "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool.",
+        "publishedAt": "2026-12-25T14:27:43.976Z"
+      }
+    },
+    {
+      "id": "septiembre",
+      "gloss": "SEPTIEMBRE",
+      "categories": [
+        "tiempo_lugares"
+      ],
+      "lexicalClass": "noun",
+      "spanish": {
+        "lemmas": [
+          "septiembre"
+        ],
+        "synonyms": [],
+        "forms": [
+          {
+            "text": "septiembre"
+          }
+        ],
+        "overrideDefaults": true
+      },
+      "lsc": {
+        "verbType": "none",
+        "requiresSubjectMarker": false
+      },
+      "motion": {
+        "clip": "SEPTIEMBRE",
+        "published": true
+      },
+      "review": {
+        "status": "approved",
+        "regionalVariants": [],
+        "ownerApproval": {
+          "status": "approved",
+          "approvedBy": "project_owner",
+          "approvedAt": "2026-12-25T16:08:02.172Z"
+        },
+        "publicationStatus": "owner-approved-prototype",
+        "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool."
+      }
+    },
+    {
+      "id": "adulto",
+      "gloss": "ADULTO",
+      "categories": [
+        "personas_familia",
+        "conversacion_cotidiana"
+      ],
+      "lexicalClass": "adjective",
+      "spanish": {
+        "lemmas": [
+          "adulto"
+        ],
+        "synonyms": [],
+        "forms": [
+          {
+            "text": "adulto"
+          },
+          {
+            "text": "adulta"
+          },
+          {
+            "text": "adultos"
+          },
+          {
+            "text": "adultas"
+          }
+        ],
+        "overrideDefaults": true
+      },
+      "lsc": {
+        "verbType": "none",
+        "requiresSubjectMarker": false
+      },
+      "motion": {
+        "clip": "ADULTO",
+        "published": true
+      },
+      "review": {
+        "status": "approved",
+        "regionalVariants": [],
+        "ownerApproval": {
+          "status": "approved",
+          "approvedBy": "project_owner",
+          "approvedAt": "2026-12-25T22:58:53.788Z"
+        },
+        "publicationStatus": "owner-approved-prototype",
+        "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool."
+      }
+    },
+    {
+      "id": "algunos",
+      "gloss": "ALGUNOS",
+      "categories": [
+        "personas_familia",
+        "conversacion_cotidiana"
+      ],
+      "lexicalClass": "adjective",
+      "spanish": {
+        "lemmas": [
+          "algunos"
+        ],
+        "synonyms": [],
+        "forms": [
+          {
+            "text": "algunos"
+          },
+          {
+            "text": "algunas"
+          },
+          {
+            "text": "alguno"
+          },
+          {
+            "text": "alguna"
+          }
+        ],
+        "overrideDefaults": true
+      },
+      "lsc": {
+        "verbType": "none",
+        "requiresSubjectMarker": false
+      },
+      "motion": {
+        "clip": "ALGUNOS",
+        "published": true
+      },
+      "review": {
+        "status": "approved",
+        "regionalVariants": [],
+        "ownerApproval": {
+          "status": "approved",
+          "approvedBy": "project_owner",
+          "approvedAt": "2026-12-26T01:42:34.864Z"
+        },
+        "publicationStatus": "owner-approved-prototype",
+        "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool."
+      }
+    },
+    {
+      "id": "tarde",
+      "gloss": "TARDE",
+      "categories": [
+        "conversacion_cotidiana",
+        "tiempo_lugares"
+      ],
+      "lexicalClass": "adverb",
+      "spanish": {
+        "lemmas": [
+          "tarde"
+        ],
+        "synonyms": [],
+        "forms": [
+          {
+            "text": "tarde"
+          }
+        ],
+        "overrideDefaults": true
+      },
+      "lsc": {
+        "verbType": "none",
+        "requiresSubjectMarker": false
+      },
+      "motion": {
+        "clip": "TARDE",
+        "published": true
+      },
+      "review": {
+        "status": "approved",
+        "regionalVariants": [],
+        "ownerApproval": {
+          "status": "approved",
+          "approvedBy": "project_owner",
+          "approvedAt": "2026-12-27T02:48:19.386Z"
+        },
+        "publicationStatus": "owner-approved-prototype",
+        "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool."
+      }
+    },
+    {
+      "id": "octubre",
+      "gloss": "OCTUBRE",
+      "categories": [
+        "tiempo_lugares"
+      ],
+      "lexicalClass": "noun",
+      "spanish": {
+        "lemmas": [
+          "octubre"
+        ],
+        "synonyms": [],
+        "forms": [
+          {
+            "text": "octubre"
+          }
+        ],
+        "overrideDefaults": true
+      },
+      "lsc": {
+        "verbType": "none",
+        "requiresSubjectMarker": false
+      },
+      "motion": {
+        "clip": "OCTUBRE",
+        "published": true
+      },
+      "review": {
+        "status": "approved",
+        "regionalVariants": [],
+        "ownerApproval": {
+          "status": "approved",
+          "approvedBy": "project_owner",
+          "approvedAt": "2026-12-27T05:18:05.706Z"
+        },
+        "publicationStatus": "owner-approved-prototype",
+        "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool."
+      }
+    },
+    {
+      "id": "reunion",
+      "gloss": "REUNIÓN",
+      "categories": [
+        "trabajo_acciones"
+      ],
+      "lexicalClass": "noun",
+      "spanish": {
+        "lemmas": [
+          "reunión"
+        ],
+        "synonyms": [],
+        "forms": [
+          {
+            "text": "reunión"
+          },
+          {
+            "text": "reunion"
+          }
+        ],
+        "overrideDefaults": true
+      },
+      "lsc": {
+        "verbType": "none",
+        "requiresSubjectMarker": false
+      },
+      "motion": {
+        "clip": "REUNIÓN",
+        "published": true
+      },
+      "review": {
+        "status": "approved",
+        "regionalVariants": [],
+        "ownerApproval": {
+          "status": "approved",
+          "approvedBy": "project_owner",
+          "approvedAt": "2026-12-27T18:33:50.561Z"
+        },
+        "publicationStatus": "owner-approved-prototype",
+        "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool."
+      }
+    },
+    {
+      "id": "anciano",
+      "gloss": "ANCIANO",
+      "categories": [
+        "personas_familia",
+        "conversacion_cotidiana"
+      ],
+      "lexicalClass": "adjective",
+      "spanish": {
+        "lemmas": [
+          "anciano"
+        ],
+        "synonyms": [],
+        "forms": [
+          {
+            "text": "anciano"
+          },
+          {
+            "text": "anciana"
+          },
+          {
+            "text": "ancianos"
+          },
+          {
+            "text": "ancianas"
+          }
+        ],
+        "overrideDefaults": true
+      },
+      "lsc": {
+        "verbType": "none",
+        "requiresSubjectMarker": false
+      },
+      "motion": {
+        "clip": "ANCIANO",
+        "published": true
+      },
+      "review": {
+        "status": "approved",
+        "regionalVariants": [],
+        "ownerApproval": {
+          "status": "approved",
+          "approvedBy": "project_owner",
+          "approvedAt": "2026-12-27T19:18:42.906Z"
         },
         "publicationStatus": "owner-approved-prototype",
         "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool."

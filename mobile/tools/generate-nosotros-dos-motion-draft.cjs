@@ -1,0 +1,309 @@
+'use strict';
+
+const fs = require('node:fs');
+const path = require('node:path');
+
+const directory = path.resolve(__dirname, '../assets/motions/drafts/courtesy');
+const round = value => Math.round(value * 100000) / 100000;
+
+function normalize(vector) {
+  const length = Math.hypot(...vector);
+  return length > 1e-8 ? vector.map(value => value / length) : [0, 1, 0];
+}
+
+function cross(a, b) {
+  return [
+    a[1] * b[2] - a[2] * b[1],
+    a[2] * b[0] - a[0] * b[2],
+    a[0] * b[1] - a[1] * b[0],
+  ];
+}
+
+function orthogonalFrame(direction, acrossDirection) {
+  const forward = normalize(direction);
+  const dot = acrossDirection.reduce((sum, value, axis) => sum + value * forward[axis], 0);
+  const across = normalize(acrossDirection.map((value, axis) => value - dot * forward[axis]));
+  return {forward, across};
+}
+
+function buildAnalyticOpenHand(wrist, direction, side, acrossDirection) {
+  const {forward, across} = orthogonalFrame(direction, acrossDirection);
+  const point = (u, v) => wrist.map((value, axis) => round(value + across[axis] * u + forward[axis] * v));
+  const thumbSign = side === 'left' ? -1 : 1;
+  const points = [
+    [...wrist],
+    point(0.025 * thumbSign, 0.015),
+    point(0.05 * thumbSign, 0.03),
+    point(0.07 * thumbSign, 0.045),
+    point(0.085 * thumbSign, 0.06),
+  ];
+  [0.035, 0.012, -0.012, -0.035].forEach((u, index) => {
+    const length = [0.16, 0.18, 0.165, 0.14][index];
+    [0.2, 0.52, 0.8, 1].forEach(t => points.push(point(u * thumbSign, length * t)));
+  });
+  return points;
+}
+
+/**
+ * Builds 21 right-hand landmarks in configuration 'V' (index and middle
+ * fingers extended and splayed apart, ring/pinky curled, thumb folded inward).
+ */
+function buildRightVHand(wrist, direction, acrossDirection) {
+  const {forward, across} = orthogonalFrame(direction, acrossDirection);
+  const palm = normalize(cross(forward, across).map(value => -value));
+  const point = (u, v, w = 0) => wrist.map((value, axis) => round(
+    value + across[axis] * u + forward[axis] * v + palm[axis] * w,
+  ));
+
+  const thumb = [
+    point(0.024, 0.016, 0.004),
+    point(0.03, 0.038, 0.018),
+    point(0.014, 0.058, 0.028),
+    point(-0.004, 0.066, 0.026),
+  ];
+
+  const indexCoords = [
+    [0.034, 0.034, 0],
+    [0.046, 0.084, 0],
+    [0.058, 0.128, 0],
+    [0.068, 0.162, 0],
+  ].map(([u, v, w]) => point(u, v, w));
+
+  const middleCoords = [
+    [0.01, 0.036, 0],
+    [-0.004, 0.088, 0],
+    [-0.018, 0.136, 0],
+    [-0.03, 0.172, 0],
+  ].map(([u, v, w]) => point(u, v, w));
+
+  const closedFinger = (u, mcpV, lenScale) => [
+    point(u, mcpV, 0),
+    point(u, mcpV + 0.052 * lenScale * 0.28, 0.028),
+    point(u, mcpV + 0.095 * lenScale * 0.08, 0.026),
+    point(u, mcpV + 0.128 * lenScale * 0.04, 0.014),
+  ];
+
+  return [
+    [...wrist],
+    ...thumb,
+    ...indexCoords,
+    ...middleCoords,
+    ...closedFinger(-0.012, 0.033, 0.96),
+    ...closedFinger(-0.035, 0.028, 0.82),
+  ];
+}
+
+function computeTangents(keys, getter) {
+  return keys.map((key, index) => {
+    if (index === 0 || index === keys.length - 1 || key.tangentMode === 'zero') {
+      return getter(key).map(() => 0);
+    }
+    const prev = keys[index - 1];
+    const next = keys[index + 1];
+    const span = Math.max(1, next.ms - prev.ms);
+    const prevValue = getter(prev);
+    const nextValue = getter(next);
+    return nextValue.map((value, axis) => (value - prevValue[axis]) / span);
+  });
+}
+
+function evalHermite(p0, p1, m0, m1, dt, s) {
+  const s2 = s * s;
+  const s3 = s2 * s;
+  const h00 = 2 * s3 - 3 * s2 + 1;
+  const h10 = s3 - 2 * s2 + s;
+  const h01 = -2 * s3 + 3 * s2;
+  const h11 = s3 - s2;
+  return p0.map((value, axis) => round(
+    h00 * value + h10 * dt * m0[axis] + h01 * p1[axis] + h11 * dt * m1[axis],
+  ));
+}
+
+function buildFrames(recipe) {
+  const frames = [];
+  const keys = recipe.keyframes;
+  const totalFrames = Math.round((recipe.durationMs * recipe.fps) / 1000);
+  const fields = [
+    'rightWrist', 'rightElbow', 'leftWrist', 'leftElbow',
+    'rightDirection', 'leftDirection', 'rightAcross', 'leftAcross',
+  ];
+  const tangents = Object.fromEntries(
+    fields.map(field => [field, computeTangents(keys, key => key[field])]),
+  );
+  const headTangents = computeTangents(keys, key => [key.headPitch ?? 0]);
+
+  for (let index = 0; index <= totalFrames; index++) {
+    const ms = (index * 1000) / recipe.fps;
+    let segmentIndex = 0;
+    for (let i = 0; i < keys.length - 1; i++) {
+      if (ms >= keys[i].ms) segmentIndex = i;
+    }
+    const a = keys[segmentIndex];
+    const b = keys[Math.min(keys.length - 1, segmentIndex + 1)];
+    const dt = b.ms - a.ms;
+    const s = dt <= 0 ? 0 : Math.min(1, Math.max(0, (ms - a.ms) / dt));
+
+    const pose = {};
+    fields.forEach(field => {
+      const value = dt <= 0
+        ? a[field]
+        : evalHermite(
+          a[field],
+          b[field],
+          tangents[field][segmentIndex],
+          tangents[field][Math.min(keys.length - 1, segmentIndex + 1)],
+          dt,
+          s,
+        );
+      pose[field] = field.endsWith('Direction') || field.endsWith('Across')
+        ? normalize(value)
+        : value;
+    });
+
+    const headPitch = dt <= 0
+      ? (a.headPitch ?? 0)
+      : evalHermite(
+        [a.headPitch ?? 0],
+        [b.headPitch ?? 0],
+        headTangents[segmentIndex],
+        headTangents[Math.min(keys.length - 1, segmentIndex + 1)],
+        dt,
+        s,
+      )[0];
+
+    const bodyHands = Array.from({length: 75}, () => [0, 0, 0]);
+    bodyHands[11] = [0.71, 0.68, 0];
+    bodyHands[12] = [0.29, 0.68, 0];
+    bodyHands[23] = [0.59, 1.15, 0];
+    bodyHands[24] = [0.41, 1.15, 0];
+    bodyHands[13] = pose.leftElbow;
+    bodyHands[14] = pose.rightElbow;
+    bodyHands[15] = pose.leftWrist;
+    bodyHands[16] = pose.rightWrist;
+
+    buildAnalyticOpenHand(pose.leftWrist, pose.leftDirection, 'left', pose.leftAcross)
+      .forEach((point, i) => { bodyHands[33 + i] = point; });
+    buildRightVHand(pose.rightWrist, pose.rightDirection, pose.rightAcross)
+      .forEach((point, i) => { bodyHands[54 + i] = point; });
+
+    frames.push({
+      bodyHands,
+      face: Array.from({length: 468}, () => [0, 0, 0]),
+      headOrientation: {yaw: 0, pitch: round(headPitch), roll: 0},
+    });
+  }
+  return frames;
+}
+
+function fingerCurl(bend, scale) {
+  const clampUnit = value => Math.min(1, round(value));
+  return [
+    clampUnit(0.95 * scale * bend),
+    clampUnit(1.0 * scale * bend),
+    clampUnit(0.95 * scale * bend),
+  ];
+}
+
+function handPose(indexBend, fistBend, thumbBend, forearmAxialRollDegrees) {
+  return {
+    fist: 0,
+    ...(forearmAxialRollDegrees !== undefined ? {forearmAxialRollDegrees} : {}),
+    fingerJoints: {
+      thumb: [round(0.45 * thumbBend), round(0.88 * thumbBend), round(0.9 * thumbBend)],
+      index: [round(indexBend), round(indexBend), round(indexBend)],
+      middle: [round(indexBend), round(indexBend), round(indexBend)],
+      ring: fingerCurl(fistBend, 1),
+      pinky: fingerCurl(fistBend, 1),
+    },
+  };
+}
+
+function relaxedLeftHandPose() {
+  return {
+    fist: 0,
+    fingerJoints: {
+      thumb: [0.12, 0.25, 0.25],
+      index: [0.22, 0.28, 0.22],
+      middle: [0.26, 0.34, 0.26],
+      ring: [0.3, 0.38, 0.3],
+      pinky: [0.34, 0.42, 0.34],
+    },
+  };
+}
+
+function buildMotion(recipe) {
+  const frames = buildFrames(recipe);
+  return {
+    version: 2,
+    fps: recipe.fps,
+    layout: 'pose33_left21_right21_face468',
+    reference: recipe.reference,
+    description: recipe.description,
+    publicationReview: {
+      status: 'draft',
+      scope: 'INSOR page 11 (PDF page 63) / awaiting owner visual review.',
+    },
+    authoring: {
+      source: 'procedural-keyframes',
+      recipe: 'nosotros-dos.authoring.json',
+      referencePage: 11,
+      speechAliases: recipe.releaseMetadata.speechAliases,
+      strokes: [{fromMs: 0, toMs: recipe.durationMs}],
+    },
+    avatarProfile: {
+      activeHand: 'right',
+      forceTwoHands: true,
+      rigArmDepthSpace: 'shoulder-relative',
+      rigRightHandShape: 'fully-open',
+      rigRightFingerStates: {
+        thumb: 'closed',
+        index: 'extended',
+        middle: 'extended',
+        ring: 'closed',
+        pinky: 'closed',
+      },
+      rigRightFingerSplayDegrees: 28,
+      rigLeftHandShape: 'captured',
+      rigRightForearmFollowUpperArmRoll: true,
+      rigRightPalmScaleMin: 0.88,
+      rigRightPalmScaleMax: 0.88,
+      rigLeftPalmScaleMin: 0.9,
+      rigLeftPalmScaleMax: 0.9,
+      contactAnchor: 'none',
+      rigHandKeyframes: recipe.handKeyframes.map(({
+        frame,
+        transitionFrames,
+        smile,
+        mouthPucker,
+        mouthOpening,
+        eyeWidening,
+        indexBend,
+        fistBend,
+        thumbBend,
+        forearmAxialRollDegrees,
+      }) => ({
+        frame,
+        transitionFrames,
+        smile,
+        ...(mouthPucker !== undefined ? {mouthPucker} : {}),
+        ...(mouthOpening !== undefined ? {mouthOpening} : {}),
+        ...(eyeWidening !== undefined ? {eyeWidening} : {}),
+        left: relaxedLeftHandPose(),
+        right: {
+          ...handPose(indexBend, fistBend, thumbBend, forearmAxialRollDegrees),
+          fingerSplayDegrees: 28,
+        },
+      })),
+    },
+    frames,
+  };
+}
+
+if (require.main === module) {
+  const recipe = JSON.parse(fs.readFileSync(path.join(directory, 'nosotros-dos.authoring.json'), 'utf8'));
+  const motion = buildMotion(recipe);
+  fs.writeFileSync(path.join(directory, 'nosotros-dos.motion.json'), `${JSON.stringify(motion)}\n`);
+  console.log(`NOSOTROS-DOS: ${motion.frames.length} authored frames; local draft.`);
+}
+
+module.exports = {buildMotion, buildFrames};

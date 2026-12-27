@@ -1,0 +1,249 @@
+{
+  "gloss": "TODOS",
+  "status": "draft",
+  "language": "lsc-CO",
+  "referenceFile": "docs/references/lsc-manuals/diccionario-basico-lsc-insor-mineducacion.pdf",
+  "referencePdfPage": 65,
+  "referenceCitation": "INSOR and Ministerio de Educación Nacional, Diccionario básico de la lengua de señas colombiana, TODOS entry, PDF page 65 (page footer reads 13); cross-check: Diccionario LSC SignWriting 2023, PDF page 141. The path and handshape follow the owner-provided video frames and the owner's written description of the full sign.",
+  "sourceHandshape": "Owner description: the dominant hand starts open with five spread fingers slightly away from the chest, palm facing forward; it crosses in front of the torso toward the opposite side while the fingers gather as if grasping, and ends with the fingertips together as a beak near the opposite shoulder and the palm facing down. The other hand stays relaxed and low beside the body.",
+  "description": "One fluid movement with no pauses: the smiling avatar's right hand starts open and slightly away from the chest with all five fingers spread, crosses the torso while its fingers and thumb gather and the palm turns down, and ends as a beak near the left shoulder. The left hand hangs relaxed at the side.",
+  "ownerVideoInterpretation": "The owner's description supersedes the earlier two-hand reading of the INSOR entry: the non-dominant hand does not participate.",
+  "fps": 30,
+  "durationMs": 1367,
+  "strokeDurationMs": 600,
+  "coordinateSpace": "normalized-body-x-right-y-down-z-away",
+  "keyframes": [
+    {
+      "ms": 0,
+      "label": "start-open-beside-chest",
+      "rightWrist": [
+        0.19,
+        0.93,
+        -0.45
+      ],
+      "rightElbow": [
+        0.22,
+        1.02,
+        -0.25
+      ],
+      "leftWrist": [
+        0.76,
+        1.2,
+        -0.04
+      ],
+      "leftElbow": [
+        0.77,
+        0.96,
+        -0.02
+      ],
+      "leftDirection": [
+        0,
+        1,
+        0
+      ],
+      "leftAcross": [
+        0,
+        0,
+        -1
+      ],
+      "rightDirection": [
+        -0.65,
+        -0.76,
+        0
+      ],
+      "rightAcross": [
+        0.76,
+        -0.65,
+        0
+      ],
+      "headPitch": 0,
+      "rightFan": 0.8,
+      "rightBeak": 0
+    },
+    {
+      "ms": 300,
+      "label": "crossing-torso-gathering",
+      "rightWrist": [
+        0.4,
+        0.83,
+        -0.53
+      ],
+      "rightElbow": [
+        0.31,
+        0.98,
+        -0.35
+      ],
+      "leftWrist": [
+        0.76,
+        1.2,
+        -0.04
+      ],
+      "leftElbow": [
+        0.77,
+        0.96,
+        -0.02
+      ],
+      "leftDirection": [
+        0,
+        1,
+        0
+      ],
+      "leftAcross": [
+        0,
+        0,
+        -1
+      ],
+      "rightDirection": [
+        0.25,
+        -0.968,
+        0
+      ],
+      "rightAcross": [
+        0.968,
+        0.25,
+        0
+      ],
+      "headPitch": 0,
+      "rightFan": 0.35,
+      "rightBeak": 0.45
+    },
+    {
+      "ms": 600,
+      "label": "beak-near-opposite-shoulder",
+      "rightWrist": [
+        0.58,
+        0.72,
+        -0.52
+      ],
+      "rightElbow": [
+        0.34,
+        0.94,
+        -0.35
+      ],
+      "leftWrist": [
+        0.76,
+        1.2,
+        -0.04
+      ],
+      "leftElbow": [
+        0.77,
+        0.96,
+        -0.02
+      ],
+      "leftDirection": [
+        0,
+        1,
+        0
+      ],
+      "leftAcross": [
+        0,
+        0,
+        -1
+      ],
+      "rightDirection": [
+        0.96,
+        -0.28,
+        0
+      ],
+      "rightAcross": [
+        0,
+        0,
+        1
+      ],
+      "headPitch": 0,
+      "rightFan": 0,
+      "rightBeak": 1
+    },
+    {
+      "ms": 1367,
+      "label": "beak-hold",
+      "rightWrist": [
+        0.58,
+        0.72,
+        -0.52
+      ],
+      "rightElbow": [
+        0.34,
+        0.94,
+        -0.35
+      ],
+      "leftWrist": [
+        0.76,
+        1.2,
+        -0.04
+      ],
+      "leftElbow": [
+        0.77,
+        0.96,
+        -0.02
+      ],
+      "leftDirection": [
+        0,
+        1,
+        0
+      ],
+      "leftAcross": [
+        0,
+        0,
+        -1
+      ],
+      "rightDirection": [
+        0.96,
+        -0.28,
+        0
+      ],
+      "rightAcross": [
+        0,
+        0,
+        1
+      ],
+      "headPitch": 0,
+      "rightFan": 0,
+      "rightBeak": 1
+    }
+  ],
+  "handKeyframes": [
+    {
+      "frame": 0,
+      "transitionFrames": 0,
+      "pinch": 0,
+      "fingerBeak": 0,
+      "baseBend": 0,
+      "thumbExtension": 1,
+      "smile": 0.3
+    },
+    {
+      "frame": 9,
+      "transitionFrames": 5,
+      "pinch": 0,
+      "fingerBeak": 0,
+      "baseBend": 0,
+      "thumbExtension": 1,
+      "smile": 0.3
+    },
+    {
+      "frame": 18,
+      "transitionFrames": 5,
+      "pinch": 0,
+      "fingerBeak": 0,
+      "baseBend": 0,
+      "thumbExtension": 1,
+      "smile": 0.3
+    },
+    {
+      "frame": 41,
+      "transitionFrames": 1,
+      "pinch": 0,
+      "fingerBeak": 0,
+      "baseBend": 0,
+      "thumbExtension": 1,
+      "smile": 0.3
+    }
+  ],
+  "leftRelaxedBend": 0.15,
+  "releaseMetadata": {
+    "speechAliases": [
+      "todos"
+    ]
+  }
+}

@@ -1880,7 +1880,75 @@ function applyKinematicRiggedFrame(frame: KinematicRuntimeFrame) {
   riggedAvatar.updateMatrixWorld(true);
 }
 
+let glabellaFrownGroup: THREE.Group | undefined;
+let glabellaFrownMaterial: THREE.MeshBasicMaterial | undefined;
+let glabellaFrownHostBone: THREE.Bone | undefined;
+
+function ensureGlabellaFrownGroup(): THREE.Group | undefined {
+  const headBone = riggedBone('DEF-spine.006');
+  const leftBrow = riggedBone('DEF-brow.B.L.003') || riggedBone('DEF-brow.T.L.003');
+  const rightBrow = riggedBone('DEF-brow.B.R.003') || riggedBone('DEF-brow.T.R.003');
+  if (!headBone || !leftBrow || !rightBrow) return undefined;
+  if (glabellaFrownGroup && glabellaFrownHostBone === headBone) return glabellaFrownGroup;
+
+  glabellaFrownGroup?.parent?.remove(glabellaFrownGroup);
+  glabellaFrownMaterial?.dispose();
+
+  const leftWorld = new THREE.Vector3();
+  const rightWorld = new THREE.Vector3();
+  leftBrow.getWorldPosition(leftWorld);
+  rightBrow.getWorldPosition(rightWorld);
+  const midWorld = leftWorld.add(rightWorld).multiplyScalar(0.5);
+  const localMid = headBone.worldToLocal(midWorld.clone());
+
+  const material = new THREE.MeshBasicMaterial({
+    color: 0x8a5848,
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+  });
+  const group = new THREE.Group();
+  group.name = 'glabella-frown-creases';
+  group.position.set(localMid.x, localMid.y - 0.002, localMid.z + 0.011);
+  group.visible = false;
+
+  const verticalGeometry = new THREE.CapsuleGeometry(0.0014, 0.015, 4, 8);
+  [-0.0065, 0.0065].forEach((offsetX, index) => {
+    const crease = new THREE.Mesh(verticalGeometry, material);
+    crease.position.set(offsetX, 0, 0);
+    crease.rotation.z = index === 0 ? -0.14 : 0.14;
+    group.add(crease);
+  });
+
+  const bridgeGeometry = new THREE.CapsuleGeometry(0.0011, 0.01, 4, 8);
+  const bridge = new THREE.Mesh(bridgeGeometry, material);
+  bridge.position.set(0, -0.009, 0.001);
+  bridge.rotation.z = Math.PI / 2;
+  group.add(bridge);
+
+  headBone.add(group);
+  glabellaFrownGroup = group;
+  glabellaFrownMaterial = material;
+  glabellaFrownHostBone = headBone;
+  return group;
+}
+
+function updateGlabellaFrownCreases(strength: number) {
+  const clamped = Math.min(1, Math.max(0, strength));
+  if (clamped <= 0.001) {
+    if (glabellaFrownGroup) glabellaFrownGroup.visible = false;
+    if (glabellaFrownMaterial) glabellaFrownMaterial.opacity = 0;
+    return;
+  }
+  const group = ensureGlabellaFrownGroup();
+  if (!group || !glabellaFrownMaterial) return;
+  group.visible = true;
+  glabellaFrownMaterial.opacity = 0.68 * clamped;
+  group.scale.set(1, 0.85 + 0.25 * clamped, 1);
+}
+
 function restoreRiggedSyntheticFacePose() {
+  updateGlabellaFrownCreases(0);
   riggedSyntheticFaceBones.forEach(name => {
     const bone = riggedBone(name);
     const rest = bone ? riggedBoneRests.get(bone.name) : undefined;
@@ -2243,12 +2311,15 @@ function applyRiggedFacialEdit(face: RiggedFacialEdit) {
     });
   }
   if (Math.abs(face.browRaise) > 0.0001) {
+    const frown = Math.min(1, Math.max(0, -face.browRaise));
+    const pinchX = 0.008 * frown;
     riggedLeftInnerBrowBones.forEach(name => {
-      offsetRiggedBoneInWorld(name, new THREE.Vector3(0, 0.035 * face.browRaise, 0));
+      offsetRiggedBoneInWorld(name, new THREE.Vector3(-pinchX, 0.035 * face.browRaise, 0));
     });
     riggedRightInnerBrowBones.forEach(name => {
-      offsetRiggedBoneInWorld(name, new THREE.Vector3(0, 0.035 * face.browRaise, 0));
+      offsetRiggedBoneInWorld(name, new THREE.Vector3(pinchX, 0.035 * face.browRaise, 0));
     });
+    updateGlabellaFrownCreases(frown);
   }
   if (face.smile > 0) {
     const vertical = 0.062 * face.smile;

@@ -6,6 +6,7 @@ import {
   PUBLISHED_LSC_ENTRIES,
   PUBLISHED_LSC_SIGN_COUNT,
   PUBLISHED_LSC_SPEECH_VOCABULARY,
+  publishedAtForLscGloss,
   resolveInstalledSignPlan,
   resolvePublishedLscPlan,
   speechVocabularyForInstalledSigns,
@@ -13,6 +14,13 @@ import {
 } from '../LinguisticCatalogService';
 
 describe('LinguisticCatalogService', () => {
+  it('exposes recent publication dates for new LSC signs', () => {
+    expect(publishedAtForLscGloss('AGUA')).toBe('2026-12-20T18:28:25.506Z');
+    expect(publishedAtForLscGloss('cero')).toBe('2026-12-20T18:28:25.506Z');
+    expect(publishedAtForLscGloss('AYÚDAME')).toBe('2026-12-20T18:28:25.506Z');
+    expect(publishedAtForLscGloss('COMER')).toBeUndefined();
+  });
+
   it('resolves an accent-free clip to the manifest identity without mutating the catalog', () => {
     const source = {...PUBLISHED_LSC_ENTRIES[0], motion: {clip: 'ADIOS', published: true}};
     expect(selectPublishedLscEntries([source], ['ADIÓS'])[0].motion.clip).toBe('ADIÓS');

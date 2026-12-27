@@ -762,6 +762,26 @@
       ]
     },
     {
+      "id": "yo-quiero-comer-en-febrero",
+      "spanish": "Yo quiero comer en febrero",
+      "glossSequence": [
+        "YO",
+        "QUERER",
+        "COMER",
+        "FEBRERO"
+      ]
+    },
+    {
+      "id": "yo-quiero-aprender-en-agosto",
+      "spanish": "Yo quiero aprender en agosto",
+      "glossSequence": [
+        "AGOSTO",
+        "YO",
+        "QUERER",
+        "APRENDER"
+      ]
+    },
+    {
       "id": "todos-queremos-aprender-aqui",
       "spanish": "Todos queremos aprender aquí",
       "glossSequence": [
@@ -769,6 +789,110 @@
         "QUERER",
         "APRENDER",
         "AQUÍ"
+      ]
+    },
+    {
+      "id": "nosotros-queremos-aprender-hoy",
+      "spanish": "Nosotros queremos aprender hoy",
+      "glossSequence": [
+        "NOSOTROS",
+        "QUERER",
+        "APRENDER",
+        "HOY"
+      ]
+    },
+    {
+      "id": "nosotros-dos-queremos-comer-aqui",
+      "spanish": "Nosotros dos queremos comer aquí",
+      "glossSequence": [
+        "NOSOTROS-DOS",
+        "QUERER",
+        "COMER",
+        "AQUÍ"
+      ]
+    },
+    {
+      "id": "despues-de-agosto-viene-septiembre",
+      "spanish": "Después de agosto viene septiembre",
+      "glossSequence": [
+        "AGOSTO",
+        "DESPUÉS",
+        "SEPTIEMBRE"
+      ]
+    },
+    {
+      "id": "todos-los-adultos-quieren-aprender-hoy",
+      "spanish": "Todos los adultos quieren aprender hoy",
+      "glossSequence": [
+        "TODOS",
+        "ADULTO",
+        "QUERER",
+        "APRENDER",
+        "HOY"
+      ]
+    },
+    {
+      "id": "algunos-adultos-quieren-aprender-hoy",
+      "spanish": "Algunos adultos quieren aprender hoy",
+      "glossSequence": [
+        "ALGUNOS",
+        "ADULTO",
+        "QUERER",
+        "APRENDER",
+        "HOY"
+      ]
+    },
+    {
+      "id": "todos-queremos-llegar-hoy-aqui",
+      "spanish": "Todos queremos llegar hoy aquí",
+      "glossSequence": [
+        "TODOS",
+        "QUERER",
+        "LLEGAR",
+        "HOY",
+        "AQUÍ"
+      ]
+    },
+    {
+      "id": "algunos-adultos-llegaron-tarde-hoy",
+      "spanish": "Algunos adultos llegaron tarde hoy",
+      "glossSequence": [
+        "ALGUNOS",
+        "ADULTO",
+        "LLEGAR",
+        "TARDE",
+        "HOY"
+      ]
+    },
+    {
+      "id": "despues-de-septiembre-viene-octubre",
+      "spanish": "Después de septiembre viene octubre",
+      "glossSequence": [
+        "SEPTIEMBRE",
+        "DESPUÉS",
+        "OCTUBRE"
+      ]
+    },
+    {
+      "id": "todos-queremos-llegar-hoy-a-la-reunion",
+      "spanish": "Todos queremos llegar hoy a la reunión",
+      "glossSequence": [
+        "TODOS",
+        "QUERER",
+        "LLEGAR",
+        "HOY",
+        "REUNIÓN"
+      ]
+    },
+    {
+      "id": "todos-los-ancianos-quieren-aprender-hoy",
+      "spanish": "Todos los ancianos quieren aprender hoy",
+      "glossSequence": [
+        "TODOS",
+        "ANCIANO",
+        "QUERER",
+        "APRENDER",
+        "HOY"
       ]
     }
   ]

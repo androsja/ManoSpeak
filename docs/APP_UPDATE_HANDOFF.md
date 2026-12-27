@@ -25,16 +25,25 @@ returns React Native `WritableMap` values. The owner reports that **3.0.2/code
 34** was uploaded to internal testing; code 34 was confirmed installed from Play
 on the Pixel 10a and launched successfully.
 
-The next candidate is **3.0.3 (versionCode 35)** from commit `aa32fac`. Its
-release-signed AAB is
+**3.0.3 (versionCode 35)** from commit `aa32fac` has since been delivered to the
+Pixel 10a through the owner's internal Play test link. Its release-signed AAB is
 `mobile/build/releases/vozual-3.0.3-googleplay-35.aab` (SHA-256
-`ce0ec3f3aa965b7dd1741faaaa0180a15cb5d2c2e69cba5a1004e8da70ca8021`). It has
-not been uploaded. The candidate moves push activation to a clear action near
-the top of notification preferences. Confirm the current Play track in Console
-before uploading or describing code 35 as available.
+`ce0ec3f3aa965b7dd1741faaaa0180a15cb5d2c2e69cba5a1004e8da70ca8021`). It moves
+push activation to a clear action near the top of notification preferences.
+Play on the enrolled Pixel showed the internal beta listing and **Actualizar**
+while code 34 was installed. Tapping it installed code 35/version 3.0.3 with
+`com.android.vending` as installer. This confirms delivery to that tester, not
+public production availability or the status of a production rollout.
 
-The app-update card itself can be tested after code 35 becomes available to the
-tester while code 34 remains installed.
+The current Android and iOS sources declare **3.0.4**, build/code **36**. The
+owner reports that both candidates were uploaded on 2026-12-27. This handoff
+does not yet include an Android 3.0.4 Play-delivery check or artifact hash. The
+iOS TestFlight 3.0.4 (36) device run is recorded in
+[`pruebas/ios/TEST_PLAN.md`](../pruebas/ios/TEST_PLAN.md).
+
+The Pixel's in-app update card was not tested: the owner updated from the Play
+listing before the card flow was exercised. Code 34 has since been replaced by
+code 35 on the only connected Android device.
 
 The iOS version check uses the public App Store listing. TestFlight-only builds
 do not appear in that lookup response, so iOS availability should be verified
@@ -66,6 +75,28 @@ prove Play update delivery.
 See Google's [in-app update guide](https://developer.android.com/guide/playcore/in-app-updates)
 and [test instructions](https://developer.android.com/guide/playcore/in-app-updates/test)
 for the complete Play availability and signing requirements.
+
+### Pixel 10a result — 2026-12-25
+
+- Play-delivered code 34/version 3.0.2 was installed before the test.
+- Play showed **Actualizar** for the enrolled internal beta. The update was
+  applied in place; package manager then reported code 35/version 3.0.3 and
+  installer `com.android.vending`.
+- VOZUAL launched after updating. The notification preferences retained the
+  enabled state and weekly frequency. Firestore still had the same consented
+  installation record with its FCM token and `America/Bogota` timezone; its
+  `lastSeenAt` advanced after the new version launched.
+- Android permission was already granted before this update, so this run did
+  not exercise the first-install notification permission prompt.
+- This is a valid Play update/data-preservation check from 3.0.2/code 34. It is
+  not the requested migration from 2.1.2/code 31, which predates enabled push.
+  The earlier Task 9 Play run did exercise code 31 to code 32, but it does not
+  prove a direct code 31 to code 35 update. The code 31 AAB is absent from the
+  current workspace. The only connected Pixel has one Android user and is now
+  on code 35; do not uninstall or downgrade it to stage the old baseline
+  without the owner's approval because that would remove local app data. Use a
+  second device carrying the Play-delivered code 31 build or another isolated
+  signed environment for that test.
 
 ### iOS / App Store
 

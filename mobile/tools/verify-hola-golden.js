@@ -8,16 +8,18 @@ const path = require('path');
 const DEFAULT_ASSET_PATH = path.resolve(__dirname, '../assets/motions/hola.motion.json');
 
 const HOLA_GOLDEN = Object.freeze({
-  byteLength: 389024,
-  sha256: '414aada475136b534900aa71a1f47af39bcadfc9d9e00d788c981542f6f55169',
+  byteLength: 107085,
+  sha256: 'de1cf51c2244474bb3e04064283e9540cc8bd8b6fe8aa43bb0d244bc8996862d',
   fps: 30,
-  frameCount: 73,
+  frameCount: 20,
   layout: 'pose33_left21_right21_face468',
   activeHand: 'right',
   contactAnchor: 'temple',
-  contactStartFrame: 16,
-  contactEndFrame: 19,
+  contactStartFrame: 0,
+  contactEndFrame: 2,
   palmAtContact: 'camera',
+  rightHandShape: 'captured',
+  leftHandShape: 'open-palm',
 });
 
 function assertEqual(actual, expected, field) {
@@ -46,6 +48,8 @@ function verifyHolaGoldenBytes(bytes, assetLabel = 'hola.motion.json') {
   assertEqual(profile.contactStartFrame, HOLA_GOLDEN.contactStartFrame, 'avatarProfile.contactStartFrame');
   assertEqual(profile.contactEndFrame, HOLA_GOLDEN.contactEndFrame, 'avatarProfile.contactEndFrame');
   assertEqual(profile.palmAtContact, HOLA_GOLDEN.palmAtContact, 'avatarProfile.palmAtContact');
+  assertEqual(profile.rigRightHandShape, HOLA_GOLDEN.rightHandShape, 'avatarProfile.rigRightHandShape');
+  assertEqual(profile.rigLeftHandShape, HOLA_GOLDEN.leftHandShape, 'avatarProfile.rigLeftHandShape');
 
   return {
     asset: assetLabel,
@@ -61,6 +65,7 @@ function verifyHolaGoldenBytes(bytes, assetLabel = 'hola.motion.json') {
       endFrame: profile.contactEndFrame,
       palm: profile.palmAtContact,
     },
+    handShapes: {right: profile.rigRightHandShape, left: profile.rigLeftHandShape},
   };
 }
 

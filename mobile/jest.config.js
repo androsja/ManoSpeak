@@ -3,6 +3,8 @@ module.exports = {
   watchman: false,
   testEnvironment: 'node',
   testMatch: ['**/?(*.)+(spec|test).ts?(x)'],
+  testPathIgnorePatterns: ['/node_modules/', '<rootDir>/build/'],
+  modulePathIgnorePatterns: ['<rootDir>/build/'],
   moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'json', 'node'],
   // Binary asset extensions are resolved to a numeric handle by Metro.
   // In Jest (non-Metro), return a stub number so require('./model.tflite') works.

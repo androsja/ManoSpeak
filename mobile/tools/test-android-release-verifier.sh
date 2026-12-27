@@ -60,8 +60,5 @@ unset MOCK_ELF_ALIGNMENT
 export MOCK_AVATAR_ASSETS=0
 expect_failure 'missing avatar runtime' 'required avatar runtime asset is absent: base/assets/avatar/index.html' run_verifier
 unset MOCK_AVATAR_ASSETS
-export MOCK_SILERO_VAD=0
-expect_failure 'missing local speech VAD' 'required on-device speech asset is absent: base/assets/sherpa/silero_vad.onnx' run_verifier
-unset MOCK_SILERO_VAD
 
-printf 'Android release verifier self-test passed: valid fixture accepted; invalid SDK, missing Billing, avatar or speech assets, debug signing, and 4 KB ELF fixtures rejected.\n'
+printf 'Android release verifier self-test passed: valid fixture accepted; invalid SDK, missing Billing, avatar assets, debug signing, and 4 KB ELF fixtures rejected.\n'

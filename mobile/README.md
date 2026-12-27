@@ -43,6 +43,47 @@ format, while VOZUAL continues to edit the lossless JSON source.
 
 Refer to [DEVELOPMENT_COMMANDS.md](file:///Users/jflorezgaleano/Documents/JulianFlorez/TraductorSeñas/docs/DEVELOPMENT_COMMANDS.md) for execution details.
 
+## Image and Video Assets
+
+Packaged image files live under `assets/images/`; the image pixels and color
+data are stored in the image itself (for example, PNG). When an image needs
+traceable metadata, keep a sidecar JSON manifest beside it. VOZUAL Plus uses
+this pattern in `assets/images/vozual/plus/manifest.json`: it records the asset
+version and review status, source and prompt references, and each file's
+dimensions, byte size, PNG properties, and SHA-256. Prompt text is kept in the
+referenced `.txt` files. Not every image currently has a manifest, so add one
+when provenance or integrity details need to be retained. Keep persistent brand
+artwork versioned and preserve the existing master files.
+
+Camera frames and extracted landmarks are different from packaged artwork:
+they stay in volatile memory for processing and are not written to device
+storage or Firebase. The in-memory sliding window is documented in
+`src/services/FrameBuffer.ts`; see [SECURITY.md](../docs/SECURITY.md) for the
+privacy boundary.
+
+Short avatar sign renders are stored as MP4 files under `assets/videos/`. The
+current examples are:
+
+| File | Content | Video format | Duration | Audio |
+| --- | --- | --- | ---: | --- |
+| `assets/videos/hola.mp4` | HOLA sign animation | H.264, 1280 × 720, 30 fps | 2.83 s | None |
+| `assets/videos/gracias.mp4` | GRACIAS sign animation | H.264, 1280 × 720, 30 fps | 1.77 s | None |
+| `assets/videos/vozual-hook-v1.mp4` | Vertical VOZUAL social video; hook, HOLA and GRACIAS | H.264, 1080 × 1920, 30 fps | 12 s | None |
+
+Each MP4 stores its encoded video frames and stream/container metadata. These
+clips do not use separate image files or JSON image manifests. The social-video
+draft is generated from the two sign clips and saved VOZUAL artwork. Its
+sidecar `assets/videos/vozual-hook-v1.manifest.json` records the hook, copy,
+source files, format, byte size, and SHA-256. Rebuild it from `mobile/` with:
+
+```bash
+python3 tools/create-vozual-hook-video.py
+```
+
+This first cut has captions and no music or voice-over. Use a gloss-based
+lowercase filename for a sign render and a descriptive versioned filename for
+a branded video. Update this inventory whenever a video is added or revised.
+
 ## JSON Motion Releases
 
 Local JSON edits do not upload themselves. Test each edited motion, then publish

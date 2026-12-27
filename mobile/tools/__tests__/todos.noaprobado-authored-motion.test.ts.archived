@@ -1,0 +1,90 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import zlib from 'node:zlib';
+import {parseJsonMotionDocument} from '../../src/services/JsonMotionLoader';
+import type {MotionFrame} from '../../src/services/CompactSignMotion';
+
+const directory = path.resolve(__dirname, '../../assets/motions/drafts/conversation');
+const recipe = JSON.parse(fs.readFileSync(path.join(directory, 'todos.noaprobado.authoring.json'), 'utf8'));
+const bytes = fs.readFileSync(path.join(directory, 'todos.noaprobado.motion.json'));
+const motion = JSON.parse(bytes.toString());
+const {buildMotion} = require('../generate-todos.noaprobado-motion-draft.cjs');
+
+type Point = number[];
+const frames = motion.frames as MotionFrame[];
+const distance = (a: Point, b: Point) => Math.hypot(...a.map((value, axis) => value - b[axis]));
+const leftHand = (frame: MotionFrame) => frame.bodyHands.slice(33, 54);
+// Right hand landmarks start at 54: thumb tip 58, fingertips 62 (index), 66, 70, 74 (pinky).
+const tips = (frame: MotionFrame) => [62, 66, 70, 74].map(index => frame.bodyHands[index]);
+
+describe('Authored TODOS draft (INSOR PDF page 65 and owner description)', () => {
+  it('rebuilds deterministic frames with uncaptured face landmarks', () => {
+    expect(buildMotion(recipe)).toEqual(motion);
+    expect(parseJsonMotionDocument(motion).frames).toHaveLength(42);
+    expect(frames.every(frame => frame.face.flat().every(value => value === 0)
+      && frame.bodyHands.length === 75 && frame.bodyHands.flat().every(Number.isFinite))).toBe(true);
+    expect(motion.publicationReview.status).toBe('draft');
+    expect(motion.authoring.referencePdfPage).toBe(65);
+    expect(motion.authoring.speechAliases).toEqual(['todos']);
+    expect(motion.avatarProfile.activeHand).toBe('right');
+    expect(motion.avatarProfile.forceTwoHands).toBe(false);
+    expect(zlib.gzipSync(bytes, {level: 9}).length).toBeLessThan(30000);
+  });
+
+  it('keeps the left hand relaxed and low beside the body for the whole sign', () => {
+    const first = frames[0];
+    for (const frame of frames) {
+      expect(leftHand(frame)).toEqual(leftHand(first));
+      expect(frame.bodyHands[15][1]).toBeGreaterThan(frame.bodyHands[24][1]);
+      // Fingers hang downward.
+      expect(frame.bodyHands[45][1]).toBeGreaterThan(frame.bodyHands[33][1] + 0.1);
+    }
+  });
+
+  it('starts open beside the chest and ends as a beak near the opposite shoulder', () => {
+    const first = frames[0];
+    const last = frames[frames.length - 1];
+    const widest = (frame: MotionFrame) => Math.max(...tips(frame).flatMap(
+      (tip, index, all) => all.slice(index + 1).map(other => distance(tip, other))));
+
+    expect(first.bodyHands[54][0]).toBeLessThan(0.3);
+    expect(widest(first)).toBeGreaterThan(0.15);
+    expect(first.bodyHands[58][0]).toBeGreaterThan(first.bodyHands[54][0]);
+    expect(widest(last)).toBeLessThan(0.02);
+    expect(Math.max(...tips(last).map(tip => distance(tip, last.bodyHands[58])))).toBeLessThan(0.03);
+    // The beak sits just beyond the left shoulder (landmark 11) in the frontal plane.
+    const tipCenter = tips(last)[1];
+    expect(Math.hypot(tipCenter[0] - last.bodyHands[11][0], tipCenter[1] - last.bodyHands[11][1])).toBeLessThan(0.17);
+    expect(tipCenter[0]).toBeGreaterThan(last.bodyHands[11][0]);
+    // In front of the torso, not sunk into it: forearm and hand stay well ahead of the shoulder plane.
+    expect(last.bodyHands[14][2]).toBeLessThan(-0.15);
+    expect(last.bodyHands[54][2]).toBeLessThan(-0.25);
+    // Fingers point toward the signer's left, close to horizontal.
+    expect(tipCenter[0] - last.bodyHands[54][0]).toBeGreaterThan(0.13);
+    expect(Math.abs(tipCenter[1] - last.bodyHands[54][1])).toBeLessThan(0.12);
+  });
+
+  it('moves in one fluid crossing without stopping and gathers the fingers progressively', () => {
+    const strokeEndFrame = Math.round(((recipe.strokeDurationMs ?? recipe.durationMs) * recipe.fps) / 1000);
+    const wristX = frames.map(frame => frame.bodyHands[54][0]);
+    expect(wristX[strokeEndFrame] - wristX[0]).toBeGreaterThan(0.3);
+    for (let index = 1; index <= strokeEndFrame; index++) {
+      expect(wristX[index]).toBeGreaterThan(wristX[index - 1] + 0.003);
+    }
+    for (let index = strokeEndFrame + 1; index < frames.length; index++) {
+      expect(frames[index]).toEqual(frames[strokeEndFrame]);
+    }
+    const spread = frames.map(frame => distance(frame.bodyHands[62], frame.bodyHands[74]));
+    for (let index = 1; index < spread.length; index++) {
+      expect(spread[index]).toBeLessThanOrEqual(spread[index - 1] + 1e-6);
+    }
+    const beaks = motion.avatarProfile.rigHandKeyframes.map(
+      (key: {right: {fingerBeak: number; pinch: number}}) => key.right.fingerBeak);
+    const pinches = motion.avatarProfile.rigHandKeyframes.map(
+      (key: {right: {fingerBeak: number; pinch: number}}) => key.right.pinch);
+    // The captured 3D landmarks already animate the grasping arc and beak;
+    // avoid applying runtime beak or pinched-thumb bone overrides on top.
+    expect(beaks).toEqual([0, 0, 0, 0]);
+    expect(pinches).toEqual([0, 0, 0, 0]);
+  });
+});

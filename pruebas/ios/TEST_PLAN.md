@@ -30,15 +30,6 @@ Apple-specific account-deletion dialog verified live). `S-21`/`S-23` remain bloc
 on App Store Connect Billing Grace Period enablement; `S-09` (reinstall), `S-11`,
 `S-13`, `S-24`, `S-26`, `S-28`, `X-01`..`X-06`, and `T-01`..`T-06` remain open.
 
-## Binary voice-to-avatar acceptance
-
-Every iOS binary must pass this physical-device check before upload or TestFlight
-distribution. Record the exact app version/build and device in the evidence log.
-
-| ID | Priority | Steps | Pass condition | Status |
-| --- | --- | --- | --- | --- |
-| T-00 | P0 | Install the exact candidate on a physical iPhone. Open VOZUAL, confirm the microphone stays idle and no permission prompt appears. Tap **HABLAR**, grant microphone/speech access if requested, say “hola”, and inspect recognition and the avatar. Then install or update a sign. | Speech starts only after the tap; “hola” is recognized and mapped to the approved HOLA sign; the avatar performs the sign; sign download completes without an error. | NOT RUN for the next iOS binary |
-
 Planned coverage: 6 Xcode simulation cases, 28 Apple Sandbox cases, 6 TestFlight
 cases, and 5 automated backend/service coverage items.
 
@@ -200,12 +191,100 @@ configuration, not real payment settlement.
 
 | ID | Priority | Test | Steps | Pass criteria | Status |
 | --- | --- | --- | --- | --- | --- |
+| T-00 | P0 | Physical voice-to-avatar acceptance for each binary | Install the committed candidate on a physical iPhone before upload. Open VOZUAL and confirm the microphone is idle; tap HABLAR; speak an alias for an approved installed sign. | The recognized text and expected LSC sequence appear, the avatar renders and performs the sign, and no microphone prompt appears before HABLAR is tapped. Record build, iPhone/iOS version, phrase, result, and visual evidence. | NOT RUN |
 | T-01 | P0 | Install exact TestFlight build | Install the uploaded build on a physical iPhone from TestFlight; verify version/build and bundle ID. | Native StoreKit bridge loads, app signs in, and no development-only configuration or simulator entitlement is present. | NOT RUN |
 | T-02 | P0 | TestFlight product display | Open Plus and load products on the intended Sandbox storefront. | Both plans and localized prices load from App Store Connect; disclosures and period labels are correct. | NOT RUN |
 | T-03 | P0 | TestFlight monthly purchase | Buy monthly using TestFlight. | Test purchase is verified by the backend and Plus is granted to the signed-in VOZUAL UID; no charge is made. | NOT RUN |
 | T-04 | P0 | TestFlight annual purchase | Repeat with annual. | Annual transaction is verified with correct product, period, and expiry; no charge is made. | NOT RUN |
 | T-05 | P0 | TestFlight restore and account binding | Restore after relaunch/reinstall with the same VOZUAL UID, then attempt with a second VOZUAL UID. | Original UID restores; the second UID is rejected and remains Free. | NOT RUN |
 | T-06 | P1 | TestFlight cancellation and notification lifecycle | Cancel renewal in Apple subscription management; observe one accelerated renewal if timing permits, then expiry and server notifications. | Plus persists through the Apple-reported paid expiry and is removed afterward; server notification history and VOZUAL state agree. | NOT RUN |
+
+## iOS/APNs notification acceptance
+
+The iOS production notification matrix requires the production bundle
+`com.androsja.vozual`, a signed owner-controlled iPhone build, and evidence of
+the APNs environment. Simulator builds and QA Firebase/APNs sandbox runs do
+not establish TestFlight delivery; TestFlight uses the APNs production
+environment. Do not send a production message until the owner explicitly
+authorizes a single-device test.
+
+| ID | Priority | Test | Steps | Pass criteria | Status |
+| --- | --- | --- | --- | --- | --- |
+| IP-01 | P0 | Clean install and default consent | Install the exact signed candidate on an owner iPhone and launch without opening notification settings. | No notification permission prompt; consent is off; no server subscription exists; inbox remains usable. | PARTIAL — TestFlight 3.0.4 (36) opened without a notification prompt and the inbox showed 6 unread items; clean-install and server-subscription state not established |
+| IP-02 | P0 | Upgrade behavior | Upgrade an existing signed install with push off, then with push already enabled. | No new consent is inferred; existing consent remains visible and permission state is represented accurately. | NOT RUN — owner iPhone/TestFlight required |
+| IP-03 | P0 | Explicit opt-in and grant | In VOZUAL Settings, enable `new_signs`, grant the iOS prompt, save and reopen preferences. | Permission is requested only after the in-app action; frequency, time, IANA zone, weekday, quiet hours and languages persist; exactly one installation subscription is active. | PARTIAL — Save returned “Preferencias guardadas.” after app relaunch; a read-only Firestore check found one recently active installation matching this iPhone's weekly Wednesday 18:00 preference, among four consented records; direct APNs delivery is confirmed below, but exact total subscription ownership is not |
+| IP-04 | P0 | Permission denial | Enable notifications in Settings and deny the system prompt. | App remains usable, consent and subscription are off, status explains denial, and inbox is available. | NOT RUN — owner iPhone/TestFlight required |
+| IP-05 | P0 | Permission revocation | Revoke VOZUAL notifications in iOS Settings, return to the app, and foreground it. | The app detects denial, removes its server subscription, disables/clears the FCM token, shows the unavailable state, and keeps the inbox available. | NOT RUN — owner iPhone/TestFlight required |
+| IP-06 | P0 | Saved preferences | Change schedule, zone, quiet hours and language selection, save, terminate and relaunch. | Reloaded values match; the weekly default before changes is Wednesday at 18:00 local time. | NOT RUN — owner iPhone/TestFlight required |
+| IP-07 | P0 | Foreground receipt | With explicit owner approval, send one direct diagnostic push to the opted-in owner installation while VOZUAL is foregrounded. | Inbox refreshes without a duplicate system alert; no sign release is created or changed. | PARTIAL — FCM accepted while VOZUAL was open; no banner or visible inbox-count change appeared. The diagnostic ID had no backing event, so the in-app refresh callback is not proven |
+| IP-08 | P0 | Background tap | With explicit owner approval, send one direct diagnostic push to the opted-in owner installation, background VOZUAL, then tap it. | VOZUAL opens the inbox and routes a valid event to the corresponding sign. | PARTIAL — single and grouped alerts appeared on the iPhone while VOZUAL was not foregrounded; tap routing was not tested, and these diagnostics had no backing event |
+| IP-09 | P0 | Cold-start tap | Force quit VOZUAL, then tap a direct diagnostic push sent only to the owner installation. | The cold start opens the inbox and routes a valid event to the corresponding sign; unknown payloads use the safe inbox fallback. | NOT RUN — needs an event-backed diagnostic to verify routing without inventing a production event |
+| IP-10 | P0 | Opt-out cleanup | Disable notifications from VOZUAL Settings while subscribed. | Server subscription is removed, FCM auto-init is disabled, local registered token is cleared, and inbox remains available. | NOT RUN — owner iPhone/TestFlight required |
+| IP-11 | P1 | Actual token rotation | Observe a naturally rotated FCM token on the opted-in owner installation and verify server continuity without logging the token. | The existing installation is updated once, the stale token is replaced, and no second installation is created. | NOT RUN — owner iPhone/TestFlight required |
+| IP-12 | P0 | APNs environment and App Check | Record the signed build's APNs entitlement/profile and Firebase App Check provider for the production app. | Development/sandbox QA is labeled separately; TestFlight uses APNs production and the production App Check provider is accepted by both notification callables. | PARTIAL — 3.0.4 (36) archive has APNs production entitlement; preference save succeeded after a full app relaunch and direct FCM alerts visibly arrived through APNs; notification removal callable remains unverified |
+
+### TestFlight device run — 2026-12-27
+
+- Installed candidate: TestFlight 3.0.4 (36), on the owner iPhone 15 Pro Max
+  running iOS 27.2.1. VOZUAL opened with the microphone permission already
+  granted; the notification inbox showed 7 unread items at the latest check.
+- Push opt-in: the iOS notification prompt appeared only after tapping
+  **ACTIVAR NOTIFICACIONES**. The owner selected Allow. Preferences show weekly,
+  Wednesday at 18:00, `America/Bogota`, with quiet hours off. Saving failed on
+  two attempts and the UI displayed “No se pudieron guardar las preferencias”.
+  The button then showed **DESACTIVAR NOTIFICACIONES** despite the save error,
+  so local consent and remote registration may disagree. A concurrent device
+  log captured an App Check App Attest exchange failure (HTTP 403, “App
+  attestation failed”). At that stage, server subscription and push delivery
+  were unconfirmed; no diagnostic push was sent.
+- After the Firebase App Check configuration review, VOZUAL was terminated and
+  relaunched. Saving the existing weekly preferences then returned
+  “Preferencias guardadas.” A read-only Firestore query found four consented
+  installation records and exactly one recently active record matching this
+  iPhone's weekly Wednesday 18:00 `America/Bogota` settings. Only that matching
+  registration was used for direct delivery; no token was recorded.
+- Two owner-authorized FCM HTTP v1 diagnostics targeted that single recent
+  registration while VOZUAL was not foregrounded (iOS Settings was open). The
+  individual alert and the grouped-summary alert were both accepted by FCM and
+  each appeared as an iOS banner. The grouped message was labeled as a test and
+  stated that it did not change the library. These direct messages did not
+  create a `notificationEvents` document or a delivery-attempt record, so they
+  prove production APNs display on this iPhone, not sign-event fan-out, tap
+  routing, or scheduled digest delivery.
+- A third diagnostic was accepted by FCM while VOZUAL was foregrounded. No
+  banner or visible inbox-count change appeared. Since the direct diagnostic
+  had no backing event, this does not establish whether the app's foreground
+  inbox-refresh callback ran. The implementation has one notification type,
+  `new_signs`; individual and grouped messages are presentation variants.
+- The weekly preference was not modified. A direct FCM push bypasses the
+  scheduler. With Sunday, 2026-12-27 as the test date, the next saved schedule
+  window is Wednesday, 2026-12-30 at 18:00 `America/Bogota`. No production
+  event was created because that could fan out beyond this iPhone. Scheduled
+  delivery therefore remains unverified; background/cold-start tap routing
+  also remains unverified.
+- Two focused backend tests passed (25 skipped by the name filter): timezone
+  and weekly-window calculation, plus delivery of a weekly digest when its
+  Wednesday 18:00 window is due. This validates the scheduler logic with a
+  controlled clock, not the production Cloud Scheduler or delivery to this
+  iPhone on Wednesday.
+- Microphone startup UI: before tapping **HABLAR**, the app displayed
+  “Autorizando micrófono y reconocimiento de voz…” for more than 8 seconds.
+  Source inspection shows the initial iOS permission state is `undetermined`,
+  which the screen renders as authorization in progress; the actual permission
+  request is inside the user-triggered listening path. Treat this as an
+  inaccurate startup status, not proof that the microphone is already active.
+- First listening attempt: the owner reports the first **HABLAR** press does
+  not capture speech and the second does. This was not reproduced because iOS
+  disables microphone input while Device MCP mirrors the iPhone. Recheck on the
+  physical phone with mirroring stopped before another upload.
+
+Owner-provided Firebase Console screenshots dated 2026-12-26 confirm that the
+VOZUAL iOS app has a Production APNs authentication key configured and is
+registered with App Attest in App Check. The Development APNs row remains
+empty. No App Check enforcement setting was changed. The TestFlight 3.0.4 (36)
+run above confirms that preference registration now succeeds and that direct
+production FCM alerts reach this iPhone. It does not verify notification
+removal, event-backed routing, or scheduled weekly dispatch.
 
 ## Automated backend tests to include in the release gate
 
@@ -235,6 +314,8 @@ purchase, which may charge real money and must be separately authorized.
 
 ## Official Apple references
 
+- [APS environment entitlement and sandbox/production selection](https://developer.apple.com/documentation/bundleresources/entitlements/aps-environment)
+- [App Attest environment](https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.developer.devicecheck.appattest-environment)
 - [Testing at all stages: Xcode, Sandbox, and TestFlight](https://developer.apple.com/documentation/storekit/testing-at-all-stages-of-development-with-xcode-and-the-sandbox)
 - [Testing an auto-renewable subscription](https://developer.apple.com/documentation/storekit/testing-an-auto-renewable-subscription)
 - [Testing failing subscription renewals and billing grace periods](https://developer.apple.com/documentation/storekit/testing-failing-subscription-renewals-and-in-app-purchases)

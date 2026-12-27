@@ -1,0 +1,604 @@
+{
+  "gloss": "SEPTIEMBRE",
+  "status": "draft",
+  "language": "lsc-CO",
+  "categories": [
+    "tiempo_lugares"
+  ],
+  "lexicalClass": "noun",
+  "reference": "docs/references/lsc-manuals/diccionario-basico-lsc-insor-mineducacion.pdf",
+  "referenceCitation": "Instituto Nacional para Sordos (INSOR) and Instituto Caro y Cuervo. (2006). Diccionario básico de la Lengua de Señas Colombiana. Ministerio de Educación Nacional.",
+  "referenceSection": "Tiempo — Meses del año — SEPTIEMBRE",
+  "referencePage": 138,
+  "referencePdfPage": 190,
+  "referenceUrl": "https://www.colombiaaprende.edu.co/sites/default/files/files_public/2022-04/Diccionario-lengua-de-senas.pdf#page=190",
+  "description": "The right hand forms the 1 configuration and traces the letter S in front of the face from forehead height to mouth height. The left arm rests at the side.",
+  "authoringNotes": "INSOR printed page 138 (PDF page 190) states that the hand in 1 draws the letter S in front of the face. The illustration shows the index finger near the forehead and a descending S path that finishes near the mouth. The exact path timing and depth are draft interpretations for avatar review. Pending owner visual review and Deaf-led regional review.",
+  "fps": 30,
+  "durationMs": 1800,
+  "coordinateSpace": "normalized-body-x-right-y-down-z-away",
+  "leftRest": {
+    "leftWrist": [
+      0.735,
+      1.36,
+      0
+    ],
+    "leftElbow": [
+      0.75,
+      1.07,
+      0
+    ],
+    "leftDirection": [
+      -0.08,
+      0.9968,
+      0
+    ],
+    "leftAcross": [
+      0,
+      0,
+      -1
+    ]
+  },
+  "keyframes": [
+    {
+      "ms": 0,
+      "label": "ready",
+      "rightWrist": [
+        0.635,
+        0.475,
+        -0.42
+      ],
+      "rightElbow": [
+        0.36,
+        0.78,
+        -0.38
+      ],
+      "rightDirection": [
+        0,
+        -1,
+        0
+      ],
+      "rightAcross": [
+        1,
+        0,
+        0
+      ],
+      "leftWrist": [
+        0.735,
+        1.36,
+        0
+      ],
+      "leftElbow": [
+        0.75,
+        1.07,
+        0
+      ],
+      "leftDirection": [
+        -0.08,
+        0.9968,
+        0
+      ],
+      "leftAcross": [
+        0,
+        0,
+        -1
+      ],
+      "headPitch": 0,
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 200,
+      "label": "start-hold",
+      "rightWrist": [
+        0.635,
+        0.475,
+        -0.42
+      ],
+      "rightElbow": [
+        0.36,
+        0.78,
+        -0.38
+      ],
+      "rightDirection": [
+        0,
+        -1,
+        0
+      ],
+      "rightAcross": [
+        1,
+        0,
+        0
+      ],
+      "leftWrist": [
+        0.735,
+        1.36,
+        0
+      ],
+      "leftElbow": [
+        0.75,
+        1.07,
+        0
+      ],
+      "leftDirection": [
+        -0.08,
+        0.9968,
+        0
+      ],
+      "leftAcross": [
+        0,
+        0,
+        -1
+      ],
+      "headPitch": 0,
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 400,
+      "label": "upper-right-rise",
+      "rightWrist": [
+        0.605,
+        0.445,
+        -0.42
+      ],
+      "rightElbow": [
+        0.34,
+        0.76,
+        -0.38
+      ],
+      "rightDirection": [
+        0,
+        -1,
+        0
+      ],
+      "rightAcross": [
+        1,
+        0,
+        0
+      ],
+      "leftWrist": [
+        0.735,
+        1.36,
+        0
+      ],
+      "leftElbow": [
+        0.75,
+        1.07,
+        0
+      ],
+      "leftDirection": [
+        -0.08,
+        0.9968,
+        0
+      ],
+      "leftAcross": [
+        0,
+        0,
+        -1
+      ],
+      "headPitch": 0
+    },
+    {
+      "ms": 610,
+      "label": "upper-left",
+      "rightWrist": [
+        0.41,
+        0.475,
+        -0.42
+      ],
+      "rightElbow": [
+        0.28,
+        0.78,
+        -0.38
+      ],
+      "rightDirection": [
+        0,
+        -1,
+        0
+      ],
+      "rightAcross": [
+        1,
+        0,
+        0
+      ],
+      "leftWrist": [
+        0.735,
+        1.36,
+        0
+      ],
+      "leftElbow": [
+        0.75,
+        1.07,
+        0
+      ],
+      "leftDirection": [
+        -0.08,
+        0.9968,
+        0
+      ],
+      "leftAcross": [
+        0,
+        0,
+        -1
+      ],
+      "headPitch": 0
+    },
+    {
+      "ms": 760,
+      "label": "upper-turn",
+      "rightWrist": [
+        0.38,
+        0.55,
+        -0.42
+      ],
+      "rightElbow": [
+        0.26,
+        0.84,
+        -0.38
+      ],
+      "rightDirection": [
+        0,
+        -1,
+        0
+      ],
+      "rightAcross": [
+        1,
+        0,
+        0
+      ],
+      "leftWrist": [
+        0.735,
+        1.36,
+        0
+      ],
+      "leftElbow": [
+        0.75,
+        1.07,
+        0
+      ],
+      "leftDirection": [
+        -0.08,
+        0.9968,
+        0
+      ],
+      "leftAcross": [
+        0,
+        0,
+        -1
+      ],
+      "headPitch": 0
+    },
+    {
+      "ms": 970,
+      "label": "center-right",
+      "rightWrist": [
+        0.575,
+        0.64,
+        -0.42
+      ],
+      "rightElbow": [
+        0.33,
+        0.9,
+        -0.38
+      ],
+      "rightDirection": [
+        0,
+        -1,
+        0
+      ],
+      "rightAcross": [
+        1,
+        0,
+        0
+      ],
+      "leftWrist": [
+        0.735,
+        1.36,
+        0
+      ],
+      "leftElbow": [
+        0.75,
+        1.07,
+        0
+      ],
+      "leftDirection": [
+        -0.08,
+        0.9968,
+        0
+      ],
+      "leftAcross": [
+        0,
+        0,
+        -1
+      ],
+      "headPitch": 0
+    },
+    {
+      "ms": 1090,
+      "label": "lower-right-turn",
+      "rightWrist": [
+        0.62,
+        0.7,
+        -0.42
+      ],
+      "rightElbow": [
+        0.35,
+        0.94,
+        -0.38
+      ],
+      "rightDirection": [
+        0,
+        -1,
+        0
+      ],
+      "rightAcross": [
+        1,
+        0,
+        0
+      ],
+      "leftWrist": [
+        0.735,
+        1.36,
+        0
+      ],
+      "leftElbow": [
+        0.75,
+        1.07,
+        0
+      ],
+      "leftDirection": [
+        -0.08,
+        0.9968,
+        0
+      ],
+      "leftAcross": [
+        0,
+        0,
+        -1
+      ],
+      "headPitch": 0
+    },
+    {
+      "ms": 1360,
+      "label": "lower-left",
+      "rightWrist": [
+        0.41,
+        0.775,
+        -0.42
+      ],
+      "rightElbow": [
+        0.28,
+        0.99,
+        -0.38
+      ],
+      "rightDirection": [
+        0,
+        -1,
+        0
+      ],
+      "rightAcross": [
+        1,
+        0,
+        0
+      ],
+      "leftWrist": [
+        0.735,
+        1.36,
+        0
+      ],
+      "leftElbow": [
+        0.75,
+        1.07,
+        0
+      ],
+      "leftDirection": [
+        -0.08,
+        0.9968,
+        0
+      ],
+      "leftAcross": [
+        0,
+        0,
+        -1
+      ],
+      "headPitch": 0
+    },
+    {
+      "ms": 1550,
+      "label": "finish",
+      "rightWrist": [
+        0.365,
+        0.745,
+        -0.42
+      ],
+      "rightElbow": [
+        0.26,
+        0.97,
+        -0.38
+      ],
+      "rightDirection": [
+        0,
+        -1,
+        0
+      ],
+      "rightAcross": [
+        1,
+        0,
+        0
+      ],
+      "leftWrist": [
+        0.735,
+        1.36,
+        0
+      ],
+      "leftElbow": [
+        0.75,
+        1.07,
+        0
+      ],
+      "leftDirection": [
+        -0.08,
+        0.9968,
+        0
+      ],
+      "leftAcross": [
+        0,
+        0,
+        -1
+      ],
+      "headPitch": 0
+    },
+    {
+      "ms": 1800,
+      "label": "finish-hold",
+      "rightWrist": [
+        0.365,
+        0.745,
+        -0.42
+      ],
+      "rightElbow": [
+        0.26,
+        0.97,
+        -0.38
+      ],
+      "rightDirection": [
+        0,
+        -1,
+        0
+      ],
+      "rightAcross": [
+        1,
+        0,
+        0
+      ],
+      "leftWrist": [
+        0.735,
+        1.36,
+        0
+      ],
+      "leftElbow": [
+        0.75,
+        1.07,
+        0
+      ],
+      "leftDirection": [
+        -0.08,
+        0.9968,
+        0
+      ],
+      "leftAcross": [
+        0,
+        0,
+        -1
+      ],
+      "headPitch": 0,
+      "tangentMode": "zero"
+    }
+  ],
+  "handPose": {
+    "sourceModel": "mobile/assets/models/vozual_woman_avatar_hands_v4.glb",
+    "coordinateSpace": "wrist-relative-x-index-y-down-z-away",
+    "jointRotationsDegrees": {
+      "thumb": [
+        [
+          24,
+          22,
+          -30
+        ],
+        [
+          38,
+          0,
+          0
+        ],
+        [
+          20,
+          0,
+          0
+        ]
+      ],
+      "index": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "middle": [
+        [
+          76,
+          0,
+          0
+        ],
+        [
+          102,
+          0,
+          0
+        ],
+        [
+          72,
+          0,
+          0
+        ]
+      ],
+      "ring": [
+        [
+          78,
+          0,
+          0
+        ],
+        [
+          104,
+          0,
+          0
+        ],
+        [
+          74,
+          0,
+          0
+        ]
+      ],
+      "pinky": [
+        [
+          80,
+          0,
+          0
+        ],
+        [
+          106,
+          0,
+          0
+        ],
+        [
+          76,
+          0,
+          0
+        ]
+      ]
+    }
+  },
+  "releaseMetadata": {
+    "languageId": "lsc-co",
+    "gloss": "SEPTIEMBRE",
+    "speechAliases": [
+      "septiembre"
+    ],
+    "categories": [
+      "tiempo_lugares"
+    ],
+    "lexicalClass": "noun",
+    "verbType": "none",
+    "requiresSubjectMarker": false,
+    "motionFormat": "legacy-json-v2",
+    "jsonCompression": "gzip",
+    "reviewStatus": "draft"
+  }
+}

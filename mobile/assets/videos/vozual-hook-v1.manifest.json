@@ -1,0 +1,35 @@
+{
+  "assetId": "vozual-social-hook",
+  "version": 1,
+  "status": "draft-for-owner-review",
+  "language": "es-CO",
+  "hook": "¿Y si tus palabras pudieran verse?",
+  "copy": [
+    "¿Y si tus palabras pudieran verse?",
+    "Dices: «Hola».",
+    "Y también: «Gracias».",
+    "Traductor de voz a Lengua de Señas Colombiana.",
+    "Haz visible lo que dices."
+  ],
+  "sourceAssets": [
+    "assets/videos/hola.mp4",
+    "assets/videos/gracias.mp4",
+    "assets/images/vozual/vozual-app-icon.png",
+    "assets/images/vozual/vozual-wordmark.png"
+  ],
+  "generator": "tools/create-vozual-hook-video.py",
+  "format": {
+    "container": "MP4",
+    "videoCodec": "H.264",
+    "width": 1080,
+    "height": 1920,
+    "frameRate": 30,
+    "durationSeconds": 12,
+    "audio": "none"
+  },
+  "file": {
+    "name": "vozual-hook-v1.mp4",
+    "bytes": 701175,
+    "sha256": "eb8133b30a986c537c8df7de6049f1cfd729e254746c84b8eeb3848fb5ee7214"
+  }
+}

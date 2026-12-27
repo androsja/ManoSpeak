@@ -18,6 +18,7 @@ This document is the engineering source for VOZUAL's Google Play Data safety ans
 | Email address | Optional | No | No | Authentication, support and account recovery/deletion. |
 | User IDs | Optional for account; Firebase installation ID for Remote Config | No | Account ID optional | Authentication, security, profile access and remote configuration. |
 | Photos | Optional | No | No | Identity provider may attach a profile-photo URL to the Firebase Auth record; VOZUAL does not upload camera images. |
+| Purchase history | Yes for users who buy or restore VOZUAL Plus | Review Google Play/Firebase service-provider treatment against current Play definitions | Optional; only Plus billing and restore flows | The app sends a Google Play purchase token to the backend for verification. The server stores the token with product, base plan, subscription state, expiry and account linkage. VOZUAL does not collect payment-card details; Google Play processes the payment. |
 | App interactions | Yes (anonymous product/screen breadcrumbs, network catalogue/config/account requests, and Firebase Messaging interaction events where automatically collected by the bundled SDK) | Review service-provider treatment for Firebase | Existing SDK collection is automatic; notification enrollment is user-controlled | Analytics includes aggregate sign-preview plays, access stage and remaining daily count. VOZUAL does not add push title/body, sign IDs, recognized text, emails or account UIDs to custom notification analytics. |
 | Device or other IDs | Yes | Review Firebase service-provider treatment against current Play definitions | Existing Remote Config, Analytics and Crashlytics use is present; notification use is opt-in | Firebase Installation ID, FCM registration token for sign updates, and Crashlytics Installation UUID support configuration delivery, optional push delivery, non-advertising analytics and crash diagnostics. Android `AD_ID` permission is explicitly removed. |
 | Crash logs | Yes | No | Yes when Crashlytics is bundled | Fatal and non-fatal JS/native stack traces plus sanitized technical breadcrumbs (`CrashlyticsService`), excluding user IDs, emails, audio, transcripts and recognized sign glosses/names. |
@@ -74,7 +75,11 @@ appropriate App Privacy identifier and app-interaction data types, purpose,
 linkage and tracking answers for this release. Notification collection is
 opt-in; VOZUAL does not use it for advertising or cross-app tracking. The
 owner must submit App Store Connect declarations separately; this worksheet
-does not change either store console.
+does not change either store console. The current iOS App Check provider uses
+App Attest with DeviceCheck fallback; Firebase's guide also describes
+DeviceCheck tokens and App Attest attestation/assertion objects as
+usage-dependent collection. Review their identifier/security purpose against
+the final provider path and artifact before submitting App Privacy.
 
 ## Account deletion answers
 

@@ -1,0 +1,153 @@
+{
+  "gloss": "REUNIÓN",
+  "status": "draft",
+  "language": "lsc-CO",
+  "categories": [
+    "trabajo_acciones"
+  ],
+  "lexicalClass": "noun",
+  "reference": "docs/references/lsc-manuals/diccionario-basico-lsc-insor-mineducacion.pdf",
+  "referenceCitation": "Instituto Nacional para Sordos (INSOR) and Instituto Caro y Cuervo. (2006). Diccionario básico de la Lengua de Señas Colombiana. Ministerio de Educación Nacional.",
+  "referenceSection": "II. SOCIEDAD — Instituciones sociales: Administración, gobierno y comercio — REUNIÓN",
+  "referencePage": 392,
+  "referencePdfPage": 444,
+  "referenceUrl": "https://www.colombiaaprende.edu.co/sites/default/files/files_public/2022-04/Diccionario-lengua-de-senas.pdf#page=444",
+  "description": "Both hands in R handshape (index and middle crossed, ring and pinky folded) start tilted inward together ('pegaditas') at chest midline with palms forward and inner edges in contact, sweep outward and forward in a circle while turning inward until palms face backward and outer edges meet together at chest midline.",
+  "authoringNotes": "INSOR printed page 392 (PDF page 444) and Annex 3 p. 573 (PDF p. 625, 'R'): both hands form crossed R (middle finger crossed behind index), start tilted inward in a /\\ tent with inner radial edges and R fingertips touching at chest midline and palms facing forward, then trace a horizontal forward-outward circle while rolling forearms 145 deg until palms face backward and outer ulnar/pinky edges meet together at midline. Neutral, relaxed facial expression. Pending owner visual review and Deaf-led regional review.",
+  "fps": 30,
+  "durationMs": 1800,
+  "coordinateSpace": "normalized-body-x-right-y-down-z-away",
+  "keyframes": [
+    {
+      "ms": 0,
+      "label": "ready",
+      "rightWrist": [0.38, 0.86, -0.34],
+      "rightElbow": [0.31, 1.03, -0.22],
+      "rightDirection": [0.41, -0.914, 0],
+      "rightAcross": [0.914, 0.41, 0],
+      "tiltZDegrees": 24,
+      "palmYawDegrees": 12,
+      "headPitch": 0,
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 250,
+      "label": "start-hold",
+      "rightWrist": [0.38, 0.86, -0.34],
+      "rightElbow": [0.31, 1.03, -0.22],
+      "rightDirection": [0.41, -0.914, 0],
+      "rightAcross": [0.914, 0.41, 0],
+      "tiltZDegrees": 24,
+      "palmYawDegrees": 12,
+      "headPitch": 0,
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 550,
+      "label": "circle-out",
+      "rightWrist": [0.32, 0.84, -0.4],
+      "rightElbow": [0.28, 1.02, -0.24],
+      "rightDirection": [0.21, -0.978, 0],
+      "rightAcross": [0.978, 0.21, 0],
+      "tiltZDegrees": 12,
+      "palmYawDegrees": 60,
+      "headPitch": 0
+    },
+    {
+      "ms": 850,
+      "label": "circle-front",
+      "rightWrist": [0.34, 0.84, -0.45],
+      "rightElbow": [0.3, 1.03, -0.26],
+      "rightDirection": [0, -1, 0],
+      "rightAcross": [1, 0, 0],
+      "tiltZDegrees": 0,
+      "palmYawDegrees": 105,
+      "headPitch": 0
+    },
+    {
+      "ms": 1150,
+      "label": "circle-in",
+      "rightWrist": [0.39, 0.85, -0.4],
+      "rightElbow": [0.34, 1.05, -0.27],
+      "rightDirection": [0.24, -0.97, 0],
+      "rightAcross": [0.97, 0.24, 0],
+      "tiltZDegrees": 14,
+      "palmYawDegrees": 148,
+      "headPitch": 0
+    },
+    {
+      "ms": 1400,
+      "label": "contact-end",
+      "rightWrist": [0.39, 0.86, -0.34],
+      "rightElbow": [0.34, 1.06, -0.28],
+      "rightDirection": [0.5, -0.866, 0],
+      "rightAcross": [0.866, 0.5, 0],
+      "tiltZDegrees": 30,
+      "palmYawDegrees": 168,
+      "headPitch": 0,
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 1800,
+      "label": "finish-hold",
+      "rightWrist": [0.39, 0.86, -0.34],
+      "rightElbow": [0.34, 1.06, -0.28],
+      "rightDirection": [0.5, -0.866, 0],
+      "rightAcross": [0.866, 0.5, 0],
+      "tiltZDegrees": 30,
+      "palmYawDegrees": 168,
+      "headPitch": 0,
+      "tangentMode": "zero"
+    }
+  ],
+  "forearmKeyframes": [
+    {
+      "frame": 0,
+      "transitionFrames": 0,
+      "rightRollDegrees": -105,
+      "wristPitch": 0
+    },
+    {
+      "frame": 8,
+      "transitionFrames": 0,
+      "rightRollDegrees": -105,
+      "wristPitch": 0
+    },
+    {
+      "frame": 42,
+      "transitionFrames": 34,
+      "rightRollDegrees": 55,
+      "wristPitch": 0
+    },
+    {
+      "frame": 54,
+      "transitionFrames": 0,
+      "rightRollDegrees": 55,
+      "wristPitch": 0
+    }
+  ],
+  "handPose": {
+    "sourceModel": "mobile/assets/models/vozual_woman_avatar_hands_v4.glb",
+    "coordinateSpace": "wrist-relative-x-index-y-down-z-away",
+    "palmScale": 0.95,
+    "jointRotationsDegrees": {
+      "thumb": [[36, 52, -40], [48, 0, 0], [36, 0, 0]],
+      "index": [[4, 0, 8], [6, 0, 0], [0, 0, 0]],
+      "middle": [[-6, 0, -10], [8, 0, 0], [0, 0, 0]],
+      "ring": [[88, 0, 0], [112, 0, 0], [96, 0, 0]],
+      "pinky": [[90, 0, 0], [114, 0, 0], [98, 0, 0]]
+    }
+  },
+  "releaseMetadata": {
+    "languageId": "lsc-co",
+    "gloss": "REUNIÓN",
+    "speechAliases": ["reunión", "reunion"],
+    "categories": ["trabajo_acciones"],
+    "lexicalClass": "noun",
+    "verbType": "none",
+    "requiresSubjectMarker": false,
+    "motionFormat": "legacy-json-v2",
+    "jsonCompression": "gzip",
+    "reviewStatus": "draft"
+  }
+}

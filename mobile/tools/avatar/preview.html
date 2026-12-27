@@ -563,11 +563,11 @@
           <h3 class="pose-reference-fingers-heading">Forma de cada dedo</h3>
           <p class="pose-reference-fingers-help">El pulgar tiene un control independiente de extensión. En los demás dedos, los valores negativos extienden y los positivos cierran cada dedo.</p>
           <div class="pose-reference-row"><label for="pose-reference-thumb">Extensión del pulgar</label><input id="pose-reference-thumb" type="range" min="0" max="100" step="1" value="0" /><output id="pose-reference-thumb-value">0% extendido</output></div>
-          <label for="pose-reference-finger-select" class="pose-reference-fingers-heading">Dedo conectado al área de movimiento</label>
+          <label for="pose-reference-finger-select" class="pose-reference-fingers-heading">Dedo que moverás con el área inferior</label>
           <select id="pose-reference-finger-select" class="pose-reference-finger-select">
             <option value="thumb">Pulgar</option><option value="index">Índice</option><option value="middle">Medio</option><option value="ring">Anular</option><option value="pinky">Meñique</option>
           </select>
-          <p id="pose-reference-finger-help" class="pose-reference-fingers-help">Arrastra el punto: arriba lo acerca hacia delante; a los lados lo separa de la palma.</p>
+          <p id="pose-reference-finger-help" class="pose-reference-fingers-help">Para ajustar el pulgar, selecciona «Pulgar». Arrastra el punto: arriba lo acerca hacia delante; a los lados lo separa de la palma.</p>
           <div class="pose-reference-pad thumb-position-pad" id="pose-reference-finger-pad" role="slider" tabindex="0" aria-label="Mover el pulgar hacia los lados y hacia delante">
             <span class="pose-reference-crosshair" id="pose-reference-finger-crosshair" aria-hidden="true"></span>
           </div>
@@ -1475,7 +1475,8 @@
         }
         const playbackState = window.getVozualPlaybackState?.();
         const referenceFrame = Number(parameters.get('reference_frame'));
-        if (playbackState?.active && Number.isInteger(referenceFrame) && referenceFrame > 0) {
+        if (playbackState?.active && parameters.has('reference_frame')
+            && Number.isInteger(referenceFrame) && referenceFrame >= 0) {
           window.seekVozualPlayback?.((referenceFrame / Math.max(1, rigEditorFps)) * 1000);
         } else if (playbackState?.active && playbackState.frameIndex < 6) {
           window.seekVozualPlayback?.((6 / Math.max(1, rigEditorFps)) * 1000);

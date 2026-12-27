@@ -19,19 +19,20 @@ describe('verify-hola-golden', () => {
       byteLength: HOLA_GOLDEN.byteLength,
       sha256: HOLA_GOLDEN.sha256,
       fps: 30,
-      frameCount: 73,
+      frameCount: 20,
       layout: 'pose33_left21_right21_face468',
       activeHand: 'right',
       contact: {
         anchor: 'temple',
-        startFrame: 16,
-        endFrame: 19,
+        startFrame: 0,
+        endFrame: 2,
         palm: 'camera',
       },
+      handShapes: {right: 'captured', left: 'open-palm'},
     });
   });
 
-  it('raises the right fingertips diagonally, releases before descending and returns to rest', () => {
+  it('starts from frame 17, ends on the approved frame and keeps the left hand pointed down', () => {
     const motion = parseJsonMotionDocument(JSON.parse(fs.readFileSync(assetPath, 'utf8')));
     const {frames, avatarProfile} = motion;
     expect(avatarProfile).toMatchObject({
@@ -39,18 +40,21 @@ describe('verify-hola-golden', () => {
       rigContactUseAvatarAnchor: true,
       rigContactLandmark: 8,
       rigContactSnap: 1,
+      activeHand: 'right',
+      rigRightHandShape: 'captured',
+      rigLeftHandShape: 'open-palm',
+      rigRightPalmAxialRollDegrees: 0,
+      contactStartFrame: 0,
+      contactEndFrame: 2,
     });
-    const wrist = 54; // Pose (33) and left hand (21) precede the right hand.
-    const contact = frames[16].bodyHands;
-    const indexTip = contact[wrist + 8];
-    expect(indexTip[0]).toBeGreaterThan(contact[wrist][0]);
-    expect(indexTip[1]).toBeLessThan(contact[wrist][1]);
-    const release = frames[28].bodyHands[wrist];
-    expect(release[0]).toBeLessThan(contact[wrist][0]);
-    expect(release[1]).toBeLessThan(contact[wrist][1]);
-    expect(release[2]).toBeLessThan(contact[wrist][2]);
-    expect(frames[39].bodyHands[wrist][1]).toBeGreaterThan(contact[wrist][1]);
-    expect(frames.at(-1)?.bodyHands).toEqual(frames[0].bodyHands);
+    expect(frames).toHaveLength(20);
+    expect(avatarProfile.rigHandKeyframes[avatarProfile.rigHandKeyframes.length - 1].frame).toBe(19);
+    const leftWrist = frames[0].bodyHands[15];
+    expect(frames[0].bodyHands[13]).toEqual([0.73, 0.91, -0.03]);
+    expect(leftWrist).toEqual([0.75, 1.14, -0.03]);
+    expect([41, 45, 49, 53].every(index => frames[0].bodyHands[index][1] > leftWrist[1])).toBe(true);
+    expect(frames[frames.length - 1].bodyHands[16]).toEqual([0.205, 0.52, -0.26]);
+    expect(frames.every(frame => frame.face.flat().every(value => value === 0))).toBe(true);
   });
 
   it('fails when a byte changes even if the JSON contract remains valid', () => {

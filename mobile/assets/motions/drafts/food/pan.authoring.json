@@ -1,0 +1,351 @@
+{
+  "gloss": "PAN",
+  "status": "draft",
+  "language": "lsc-CO",
+  "reference": "https://educativo.insor.gov.co/diccionario/3571-2/",
+  "referencePage": 70,
+  "referencePdfPage": 122,
+  "referenceFile": "docs/references/lsc-manuals/diccionario-basico-lsc-insor-mineducacion.pdf",
+  "referenceCitation": "INSOR and Ministerio de Educación Nacional, Diccionario básico de la lengua de señas colombiana, PAN entry, printed page 70 (PDF page 122). The owner-provided six-frame sign demonstration is used for timing and contact motion.",
+  "sourceHandshape": "La mano con la palma hacia abajo, los dedos juntos, el pulgar enfrentado a estos y las puntas de los dedos hacia adentro coge los dedos de la mano contraria, que se encuentra en la misma posición y configuración.",
+  "description": "The smiling avatar holds the left hand still, palm down, with its fingertips gathered into a beak. The right hand begins with a rounded opening, approaches the left fingertips and closes its long fingers and thumb around them twice.",
+  "ownerVideoInterpretation": "The owner clarified that the stationary left hand forms a beak with its palm down. The moving right thumb narrows the opening during each closure without twisting or shortening.",
+  "fps": 30,
+  "durationMs": 1600,
+  "coordinateSpace": "normalized-body-x-right-y-down-z-away",
+  "keyframes": [
+    {
+      "ms": 0,
+      "label": "open-c-away",
+      "rightWrist": [
+        0.22,
+        0.88,
+        -0.45
+      ],
+      "rightElbow": [
+        0.2,
+        1,
+        -0.16
+      ],
+      "leftWrist": [
+        0.67,
+        0.86,
+        -0.45
+      ],
+      "leftElbow": [
+        0.81,
+        1,
+        -0.16
+      ],
+      "rightDirection": [
+        0.8,
+        -0.6,
+        0
+      ],
+      "rightAcross": [
+        0.6,
+        0.8,
+        0
+      ],
+      "leftDirection": [
+        -1,
+        0,
+        0
+      ],
+      "leftAcross": [
+        0,
+        0,
+        1
+      ],
+      "headPitch": 0,
+      "thumbDrop": 0.07,
+      "thumbReach": 0.14
+    },
+    {
+      "ms": 170,
+      "label": "first-close",
+      "rightWrist": [
+        0.33,
+        0.82,
+        -0.53
+      ],
+      "rightElbow": [
+        0.2,
+        1,
+        -0.18
+      ],
+      "leftWrist": [
+        0.67,
+        0.86,
+        -0.45
+      ],
+      "leftElbow": [
+        0.81,
+        1,
+        -0.16
+      ],
+      "rightDirection": [
+        1,
+        0,
+        0
+      ],
+      "rightAcross": [
+        0,
+        0,
+        1
+      ],
+      "leftDirection": [
+        -1,
+        0,
+        0
+      ],
+      "leftAcross": [
+        0,
+        0,
+        1
+      ],
+      "headPitch": 0,
+      "thumbDrop": 0.05,
+      "thumbReach": 0.15
+    },
+    {
+      "ms": 433,
+      "label": "open-c-again",
+      "rightWrist": [
+        0.22,
+        0.88,
+        -0.45
+      ],
+      "rightElbow": [
+        0.2,
+        1,
+        -0.16
+      ],
+      "leftWrist": [
+        0.67,
+        0.86,
+        -0.45
+      ],
+      "leftElbow": [
+        0.81,
+        1,
+        -0.16
+      ],
+      "rightDirection": [
+        0.8,
+        -0.6,
+        0
+      ],
+      "rightAcross": [
+        0.6,
+        0.8,
+        0
+      ],
+      "leftDirection": [
+        -1,
+        0,
+        0
+      ],
+      "leftAcross": [
+        0,
+        0,
+        1
+      ],
+      "headPitch": 0,
+      "thumbDrop": 0.07,
+      "thumbReach": 0.14
+    },
+    {
+      "ms": 700,
+      "label": "second-close",
+      "rightWrist": [
+        0.33,
+        0.82,
+        -0.53
+      ],
+      "rightElbow": [
+        0.2,
+        1,
+        -0.18
+      ],
+      "leftWrist": [
+        0.67,
+        0.86,
+        -0.45
+      ],
+      "leftElbow": [
+        0.81,
+        1,
+        -0.16
+      ],
+      "rightDirection": [
+        1,
+        0,
+        0
+      ],
+      "rightAcross": [
+        0,
+        0,
+        1
+      ],
+      "leftDirection": [
+        -1,
+        0,
+        0
+      ],
+      "leftAcross": [
+        0,
+        0,
+        1
+      ],
+      "headPitch": 0,
+      "thumbDrop": 0.05,
+      "thumbReach": 0.15
+    },
+    {
+      "ms": 1000,
+      "label": "flat-cover-finish",
+      "rightWrist": [
+        0.36,
+        0.82,
+        -0.53
+      ],
+      "rightElbow": [
+        0.2,
+        1,
+        -0.18
+      ],
+      "leftWrist": [
+        0.67,
+        0.86,
+        -0.45
+      ],
+      "leftElbow": [
+        0.81,
+        1,
+        -0.16
+      ],
+      "rightDirection": [
+        1,
+        0,
+        0
+      ],
+      "rightAcross": [
+        0,
+        0,
+        1
+      ],
+      "leftDirection": [
+        -1,
+        0,
+        0
+      ],
+      "leftAcross": [
+        0,
+        0,
+        1
+      ],
+      "headPitch": 0,
+      "thumbDrop": 0.05,
+      "thumbReach": 0.15
+    },
+    {
+      "ms": 1600,
+      "label": "flat-cover-hold",
+      "rightWrist": [
+        0.36,
+        0.82,
+        -0.53
+      ],
+      "rightElbow": [
+        0.2,
+        1,
+        -0.18
+      ],
+      "leftWrist": [
+        0.67,
+        0.86,
+        -0.45
+      ],
+      "leftElbow": [
+        0.81,
+        1,
+        -0.16
+      ],
+      "rightDirection": [
+        1,
+        0,
+        0
+      ],
+      "rightAcross": [
+        0,
+        0,
+        1
+      ],
+      "leftDirection": [
+        -1,
+        0,
+        0
+      ],
+      "leftAcross": [
+        0,
+        0,
+        1
+      ],
+      "headPitch": 0,
+      "thumbDrop": 0.05,
+      "thumbReach": 0.15
+    }
+  ],
+  "handKeyframes": [
+    {
+      "frame": 0,
+      "transitionFrames": 0,
+      "baseBend": 0,
+      "thumbExtension": 1,
+      "smile": 0.3,
+      "thumbCurl": 0
+    },
+    {
+      "frame": 5,
+      "transitionFrames": 3,
+      "baseBend": 0.25,
+      "thumbExtension": 1,
+      "smile": 0.3,
+      "thumbCurl": 0
+    },
+    {
+      "frame": 13,
+      "transitionFrames": 3,
+      "baseBend": 0,
+      "thumbExtension": 1,
+      "smile": 0.3,
+      "thumbCurl": 0
+    },
+    {
+      "frame": 21,
+      "transitionFrames": 3,
+      "baseBend": 0.25,
+      "thumbExtension": 1,
+      "smile": 0.3,
+      "thumbCurl": 0
+    },
+    {
+      "frame": 30,
+      "transitionFrames": 4,
+      "baseBend": 0,
+      "thumbExtension": 1,
+      "smile": 0.3,
+      "thumbCurl": 0
+    }
+  ],
+  "releaseMetadata": {
+    "speechAliases": [
+      "pan",
+      "panes"
+    ]
+  },
+  "supportBeak": 0.9,
+  "supportThumbReach": 0.18,
+  "supportThumbDrop": 0.015
+}

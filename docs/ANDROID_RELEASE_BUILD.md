@@ -45,33 +45,21 @@ The AAB is written to `android/app/build/outputs/bundle/release/app-release.aab`
 - ARM64 and ARMv7 as the only packaged ABIs;
 - 16 KB ZIP alignment requested by the bundle and 16 KB ELF alignment for every ARM64 library;
 - embedded R8 mapping and native symbol tables;
-- the packaged `sherpa/silero_vad.onnx` asset required for local microphone capture;
 - removal of obsolete shared-storage permissions and development-only assets/markers.
 
-The VAD model is an ignored local input at
-`android/app/src/main/assets/sherpa/silero_vad.onnx`. Keep it out of Git. The
-Gradle prebuild gate checks its pinned SHA-256, and the AAB verifier rejects a
-bundle without it. A successful build alone does not prove microphone capture.
-
-## Physical device acceptance
-
-Do not upload an Android candidate until its exact binary has been installed and
-checked on a physical phone. On launch, confirm the microphone is idle and no
-microphone or notification permission prompt appears. Tap **HABLAR**, grant the
-microphone permission if requested, speak an alias for an installed approved
-sign such as “hola”, then confirm recognition, the planned LSC gloss, and the
-avatar animation. Also install or update at least one sign and verify there is
-no `.motion.json.download` `ENOENT` error. Record device and binary evidence in
-the Android handoff. A release check on a different artifact does not satisfy
-this gate.
-
-Keep `NOTIFICATIONS_ENABLED` in `mobile/src/config/featureFlags.ts` set to
-`false` while product notifications remain unapproved. This disables push
-initialization and handling, the inbox route, and the runtime request for
-`POST_NOTIFICATIONS`. Android's required foreground-service status notice can
-still appear only while the user has started microphone listening.
-
 The production AAB contains the R8 mapping and native symbol tables in `BUNDLE-METADATA`, allowing Google Play to deobfuscate Java/Kotlin and native crashes. A temporary validation key can prove the build pipeline locally, but an artifact signed with that temporary key must never be uploaded.
+
+## Physical-device acceptance for every Android binary
+
+Complete this check on a physical Android device before uploading each new APK or AAB. Build the candidate from committed source, install its staging APK or a device-installable artifact derived from the same release source, and keep any Play-installed package intact.
+
+1. Open VOZUAL. Confirm the avatar renders and the microphone remains idle. Opening the app or avatar must not start listening or request microphone permission.
+2. Tap **HABLAR**, speak the alias of an approved sign already installed, and confirm the recognized text and LSC sequence appear.
+3. Confirm the avatar animates the expected sign. A library preview button alone does not satisfy this test.
+4. Install or update at least one approved sign on the candidate and confirm that its playback works. Any failed download, including an `ENOENT` for a `.motion.json.download` file, blocks the release.
+5. Record the build, device/Android version, spoken test phrase, recognized sequence, result, and screenshot or video in the release handoff.
+
+Do not upload while any item fails. Keep the unapproved notification inbox and push registration out of the candidate until the owner has approved and committed them. The Android foreground-service notification may appear, and `POST_NOTIFICATIONS` may be requested, only after the user taps **HABLAR**; never start listening or request microphone/notification permissions on app launch.
 
 ## Historical Play Billing bootstrap
 

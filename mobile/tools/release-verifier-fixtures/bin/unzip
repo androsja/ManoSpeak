@@ -14,9 +14,6 @@ if [[ "${1:-}" == '-Z1' ]]; then
       'base/assets/avatar/runtime.js' \
       'base/assets/avatar/vozual_woman_avatar.glb'
   fi
-  if [[ "${MOCK_SILERO_VAD:-1}" == '1' ]]; then
-    printf '%s\n' 'base/assets/sherpa/silero_vad.onnx'
-  fi
   exit 0
 fi
 
