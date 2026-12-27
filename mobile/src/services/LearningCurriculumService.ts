@@ -113,8 +113,11 @@ function inferFacialCue(sign: InstalledSign, phrase?: InstalledPhrase): string |
   if (gloss === 'NO' || gloss === 'NO ENTIENDO') {
     return 'Expresión seria y movimiento suave de cabeza';
   }
-  if (gloss === 'FELIZ' || gloss === 'GRACIAS' || gloss === 'BUENOS DÍAS') {
+  if (gloss === 'FELIZ' || gloss === 'GRACIAS' || gloss === 'BUENOS DÍAS' || gloss === 'HOLA') {
     return 'Expresión abierta y sonrisa suave';
+  }
+  if (gloss === 'PERDÓN' || gloss === 'AYÚDAME') {
+    return 'Mirada directa y gesto amable de solicitud';
   }
   if (phrase?.spanish.includes('¿')) {
     return 'Acompaña el final con gesto de pregunta';

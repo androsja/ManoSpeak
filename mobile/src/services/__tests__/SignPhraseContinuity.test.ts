@@ -1,5 +1,10 @@
 import {MotionFrame, MotionPoint, SignMotion} from '../CompactSignMotion';
 import {coarticulateSignMotion, signPlaybackRange} from '../SignPhraseContinuity';
+import {
+  blendFacialEdits,
+  resolvePhraseFacialProsodyBaseline,
+  riggedFacialEditAtFrame,
+} from '../AvatarMotionPresentation';
 
 const point = (x: number, y: number, z = 0): MotionPoint => [x, y, z];
 
@@ -139,5 +144,27 @@ describe('sign phrase continuity', () => {
       continuationStartFrame: 2,
       endFrame: 4,
     });
+  });
+
+  it('smoothly blends facial prosody across phrases and lets explicit sign keyframes override defaults', () => {
+    const whBaseline = resolvePhraseFacialProsodyBaseline('¿CÓMO ESTÁS?');
+    expect(whBaseline.browRaise).toBeLessThan(0);
+
+    const yesNoBaseline = resolvePhraseFacialProsodyBaseline('¿Quieres agua?');
+    expect(yesNoBaseline.browRaise).toBeGreaterThan(0);
+
+    expect(riggedFacialEditAtFrame(undefined, 0, whBaseline)).toEqual(whBaseline);
+
+    const overridden = riggedFacialEditAtFrame(
+      [{frame: 10, transitionFrames: 4, browRaise: 0.6, smile: 0.4}],
+      10,
+      whBaseline,
+    );
+    expect(overridden.browRaise).toBeCloseTo(0.6);
+    expect(overridden.smile).toBeCloseTo(0.4);
+
+    const mid = blendFacialEdits(whBaseline, overridden, 0.5);
+    expect(mid.browRaise).toBeGreaterThan(whBaseline.browRaise);
+    expect(mid.browRaise).toBeLessThan(overridden.browRaise);
   });
 });

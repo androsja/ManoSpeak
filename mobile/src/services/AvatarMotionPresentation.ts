@@ -404,19 +404,81 @@ export function riggedHandsEditPoseAtFrame(
 }
 
 /** Evaluates authored facial controls on the same smooth keyframe timeline as hands. */
-export function riggedFacialEditAtFrame(
-  keyframes: RiggedHandEditKeyframe[] | undefined,
-  frame: number,
+export function blendFacialEdits(
+  from: RiggedFacialEdit,
+  to: RiggedFacialEdit,
+  progress: number,
 ): RiggedFacialEdit {
-  const normalized = normalizeRiggedHandEditKeyframes(keyframes);
-  let previous: Pick<NormalizedRiggedHandEditKeyframe, 'frame' | 'transitionFrames'> & RiggedFacialEdit = {
-    frame: 0,
-    transitionFrames: 1,
+  const clamped = Math.max(0, Math.min(1, Number.isFinite(progress) ? progress : 0));
+  const smooth = clamped * clamped * (3 - 2 * clamped);
+  return {
+    smile: from.smile + (to.smile - from.smile) * smooth,
+    mouthPucker: from.mouthPucker + (to.mouthPucker - from.mouthPucker) * smooth,
+    mouthOpening: from.mouthOpening + (to.mouthOpening - from.mouthOpening) * smooth,
+    eyeWidening: from.eyeWidening + (to.eyeWidening - from.eyeWidening) * smooth,
+    browRaise: from.browRaise + (to.browRaise - from.browRaise) * smooth,
+  };
+}
+
+export function resolvePhraseFacialProsodyBaseline(
+  glossOrPhrase: string,
+): RiggedFacialEdit {
+  const upper = glossOrPhrase.trim().toUpperCase();
+  const base: RiggedFacialEdit = {
     smile: 0,
     mouthPucker: 0,
     mouthOpening: 0,
     eyeWidening: 0,
     browRaise: 0,
+  };
+  if (!upper) return base;
+  if (
+    upper.includes('¿CÓMO') ||
+    upper.includes('¿CUÁNDO') ||
+    upper.includes('¿CUÁNTO') ||
+    upper.includes('¿DÓNDE') ||
+    upper.includes('¿QUÉ') ||
+    upper.includes('¿QUIÉN')
+  ) {
+    return {...base, browRaise: -0.28};
+  }
+  if (upper.includes('?') || upper.includes('¿')) {
+    return {...base, browRaise: 0.28, eyeWidening: 0.12};
+  }
+  if (upper === 'NO' || upper === 'NO ENTIENDO' || upper.startsWith('NO ')) {
+    return {...base, browRaise: -0.18};
+  }
+  if (
+    upper === 'HOLA' ||
+    upper === 'GRACIAS' ||
+    upper === 'BUENOS DÍAS' ||
+    upper === 'FELIZ'
+  ) {
+    return {...base, smile: 0.25};
+  }
+  return base;
+}
+
+export function riggedFacialEditAtFrame(
+  keyframes: RiggedHandEditKeyframe[] | undefined,
+  frame: number,
+  baseline?: Partial<RiggedFacialEdit>,
+): RiggedFacialEdit {
+  const normalized = normalizeRiggedHandEditKeyframes(keyframes);
+  const initialBaseline: RiggedFacialEdit = {
+    smile: baseline?.smile ?? 0,
+    mouthPucker: baseline?.mouthPucker ?? 0,
+    mouthOpening: baseline?.mouthOpening ?? 0,
+    eyeWidening: baseline?.eyeWidening ?? 0,
+    browRaise: baseline?.browRaise ?? 0,
+  };
+  if (normalized.length === 0) {
+    return initialBaseline;
+  }
+  let previous: Pick<NormalizedRiggedHandEditKeyframe, 'frame' | 'transitionFrames'> & RiggedFacialEdit = {
+    frame: 0,
+    transitionFrames: 1,
+    ...initialBaseline,
   };
   const currentFrame = Math.max(0, Number.isFinite(frame) ? frame : 0);
   for (const target of normalized) {
