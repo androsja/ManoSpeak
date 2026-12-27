@@ -489,6 +489,19 @@ const esCO = {
   'modeShell.speakTitle': 'Comunicar una frase',
   'modeShell.speakSubtitle': 'Habla o escribe una frase puntual para mostrarla al instante.',
   'modeShell.goToListen': 'Ir al modo Escuchar',
+  'speak.headerTitle': 'Hablarle a una persona sorda',
+  'speak.headerSubtitle': 'Di o escribe una frase y el avatar la seña. El micrófono se apaga solo.',
+  'speak.quickPhrases': 'Frases rápidas',
+  'speak.inputPlaceholder': 'Escribe una frase en español...',
+  'speak.playText': 'Señar',
+  'speak.slowSpeed': '0.5x Lento',
+  'speak.normalSpeed': '1.0x Normal',
+  'speak.repeat': 'Repetir seña',
+  'speak.micTapToSpeak': 'Toca para decir una frase',
+  'speak.micListening': 'Escuchando una frase... Toca para terminar',
+  'speak.noMatches': 'No encontré señas instaladas para esa frase. Prueba otra o usa una frase rápida.',
+  'speak.emptyAvatarHint': 'Elige una frase rápida, escribe o toca el micrófono para empezar.',
+  'speak.glossLabel': 'Glosas:',
 } as const;
 
 export type TranslationKey = keyof typeof esCO;
@@ -966,6 +979,19 @@ const enUS: TranslationCatalog = {
   'modeShell.speakTitle': 'Communicate a phrase',
   'modeShell.speakSubtitle': 'Speak or type a single phrase to show on the avatar.',
   'modeShell.goToListen': 'Go to Listen mode',
+  'speak.headerTitle': 'Talk to a Deaf person',
+  'speak.headerSubtitle': 'Say or type one phrase and the avatar signs it. The mic stops automatically.',
+  'speak.quickPhrases': 'Quick phrases',
+  'speak.inputPlaceholder': 'Type a phrase in Spanish...',
+  'speak.playText': 'Sign',
+  'speak.slowSpeed': '0.5x Slow',
+  'speak.normalSpeed': '1.0x Normal',
+  'speak.repeat': 'Repeat sign',
+  'speak.micTapToSpeak': 'Tap to say a phrase',
+  'speak.micListening': 'Listening for one phrase... Tap to finish',
+  'speak.noMatches': 'No installed signs matched that phrase. Try another or tap a quick phrase.',
+  'speak.emptyAvatarHint': 'Pick a quick phrase, type, or tap the mic to start.',
+  'speak.glossLabel': 'Glosses:',
 };
 
 const catalogs: Record<AppLocale, TranslationCatalog> = { 'es-CO': esCO, 'en-US': enUS };

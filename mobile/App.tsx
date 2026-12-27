@@ -3,6 +3,7 @@ import {AppState, Pressable, StatusBar, StyleSheet, Text, View} from 'react-nati
 import {SafeAreaProvider, SafeAreaView} from 'react-native-safe-area-context';
 import {AccountActivationScreen} from './src/components/AccountActivationScreen';
 import { ListenerScreen } from './src/components/ListenerScreen';
+import {SpeakToDeafScreen} from './src/components/SpeakToDeafScreen';
 import {ThreeModeTabBar, type VozualMode} from './src/components/ThreeModeTabBar';
 import {
   hasSeenWelcomeHook,
@@ -466,15 +467,10 @@ function AppContent() {
             }}
           />
         ) : activeMode === 'speak' ? (
-          <View style={styles.modeShellCard} testID="speak-mode-shell">
-            <Text style={styles.modeShellTitle}>{t('modeShell.speakTitle')}</Text>
-            <Text style={styles.modeShellSubtitle}>{t('modeShell.speakSubtitle')}</Text>
-            <Pressable
-              style={styles.modeShellButton}
-              onPress={() => setActiveMode('listen')}>
-              <Text style={styles.modeShellButtonText}>{t('modeShell.goToListen')}</Text>
-            </Pressable>
-          </View>
+          <SpeakToDeafScreen
+            installedSigns={availableSigns}
+            installedPhrases={availablePhrases}
+          />
         ) : (
           <View style={styles.modeShellCard} testID="learn-mode-shell">
             <Text style={styles.modeShellTitle}>{t('modeShell.learnTitle')}</Text>
