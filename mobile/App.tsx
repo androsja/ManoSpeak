@@ -1,8 +1,14 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
-import {AppState, StatusBar, StyleSheet} from 'react-native';
+import {AppState, Pressable, StatusBar, StyleSheet, Text, View} from 'react-native';
 import {SafeAreaProvider, SafeAreaView} from 'react-native-safe-area-context';
 import {AccountActivationScreen} from './src/components/AccountActivationScreen';
 import { ListenerScreen } from './src/components/ListenerScreen';
+import {ThreeModeTabBar, type VozualMode} from './src/components/ThreeModeTabBar';
+import {
+  hasSeenWelcomeHook,
+  markWelcomeHookSeen,
+  WelcomeHookModal,
+} from './src/components/WelcomeHookModal';
 import {
   DEFAULT_APP_ACCESS_CONFIG,
   loadAppAccessConfig,
@@ -35,7 +41,7 @@ import {
   type InstalledPhrase,
   type InstalledSign,
 } from './src/services/SignLanguageService';
-import {I18nProvider} from './src/i18n/I18n';
+import {I18nProvider, useI18n} from './src/i18n/I18n';
 import {logBreadcrumb, logScreenBreadcrumb} from './src/services/AnalyticsService';
 import {initializeCrashlytics, recordNonFatalError} from './src/services/CrashlyticsService';
 import {clearLocalSignPreviewUsage} from './src/services/SignPreviewUsageService';
@@ -55,6 +61,9 @@ import {
 } from './src/services/NotificationInboxService';
 
 function AppContent() {
+  const {t} = useI18n();
+  const [activeMode, setActiveMode] = useState<VozualMode>('learn');
+  const [welcomeOpen, setWelcomeOpen] = useState(false);
   const [accessConfig, setAccessConfig] = useState<AppAccessConfig>(DEFAULT_APP_ACCESS_CONFIG);
   const [account, setAccount] = useState<ActivationAccount | null>(null);
   const [hasPlusEntitlement, setHasPlusEntitlement] = useState(false);
@@ -275,6 +284,9 @@ function AppContent() {
   const activationIsRequired = accessConfig.activationRequired && accountReady && !account;
   useEffect(() => {
     initializeCrashlytics();
+    hasSeenWelcomeHook().then(seen => {
+      if (!seen) setWelcomeOpen(true);
+    });
   }, []);
   useEffect(() => {
     if (!libraryCheckComplete) return;
@@ -392,49 +404,93 @@ function AppContent() {
     );
   }
 
+  const handleSelectWelcomeMode = useCallback((mode: VozualMode) => {
+    setActiveMode(mode);
+    setWelcomeOpen(false);
+    void markWelcomeHookSeen();
+  }, []);
+
+  const handleSkipWelcome = useCallback(() => {
+    setWelcomeOpen(false);
+    void markWelcomeHookSeen();
+  }, []);
+
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="light-content" />
-      <ListenerScreen
-        account={account}
-        accessConfig={accessConfig}
-        hasPlusEntitlement={hasPlusEntitlement}
-        openPlusAfterAccount={openPlusAfterActivation}
-        onPlusActivationFlowOpened={completePlusActivationFlow}
-        onAccessStageChange={setSignPreviewAccessStage}
-        onManageAccount={(forPlus = false) => {
-          setActivationForPlus(forPlus);
-          setActivationOpen(true);
-        }}
-        installedSigns={availableSigns}
-        installedPhrases={availablePhrases}
-        availableSignChangeCount={availableSignChangeCount}
-        notificationUnreadCount={notificationEvents.reduce(
-          (count, event) => count + (event.read ? 0 : 1),
-          0,
-        )}
-        onOpenNotificationInbox={NOTIFICATIONS_ENABLED
-          ? () => setNotificationScreen('inbox')
-          : undefined}
-        onManageSignLanguages={() => {
-          setInitialLibrarySetup(false);
-          setLibraryOpen(true);
-        }}
-        onSignOut={() => closeActivationSession()}
-        onDeleteAccount={async () => {
-          try {
-            const deletedUid = account?.uid;
-            await deleteActivationAccount(accessConfig.googleWebClientId);
-            if (deletedUid) {
-              await clearLocalSignPreviewUsage(deletedUid).catch(() => undefined);
-            }
-            logBreadcrumb('account_deleted', {});
-          } catch (error) {
-            recordNonFatalError('auth', error, {stage: 'delete_account'});
-            throw error;
-          }
-        }}
+      <WelcomeHookModal
+        visible={welcomeOpen}
+        onSelectMode={handleSelectWelcomeMode}
+        onSkip={handleSkipWelcome}
       />
+      <View style={styles.modeBody}>
+        {activeMode === 'listen' ? (
+          <ListenerScreen
+            account={account}
+            accessConfig={accessConfig}
+            hasPlusEntitlement={hasPlusEntitlement}
+            openPlusAfterAccount={openPlusAfterActivation}
+            onPlusActivationFlowOpened={completePlusActivationFlow}
+            onAccessStageChange={setSignPreviewAccessStage}
+            onManageAccount={(forPlus = false) => {
+              setActivationForPlus(forPlus);
+              setActivationOpen(true);
+            }}
+            installedSigns={availableSigns}
+            installedPhrases={availablePhrases}
+            availableSignChangeCount={availableSignChangeCount}
+            notificationUnreadCount={notificationEvents.reduce(
+              (count, event) => count + (event.read ? 0 : 1),
+              0,
+            )}
+            onOpenNotificationInbox={NOTIFICATIONS_ENABLED
+              ? () => setNotificationScreen('inbox')
+              : undefined}
+            onManageSignLanguages={() => {
+              setInitialLibrarySetup(false);
+              setLibraryOpen(true);
+            }}
+            onSignOut={() => closeActivationSession()}
+            onDeleteAccount={async () => {
+              try {
+                const deletedUid = account?.uid;
+                await deleteActivationAccount(accessConfig.googleWebClientId);
+                if (deletedUid) {
+                  await clearLocalSignPreviewUsage(deletedUid).catch(() => undefined);
+                }
+                logBreadcrumb('account_deleted', {});
+              } catch (error) {
+                recordNonFatalError('auth', error, {stage: 'delete_account'});
+                throw error;
+              }
+            }}
+          />
+        ) : activeMode === 'speak' ? (
+          <View style={styles.modeShellCard} testID="speak-mode-shell">
+            <Text style={styles.modeShellTitle}>{t('modeShell.speakTitle')}</Text>
+            <Text style={styles.modeShellSubtitle}>{t('modeShell.speakSubtitle')}</Text>
+            <Pressable
+              style={styles.modeShellButton}
+              onPress={() => setActiveMode('listen')}>
+              <Text style={styles.modeShellButtonText}>{t('modeShell.goToListen')}</Text>
+            </Pressable>
+          </View>
+        ) : (
+          <View style={styles.modeShellCard} testID="learn-mode-shell">
+            <Text style={styles.modeShellTitle}>{t('modeShell.learnTitle')}</Text>
+            <Text style={styles.modeShellSubtitle}>{t('modeShell.learnSubtitle')}</Text>
+            <Pressable
+              style={styles.modeShellButton}
+              onPress={() => {
+                setInitialLibrarySetup(false);
+                setLibraryOpen(true);
+              }}>
+              <Text style={styles.modeShellButtonText}>{t('modeShell.openDictionary')}</Text>
+            </Pressable>
+          </View>
+        )}
+      </View>
+      <ThreeModeTabBar activeMode={activeMode} onSelectMode={setActiveMode} />
     </SafeAreaView>
   );
 }
@@ -453,5 +509,38 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#0F172A',
+  },
+  modeBody: {
+    flex: 1,
+  },
+  modeShellCard: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 24,
+  },
+  modeShellTitle: {
+    color: '#F8FAFC',
+    fontSize: 22,
+    fontWeight: '800',
+    marginBottom: 8,
+    textAlign: 'center',
+  },
+  modeShellSubtitle: {
+    color: '#94A3B8',
+    fontSize: 14,
+    textAlign: 'center',
+    marginBottom: 20,
+  },
+  modeShellButton: {
+    backgroundColor: '#0EA5E9',
+    paddingHorizontal: 18,
+    paddingVertical: 12,
+    borderRadius: 12,
+  },
+  modeShellButtonText: {
+    color: '#0F172A',
+    fontSize: 14,
+    fontWeight: '700',
   },
 });
