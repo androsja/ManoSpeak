@@ -1,6 +1,7 @@
 import React, {useMemo, useState} from 'react';
 import {Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
 import {useI18n} from '../i18n/I18n';
+import {logBreadcrumb} from '../services/AnalyticsService';
 import {
   buildDailyChallengeLesson,
   buildDynamicCurriculum,
@@ -116,7 +117,15 @@ export const LearnHomeScreen: React.FC<Props> = ({
         <Pressable
           testID="learn-novedades-card"
           style={styles.novedadesCard}
-          onPress={() => onStartLesson(novedadesLesson, {realSpeed})}>
+          onPress={() => {
+            logBreadcrumb('lesson_started', {
+              unit_id: novedadesLesson.unitId,
+              real_speed: realSpeed,
+              is_daily: false,
+              is_novedades: true,
+            });
+            onStartLesson(novedadesLesson, {realSpeed});
+          }}>
           <Text style={styles.novedadesTitle}>
             {t('learn.novedadesTitle', {count: novedadesLesson.glosses.length})}
           </Text>
@@ -128,7 +137,15 @@ export const LearnHomeScreen: React.FC<Props> = ({
         <Pressable
           testID="learn-daily-card"
           style={[styles.dailyCard, dailyDone && styles.dailyCardDone]}
-          onPress={() => onStartLesson(dailyLesson, {realSpeed})}>
+          onPress={() => {
+            logBreadcrumb('lesson_started', {
+              unit_id: dailyLesson.unitId,
+              real_speed: realSpeed,
+              is_daily: true,
+              is_novedades: false,
+            });
+            onStartLesson(dailyLesson, {realSpeed});
+          }}>
           <Text style={styles.dailyTitle}>
             {dailyDone ? t('learn.dailyDone') : t('learn.dailyTitle')}
           </Text>
@@ -206,7 +223,15 @@ export const LearnHomeScreen: React.FC<Props> = ({
               <Pressable
                 testID={`learn-start-${unit.id}`}
                 style={styles.unitButton}
-                onPress={() => onStartLesson(firstPending, {realSpeed})}>
+                onPress={() => {
+                  logBreadcrumb('lesson_started', {
+                    unit_id: unit.id,
+                    real_speed: realSpeed,
+                    is_daily: false,
+                    is_novedades: false,
+                  });
+                  onStartLesson(firstPending, {realSpeed});
+                }}>
                 <Text style={styles.unitButtonText}>
                   {t('learn.startLesson')} · {firstPending.titleKey}
                 </Text>

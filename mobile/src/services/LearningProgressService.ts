@@ -1,3 +1,5 @@
+import {recordNonFatalError} from './CrashlyticsService';
+
 export type SignMasteryStatus = 'unseen' | 'seen' | 'recognized' | 'mastered';
 
 export type SignMasteryRecord = {
@@ -240,8 +242,8 @@ export async function loadLocalLearningProgress(): Promise<LearningProgressState
 export async function saveLocalLearningProgress(state: LearningProgressState): Promise<void> {
   try {
     await localFileSystem().writeFile(progressFilePath(), JSON.stringify(state), 'utf8');
-  } catch {
-    // Best-effort local persistence.
+  } catch (error) {
+    recordNonFatalError('learning', error, {stage: 'save_local_progress'});
   }
 }
 
@@ -272,7 +274,8 @@ export async function syncLearningProgressWithCloud(
     await firestoreMod.setDoc(ref, merged, {merge: true});
     await saveLocalLearningProgress(merged);
     return merged;
-  } catch {
+  } catch (error) {
+    recordNonFatalError('learning', error, {stage: 'cloud_sync'});
     return localState;
   }
 }

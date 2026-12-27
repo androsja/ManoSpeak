@@ -1,6 +1,7 @@
 import React, {useMemo, useState} from 'react';
 import {Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
 import {useI18n} from '../i18n/I18n';
+import {logBreadcrumb} from '../services/AnalyticsService';
 import {
   groupInstalledSignsByHandPosture,
   type VozualHandPostureId,
@@ -73,7 +74,15 @@ export const HandshapeLabScreen: React.FC<Props> = ({installedSigns, onClose}) =
               key={posture.id}
               testID={`handshape-posture-${posture.id}`}
               style={[styles.postureChip, active && styles.postureChipActive]}
-              onPress={() => setSelectedId(posture.id)}>
+              onPress={() => {
+                const count =
+                  groups.find(g => g.posture.id === posture.id)?.matchingSigns.length ?? 0;
+                logBreadcrumb('handshape_posture_selected', {
+                  posture_id: posture.id,
+                  matching_count: count,
+                });
+                setSelectedId(posture.id);
+              }}>
               <Text style={styles.postureIcon}>{posture.icon}</Text>
               <Text style={styles.postureName}>
                 {locale === 'en-US' ? posture.nameEn : posture.nameEs}

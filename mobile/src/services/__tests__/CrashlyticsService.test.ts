@@ -101,4 +101,30 @@ describe('CrashlyticsService', () => {
       has_plus: 'true',
     });
   });
+
+  it('records non-fatal errors for notifications, learning, and app_update areas', () => {
+    recordNonFatalError('notifications', new Error('Inbox sync failed'), {stage: 'refresh_inbox'});
+    recordNonFatalError('learning', new Error('Progress sync failed'), {stage: 'cloud_sync'});
+    recordNonFatalError('app_update', new Error('Store lookup failed'), {stage: 'ios_store_lookup'});
+
+    expect(mockRecordError).toHaveBeenCalledTimes(3);
+    expect(mockRecordError).toHaveBeenNthCalledWith(
+      1,
+      mockCrashlyticsInstance,
+      expect.objectContaining({message: 'Non-fatal error in notifications'}),
+      'notifications:Error',
+    );
+    expect(mockRecordError).toHaveBeenNthCalledWith(
+      2,
+      mockCrashlyticsInstance,
+      expect.objectContaining({message: 'Non-fatal error in learning'}),
+      'learning:Error',
+    );
+    expect(mockRecordError).toHaveBeenNthCalledWith(
+      3,
+      mockCrashlyticsInstance,
+      expect.objectContaining({message: 'Non-fatal error in app_update'}),
+      'app_update:Error',
+    );
+  });
 });

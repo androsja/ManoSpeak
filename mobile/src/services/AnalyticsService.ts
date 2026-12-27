@@ -7,7 +7,15 @@ export type AnalyticsScreenName =
   | 'AccountActivation'
   | 'Settings'
   | 'VozualPlus'
-  | 'AccessPolicyGuide';
+  | 'AccessPolicyGuide'
+  | 'NotificationInbox'
+  | 'NotificationPreferences'
+  | 'WelcomeHook'
+  | 'LearnHome'
+  | 'LessonPlayer'
+  | 'LessonSummary'
+  | 'SpeakToDeaf'
+  | 'HandshapeLab';
 
 export type AnalyticsBreadcrumbMap = {
   library_opened: {source: 'header_badge' | 'update_banner' | 'initial_setup' | 'app'};
@@ -71,6 +79,37 @@ export type AnalyticsBreadcrumbMap = {
   };
   remote_config_load_result: {outcome: 'loaded' | 'fallback'};
   app_init_result: {outcome: 'ready' | 'fallback'};
+  mode_selected: {
+    mode: 'learn' | 'speak' | 'listen';
+    source: 'tab_bar' | 'welcome_hook' | 'summary';
+  };
+  welcome_hook_action: {action: 'select_mode' | 'skip'};
+  speak_phrase_played: {
+    source: 'voice' | 'text' | 'quick_phrase';
+    sign_count: number;
+    slow_mode: boolean;
+  };
+  lesson_started: {
+    unit_id: string;
+    real_speed: boolean;
+    is_daily: boolean;
+    is_novedades: boolean;
+  };
+  lesson_completed: {
+    unit_id: string;
+    sign_count: number;
+    streak_days: number;
+    built_phrase: boolean;
+    real_speed: boolean;
+  };
+  handshape_posture_selected: {
+    posture_id: string;
+    matching_count: number;
+  };
+  notification_inbox_opened: {
+    unread_count: number;
+    offline: boolean;
+  };
 };
 
 export type AnalyticsBreadcrumbName = keyof AnalyticsBreadcrumbMap;

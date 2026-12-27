@@ -124,7 +124,8 @@ function AppContent() {
       const result = await loadNotificationInboxEvents(preferences.languageIds);
       setNotificationEvents([...result.events]);
       setNotificationInboxOffline(result.offline);
-    } catch {
+    } catch (error) {
+      recordNonFatalError('notifications', error, {stage: 'refresh_inbox'});
       setNotificationInboxOffline(true);
     } finally {
       setNotificationInboxLoading(false);
@@ -207,6 +208,7 @@ function AppContent() {
           setAvailableSignChangeCount(pendingJsonCount);
         } catch (error) {
           console.warn('[Sign release] Failed to check for published JSON updates.', error);
+          recordNonFatalError('sign_library', error, {stage: 'sync_json_release'});
           const [installed, phrases] = await Promise.all([
             installedSignsForSelectedLanguage(),
             installedPhrasesForSelectedLanguage(),
@@ -274,7 +276,9 @@ function AppContent() {
     // rules are deployed. It never blocks translation or account activation.
     selectedSignLanguageId()
       .then(languageId => ensureAccountProfile(account, languageId))
-      .catch(() => undefined);
+      .catch(error => {
+        recordNonFatalError('auth', error, {stage: 'ensure_account_profile'});
+      });
   }, [account]);
 
   useEffect(() => {
@@ -290,7 +294,9 @@ function AppContent() {
       try {
         if (isPlayBillingSupported) await restorePlayPurchases();
         if (isAppleBillingSupported) await syncApplePurchases();
-      } catch { /* Reattempt receipt delivery on the next foreground or restore. */ }
+      } catch (error) {
+        recordNonFatalError('billing', error, {stage: 'refresh_entitlement'});
+      }
       finally { syncing = false; }
     };
     const unsubscribePlayPurchases = observePlayPurchaseUpdates(() => { void refreshEntitlement(); });
@@ -313,26 +319,66 @@ function AppContent() {
     hasSeenWelcomeHook().then(seen => {
       if (!seen) setWelcomeOpen(true);
     });
-    loadLocalLearningProgress().then(setLearningProgress).catch(() => undefined);
+    loadLocalLearningProgress()
+      .then(setLearningProgress)
+      .catch(error => {
+        recordNonFatalError('learning', error, {stage: 'load_local_progress'});
+      });
   }, []);
 
   useEffect(() => {
     if (!account) return;
     syncLearningProgressWithCloud(account.uid, learningProgress)
       .then(setLearningProgress)
-      .catch(() => undefined);
+      .catch(error => {
+        recordNonFatalError('learning', error, {stage: 'cloud_sync'});
+      });
   }, [account]);
   useEffect(() => {
     if (!libraryCheckComplete) return;
-    if (notificationScreen) return;
+    if (notificationScreen === 'inbox') {
+      logScreenBreadcrumb('NotificationInbox');
+      return;
+    }
+    if (notificationScreen === 'preferences') {
+      logScreenBreadcrumb('NotificationPreferences');
+      return;
+    }
+    if (welcomeOpen) {
+      logScreenBreadcrumb('WelcomeHook');
+      return;
+    }
     if (libraryOpen) {
       logScreenBreadcrumb('SignLanguageLibrary');
     } else if (activationOpen || activationIsRequired) {
       logScreenBreadcrumb('AccountActivation');
+    } else if (activeMode === 'speak') {
+      logScreenBreadcrumb('SpeakToDeaf');
+    } else if (activeMode === 'learn') {
+      if (handGuideOpen) {
+        logScreenBreadcrumb('HandshapeLab');
+      } else if (activeLesson) {
+        logScreenBreadcrumb('LessonPlayer');
+      } else if (lessonSummary) {
+        logScreenBreadcrumb('LessonSummary');
+      } else {
+        logScreenBreadcrumb('LearnHome');
+      }
     } else {
       logScreenBreadcrumb('Listener');
     }
-  }, [activationIsRequired, activationOpen, libraryCheckComplete, libraryOpen, notificationScreen]);
+  }, [
+    activationIsRequired,
+    activationOpen,
+    activeLesson,
+    activeMode,
+    handGuideOpen,
+    lessonSummary,
+    libraryCheckComplete,
+    libraryOpen,
+    notificationScreen,
+    welcomeOpen,
+  ]);
   if (!libraryCheckComplete) return null;
   if (NOTIFICATIONS_ENABLED && notificationScreen === 'preferences') {
     return (
@@ -439,12 +485,15 @@ function AppContent() {
   }
 
   const handleSelectWelcomeMode = useCallback((mode: VozualMode) => {
+    logBreadcrumb('welcome_hook_action', {action: 'select_mode'});
+    logBreadcrumb('mode_selected', {mode, source: 'welcome_hook'});
     setActiveMode(mode);
     setWelcomeOpen(false);
     void markWelcomeHookSeen();
   }, []);
 
   const handleSkipWelcome = useCallback(() => {
+    logBreadcrumb('welcome_hook_action', {action: 'skip'});
     setWelcomeOpen(false);
     void markWelcomeHookSeen();
   }, []);
@@ -527,6 +576,13 @@ function AppContent() {
               if (account) {
                 void syncLearningProgressWithCloud(account.uid, updated);
               }
+              logBreadcrumb('lesson_completed', {
+                unit_id: result.lesson.unitId,
+                sign_count: result.practicedGlosses.length,
+                streak_days: updated.streakDays,
+                built_phrase: result.builtPhrase,
+                real_speed: result.realSpeed,
+              });
               setActiveLesson(null);
               setLessonSummary({
                 practicedCount: result.practicedGlosses.length,
@@ -539,6 +595,7 @@ function AppContent() {
             practicedCount={lessonSummary.practicedCount}
             streakDays={lessonSummary.streakDays}
             onUseInSpeak={() => {
+              logBreadcrumb('mode_selected', {mode: 'speak', source: 'summary'});
               setLessonSummary(null);
               setActiveMode('speak');
             }}
@@ -566,7 +623,13 @@ function AppContent() {
           />
         )}
       </View>
-      <ThreeModeTabBar activeMode={activeMode} onSelectMode={setActiveMode} />
+      <ThreeModeTabBar
+        activeMode={activeMode}
+        onSelectMode={mode => {
+          logBreadcrumb('mode_selected', {mode, source: 'tab_bar'});
+          setActiveMode(mode);
+        }}
+      />
     </SafeAreaView>
   );
 }

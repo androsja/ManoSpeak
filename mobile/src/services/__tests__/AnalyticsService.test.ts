@@ -127,4 +127,34 @@ describe('AnalyticsService', () => {
     });
     expect(() => logBreadcrumb('account_deleted', {})).not.toThrow();
   });
+
+  it('logs new mode, learning, and handshape breadcrumbs and screen names without PII', () => {
+    logScreenBreadcrumb('LearnHome');
+    logScreenBreadcrumb('SpeakToDeaf');
+    logScreenBreadcrumb('HandshapeLab');
+    logScreenBreadcrumb('NotificationInbox');
+
+    logBreadcrumb('mode_selected', {mode: 'learn', source: 'welcome_hook'});
+    logBreadcrumb('speak_phrase_played', {source: 'quick_phrase', sign_count: 2, slow_mode: false});
+    logBreadcrumb('lesson_completed', {
+      unit_id: 'unit-saludos',
+      sign_count: 4,
+      streak_days: 3,
+      built_phrase: true,
+      real_speed: false,
+    });
+    logBreadcrumb('handshape_posture_selected', {posture_id: 'open_palm', matching_count: 6});
+
+    expect(mockLogEvent).toHaveBeenCalledWith(mockInstance, 'mode_selected', {
+      mode: 'learn',
+      source: 'welcome_hook',
+    });
+    expect(mockLogEvent).toHaveBeenCalledWith(mockInstance, 'lesson_completed', {
+      unit_id: 'unit-saludos',
+      sign_count: 4,
+      streak_days: 3,
+      built_phrase: true,
+      real_speed: false,
+    });
+  });
 });

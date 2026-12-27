@@ -1,4 +1,5 @@
 import {Linking, NativeModules, Platform} from 'react-native';
+import {recordNonFatalError} from './CrashlyticsService';
 
 export type AppUpdateStatus = Readonly<{
   available: boolean;
@@ -42,7 +43,10 @@ export async function checkForAppUpdate(): Promise<AppUpdateStatus> {
   if (Platform.OS === 'android') {
     const updateModule = NativeModules.VozualAppUpdate as AndroidAppUpdateModule | undefined;
     if (!updateModule) return {available: false, downloaded: false, downloading: false};
-    const status = await updateModule.checkForUpdate();
+    const status = await updateModule.checkForUpdate().catch(error => {
+      recordNonFatalError('app_update', error, {stage: 'android_check_update'});
+      throw error;
+    });
     return {
       available: status.available === true,
       downloaded: status.downloaded === true,
@@ -58,7 +62,11 @@ export async function checkForAppUpdate(): Promise<AppUpdateStatus> {
   }
 
   const response = await fetch(APP_STORE_LOOKUP_URL);
-  if (!response.ok) throw new Error(`App Store version lookup failed (${response.status}).`);
+  if (!response.ok) {
+    const err = new Error(`App Store version lookup failed (${response.status}).`);
+    recordNonFatalError('app_update', err, {stage: 'ios_store_lookup', status: response.status});
+    throw err;
+  }
   const payload = await response.json() as AppStoreLookupResponse;
   const storeVersion = payload.results?.[0]?.version;
   if (typeof storeVersion !== 'string' || !storeVersion) {

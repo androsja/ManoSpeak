@@ -1,6 +1,8 @@
 import React, {useState} from 'react';
 import {Modal, Pressable, StyleSheet, Text, View} from 'react-native';
 import {useI18n} from '../i18n/I18n';
+import {logBreadcrumb} from '../services/AnalyticsService';
+import {recordNonFatalError} from '../services/CrashlyticsService';
 import {SkeletalAvatar} from './SkeletalAvatar';
 import type {VozualMode} from './ThreeModeTabBar';
 
@@ -37,8 +39,8 @@ export async function markWelcomeHookSeen(): Promise<void> {
       JSON.stringify({seen: true, seenAt: new Date().toISOString()}),
       'utf8',
     );
-  } catch {
-    // Non-blocking: failure to persist onboarding state should never block entry.
+  } catch (error) {
+    recordNonFatalError('learning', error, {stage: 'mark_welcome_seen'});
   }
 }
 
@@ -86,7 +88,10 @@ export const WelcomeHookModal: React.FC<Props> = ({visible, onSelectMode, onSkip
           <Pressable
             testID="welcome-choice-learn"
             style={[styles.choiceButton, styles.choicePrimary]}
-            onPress={() => onSelectMode('learn')}>
+            onPress={() => {
+              logBreadcrumb('welcome_hook_action', {action: 'select_mode'});
+              onSelectMode('learn');
+            }}>
             <Text style={styles.choiceTitle}>🎓 {t('welcome.optionLearnTitle')}</Text>
             <Text style={styles.choiceDetail}>{t('welcome.optionLearnDetail')}</Text>
           </Pressable>

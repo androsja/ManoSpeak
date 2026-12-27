@@ -12,6 +12,8 @@ import {
   View,
 } from 'react-native';
 import {useI18n} from '../i18n/I18n';
+import {logBreadcrumb} from '../services/AnalyticsService';
+import {recordNonFatalError} from '../services/CrashlyticsService';
 import type {InstalledPhrase, InstalledSign} from '../services/SignLanguageService';
 import {
   androidDirectSignVocabulary,
@@ -99,8 +101,8 @@ export const SpeakToDeafScreen: React.FC<Props> = ({
       } else if (nativeVoice) {
         nativeVoice.stopSpeech(() => undefined);
       }
-    } catch {
-      // Stopping mic is best-effort.
+    } catch (error) {
+      recordNonFatalError('speech_recognition', error, {stage: 'speak_single_utterance_stop'});
     }
   }, []);
 
@@ -112,28 +114,37 @@ export const SpeakToDeafScreen: React.FC<Props> = ({
     };
   }, [stopSingleUtteranceMic]);
 
-  const playGlossSequence = useCallback((glosses: string[], displayText: string) => {
+  const playGlossSequence = useCallback((
+    glosses: string[],
+    displayText: string,
+    source: 'voice' | 'text' | 'quick_phrase',
+  ) => {
     if (glosses.length === 0) {
       setStatusMessage(t('speak.noMatches'));
       return;
     }
+    logBreadcrumb('speak_phrase_played', {
+      source,
+      sign_count: glosses.length,
+      slow_mode: slowMode,
+    });
     setStatusMessage('');
     setSpokenText(displayText);
     setActiveGlosses(glosses);
     setCurrentIndex(0);
     setPlaybackId(id => id + 1);
-  }, [t]);
+  }, [slowMode, t]);
 
   const handleSubmitText = useCallback(() => {
     const trimmed = textInput.trim();
     if (!trimmed) return;
     const glosses = resolveSpanishToInstalledGlosses(trimmed, installedSigns, installedPhrases);
-    playGlossSequence(glosses, trimmed);
+    playGlossSequence(glosses, trimmed, 'text');
   }, [installedPhrases, installedSigns, playGlossSequence, textInput]);
 
   const handleQuickPhrase = useCallback((phrase: InstalledPhrase) => {
     setTextInput(phrase.spanish);
-    playGlossSequence([...phrase.glossSequence], phrase.spanish);
+    playGlossSequence([...phrase.glossSequence], phrase.spanish, 'quick_phrase');
   }, [playGlossSequence]);
 
   const handleRepeat = useCallback(() => {
@@ -174,7 +185,7 @@ export const SpeakToDeafScreen: React.FC<Props> = ({
             installedSigns,
             installedPhrases,
           );
-          playGlossSequence(glosses, resultText);
+          playGlossSequence(glosses, resultText, 'voice');
         }
       });
       nativeVoice.startSpeech('es-CO', {EXTRA_MAX_RESULTS: 1}, error => {
@@ -207,7 +218,7 @@ export const SpeakToDeafScreen: React.FC<Props> = ({
             installedSigns,
             installedPhrases,
           );
-          playGlossSequence(glosses, resultText);
+          playGlossSequence(glosses, resultText, 'voice');
         }
       });
       await iosSpeech.start('es-CO', {singleUtterance: true});
