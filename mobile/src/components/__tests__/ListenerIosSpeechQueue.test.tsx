@@ -155,13 +155,31 @@ describe('iOS recognized speech playback queue', () => {
     });
     await act(async () => { avatar().props.onReady(); });
     expect(NativeModules.VozualSpeechRecognizer.start).not.toHaveBeenCalled();
+    const initialStatus = screen.root.findAllByType('Text').map(
+      (node: {props: {children?: unknown}}) => node.props.children,
+    );
+    expect(initialStatus).not.toContain('Autorizando micrófono y reconocimiento de voz…');
+    expect(initialStatus).toContain('listener.liveIdle');
+
+    let resolveNativeStart: ((value: boolean) => void) | undefined;
+    (NativeModules.VozualSpeechRecognizer.start as jest.Mock).mockImplementationOnce(
+      () => new Promise<boolean>(resolve => { resolveNativeStart = resolve; }),
+    );
     await act(async () => {
       screen.root.findByProps({testID: 'listener-speech-button'}).props.onPress();
       await Promise.resolve();
       await Promise.resolve();
     });
-    expect(NativeModules.VozualSpeechRecognizer.start).toHaveBeenCalled();
-    await emit('onVozualIosSpeechStart');
+    expect(NativeModules.VozualSpeechRecognizer.start).toHaveBeenCalledTimes(1);
+    expect(resolveNativeStart).toBeDefined();
+    expect(screen.root.findByProps({testID: 'listener-speech-button'}).findByType('ActivityIndicator')).toBeTruthy();
+    await act(async () => {
+      DeviceEventEmitter.emit('onVozualIosSpeechStart');
+      resolveNativeStart?.(true);
+      await Promise.resolve();
+    });
+    expect(screen.root.findByProps({testID: 'listener-speech-button'}).findByType('Text').props.children)
+      .toBe('listener.stopListening');
   });
 
   afterEach(async () => {

@@ -367,7 +367,7 @@ export function ListenerScreen({
   // primary action visually busy: only render its spinner while a session is
   // still active.
   const iosPermissionsReady = Platform.OS !== 'ios' || iosPermissionsStatus !== 'checking';
-  const speechActionBusy = starting || (listening && phraseFinalizing);
+  const speechActionBusy = starting || microphonePreparing || (listening && phraseFinalizing);
   const listenerFlowState = useMemo(() => deriveListenerFlowState({
     listening,
     starting,
@@ -1818,7 +1818,6 @@ export function ListenerScreen({
       recognitionGeneration.current += 1;
       listeningRef.current = true;
       setListening(true);
-      setStarting(false);
       await startActivityRecognition();
     } catch (error) {
       listeningRef.current = false;
@@ -2623,7 +2622,7 @@ export function ListenerScreen({
         {Platform.OS === 'android' && speechModelDownloadProgress !== null && (
           <Text style={styles.status}>Descargando voz sin conexión: {speechModelDownloadProgress}%</Text>
         )}
-        {Platform.OS === 'ios' && (iosPermissionsStatus === 'checking' || iosPermissionsStatus === 'undetermined') ? (
+        {Platform.OS === 'ios' && iosPermissionsStatus === 'checking' ? (
           <View style={styles.microphoneProgress} accessibilityLabel="Autorizando micrófono y voz">
             <ActivityIndicator size="small" color="#16D9D1" />
             <Text style={styles.microphoneProgressText}>Autorizando micrófono y reconocimiento de voz…</Text>
