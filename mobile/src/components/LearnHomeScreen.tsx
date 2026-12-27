@@ -21,6 +21,7 @@ type Props = {
   installedPhrases: readonly InstalledPhrase[];
   progress: LearningProgressState;
   hasAccount: boolean;
+  dailyChallengeFirst?: boolean;
   onStartLesson: (lesson: LearningLesson, options: {realSpeed: boolean}) => void;
   onOpenDictionary: () => void;
   onOpenHandGuide?: () => void;
@@ -40,6 +41,7 @@ export const LearnHomeScreen: React.FC<Props> = ({
   installedPhrases,
   progress,
   hasAccount,
+  dailyChallengeFirst = true,
   onStartLesson,
   onOpenDictionary,
   onOpenHandGuide,
@@ -133,7 +135,7 @@ export const LearnHomeScreen: React.FC<Props> = ({
         </Pressable>
       )}
 
-      {dailyLesson && (
+      {dailyChallengeFirst && dailyLesson && (
         <Pressable
           testID="learn-daily-card"
           style={[styles.dailyCard, dailyDone && styles.dailyCardDone]}
@@ -183,6 +185,26 @@ export const LearnHomeScreen: React.FC<Props> = ({
           <Text style={styles.toolButtonText}>{t('learn.realSpeed')}</Text>
         </Pressable>
       </View>
+
+      {!dailyChallengeFirst && dailyLesson && (
+        <Pressable
+          testID="learn-daily-card"
+          style={[styles.dailyCard, dailyDone && styles.dailyCardDone]}
+          onPress={() => {
+            logBreadcrumb('lesson_started', {
+              unit_id: dailyLesson.unitId,
+              real_speed: realSpeed,
+              is_daily: true,
+              is_novedades: false,
+            });
+            onStartLesson(dailyLesson, {realSpeed});
+          }}>
+          <Text style={styles.dailyTitle}>
+            {dailyDone ? t('learn.dailyDone') : t('learn.dailyTitle')}
+          </Text>
+          <Text style={styles.dailySubtitle}>{dailyLesson.titleKey}</Text>
+        </Pressable>
+      )}
 
       {progress.unlockedMilestones.length > 0 && (
         <View style={styles.milestonesCard} testID="learn-milestones">

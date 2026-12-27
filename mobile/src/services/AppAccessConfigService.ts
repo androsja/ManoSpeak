@@ -11,6 +11,8 @@ import {recordNonFatalError} from './CrashlyticsService';
 
 const ACCESS_POLICY_TEST_BUILD = NativeModules.VozualBuildConfig?.accessPolicyTestBuild === true;
 
+export type InitialModeTab = 'learn' | 'speak' | 'listen';
+
 export type AppAccessConfig = {
   activationRequired: boolean;
   googleAuthEnabled: boolean;
@@ -31,6 +33,9 @@ export type AppAccessConfig = {
   phraseModeRequiresPlus: boolean;
   freeUsageMeasurement: 'active_listening_seconds';
   usageWarningMinutes: number[];
+  initialModeTab: InitialModeTab;
+  welcomeHookEnabled: boolean;
+  dailyChallengeFirst: boolean;
   googleWebClientId: string;
   supportEmail: string;
 };
@@ -60,6 +65,9 @@ export const DEFAULT_APP_ACCESS_CONFIG: AppAccessConfig = {
   phraseModeRequiresPlus: false,
   freeUsageMeasurement: 'active_listening_seconds',
   usageWarningMinutes: [15, 5, 1],
+  initialModeTab: 'learn',
+  welcomeHookEnabled: true,
+  dailyChallengeFirst: true,
   // OAuth client identifiers are public configuration, not secrets. Keeping
   // the Firebase web client as a local fallback lets Google activation work
   // when Remote Config is offline or has not been deployed yet.
@@ -96,12 +104,23 @@ const REMOTE_DEFAULTS: Record<string, string | number | boolean> = {
   phrase_mode_requires_plus: DEFAULT_APP_ACCESS_CONFIG.phraseModeRequiresPlus,
   free_usage_measurement: DEFAULT_APP_ACCESS_CONFIG.freeUsageMeasurement,
   usage_warning_minutes: JSON.stringify(DEFAULT_APP_ACCESS_CONFIG.usageWarningMinutes),
+  initial_mode_tab: DEFAULT_APP_ACCESS_CONFIG.initialModeTab,
+  welcome_hook_enabled: DEFAULT_APP_ACCESS_CONFIG.welcomeHookEnabled,
+  daily_challenge_first: DEFAULT_APP_ACCESS_CONFIG.dailyChallengeFirst,
   google_web_client_id: DEFAULT_APP_ACCESS_CONFIG.googleWebClientId,
   support_email: DEFAULT_APP_ACCESS_CONFIG.supportEmail,
 };
 
 function positiveInteger(value: number, fallback: number): number {
   return Number.isFinite(value) && value >= 0 ? Math.round(value) : fallback;
+}
+
+export function parseInitialModeTab(raw: string): InitialModeTab {
+  const normalized = raw.trim().toLowerCase();
+  if (normalized === 'learn' || normalized === 'speak' || normalized === 'listen') {
+    return normalized;
+  }
+  return DEFAULT_APP_ACCESS_CONFIG.initialModeTab;
 }
 
 export function parseUsageWarningMinutes(raw: string): number[] {
@@ -173,6 +192,9 @@ export async function loadAppAccessConfig(): Promise<AppAccessConfig> {
       usageWarningMinutes: parseUsageWarningMinutes(
         getString(remoteConfig, 'usage_warning_minutes'),
       ),
+      initialModeTab: parseInitialModeTab(getString(remoteConfig, 'initial_mode_tab')),
+      welcomeHookEnabled: getBoolean(remoteConfig, 'welcome_hook_enabled'),
+      dailyChallengeFirst: getBoolean(remoteConfig, 'daily_challenge_first'),
       googleWebClientId: getString(remoteConfig, 'google_web_client_id').trim(),
       supportEmail: getString(remoteConfig, 'support_email').trim()
         || DEFAULT_APP_ACCESS_CONFIG.supportEmail,

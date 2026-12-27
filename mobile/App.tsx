@@ -76,7 +76,8 @@ import {
 
 function AppContent() {
   const {t} = useI18n();
-  const [activeMode, setActiveMode] = useState<VozualMode>('learn');
+  const [activeMode, setActiveMode] = useState<VozualMode>(DEFAULT_APP_ACCESS_CONFIG.initialModeTab);
+  const userSelectedModeRef = useRef(false);
   const [welcomeOpen, setWelcomeOpen] = useState(false);
   const [handGuideOpen, setHandGuideOpen] = useState(false);
   const [learningProgress, setLearningProgress] = useState<LearningProgressState>(() =>
@@ -179,7 +180,14 @@ function AppContent() {
       setAccountReady(true);
     }
     loadAppAccessConfig().then(config => {
-      if (mounted) setAccessConfig(config);
+      if (!mounted) return;
+      setAccessConfig(config);
+      if (!userSelectedModeRef.current) {
+        setActiveMode(config.initialModeTab);
+      }
+      if (!config.welcomeHookEnabled) {
+        setWelcomeOpen(false);
+      }
     });
     return () => {
       mounted = false;
@@ -317,7 +325,7 @@ function AppContent() {
   useEffect(() => {
     initializeCrashlytics();
     hasSeenWelcomeHook().then(seen => {
-      if (!seen) setWelcomeOpen(true);
+      if (!seen && accessConfig.welcomeHookEnabled) setWelcomeOpen(true);
     });
     loadLocalLearningProgress()
       .then(setLearningProgress)
@@ -487,6 +495,7 @@ function AppContent() {
   const handleSelectWelcomeMode = useCallback((mode: VozualMode) => {
     logBreadcrumb('welcome_hook_action', {action: 'select_mode'});
     logBreadcrumb('mode_selected', {mode, source: 'welcome_hook'});
+    userSelectedModeRef.current = true;
     setActiveMode(mode);
     setWelcomeOpen(false);
     void markWelcomeHookSeen();
@@ -583,6 +592,12 @@ function AppContent() {
                 built_phrase: result.builtPhrase,
                 real_speed: result.realSpeed,
               });
+              if (result.lesson.unitId === 'daily') {
+                logBreadcrumb('daily_challenge_completed', {
+                  streak_days: updated.streakDays,
+                  sign_count: result.practicedGlosses.length,
+                });
+              }
               setActiveLesson(null);
               setLessonSummary({
                 practicedCount: result.practicedGlosses.length,
@@ -607,6 +622,7 @@ function AppContent() {
             installedPhrases={availablePhrases}
             progress={learningProgress}
             hasAccount={Boolean(account)}
+            dailyChallengeFirst={accessConfig.dailyChallengeFirst}
             onStartLesson={(lesson, options) => {
               setLessonSummary(null);
               setActiveLesson({lesson, realSpeed: options.realSpeed});
@@ -626,6 +642,7 @@ function AppContent() {
       <ThreeModeTabBar
         activeMode={activeMode}
         onSelectMode={mode => {
+          userSelectedModeRef.current = true;
           logBreadcrumb('mode_selected', {mode, source: 'tab_bar'});
           setActiveMode(mode);
         }}

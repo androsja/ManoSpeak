@@ -3,6 +3,7 @@ import {join} from 'node:path';
 import {
   DEFAULT_APP_ACCESS_CONFIG,
   loadAppAccessConfig,
+  parseInitialModeTab,
   parseUsageWarningMinutes,
 } from '../AppAccessConfigService';
 
@@ -127,5 +128,14 @@ describe('AppAccessConfigService', () => {
     expect(template.parameters.free_usage_measurement.defaultValue.value).toBe('active_listening_seconds');
     expect(template.parameters.picture_in_picture_enabled.defaultValue.value).toBe('false');
     expect(template.parameters.free_monthly_minutes).toBeDefined();
+  });
+
+  it('parses A/B retention experiment flags safely with local fallbacks', () => {
+    expect(parseInitialModeTab('learn')).toBe('learn');
+    expect(parseInitialModeTab('SPEAK')).toBe('speak');
+    expect(parseInitialModeTab('listen')).toBe('listen');
+    expect(parseInitialModeTab('invalid-tab')).toBe('learn');
+    expect(DEFAULT_APP_ACCESS_CONFIG.welcomeHookEnabled).toBe(true);
+    expect(DEFAULT_APP_ACCESS_CONFIG.dailyChallengeFirst).toBe(true);
   });
 });

@@ -102,6 +102,10 @@ export type AnalyticsBreadcrumbMap = {
     built_phrase: boolean;
     real_speed: boolean;
   };
+  daily_challenge_completed: {
+    streak_days: number;
+    sign_count: number;
+  };
   handshape_posture_selected: {
     posture_id: string;
     matching_count: number;

@@ -98,6 +98,9 @@ const accessConfig: AppAccessConfig = {
   phraseModeRequiresPlus: false,
   freeUsageMeasurement: 'active_listening_seconds',
   usageWarningMinutes: [],
+  initialModeTab: 'learn',
+  welcomeHookEnabled: true,
+  dailyChallengeFirst: true,
   googleWebClientId: '',
   supportEmail: '',
 };
