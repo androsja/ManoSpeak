@@ -2,6 +2,7 @@ import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {AppState, Pressable, StatusBar, StyleSheet, Text, View} from 'react-native';
 import {SafeAreaProvider, SafeAreaView} from 'react-native-safe-area-context';
 import {AccountActivationScreen} from './src/components/AccountActivationScreen';
+import {HandshapeLabScreen} from './src/components/HandshapeLabScreen';
 import {LearnHomeScreen} from './src/components/LearnHomeScreen';
 import {LessonPlayerScreen} from './src/components/LessonPlayerScreen';
 import {LessonSummaryScreen} from './src/components/LessonSummaryScreen';
@@ -77,6 +78,7 @@ function AppContent() {
   const {t} = useI18n();
   const [activeMode, setActiveMode] = useState<VozualMode>('learn');
   const [welcomeOpen, setWelcomeOpen] = useState(false);
+  const [handGuideOpen, setHandGuideOpen] = useState(false);
   const [learningProgress, setLearningProgress] = useState<LearningProgressState>(() =>
     createEmptyLearningProgress(),
   );
@@ -502,6 +504,11 @@ function AppContent() {
             installedSigns={availableSigns}
             installedPhrases={availablePhrases}
           />
+        ) : handGuideOpen ? (
+          <HandshapeLabScreen
+            installedSigns={availableSigns}
+            onClose={() => setHandGuideOpen(false)}
+          />
         ) : activeLesson ? (
           <LessonPlayerScreen
             lesson={activeLesson.lesson}
@@ -551,6 +558,7 @@ function AppContent() {
               setInitialLibrarySetup(false);
               setLibraryOpen(true);
             }}
+            onOpenHandGuide={() => setHandGuideOpen(true)}
             onOpenAccount={() => {
               setActivationForPlus(false);
               setActivationOpen(true);

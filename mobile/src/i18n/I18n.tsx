@@ -533,6 +533,12 @@ const esCO = {
   'summary.streak': 'Racha actual: {days} días',
   'summary.useInSpeak': 'Usar en Comunicar',
   'summary.backToLearn': 'Volver a Aprender',
+  'handGuide.title': 'Guía de manos',
+  'handGuide.subtitle': 'Explora señas de Vozual según la postura de la mano.',
+  'handGuide.signsCount': 'Señas en Vozual ({count}):',
+  'handGuide.comingSoon': 'Próximamente en Vozual',
+  'handGuide.close': 'Cerrar',
+  'handGuide.previewHint': 'Toca una seña para verla en el avatar.',
 } as const;
 
 export type TranslationKey = keyof typeof esCO;
@@ -1054,6 +1060,12 @@ const enUS: TranslationCatalog = {
   'summary.streak': 'Current streak: {days} days',
   'summary.useInSpeak': 'Use in Speak',
   'summary.backToLearn': 'Back to Learn',
+  'handGuide.title': 'Hand guide',
+  'handGuide.subtitle': 'Explore Vozual signs by hand posture.',
+  'handGuide.signsCount': 'Signs in Vozual ({count}):',
+  'handGuide.comingSoon': 'Coming soon in Vozual',
+  'handGuide.close': 'Close',
+  'handGuide.previewHint': 'Tap a sign to watch it on the avatar.',
 };
 
 const catalogs: Record<AppLocale, TranslationCatalog> = { 'es-CO': esCO, 'en-US': enUS };
