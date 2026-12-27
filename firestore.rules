@@ -33,6 +33,10 @@ service cloud.firestore {
         && request.resource.data.createdAt == resource.data.createdAt
         && request.resource.data.lastSeenAt == request.time;
       allow delete: if owns(uid);
+
+      match /learningProgress/{docId} {
+        allow read, write: if owns(uid);
+      }
     }
 
     match /access/{uid} {
