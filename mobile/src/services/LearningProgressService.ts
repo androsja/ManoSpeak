@@ -1,5 +1,3 @@
-import {doc, getDoc, getFirestore, setDoc} from '@react-native-firebase/firestore';
-
 export type SignMasteryStatus = 'unseen' | 'seen' | 'recognized' | 'mastered';
 
 export type SignMasteryRecord = {
@@ -254,12 +252,24 @@ export async function syncLearningProgressWithCloud(
   const accountId = uid.trim();
   if (!accountId) return localState;
   try {
-    const ref = doc(getFirestore(), 'users', accountId, 'learningProgress', 'v1');
-    const snapshot = await getDoc(ref);
+    const firestoreMod = require('@react-native-firebase/firestore') as {
+      getFirestore: () => unknown;
+      doc: (db: unknown, ...segments: string[]) => unknown;
+      getDoc: (ref: unknown) => Promise<{exists: () => boolean; data: () => unknown}>;
+      setDoc: (ref: unknown, data: unknown, options?: {merge?: boolean}) => Promise<void>;
+    };
+    const ref = firestoreMod.doc(
+      firestoreMod.getFirestore(),
+      'users',
+      accountId,
+      'learningProgress',
+      'v1',
+    );
+    const snapshot = await firestoreMod.getDoc(ref);
     const merged = snapshot.exists()
       ? mergeLearningProgress(localState, snapshot.data() as LearningProgressState)
       : localState;
-    await setDoc(ref, merged, {merge: true});
+    await firestoreMod.setDoc(ref, merged, {merge: true});
     await saveLocalLearningProgress(merged);
     return merged;
   } catch {

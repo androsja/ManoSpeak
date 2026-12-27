@@ -2,6 +2,9 @@ import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {AppState, Pressable, StatusBar, StyleSheet, Text, View} from 'react-native';
 import {SafeAreaProvider, SafeAreaView} from 'react-native-safe-area-context';
 import {AccountActivationScreen} from './src/components/AccountActivationScreen';
+import {LearnHomeScreen} from './src/components/LearnHomeScreen';
+import {LessonPlayerScreen} from './src/components/LessonPlayerScreen';
+import {LessonSummaryScreen} from './src/components/LessonSummaryScreen';
 import { ListenerScreen } from './src/components/ListenerScreen';
 import {SpeakToDeafScreen} from './src/components/SpeakToDeafScreen';
 import {ThreeModeTabBar, type VozualMode} from './src/components/ThreeModeTabBar';
@@ -10,6 +13,15 @@ import {
   markWelcomeHookSeen,
   WelcomeHookModal,
 } from './src/components/WelcomeHookModal';
+import type {LearningLesson} from './src/services/LearningCurriculumService';
+import {
+  createEmptyLearningProgress,
+  loadLocalLearningProgress,
+  recordLessonOutcome,
+  saveLocalLearningProgress,
+  syncLearningProgressWithCloud,
+  type LearningProgressState,
+} from './src/services/LearningProgressService';
 import {
   DEFAULT_APP_ACCESS_CONFIG,
   loadAppAccessConfig,
@@ -65,6 +77,17 @@ function AppContent() {
   const {t} = useI18n();
   const [activeMode, setActiveMode] = useState<VozualMode>('learn');
   const [welcomeOpen, setWelcomeOpen] = useState(false);
+  const [learningProgress, setLearningProgress] = useState<LearningProgressState>(() =>
+    createEmptyLearningProgress(),
+  );
+  const [activeLesson, setActiveLesson] = useState<{
+    lesson: LearningLesson;
+    realSpeed: boolean;
+  } | null>(null);
+  const [lessonSummary, setLessonSummary] = useState<{
+    practicedCount: number;
+    streakDays: number;
+  } | null>(null);
   const [accessConfig, setAccessConfig] = useState<AppAccessConfig>(DEFAULT_APP_ACCESS_CONFIG);
   const [account, setAccount] = useState<ActivationAccount | null>(null);
   const [hasPlusEntitlement, setHasPlusEntitlement] = useState(false);
@@ -288,7 +311,15 @@ function AppContent() {
     hasSeenWelcomeHook().then(seen => {
       if (!seen) setWelcomeOpen(true);
     });
+    loadLocalLearningProgress().then(setLearningProgress).catch(() => undefined);
   }, []);
+
+  useEffect(() => {
+    if (!account) return;
+    syncLearningProgressWithCloud(account.uid, learningProgress)
+      .then(setLearningProgress)
+      .catch(() => undefined);
+  }, [account]);
   useEffect(() => {
     if (!libraryCheckComplete) return;
     if (notificationScreen) return;
@@ -471,19 +502,60 @@ function AppContent() {
             installedSigns={availableSigns}
             installedPhrases={availablePhrases}
           />
+        ) : activeLesson ? (
+          <LessonPlayerScreen
+            lesson={activeLesson.lesson}
+            initialRealSpeed={activeLesson.realSpeed}
+            onClose={() => setActiveLesson(null)}
+            onComplete={result => {
+              const updated = recordLessonOutcome(learningProgress, {
+                lessonId: result.lesson.id,
+                practicedGlosses: result.practicedGlosses,
+                builtPhrase: result.builtPhrase,
+                realSpeed: result.realSpeed,
+                isDailyChallenge: result.lesson.unitId === 'daily',
+              });
+              setLearningProgress(updated);
+              void saveLocalLearningProgress(updated);
+              if (account) {
+                void syncLearningProgressWithCloud(account.uid, updated);
+              }
+              setActiveLesson(null);
+              setLessonSummary({
+                practicedCount: result.practicedGlosses.length,
+                streakDays: updated.streakDays,
+              });
+            }}
+          />
+        ) : lessonSummary ? (
+          <LessonSummaryScreen
+            practicedCount={lessonSummary.practicedCount}
+            streakDays={lessonSummary.streakDays}
+            onUseInSpeak={() => {
+              setLessonSummary(null);
+              setActiveMode('speak');
+            }}
+            onBackToLearn={() => setLessonSummary(null)}
+          />
         ) : (
-          <View style={styles.modeShellCard} testID="learn-mode-shell">
-            <Text style={styles.modeShellTitle}>{t('modeShell.learnTitle')}</Text>
-            <Text style={styles.modeShellSubtitle}>{t('modeShell.learnSubtitle')}</Text>
-            <Pressable
-              style={styles.modeShellButton}
-              onPress={() => {
-                setInitialLibrarySetup(false);
-                setLibraryOpen(true);
-              }}>
-              <Text style={styles.modeShellButtonText}>{t('modeShell.openDictionary')}</Text>
-            </Pressable>
-          </View>
+          <LearnHomeScreen
+            installedSigns={availableSigns}
+            installedPhrases={availablePhrases}
+            progress={learningProgress}
+            hasAccount={Boolean(account)}
+            onStartLesson={(lesson, options) => {
+              setLessonSummary(null);
+              setActiveLesson({lesson, realSpeed: options.realSpeed});
+            }}
+            onOpenDictionary={() => {
+              setInitialLibrarySetup(false);
+              setLibraryOpen(true);
+            }}
+            onOpenAccount={() => {
+              setActivationForPlus(false);
+              setActivationOpen(true);
+            }}
+          />
         )}
       </View>
       <ThreeModeTabBar activeMode={activeMode} onSelectMode={setActiveMode} />
