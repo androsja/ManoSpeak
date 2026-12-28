@@ -1,5 +1,6 @@
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {
+  DeviceEventEmitter,
   NativeEventEmitter,
   NativeModules,
   PermissionsAndroid,
@@ -12,6 +13,7 @@ import {
   View,
 } from 'react-native';
 import {useI18n} from '../i18n/I18n';
+import {ensureAndroidSpeechModel} from '../services/AndroidSpeechModelService';
 import type {InstalledPhrase, InstalledSign} from '../services/SignLanguageService';
 import {
   androidDirectSignVocabulary,
@@ -21,17 +23,28 @@ import {
 import {SkeletalAvatar} from './SkeletalAvatar';
 import {MicIcon, RepeatIcon, StopIcon} from './TabIcons';
 
-type NativeVoiceModule = {
-  startSpeech: (locale: string, options: Record<string, unknown>, callback: (error?: string) => void) => void;
-  stopSpeech: (callback: (error?: string) => void) => void;
+type AndroidPipSpeechModule = {
+  startListeningService: () => Promise<boolean>;
+  stopListeningService: () => Promise<boolean>;
+  finishListeningPhrase: () => Promise<boolean>;
+  isListeningServiceReady?: () => Promise<boolean>;
+};
+
+type PipSpeechEvent = {
+  type?: string;
+  value?: string[];
+  error?: string;
 };
 
 type IosSpeechRecognizerModule = {
   getPermissionsStatus?: () => Promise<string>;
   requestPermissions?: () => Promise<string>;
-  start: (locale: string, options?: Record<string, unknown>) => Promise<void>;
+  start: (locale: string, mode?: string) => Promise<void>;
   stop: () => Promise<void>;
+  finishPhrase?: () => Promise<boolean>;
 };
+
+type MicPhase = 'idle' | 'preparing' | 'listening' | 'finalizing';
 
 type Props = {
   installedSigns: readonly InstalledSign[];
@@ -73,13 +86,23 @@ export const SpeakToDeafScreen: React.FC<Props> = ({
   const {t} = useI18n();
   const [textInput, setTextInput] = useState('');
   const [spokenText, setSpokenText] = useState('');
+  const [partialText, setPartialText] = useState('');
   const [activeGlosses, setActiveGlosses] = useState<string[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [playbackId, setPlaybackId] = useState(0);
   const [slowMode, setSlowMode] = useState(false);
-  const [listening, setListening] = useState(false);
+  const [micPhase, setMicPhase] = useState<MicPhase>('idle');
   const [statusMessage, setStatusMessage] = useState('');
-  const listeningRef = useRef(false);
+
+  const micPhaseRef = useRef<MicPhase>('idle');
+  const partialTextRef = useRef('');
+  const finalizeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const subscriptionRef = useRef<{remove: () => void}[]>([]);
+
+  const updateMicPhase = useCallback((next: MicPhase) => {
+    micPhaseRef.current = next;
+    setMicPhase(next);
+  }, []);
 
   const quickPhrases = useMemo(() => {
     const installedSet = new Set(installedSigns.map(sign => sign.gloss));
@@ -88,29 +111,42 @@ export const SpeakToDeafScreen: React.FC<Props> = ({
       .slice(0, 6);
   }, [installedPhrases, installedSigns]);
 
-  const stopSingleUtteranceMic = useCallback(async () => {
-    listeningRef.current = false;
-    setListening(false);
+  const cleanupSubscriptions = useCallback(() => {
+    if (finalizeTimerRef.current) {
+      clearTimeout(finalizeTimerRef.current);
+      finalizeTimerRef.current = null;
+    }
+    for (const sub of subscriptionRef.current) {
+      sub.remove();
+    }
+    subscriptionRef.current = [];
+  }, []);
+
+  const stopNativeSpeech = useCallback(async () => {
+    cleanupSubscriptions();
+    updateMicPhase('idle');
+    const pip = NativeModules.VozualPictureInPicture as AndroidPipSpeechModule | undefined;
     const iosSpeech = NativeModules.VozualSpeechRecognizer as IosSpeechRecognizerModule | undefined;
-    const nativeVoice = NativeModules.RCTVoice as NativeVoiceModule | undefined;
     try {
-      if (Platform.OS === 'ios' && iosSpeech) {
-        await iosSpeech.stop();
-      } else if (nativeVoice) {
-        nativeVoice.stopSpeech(() => undefined);
+      if (Platform.OS === 'ios') {
+        await iosSpeech?.stop();
+      } else {
+        await pip?.stopListeningService();
       }
     } catch {
       // Stopping mic is best-effort.
     }
-  }, []);
+  }, [cleanupSubscriptions, updateMicPhase]);
 
   useEffect(() => {
     return () => {
-      if (listeningRef.current) {
-        stopSingleUtteranceMic().catch(() => undefined);
+      if (micPhaseRef.current !== 'idle') {
+        stopNativeSpeech().catch(() => undefined);
+      } else {
+        cleanupSubscriptions();
       }
     };
-  }, [stopSingleUtteranceMic]);
+  }, [cleanupSubscriptions, stopNativeSpeech]);
 
   const playGlossSequence = useCallback((glosses: string[], displayText: string) => {
     if (glosses.length === 0) {
@@ -123,6 +159,20 @@ export const SpeakToDeafScreen: React.FC<Props> = ({
     setCurrentIndex(0);
     setPlaybackId(id => id + 1);
   }, [t]);
+
+  const completeUtterance = useCallback((finalText: string) => {
+    const trimmed = finalText.trim();
+    stopNativeSpeech().catch(() => undefined);
+    setPartialText('');
+    partialTextRef.current = '';
+    if (!trimmed) {
+      setStatusMessage(t('speak.noMatches'));
+      return;
+    }
+    setTextInput(trimmed);
+    const glosses = resolveSpanishToInstalledGlosses(trimmed, installedSigns, installedPhrases);
+    playGlossSequence(glosses, trimmed);
+  }, [installedPhrases, installedSigns, playGlossSequence, stopNativeSpeech, t]);
 
   const handleSubmitText = useCallback(() => {
     const trimmed = textInput.trim();
@@ -142,79 +192,171 @@ export const SpeakToDeafScreen: React.FC<Props> = ({
     setPlaybackId(id => id + 1);
   }, [activeGlosses.length]);
 
-  const handleToggleMic = useCallback(async () => {
-    if (listeningRef.current) {
-      await stopSingleUtteranceMic();
+  const handleFinishSpeaking = useCallback(async () => {
+    if (micPhaseRef.current === 'finalizing') return;
+    updateMicPhase('finalizing');
+    const pip = NativeModules.VozualPictureInPicture as AndroidPipSpeechModule | undefined;
+    const iosSpeech = NativeModules.VozualSpeechRecognizer as IosSpeechRecognizerModule | undefined;
+
+    try {
+      if (Platform.OS === 'ios') {
+        await iosSpeech?.finishPhrase?.();
+      } else {
+        await pip?.finishListeningPhrase();
+      }
+    } catch {
+      // Fallback timer below will still resolve partialText if finishPhrase fails.
+    }
+
+    if (finalizeTimerRef.current) clearTimeout(finalizeTimerRef.current);
+    finalizeTimerRef.current = setTimeout(() => {
+      finalizeTimerRef.current = null;
+      if (micPhaseRef.current === 'idle') return;
+      completeUtterance(partialTextRef.current);
+    }, 2500);
+  }, [completeUtterance, updateMicPhase]);
+
+  const handleMicPress = useCallback(async () => {
+    if (micPhaseRef.current === 'listening') {
+      await handleFinishSpeaking();
+      return;
+    }
+    if (micPhaseRef.current === 'preparing' || micPhaseRef.current === 'finalizing') {
+      await stopNativeSpeech();
       return;
     }
 
-    const iosSpeech = NativeModules.VozualSpeechRecognizer as IosSpeechRecognizerModule | undefined;
-    const nativeVoice = NativeModules.RCTVoice as NativeVoiceModule | undefined;
+    setStatusMessage('');
+    setPartialText('');
+    partialTextRef.current = '';
 
     if (Platform.OS === 'android') {
       const granted = await PermissionsAndroid.request(
         PermissionsAndroid.PERMISSIONS.RECORD_AUDIO,
       );
       if (granted !== PermissionsAndroid.RESULTS.GRANTED) {
-        setStatusMessage(t('speak.noMatches'));
+        setStatusMessage(t('speak.micPermissionDenied'));
         return;
       }
-      if (!nativeVoice) return;
-      listeningRef.current = true;
-      setListening(true);
-      const emitter = new NativeEventEmitter(NativeModules.RCTVoice);
-      const sub = emitter.addListener('onSpeechResults', (event: {value?: string[]}) => {
-        const resultText = event?.value?.[0]?.trim() ?? '';
-        sub.remove();
-        stopSingleUtteranceMic().catch(() => undefined);
-        if (resultText) {
-          setTextInput(resultText);
-          const glosses = resolveSpanishToInstalledGlosses(
-            resultText,
-            installedSigns,
-            installedPhrases,
-          );
-          playGlossSequence(glosses, resultText);
+
+      const pip = NativeModules.VozualPictureInPicture as AndroidPipSpeechModule | undefined;
+      if (!pip) {
+        setStatusMessage(t('speak.micUnavailable'));
+        return;
+      }
+
+      updateMicPhase('preparing');
+      try {
+        await ensureAndroidSpeechModel(() => undefined);
+        if (micPhaseRef.current === 'idle') return;
+
+        const sub = DeviceEventEmitter.addListener(
+          'onVozualPipSpeechEvent',
+          (event: PipSpeechEvent) => {
+            if (micPhaseRef.current === 'idle') return;
+            if (event.type === 'start') {
+              updateMicPhase('listening');
+              return;
+            }
+            if (event.type === 'partialResults') {
+              const nextPartial = event.value?.[0]?.trim() ?? '';
+              if (nextPartial) {
+                partialTextRef.current = nextPartial;
+                setPartialText(nextPartial);
+              }
+              return;
+            }
+            if (event.type === 'results') {
+              const finalText = event.value?.[0]?.trim() || partialTextRef.current;
+              completeUtterance(finalText);
+              return;
+            }
+            if (event.type === 'error' || event.type === 'stopped') {
+              const fallback = partialTextRef.current;
+              if (fallback) {
+                completeUtterance(fallback);
+              } else {
+                stopNativeSpeech().catch(() => undefined);
+                setStatusMessage(t('speak.noMatches'));
+              }
+            }
+          },
+        );
+        subscriptionRef.current.push(sub);
+
+        await pip.startListeningService();
+        for (let attempt = 0; attempt < 40; attempt += 1) {
+          if (micPhaseRef.current !== 'preparing') break;
+          const ready = pip.isListeningServiceReady
+            ? await pip.isListeningServiceReady().catch(() => false)
+            : attempt >= 4;
+          if (ready) {
+            updateMicPhase('listening');
+            break;
+          }
+          await new Promise<void>(resolve => setTimeout(resolve, 150));
         }
-      });
-      nativeVoice.startSpeech('es-CO', {EXTRA_MAX_RESULTS: 1}, error => {
-        if (error) {
-          sub.remove();
-          stopSingleUtteranceMic().catch(() => undefined);
-        }
-      });
+      } catch {
+        await stopNativeSpeech();
+        setStatusMessage(t('speak.micUnavailable'));
+      }
       return;
     }
 
-    if (iosSpeech) {
-      const status = await iosSpeech.getPermissionsStatus?.() ?? 'granted';
-      if (status !== 'granted') {
-        const nextStatus = await iosSpeech.requestPermissions?.() ?? 'denied';
-        if (nextStatus !== 'granted') return;
-      }
-      listeningRef.current = true;
-      setListening(true);
-      const emitter = new NativeEventEmitter(NativeModules.VozualSpeechRecognizer);
-      const sub = emitter.addListener('onSpeechResult', (event: {text?: string; isFinal?: boolean}) => {
-        if (!event?.isFinal) return;
-        const resultText = event.text?.trim() ?? '';
-        sub.remove();
-        stopSingleUtteranceMic().catch(() => undefined);
-        if (resultText) {
-          setTextInput(resultText);
-          const glosses = resolveSpanishToInstalledGlosses(
-            resultText,
-            installedSigns,
-            installedPhrases,
-          );
-          playGlossSequence(glosses, resultText);
-        }
-      });
-      await iosSpeech.start('es-CO', {singleUtterance: true});
+    const iosSpeech = NativeModules.VozualSpeechRecognizer as IosSpeechRecognizerModule | undefined;
+    if (!iosSpeech) {
+      setStatusMessage(t('speak.micUnavailable'));
+      return;
     }
-  }, [installedPhrases, installedSigns, playGlossSequence, stopSingleUtteranceMic, t]);
+
+    const status = await iosSpeech.getPermissionsStatus?.() ?? 'granted';
+    if (status !== 'granted') {
+      const nextStatus = await iosSpeech.requestPermissions?.() ?? 'denied';
+      if (nextStatus !== 'granted') {
+        setStatusMessage(t('speak.micPermissionDenied'));
+        return;
+      }
+    }
+
+    updateMicPhase('preparing');
+    try {
+      const emitter = new NativeEventEmitter(NativeModules.VozualSpeechRecognizer);
+      subscriptionRef.current.push(
+        emitter.addListener('onVozualIosSpeechStart', () => {
+          if (micPhaseRef.current !== 'idle') updateMicPhase('listening');
+        }),
+        emitter.addListener('onVozualIosSpeechPartialResults', (event: {value?: string[]}) => {
+          const nextPartial = event?.value?.[0]?.trim() ?? '';
+          if (nextPartial) {
+            partialTextRef.current = nextPartial;
+            setPartialText(nextPartial);
+          }
+        }),
+        emitter.addListener('onVozualIosSpeechResults', (event: {value?: string[]}) => {
+          const finalText = event?.value?.[0]?.trim() || partialTextRef.current;
+          completeUtterance(finalText);
+        }),
+        emitter.addListener('onVozualIosSpeechError', () => {
+          if (partialTextRef.current) {
+            completeUtterance(partialTextRef.current);
+          } else {
+            stopNativeSpeech().catch(() => undefined);
+            setStatusMessage(t('speak.noMatches'));
+          }
+        }),
+      );
+      await iosSpeech.start('es-CO', 'phrase');
+      if ((micPhaseRef.current as MicPhase) === 'preparing') {
+        updateMicPhase('listening');
+      }
+    } catch {
+      await stopNativeSpeech();
+      setStatusMessage(t('speak.micUnavailable'));
+    }
+  }, [completeUtterance, handleFinishSpeaking, stopNativeSpeech, t, updateMicPhase]);
 
   const currentClip = activeGlosses[currentIndex] ?? '';
+  const isMicActive = micPhase !== 'idle';
 
   return (
     <ScrollView
@@ -247,6 +389,23 @@ export const SpeakToDeafScreen: React.FC<Props> = ({
           </View>
         )}
       </View>
+
+      {isMicActive && (
+        <View style={styles.listeningBanner} testID="speak-listening-banner">
+          <Text style={styles.listeningBannerTitle}>
+            {micPhase === 'preparing'
+              ? t('speak.micPreparing')
+              : micPhase === 'finalizing'
+              ? t('speak.micFinalizing')
+              : t('speak.micListeningBanner')}
+          </Text>
+          {partialText ? (
+            <Text style={styles.partialText} testID="speak-partial-text">
+              “{partialText}”
+            </Text>
+          ) : null}
+        </View>
+      )}
 
       {activeGlosses.length > 0 && (
         <View style={styles.glossBar} testID="speak-gloss-bar">
@@ -320,14 +479,20 @@ export const SpeakToDeafScreen: React.FC<Props> = ({
 
       <Pressable
         testID="speak-mic-button"
-        style={[styles.micButton, listening && styles.micButtonActive]}
+        style={[styles.micButton, isMicActive && styles.micButtonActive]}
         onPress={() => {
-          handleToggleMic().catch(() => undefined);
+          handleMicPress().catch(() => undefined);
         }}>
         <View style={styles.inlineRow}>
-          {listening ? <StopIcon color="#FFFFFF" /> : <MicIcon color="#0F172A" />}
-          <Text style={[styles.micButtonText, listening && styles.micButtonTextActive]}>
-            {listening ? t('speak.micListening') : t('speak.micTapToSpeak')}
+          {isMicActive ? <StopIcon color="#FFFFFF" /> : <MicIcon color="#0F172A" />}
+          <Text style={[styles.micButtonText, isMicActive && styles.micButtonTextActive]}>
+            {micPhase === 'preparing'
+              ? t('speak.micPreparing')
+              : micPhase === 'finalizing'
+              ? t('speak.micFinalizing')
+              : micPhase === 'listening'
+              ? t('speak.micListening')
+              : t('speak.micTapToSpeak')}
           </Text>
         </View>
       </Pressable>
@@ -373,6 +538,25 @@ const styles = StyleSheet.create({
     color: '#94A3B8',
     fontSize: 14,
     textAlign: 'center',
+  },
+  listeningBanner: {
+    marginTop: 12,
+    padding: 12,
+    borderRadius: 14,
+    backgroundColor: '#7F1D1D',
+    borderWidth: 1,
+    borderColor: '#EF4444',
+  },
+  listeningBannerTitle: {
+    color: '#FEE2E2',
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  partialText: {
+    color: '#FFFFFF',
+    fontSize: 15,
+    fontWeight: '700',
+    marginTop: 6,
   },
   glossBar: {
     marginTop: 12,

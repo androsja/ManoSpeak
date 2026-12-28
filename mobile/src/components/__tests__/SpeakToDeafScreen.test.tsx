@@ -1,8 +1,13 @@
 import React from 'react';
+import {DeviceEventEmitter, NativeModules, PermissionsAndroid, Platform} from 'react-native';
 import renderer, {act} from 'react-test-renderer';
 import {I18nProvider} from '../../i18n/I18n';
 import type {InstalledPhrase, InstalledSign} from '../../services/SignLanguageService';
 import {SpeakToDeafScreen} from '../SpeakToDeafScreen';
+
+jest.mock('../../services/AndroidSpeechModelService', () => ({
+  ensureAndroidSpeechModel: jest.fn(async () => undefined),
+}));
 
 jest.mock('../SkeletalAvatar', () => ({
   SkeletalAvatar: (props: Record<string, unknown>) => {
@@ -70,5 +75,63 @@ describe('SpeakToDeafScreen', () => {
       tree!.root.findByProps({testID: 'speak-text-submit'}).props.onPress();
     });
     expect(tree!.root.findByProps({testID: 'speak-status-message'})).toBeDefined();
+  });
+
+  it('shows listening banner until user finishes speaking on Android and plays recognized phrase', async () => {
+    const previousOs = Platform.OS;
+    Object.defineProperty(Platform, 'OS', {value: 'android', configurable: true});
+    const startListeningService = jest.fn(async () => true);
+    const finishListeningPhrase = jest.fn(async () => true);
+    const stopListeningService = jest.fn(async () => true);
+    const isListeningServiceReady = jest.fn(async () => true);
+    NativeModules.VozualPictureInPicture = {
+      startListeningService,
+      finishListeningPhrase,
+      stopListeningService,
+      isListeningServiceReady,
+    };
+    jest
+      .spyOn(PermissionsAndroid, 'request')
+      .mockResolvedValueOnce(PermissionsAndroid.RESULTS.GRANTED);
+
+    let tree: renderer.ReactTestRenderer;
+    await act(async () => {
+      tree = renderer.create(
+        <I18nProvider>
+          <SpeakToDeafScreen installedSigns={SIGNS} installedPhrases={PHRASES} />
+        </I18nProvider>,
+      );
+    });
+
+    await act(async () => {
+      await tree!.root.findByProps({testID: 'speak-mic-button'}).props.onPress();
+    });
+
+    expect(startListeningService).toHaveBeenCalledTimes(1);
+    expect(tree!.root.findByProps({testID: 'speak-listening-banner'})).toBeDefined();
+
+    act(() => {
+      DeviceEventEmitter.emit('onVozualPipSpeechEvent', {
+        type: 'partialResults',
+        value: ['hola'],
+      });
+    });
+    expect(tree!.root.findByProps({testID: 'speak-partial-text'}).props.children).toContain('hola');
+
+    await act(async () => {
+      await tree!.root.findByProps({testID: 'speak-mic-button'}).props.onPress();
+    });
+    expect(finishListeningPhrase).toHaveBeenCalledTimes(1);
+
+    act(() => {
+      DeviceEventEmitter.emit('onVozualPipSpeechEvent', {
+        type: 'results',
+        value: ['Hola, gracias.'],
+      });
+    });
+
+    expect(stopListeningService).toHaveBeenCalled();
+    expect(tree!.root.findByProps({testID: 'mock-speak-avatar'}).props.clip).toBe('HOLA');
+    Object.defineProperty(Platform, 'OS', {value: previousOs, configurable: true});
   });
 });
