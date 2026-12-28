@@ -62,7 +62,10 @@ describe('SpeakToDeafScreen', () => {
     act(() => avatar.props.onClipEnd());
     expect(tree!.root.findByProps({testID: 'mock-speak-avatar'}).props.clip).toBe('GRACIAS');
 
-    act(() => tree!.root.findByProps({testID: 'speak-speed-toggle'}).props.onPress());
+    act(() => tree!.root.findByProps({testID: 'speak-speed-2'}).props.onPress());
+    expect(tree!.root.findByProps({testID: 'mock-speak-avatar'}).props.playbackSpeed).toBe(2);
+
+    act(() => tree!.root.findByProps({testID: 'speak-speed-0.5'}).props.onPress());
     expect(tree!.root.findByProps({testID: 'mock-speak-avatar'}).props.playbackSpeed).toBe(0.5);
 
     act(() => tree!.root.findByProps({testID: 'speak-repeat-button'}).props.onPress());

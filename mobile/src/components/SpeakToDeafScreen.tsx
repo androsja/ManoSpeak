@@ -50,6 +50,9 @@ type IosSpeechRecognizerModule = {
 
 type MicPhase = 'idle' | 'preparing' | 'listening' | 'finalizing';
 
+type PlaybackSpeed = 0.5 | 1 | 2 | 3 | 4;
+const PLAYBACK_SPEEDS: readonly PlaybackSpeed[] = [0.5, 1, 2, 3, 4];
+
 type Props = {
   installedSigns: readonly InstalledSign[];
   installedPhrases: readonly InstalledPhrase[];
@@ -88,8 +91,7 @@ export const SpeakToDeafScreen: React.FC<Props> = ({
   installedPhrases,
 }) => {
   const {t} = useI18n();
-  const {height: windowHeight, width: windowWidth} = useWindowDimensions();
-  const avatarHeight = Math.min(250, Math.max(170, Math.round(windowHeight * 0.27)));
+  const {width: windowWidth} = useWindowDimensions();
   const isWideScreen = windowWidth >= 600;
 
   const [textInput, setTextInput] = useState('');
@@ -98,7 +100,7 @@ export const SpeakToDeafScreen: React.FC<Props> = ({
   const [activeGlosses, setActiveGlosses] = useState<string[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [playbackId, setPlaybackId] = useState(0);
-  const [slowMode, setSlowMode] = useState(false);
+  const [playbackSpeed, setPlaybackSpeed] = useState<PlaybackSpeed>(1);
   const [micPhase, setMicPhase] = useState<MicPhase>('idle');
   const [statusMessage, setStatusMessage] = useState('');
 
@@ -168,14 +170,14 @@ export const SpeakToDeafScreen: React.FC<Props> = ({
     logBreadcrumb('speak_phrase_played', {
       source,
       sign_count: glosses.length,
-      slow_mode: slowMode,
+      slow_mode: playbackSpeed < 1,
     });
     setStatusMessage('');
     setSpokenText(displayText);
     setActiveGlosses(glosses);
     setCurrentIndex(0);
     setPlaybackId(id => id + 1);
-  }, [slowMode, t]);
+  }, [playbackSpeed, t]);
 
   const completeUtterance = useCallback((finalText: string) => {
     const trimmed = finalText.trim();
@@ -405,24 +407,18 @@ export const SpeakToDeafScreen: React.FC<Props> = ({
       style={styles.screenRoot}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       testID="speak-to-deaf-screen">
-      <ScrollView
-        style={styles.container}
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={[
-          styles.content,
-          isWideScreen && styles.contentWide,
-        ]}>
+      <View style={[styles.mainBody, isWideScreen && styles.contentWide]}>
         <View style={styles.headerCard}>
           <Text style={styles.title}>{t('speak.headerTitle')}</Text>
           <Text style={styles.subtitle}>{t('speak.headerSubtitle')}</Text>
         </View>
 
-        <View style={[styles.avatarCard, {height: avatarHeight}]}>
+        <View style={styles.avatarCard}>
           {currentClip ? (
             <SkeletalAvatar
               clip={currentClip}
               playbackId={playbackId}
-              playbackSpeed={slowMode ? 0.5 : 1}
+              playbackSpeed={playbackSpeed}
               paused={false}
               continuePhrase={currentIndex < activeGlosses.length - 1}
               avatarZoom={1}
@@ -441,6 +437,39 @@ export const SpeakToDeafScreen: React.FC<Props> = ({
               </View>
               <Text style={styles.emptyAvatarText}>{t('speak.emptyAvatarHint')}</Text>
             </View>
+          )}
+        </View>
+
+        <View style={styles.controlsBar} testID="speak-controls-bar">
+          <View style={styles.speedChipsRow}>
+            {PLAYBACK_SPEEDS.map(speed => {
+              const active = playbackSpeed === speed;
+              return (
+                <Pressable
+                  key={speed}
+                  testID={`speak-speed-${speed}`}
+                  style={[styles.speedChip, active && styles.speedChipActive]}
+                  onPress={() => {
+                    logBreadcrumb('playback_speed_changed', {speed});
+                    setPlaybackSpeed(speed);
+                  }}>
+                  <Text style={[styles.speedChipText, active && styles.speedChipTextActive]}>
+                    {speed}x
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+          {activeGlosses.length > 0 && (
+            <Pressable
+              testID="speak-repeat-button"
+              style={styles.repeatChip}
+              onPress={handleRepeat}>
+              <View style={styles.inlineRow}>
+                <RepeatIcon color="#E2E8F0" />
+                <Text style={styles.controlChipText}>{t('speak.repeat')}</Text>
+              </View>
+            </Pressable>
           )}
         </View>
 
@@ -463,7 +492,9 @@ export const SpeakToDeafScreen: React.FC<Props> = ({
 
         {activeGlosses.length > 0 && (
           <View style={styles.glossBar} testID="speak-gloss-bar">
-            <Text style={styles.spokenCaption}>{spokenText}</Text>
+            <Text style={styles.spokenCaption} numberOfLines={1}>
+              {spokenText}
+            </Text>
             <View style={styles.glossPillRow}>
               <Text style={styles.glossLabel}>{t('speak.glossLabel')}</Text>
               {activeGlosses.map((gloss, idx) => (
@@ -476,25 +507,6 @@ export const SpeakToDeafScreen: React.FC<Props> = ({
                   <Text style={styles.glossChipText}>{gloss}</Text>
                 </View>
               ))}
-            </View>
-            <View style={styles.playbackControls}>
-              <Pressable
-                testID="speak-speed-toggle"
-                style={[styles.controlChip, slowMode && styles.controlChipActive]}
-                onPress={() => setSlowMode(v => !v)}>
-                <Text style={styles.controlChipText}>
-                  {slowMode ? t('speak.normalSpeed') : t('speak.slowSpeed')}
-                </Text>
-              </Pressable>
-              <Pressable
-                testID="speak-repeat-button"
-                style={styles.controlChip}
-                onPress={handleRepeat}>
-                <View style={styles.inlineRow}>
-                  <RepeatIcon color="#E2E8F0" />
-                  <Text style={styles.controlChipText}>{t('speak.repeat')}</Text>
-                </View>
-              </Pressable>
             </View>
           </View>
         )}
@@ -510,7 +522,10 @@ export const SpeakToDeafScreen: React.FC<Props> = ({
         {quickPhrases.length > 0 && (
           <View style={styles.section}>
             <Text style={styles.sectionLabel}>{t('speak.quickPhrases')}</Text>
-            <View style={styles.chipsRow}>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.chipsRow}>
               {quickPhrases.map(phrase => (
                 <Pressable
                   key={phrase.id}
@@ -522,7 +537,7 @@ export const SpeakToDeafScreen: React.FC<Props> = ({
                   </Text>
                 </Pressable>
               ))}
-            </View>
+            </ScrollView>
           </View>
         )}
 
@@ -544,7 +559,7 @@ export const SpeakToDeafScreen: React.FC<Props> = ({
             <Text style={styles.sendButtonText}>{t('speak.playText')}</Text>
           </Pressable>
         </View>
-      </ScrollView>
+      </View>
 
       <View style={[styles.fixedMicFooter, isWideScreen && styles.contentWide]}>
         <Pressable
@@ -576,13 +591,11 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#0F172A',
   },
-  container: {
+  mainBody: {
     flex: 1,
-    backgroundColor: '#0F172A',
-  },
-  content: {
-    padding: 16,
-    paddingBottom: 14,
+    paddingHorizontal: 14,
+    paddingTop: 10,
+    paddingBottom: 10,
   },
   contentWide: {
     width: '100%',
@@ -590,26 +603,68 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   headerCard: {
-    marginBottom: 12,
+    marginBottom: 8,
   },
   title: {
     color: '#F8FAFC',
-    fontSize: 20,
+    fontSize: 19,
     fontWeight: '800',
     letterSpacing: 0.2,
   },
   subtitle: {
     color: '#94A3B8',
-    fontSize: 13,
-    lineHeight: 18,
-    marginTop: 4,
+    fontSize: 12,
+    lineHeight: 16,
+    marginTop: 2,
   },
   avatarCard: {
+    flex: 1,
+    minHeight: 220,
     borderRadius: 20,
     overflow: 'hidden',
     backgroundColor: '#111C33',
     borderWidth: 1,
     borderColor: 'rgba(56, 189, 248, 0.22)',
+  },
+  controlsBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 8,
+    gap: 8,
+  },
+  speedChipsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  speedChip: {
+    backgroundColor: '#1E293B',
+    borderRadius: 9,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderWidth: 1,
+    borderColor: '#334155',
+  },
+  speedChipActive: {
+    backgroundColor: '#0C4A6E',
+    borderColor: '#38BDF8',
+  },
+  speedChipText: {
+    color: '#94A3B8',
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  speedChipTextActive: {
+    color: '#38BDF8',
+  },
+  repeatChip: {
+    backgroundColor: '#1E293B',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 9,
+    borderWidth: 1,
+    borderColor: '#334155',
   },
   emptyAvatar: {
     flex: 1,
