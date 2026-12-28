@@ -1,5 +1,5 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
-import {AppState, Pressable, StatusBar, StyleSheet, Text, View} from 'react-native';
+import {AppState, StatusBar, StyleSheet, View} from 'react-native';
 import {SafeAreaProvider, SafeAreaView} from 'react-native-safe-area-context';
 import {AccountActivationScreen} from './src/components/AccountActivationScreen';
 import {HandshapeLabScreen} from './src/components/HandshapeLabScreen';
@@ -55,7 +55,7 @@ import {
   type InstalledPhrase,
   type InstalledSign,
 } from './src/services/SignLanguageService';
-import {I18nProvider, useI18n} from './src/i18n/I18n';
+import {I18nProvider} from './src/i18n/I18n';
 import {logBreadcrumb, logScreenBreadcrumb} from './src/services/AnalyticsService';
 import {initializeCrashlytics, recordNonFatalError} from './src/services/CrashlyticsService';
 import {clearLocalSignPreviewUsage} from './src/services/SignPreviewUsageService';
@@ -75,7 +75,6 @@ import {
 } from './src/services/NotificationInboxService';
 
 function AppContent() {
-  const {t} = useI18n();
   const [activeMode, setActiveMode] = useState<VozualMode>(DEFAULT_APP_ACCESS_CONFIG.initialModeTab);
   const userSelectedModeRef = useRef(false);
   const [welcomeOpen, setWelcomeOpen] = useState(false);
@@ -83,6 +82,9 @@ function AppContent() {
   const [learningProgress, setLearningProgress] = useState<LearningProgressState>(() =>
     createEmptyLearningProgress(),
   );
+  const learningProgressRef = useRef(learningProgress);
+  learningProgressRef.current = learningProgress;
+  const welcomeEnabledRef = useRef(DEFAULT_APP_ACCESS_CONFIG.welcomeHookEnabled);
   const [activeLesson, setActiveLesson] = useState<{
     lesson: LearningLesson;
     realSpeed: boolean;
@@ -181,6 +183,7 @@ function AppContent() {
     }
     loadAppAccessConfig().then(config => {
       if (!mounted) return;
+      welcomeEnabledRef.current = config.welcomeHookEnabled;
       setAccessConfig(config);
       if (!userSelectedModeRef.current) {
         setActiveMode(config.initialModeTab);
@@ -322,10 +325,25 @@ function AppContent() {
   }, [account]);
 
   const activationIsRequired = accessConfig.activationRequired && accountReady && !account;
+  const handleSelectWelcomeMode = useCallback((mode: VozualMode) => {
+    logBreadcrumb('welcome_hook_action', {action: 'select_mode'});
+    logBreadcrumb('mode_selected', {mode, source: 'welcome_hook'});
+    userSelectedModeRef.current = true;
+    setActiveMode(mode);
+    setWelcomeOpen(false);
+    void markWelcomeHookSeen();
+  }, []);
+
+  const handleSkipWelcome = useCallback(() => {
+    logBreadcrumb('welcome_hook_action', {action: 'skip'});
+    setWelcomeOpen(false);
+    void markWelcomeHookSeen();
+  }, []);
+
   useEffect(() => {
     initializeCrashlytics();
     hasSeenWelcomeHook().then(seen => {
-      if (!seen && accessConfig.welcomeHookEnabled) setWelcomeOpen(true);
+      if (!seen && welcomeEnabledRef.current) setWelcomeOpen(true);
     });
     loadLocalLearningProgress()
       .then(setLearningProgress)
@@ -336,7 +354,7 @@ function AppContent() {
 
   useEffect(() => {
     if (!account) return;
-    syncLearningProgressWithCloud(account.uid, learningProgress)
+    syncLearningProgressWithCloud(account.uid, learningProgressRef.current)
       .then(setLearningProgress)
       .catch(error => {
         recordNonFatalError('learning', error, {stage: 'cloud_sync'});
@@ -491,21 +509,6 @@ function AppContent() {
       </SafeAreaView>
     );
   }
-
-  const handleSelectWelcomeMode = useCallback((mode: VozualMode) => {
-    logBreadcrumb('welcome_hook_action', {action: 'select_mode'});
-    logBreadcrumb('mode_selected', {mode, source: 'welcome_hook'});
-    userSelectedModeRef.current = true;
-    setActiveMode(mode);
-    setWelcomeOpen(false);
-    void markWelcomeHookSeen();
-  }, []);
-
-  const handleSkipWelcome = useCallback(() => {
-    logBreadcrumb('welcome_hook_action', {action: 'skip'});
-    setWelcomeOpen(false);
-    void markWelcomeHookSeen();
-  }, []);
 
   return (
     <SafeAreaView style={styles.container}>
