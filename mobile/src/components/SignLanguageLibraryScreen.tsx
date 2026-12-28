@@ -44,6 +44,7 @@ import type {AccessGuideStage} from './AccessPolicyGuide';
 
 type Props = {
   initialSetup: boolean;
+  openCatalogDirectly?: boolean;
   onContinue: (statuses: readonly SignLanguageStatus[]) => void;
   onSelectedLanguageChange?: (languageId: string) => Promise<void>;
   accountId?: string;
@@ -405,6 +406,7 @@ function ModernDownloadShowcase({
 
 export function SignLanguageLibraryScreen({
   initialSetup,
+  openCatalogDirectly = false,
   onContinue,
   onSelectedLanguageChange,
   accountId,
@@ -567,12 +569,19 @@ export function SignLanguageLibraryScreen({
         ? await listVersionedJsonReleaseLanguages()
         : await listSignLanguages();
       setLanguages(availableLanguages);
+      if (openCatalogDirectly) {
+        const directLang =
+          availableLanguages.find(candidate => candidate.selected) ?? availableLanguages[0];
+        if (directLang) {
+          setCatalogLanguageId(current => current || directLang.id);
+        }
+      }
     } catch {
       setError(t('library.loadError'));
     } finally {
       setLoading(false);
     }
-  }, [initialSetup, t]);
+  }, [initialSetup, openCatalogDirectly, t]);
 
   useEffect(() => { void load(); }, [load]);
   useEffect(() => { setVisibleLimit(CATALOG_PAGE_SIZE); }, [category, search]);
@@ -920,6 +929,10 @@ export function SignLanguageLibraryScreen({
           accessibilityRole="button"
           accessibilityLabel={t('library.backLabel')}
           onPress={() => {
+            if (openCatalogDirectly) {
+              onContinue(languages);
+              return;
+            }
             logScreenBreadcrumb('SignLanguageLibrary');
             setCatalogLanguageId('');
           }}

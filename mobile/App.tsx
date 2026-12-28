@@ -404,6 +404,43 @@ function AppContent() {
             installedSigns={availableSigns}
             installedPhrases={availablePhrases}
           />
+        ) : activeTab === 'signs' ? (
+          <SignLanguageLibraryScreen
+            initialSetup={false}
+            openCatalogDirectly
+            accountId={account?.uid}
+            accessStage={signPreviewAccessStage}
+            previewLimitsEnabled={accessConfig.monetizationEnabled && accessConfig.quotaEnforcementEnabled}
+            freeDailyPreviewLimit={accessConfig.freeDailySignPreviewLimit}
+            trialDailyPreviewLimit={accessConfig.trialDailySignPreviewLimit}
+            hasPlusEntitlement={hasPlusEntitlement}
+            onOpenPlus={() => {
+              if (account) {
+                setOpenPlusAfterActivation(true);
+              } else {
+                setActivationForPlus(true);
+                setActivationOpen(true);
+              }
+            }}
+            onSelectedLanguageChange={account
+              ? languageId => updateSelectedSignLanguage(account.uid, languageId)
+              : undefined}
+            onContinue={statuses => {
+              void (async () => {
+                try {
+                  await dismissSignLanguageChanges(statuses);
+                  const [signs, phrases] = await Promise.all([
+                    installedSignsForSelectedLanguage(),
+                    installedPhrasesForSelectedLanguage(),
+                  ]);
+                  setAvailableSigns(signs);
+                  setAvailablePhrases(phrases);
+                } finally {
+                  setActiveTab('listen');
+                }
+              })();
+            }}
+          />
         ) : (
           <ListenerScreen
             account={account}
@@ -449,14 +486,7 @@ function AppContent() {
       </View>
       <SimpleModeTabBar
         activeTab={activeTab}
-        onSelectTab={tab => {
-          if (tab === 'signs') {
-            setInitialLibrarySetup(false);
-            setLibraryOpen(true);
-            return;
-          }
-          setActiveTab(tab);
-        }}
+        onSelectTab={setActiveTab}
       />
     </SafeAreaView>
   );
