@@ -1,8 +1,10 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
-import {AppState, StatusBar, StyleSheet} from 'react-native';
+import {AppState, StatusBar, StyleSheet, View} from 'react-native';
 import {SafeAreaProvider, SafeAreaView} from 'react-native-safe-area-context';
 import {AccountActivationScreen} from './src/components/AccountActivationScreen';
 import { ListenerScreen } from './src/components/ListenerScreen';
+import {SimpleModeTabBar, type SimpleVozualTab} from './src/components/SimpleModeTabBar';
+import {SpeakToDeafScreen} from './src/components/SpeakToDeafScreen';
 import {
   DEFAULT_APP_ACCESS_CONFIG,
   loadAppAccessConfig,
@@ -55,6 +57,7 @@ import {
 } from './src/services/NotificationInboxService';
 
 function AppContent() {
+  const [activeTab, setActiveTab] = useState<SimpleVozualTab>('listen');
   const [accessConfig, setAccessConfig] = useState<AppAccessConfig>(DEFAULT_APP_ACCESS_CONFIG);
   const [account, setAccount] = useState<ActivationAccount | null>(null);
   const [hasPlusEntitlement, setHasPlusEntitlement] = useState(false);
@@ -395,44 +398,64 @@ function AppContent() {
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="light-content" />
-      <ListenerScreen
-        account={account}
-        accessConfig={accessConfig}
-        hasPlusEntitlement={hasPlusEntitlement}
-        openPlusAfterAccount={openPlusAfterActivation}
-        onPlusActivationFlowOpened={completePlusActivationFlow}
-        onAccessStageChange={setSignPreviewAccessStage}
-        onManageAccount={(forPlus = false) => {
-          setActivationForPlus(forPlus);
-          setActivationOpen(true);
-        }}
-        installedSigns={availableSigns}
-        installedPhrases={availablePhrases}
-        availableSignChangeCount={availableSignChangeCount}
-        notificationUnreadCount={notificationEvents.reduce(
-          (count, event) => count + (event.read ? 0 : 1),
-          0,
+      <View style={styles.tabBody}>
+        {activeTab === 'speak' ? (
+          <SpeakToDeafScreen
+            installedSigns={availableSigns}
+            installedPhrases={availablePhrases}
+          />
+        ) : (
+          <ListenerScreen
+            account={account}
+            accessConfig={accessConfig}
+            hasPlusEntitlement={hasPlusEntitlement}
+            openPlusAfterAccount={openPlusAfterActivation}
+            onPlusActivationFlowOpened={completePlusActivationFlow}
+            onAccessStageChange={setSignPreviewAccessStage}
+            onManageAccount={(forPlus = false) => {
+              setActivationForPlus(forPlus);
+              setActivationOpen(true);
+            }}
+            installedSigns={availableSigns}
+            installedPhrases={availablePhrases}
+            availableSignChangeCount={availableSignChangeCount}
+            notificationUnreadCount={notificationEvents.reduce(
+              (count, event) => count + (event.read ? 0 : 1),
+              0,
+            )}
+            onOpenNotificationInbox={NOTIFICATIONS_ENABLED
+              ? () => setNotificationScreen('inbox')
+              : undefined}
+            onManageSignLanguages={() => {
+              setInitialLibrarySetup(false);
+              setLibraryOpen(true);
+            }}
+            onSignOut={() => closeActivationSession()}
+            onDeleteAccount={async () => {
+              try {
+                const deletedUid = account?.uid;
+                await deleteActivationAccount(accessConfig.googleWebClientId);
+                if (deletedUid) {
+                  await clearLocalSignPreviewUsage(deletedUid).catch(() => undefined);
+                }
+                logBreadcrumb('account_deleted', {});
+              } catch (error) {
+                recordNonFatalError('auth', error, {stage: 'delete_account'});
+                throw error;
+              }
+            }}
+          />
         )}
-        onOpenNotificationInbox={NOTIFICATIONS_ENABLED
-          ? () => setNotificationScreen('inbox')
-          : undefined}
-        onManageSignLanguages={() => {
-          setInitialLibrarySetup(false);
-          setLibraryOpen(true);
-        }}
-        onSignOut={() => closeActivationSession()}
-        onDeleteAccount={async () => {
-          try {
-            const deletedUid = account?.uid;
-            await deleteActivationAccount(accessConfig.googleWebClientId);
-            if (deletedUid) {
-              await clearLocalSignPreviewUsage(deletedUid).catch(() => undefined);
-            }
-            logBreadcrumb('account_deleted', {});
-          } catch (error) {
-            recordNonFatalError('auth', error, {stage: 'delete_account'});
-            throw error;
+      </View>
+      <SimpleModeTabBar
+        activeTab={activeTab}
+        onSelectTab={tab => {
+          if (tab === 'signs') {
+            setInitialLibrarySetup(false);
+            setLibraryOpen(true);
+            return;
           }
+          setActiveTab(tab);
         }}
       />
     </SafeAreaView>
@@ -453,5 +476,8 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#0F172A',
+  },
+  tabBody: {
+    flex: 1,
   },
 });
