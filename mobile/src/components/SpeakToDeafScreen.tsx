@@ -1,6 +1,7 @@
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {
   DeviceEventEmitter,
+  KeyboardAvoidingView,
   NativeEventEmitter,
   NativeModules,
   PermissionsAndroid,
@@ -10,10 +11,13 @@ import {
   StyleSheet,
   Text,
   TextInput,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import {useI18n} from '../i18n/I18n';
+import {logBreadcrumb} from '../services/AnalyticsService';
 import {ensureAndroidSpeechModel} from '../services/AndroidSpeechModelService';
+import {logCrashlyticsBreadcrumb, recordNonFatalError} from '../services/CrashlyticsService';
 import type {InstalledPhrase, InstalledSign} from '../services/SignLanguageService';
 import {
   androidDirectSignVocabulary,
@@ -21,7 +25,7 @@ import {
   normalizeSpeech,
 } from '../services/VoiceCommandService';
 import {SkeletalAvatar} from './SkeletalAvatar';
-import {MicIcon, RepeatIcon, StopIcon} from './TabIcons';
+import {MicIcon, RepeatIcon, SpeakTabIcon, StopIcon} from './TabIcons';
 
 type AndroidPipSpeechModule = {
   startListeningService: () => Promise<boolean>;
@@ -84,6 +88,10 @@ export const SpeakToDeafScreen: React.FC<Props> = ({
   installedPhrases,
 }) => {
   const {t} = useI18n();
+  const {height: windowHeight, width: windowWidth} = useWindowDimensions();
+  const avatarHeight = Math.min(250, Math.max(170, Math.round(windowHeight * 0.27)));
+  const isWideScreen = windowWidth >= 600;
+
   const [textInput, setTextInput] = useState('');
   const [spokenText, setSpokenText] = useState('');
   const [partialText, setPartialText] = useState('');
@@ -133,8 +141,8 @@ export const SpeakToDeafScreen: React.FC<Props> = ({
       } else {
         await pip?.stopListeningService();
       }
-    } catch {
-      // Stopping mic is best-effort.
+    } catch (error) {
+      recordNonFatalError('speech_recognition', error, {stage: 'speak_stop_native_speech'});
     }
   }, [cleanupSubscriptions, updateMicPhase]);
 
@@ -148,17 +156,26 @@ export const SpeakToDeafScreen: React.FC<Props> = ({
     };
   }, [cleanupSubscriptions, stopNativeSpeech]);
 
-  const playGlossSequence = useCallback((glosses: string[], displayText: string) => {
+  const playGlossSequence = useCallback((
+    glosses: string[],
+    displayText: string,
+    source: 'voice' | 'text' | 'quick_phrase',
+  ) => {
     if (glosses.length === 0) {
       setStatusMessage(t('speak.noMatches'));
       return;
     }
+    logBreadcrumb('speak_phrase_played', {
+      source,
+      sign_count: glosses.length,
+      slow_mode: slowMode,
+    });
     setStatusMessage('');
     setSpokenText(displayText);
     setActiveGlosses(glosses);
     setCurrentIndex(0);
     setPlaybackId(id => id + 1);
-  }, [t]);
+  }, [slowMode, t]);
 
   const completeUtterance = useCallback((finalText: string) => {
     const trimmed = finalText.trim();
@@ -171,19 +188,19 @@ export const SpeakToDeafScreen: React.FC<Props> = ({
     }
     setTextInput(trimmed);
     const glosses = resolveSpanishToInstalledGlosses(trimmed, installedSigns, installedPhrases);
-    playGlossSequence(glosses, trimmed);
+    playGlossSequence(glosses, trimmed, 'voice');
   }, [installedPhrases, installedSigns, playGlossSequence, stopNativeSpeech, t]);
 
   const handleSubmitText = useCallback(() => {
     const trimmed = textInput.trim();
     if (!trimmed) return;
     const glosses = resolveSpanishToInstalledGlosses(trimmed, installedSigns, installedPhrases);
-    playGlossSequence(glosses, trimmed);
+    playGlossSequence(glosses, trimmed, 'text');
   }, [installedPhrases, installedSigns, playGlossSequence, textInput]);
 
   const handleQuickPhrase = useCallback((phrase: InstalledPhrase) => {
     setTextInput(phrase.spanish);
-    playGlossSequence([...phrase.glossSequence], phrase.spanish);
+    playGlossSequence([...phrase.glossSequence], phrase.spanish, 'quick_phrase');
   }, [playGlossSequence]);
 
   const handleRepeat = useCallback(() => {
@@ -194,6 +211,8 @@ export const SpeakToDeafScreen: React.FC<Props> = ({
 
   const handleFinishSpeaking = useCallback(async () => {
     if (micPhaseRef.current === 'finalizing') return;
+    logBreadcrumb('speak_mic_action', {action: 'finish'});
+    logCrashlyticsBreadcrumb('speak_mic_finish_requested');
     updateMicPhase('finalizing');
     const pip = NativeModules.VozualPictureInPicture as AndroidPipSpeechModule | undefined;
     const iosSpeech = NativeModules.VozualSpeechRecognizer as IosSpeechRecognizerModule | undefined;
@@ -204,8 +223,8 @@ export const SpeakToDeafScreen: React.FC<Props> = ({
       } else {
         await pip?.finishListeningPhrase();
       }
-    } catch {
-      // Fallback timer below will still resolve partialText if finishPhrase fails.
+    } catch (error) {
+      recordNonFatalError('speech_recognition', error, {stage: 'speak_finish_phrase'});
     }
 
     if (finalizeTimerRef.current) clearTimeout(finalizeTimerRef.current);
@@ -222,6 +241,7 @@ export const SpeakToDeafScreen: React.FC<Props> = ({
       return;
     }
     if (micPhaseRef.current === 'preparing' || micPhaseRef.current === 'finalizing') {
+      logBreadcrumb('speak_mic_action', {action: 'cancel'});
       await stopNativeSpeech();
       return;
     }
@@ -235,16 +255,20 @@ export const SpeakToDeafScreen: React.FC<Props> = ({
         PermissionsAndroid.PERMISSIONS.RECORD_AUDIO,
       );
       if (granted !== PermissionsAndroid.RESULTS.GRANTED) {
+        logBreadcrumb('speak_mic_action', {action: 'permission_denied'});
         setStatusMessage(t('speak.micPermissionDenied'));
         return;
       }
 
       const pip = NativeModules.VozualPictureInPicture as AndroidPipSpeechModule | undefined;
       if (!pip) {
+        logBreadcrumb('speak_mic_action', {action: 'unavailable'});
         setStatusMessage(t('speak.micUnavailable'));
         return;
       }
 
+      logBreadcrumb('speak_mic_action', {action: 'start'});
+      logCrashlyticsBreadcrumb('speak_mic_start_android');
       updateMicPhase('preparing');
       try {
         await ensureAndroidSpeechModel(() => undefined);
@@ -272,6 +296,13 @@ export const SpeakToDeafScreen: React.FC<Props> = ({
               return;
             }
             if (event.type === 'error' || event.type === 'stopped') {
+              if (event.type === 'error') {
+                recordNonFatalError(
+                  'speech_recognition',
+                  new Error(event.error || 'speak_android_speech_error'),
+                  {stage: 'speak_android_event'},
+                );
+              }
               const fallback = partialTextRef.current;
               if (fallback) {
                 completeUtterance(fallback);
@@ -296,7 +327,8 @@ export const SpeakToDeafScreen: React.FC<Props> = ({
           }
           await new Promise<void>(resolve => setTimeout(resolve, 150));
         }
-      } catch {
+      } catch (error) {
+        recordNonFatalError('speech_recognition', error, {stage: 'speak_android_start'});
         await stopNativeSpeech();
         setStatusMessage(t('speak.micUnavailable'));
       }
@@ -305,6 +337,7 @@ export const SpeakToDeafScreen: React.FC<Props> = ({
 
     const iosSpeech = NativeModules.VozualSpeechRecognizer as IosSpeechRecognizerModule | undefined;
     if (!iosSpeech) {
+      logBreadcrumb('speak_mic_action', {action: 'unavailable'});
       setStatusMessage(t('speak.micUnavailable'));
       return;
     }
@@ -313,11 +346,14 @@ export const SpeakToDeafScreen: React.FC<Props> = ({
     if (status !== 'granted') {
       const nextStatus = await iosSpeech.requestPermissions?.() ?? 'denied';
       if (nextStatus !== 'granted') {
+        logBreadcrumb('speak_mic_action', {action: 'permission_denied'});
         setStatusMessage(t('speak.micPermissionDenied'));
         return;
       }
     }
 
+    logBreadcrumb('speak_mic_action', {action: 'start'});
+    logCrashlyticsBreadcrumb('speak_mic_start_ios');
     updateMicPhase('preparing');
     try {
       const emitter = new NativeEventEmitter(NativeModules.VozualSpeechRecognizer);
@@ -336,7 +372,12 @@ export const SpeakToDeafScreen: React.FC<Props> = ({
           const finalText = event?.value?.[0]?.trim() || partialTextRef.current;
           completeUtterance(finalText);
         }),
-        emitter.addListener('onVozualIosSpeechError', () => {
+        emitter.addListener('onVozualIosSpeechError', (event: {error?: string}) => {
+          recordNonFatalError(
+            'speech_recognition',
+            new Error(event?.error || 'speak_ios_speech_error'),
+            {stage: 'speak_ios_event'},
+          );
           if (partialTextRef.current) {
             completeUtterance(partialTextRef.current);
           } else {
@@ -349,7 +390,8 @@ export const SpeakToDeafScreen: React.FC<Props> = ({
       if ((micPhaseRef.current as MicPhase) === 'preparing') {
         updateMicPhase('listening');
       }
-    } catch {
+    } catch (error) {
+      recordNonFatalError('speech_recognition', error, {stage: 'speak_ios_start'});
       await stopNativeSpeech();
       setStatusMessage(t('speak.micUnavailable'));
     }
@@ -359,126 +401,152 @@ export const SpeakToDeafScreen: React.FC<Props> = ({
   const isMicActive = micPhase !== 'idle';
 
   return (
-    <View style={styles.screenRoot} testID="speak-to-deaf-screen">
+    <KeyboardAvoidingView
+      style={styles.screenRoot}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      testID="speak-to-deaf-screen">
       <ScrollView
         style={styles.container}
-        contentContainerStyle={styles.content}>
-        <Text style={styles.title}>{t('speak.headerTitle')}</Text>
-      <Text style={styles.subtitle}>{t('speak.headerSubtitle')}</Text>
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={[
+          styles.content,
+          isWideScreen && styles.contentWide,
+        ]}>
+        <View style={styles.headerCard}>
+          <Text style={styles.title}>{t('speak.headerTitle')}</Text>
+          <Text style={styles.subtitle}>{t('speak.headerSubtitle')}</Text>
+        </View>
 
-      <View style={styles.avatarCard}>
-        {currentClip ? (
-          <SkeletalAvatar
-            clip={currentClip}
-            playbackId={playbackId}
-            playbackSpeed={slowMode ? 0.5 : 1}
-            paused={false}
-            continuePhrase={currentIndex < activeGlosses.length - 1}
-            avatarZoom={1}
-            renderMode="rigged"
-            onClipEnd={() => {
-              if (currentIndex < activeGlosses.length - 1) {
-                setCurrentIndex(index => index + 1);
-                setPlaybackId(id => id + 1);
-              }
-            }}
-          />
-        ) : (
-          <View style={styles.emptyAvatar}>
-            <Text style={styles.emptyAvatarText}>{t('speak.emptyAvatarHint')}</Text>
+        <View style={[styles.avatarCard, {height: avatarHeight}]}>
+          {currentClip ? (
+            <SkeletalAvatar
+              clip={currentClip}
+              playbackId={playbackId}
+              playbackSpeed={slowMode ? 0.5 : 1}
+              paused={false}
+              continuePhrase={currentIndex < activeGlosses.length - 1}
+              avatarZoom={1}
+              renderMode="rigged"
+              onClipEnd={() => {
+                if (currentIndex < activeGlosses.length - 1) {
+                  setCurrentIndex(index => index + 1);
+                  setPlaybackId(id => id + 1);
+                }
+              }}
+            />
+          ) : (
+            <View style={styles.emptyAvatar}>
+              <View style={styles.emptyIconCircle}>
+                <SpeakTabIcon color="#38BDF8" size={28} active />
+              </View>
+              <Text style={styles.emptyAvatarText}>{t('speak.emptyAvatarHint')}</Text>
+            </View>
+          )}
+        </View>
+
+        {isMicActive && (
+          <View style={styles.listeningBanner} testID="speak-listening-banner">
+            <Text style={styles.listeningBannerTitle}>
+              {micPhase === 'preparing'
+                ? t('speak.micPreparing')
+                : micPhase === 'finalizing'
+                ? t('speak.micFinalizing')
+                : t('speak.micListeningBanner')}
+            </Text>
+            {partialText ? (
+              <Text style={styles.partialText} testID="speak-partial-text">
+                “{partialText}”
+              </Text>
+            ) : null}
           </View>
         )}
-      </View>
 
-      {isMicActive && (
-        <View style={styles.listeningBanner} testID="speak-listening-banner">
-          <Text style={styles.listeningBannerTitle}>
-            {micPhase === 'preparing'
-              ? t('speak.micPreparing')
-              : micPhase === 'finalizing'
-              ? t('speak.micFinalizing')
-              : t('speak.micListeningBanner')}
-          </Text>
-          {partialText ? (
-            <Text style={styles.partialText} testID="speak-partial-text">
-              “{partialText}”
-            </Text>
-          ) : null}
-        </View>
-      )}
-
-      {activeGlosses.length > 0 && (
-        <View style={styles.glossBar} testID="speak-gloss-bar">
-          <Text style={styles.spokenCaption}>{spokenText}</Text>
-          <Text style={styles.glossText}>
-            {t('speak.glossLabel')} {activeGlosses.join(' · ')}
-          </Text>
-          <View style={styles.playbackControls}>
-            <Pressable
-              testID="speak-speed-toggle"
-              style={[styles.controlChip, slowMode && styles.controlChipActive]}
-              onPress={() => setSlowMode(v => !v)}>
-              <Text style={styles.controlChipText}>
-                {slowMode ? t('speak.normalSpeed') : t('speak.slowSpeed')}
-              </Text>
-            </Pressable>
-            <Pressable
-              testID="speak-repeat-button"
-              style={styles.controlChip}
-              onPress={handleRepeat}>
-              <View style={styles.inlineRow}>
-                <RepeatIcon color="#E2E8F0" />
-                <Text style={styles.controlChipText}>{t('speak.repeat')}</Text>
-              </View>
-            </Pressable>
-          </View>
-        </View>
-      )}
-
-      {statusMessage ? (
-        <Text style={styles.statusMessage} testID="speak-status-message">
-          {statusMessage}
-        </Text>
-      ) : null}
-
-      {quickPhrases.length > 0 && (
-        <View style={styles.section}>
-          <Text style={styles.sectionLabel}>{t('speak.quickPhrases')}</Text>
-          <View style={styles.chipsRow}>
-            {quickPhrases.map(phrase => (
+        {activeGlosses.length > 0 && (
+          <View style={styles.glossBar} testID="speak-gloss-bar">
+            <Text style={styles.spokenCaption}>{spokenText}</Text>
+            <View style={styles.glossPillRow}>
+              <Text style={styles.glossLabel}>{t('speak.glossLabel')}</Text>
+              {activeGlosses.map((gloss, idx) => (
+                <View
+                  key={`${gloss}-${idx}`}
+                  style={[
+                    styles.glossChip,
+                    idx === currentIndex && styles.glossChipActive,
+                  ]}>
+                  <Text style={styles.glossChipText}>{gloss}</Text>
+                </View>
+              ))}
+            </View>
+            <View style={styles.playbackControls}>
               <Pressable
-                key={phrase.id}
-                testID={`speak-quick-phrase-${phrase.id}`}
-                style={styles.quickChip}
-                onPress={() => handleQuickPhrase(phrase)}>
-                <Text style={styles.quickChipText}>{phrase.spanish}</Text>
+                testID="speak-speed-toggle"
+                style={[styles.controlChip, slowMode && styles.controlChipActive]}
+                onPress={() => setSlowMode(v => !v)}>
+                <Text style={styles.controlChipText}>
+                  {slowMode ? t('speak.normalSpeed') : t('speak.slowSpeed')}
+                </Text>
               </Pressable>
-            ))}
+              <Pressable
+                testID="speak-repeat-button"
+                style={styles.controlChip}
+                onPress={handleRepeat}>
+                <View style={styles.inlineRow}>
+                  <RepeatIcon color="#E2E8F0" />
+                  <Text style={styles.controlChipText}>{t('speak.repeat')}</Text>
+                </View>
+              </Pressable>
+            </View>
           </View>
-        </View>
-      )}
+        )}
 
-      <View style={styles.inputRow}>
-        <TextInput
-          testID="speak-text-input"
-          style={styles.input}
-          value={textInput}
-          onChangeText={setTextInput}
-          placeholder={t('speak.inputPlaceholder')}
-          placeholderTextColor="#64748B"
-          returnKeyType="send"
-          onSubmitEditing={handleSubmitText}
-        />
-        <Pressable
-          testID="speak-text-submit"
-          style={styles.sendButton}
-          onPress={handleSubmitText}>
-          <Text style={styles.sendButtonText}>{t('speak.playText')}</Text>
-        </Pressable>
-      </View>
+        {statusMessage ? (
+          <View style={styles.statusBanner}>
+            <Text style={styles.statusMessage} testID="speak-status-message">
+              {statusMessage}
+            </Text>
+          </View>
+        ) : null}
+
+        {quickPhrases.length > 0 && (
+          <View style={styles.section}>
+            <Text style={styles.sectionLabel}>{t('speak.quickPhrases')}</Text>
+            <View style={styles.chipsRow}>
+              {quickPhrases.map(phrase => (
+                <Pressable
+                  key={phrase.id}
+                  testID={`speak-quick-phrase-${phrase.id}`}
+                  style={styles.quickChip}
+                  onPress={() => handleQuickPhrase(phrase)}>
+                  <Text style={styles.quickChipText} numberOfLines={1}>
+                    {phrase.spanish}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
+          </View>
+        )}
+
+        <View style={styles.inputRow}>
+          <TextInput
+            testID="speak-text-input"
+            style={styles.input}
+            value={textInput}
+            onChangeText={setTextInput}
+            placeholder={t('speak.inputPlaceholder')}
+            placeholderTextColor="#64748B"
+            returnKeyType="send"
+            onSubmitEditing={handleSubmitText}
+          />
+          <Pressable
+            testID="speak-text-submit"
+            style={styles.sendButton}
+            onPress={handleSubmitText}>
+            <Text style={styles.sendButtonText}>{t('speak.playText')}</Text>
+          </Pressable>
+        </View>
       </ScrollView>
 
-      <View style={styles.fixedMicFooter}>
+      <View style={[styles.fixedMicFooter, isWideScreen && styles.contentWide]}>
         <Pressable
           testID="speak-mic-button"
           style={[styles.micButton, isMicActive && styles.micButtonActive]}
@@ -499,7 +567,7 @@ export const SpeakToDeafScreen: React.FC<Props> = ({
           </View>
         </Pressable>
       </View>
-    </View>
+    </KeyboardAvoidingView>
   );
 };
 
@@ -514,44 +582,56 @@ const styles = StyleSheet.create({
   },
   content: {
     padding: 16,
-    paddingBottom: 16,
+    paddingBottom: 14,
   },
-  fixedMicFooter: {
-    paddingHorizontal: 16,
-    paddingTop: 8,
-    paddingBottom: 12,
-    backgroundColor: '#0F172A',
-    borderTopWidth: 1,
-    borderTopColor: '#1E293B',
+  contentWide: {
+    width: '100%',
+    maxWidth: 640,
+    alignSelf: 'center',
+  },
+  headerCard: {
+    marginBottom: 12,
   },
   title: {
     color: '#F8FAFC',
     fontSize: 20,
     fontWeight: '800',
+    letterSpacing: 0.2,
   },
   subtitle: {
     color: '#94A3B8',
     fontSize: 13,
+    lineHeight: 18,
     marginTop: 4,
-    marginBottom: 12,
   },
   avatarCard: {
-    height: 230,
-    borderRadius: 18,
+    borderRadius: 20,
     overflow: 'hidden',
     backgroundColor: '#111C33',
     borderWidth: 1,
-    borderColor: '#1E293B',
+    borderColor: 'rgba(56, 189, 248, 0.22)',
   },
   emptyAvatar: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    padding: 20,
+    paddingHorizontal: 24,
+    gap: 12,
+  },
+  emptyIconCircle: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: 'rgba(56, 189, 248, 0.12)',
+    borderWidth: 1,
+    borderColor: 'rgba(56, 189, 248, 0.28)',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   emptyAvatarText: {
-    color: '#94A3B8',
+    color: '#CBD5E1',
     fontSize: 14,
+    lineHeight: 20,
     textAlign: 'center',
   },
   listeningBanner: {
@@ -575,20 +655,45 @@ const styles = StyleSheet.create({
   },
   glossBar: {
     marginTop: 12,
-    padding: 12,
-    borderRadius: 14,
+    padding: 14,
+    borderRadius: 16,
     backgroundColor: '#1E293B',
+    borderWidth: 1,
+    borderColor: '#334155',
   },
   spokenCaption: {
     color: '#F8FAFC',
     fontSize: 15,
     fontWeight: '700',
   },
-  glossText: {
-    color: '#38BDF8',
-    fontSize: 13,
+  glossPillRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: 6,
+    marginTop: 8,
+  },
+  glossLabel: {
+    color: '#94A3B8',
+    fontSize: 12,
     fontWeight: '700',
-    marginTop: 4,
+  },
+  glossChip: {
+    backgroundColor: '#0F172A',
+    borderRadius: 8,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderWidth: 1,
+    borderColor: '#334155',
+  },
+  glossChipActive: {
+    backgroundColor: '#0C4A6E',
+    borderColor: '#38BDF8',
+  },
+  glossChipText: {
+    color: '#E0F2FE',
+    fontSize: 12,
+    fontWeight: '700',
   },
   playbackControls: {
     flexDirection: 'row',
@@ -598,7 +703,7 @@ const styles = StyleSheet.create({
   controlChip: {
     backgroundColor: '#0F172A',
     paddingHorizontal: 12,
-    paddingVertical: 7,
+    paddingVertical: 8,
     borderRadius: 10,
     borderWidth: 1,
     borderColor: '#334155',
@@ -612,19 +717,29 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '600',
   },
-  statusMessage: {
-    color: '#FBBF24',
-    fontSize: 13,
+  statusBanner: {
     marginTop: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 10,
+    backgroundColor: 'rgba(251, 191, 36, 0.12)',
+    borderWidth: 1,
+    borderColor: 'rgba(251, 191, 36, 0.35)',
+  },
+  statusMessage: {
+    color: '#FDE68A',
+    fontSize: 13,
+    fontWeight: '600',
   },
   section: {
     marginTop: 14,
   },
   sectionLabel: {
-    color: '#CBD5E1',
-    fontSize: 12,
-    fontWeight: '700',
+    color: '#94A3B8',
+    fontSize: 11,
+    fontWeight: '800',
     marginBottom: 8,
+    letterSpacing: 0.7,
     textTransform: 'uppercase',
   },
   chipsRow: {
@@ -634,9 +749,9 @@ const styles = StyleSheet.create({
   },
   quickChip: {
     backgroundColor: '#1E293B',
-    borderRadius: 999,
+    borderRadius: 12,
     paddingHorizontal: 12,
-    paddingVertical: 8,
+    paddingVertical: 9,
     borderWidth: 1,
     borderColor: '#334155',
   },
@@ -655,8 +770,8 @@ const styles = StyleSheet.create({
     backgroundColor: '#1E293B',
     color: '#F8FAFC',
     borderRadius: 12,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 11,
     fontSize: 14,
     borderWidth: 1,
     borderColor: '#334155',
@@ -664,16 +779,24 @@ const styles = StyleSheet.create({
   sendButton: {
     backgroundColor: '#38BDF8',
     borderRadius: 12,
-    paddingHorizontal: 16,
+    paddingHorizontal: 18,
     justifyContent: 'center',
   },
   sendButtonText: {
     color: '#0F172A',
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '800',
+  },
+  fixedMicFooter: {
+    paddingHorizontal: 16,
+    paddingTop: 10,
+    paddingBottom: 12,
+    backgroundColor: '#0F172A',
+    borderTopWidth: 1,
+    borderTopColor: '#1E293B',
   },
   micButton: {
-    backgroundColor: '#0EA5E9',
+    backgroundColor: '#38BDF8',
     borderRadius: 14,
     paddingVertical: 14,
     alignItems: 'center',

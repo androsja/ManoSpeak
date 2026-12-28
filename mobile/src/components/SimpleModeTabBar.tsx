@@ -50,8 +50,14 @@ export const SimpleModeTabBar: React.FC<Props> = ({activeTab, onSelectTab}) => {
             accessibilityLabel={label}
             style={[styles.tab, selected && styles.tabActive]}
             onPress={() => onSelectTab(tab.id)}>
+            <View style={[styles.activePill, selected && styles.activePillVisible]} />
             <View style={styles.iconWrap}>{tab.renderIcon(iconColor, selected)}</View>
-            <Text style={[styles.label, selected && styles.labelActive]}>{label}</Text>
+            <Text
+              numberOfLines={1}
+              maxFontSizeMultiplier={1.2}
+              style={[styles.label, selected && styles.labelActive]}>
+              {label}
+            </Text>
           </Pressable>
         );
       })}
@@ -65,21 +71,34 @@ const styles = StyleSheet.create({
     backgroundColor: '#0B1222',
     borderTopWidth: 1,
     borderTopColor: '#1E293B',
-    paddingHorizontal: 8,
-    paddingVertical: 6,
+    paddingHorizontal: 10,
+    paddingTop: 4,
+    paddingBottom: 8,
+    gap: 6,
   },
   tab: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 8,
-    borderRadius: 12,
+    paddingTop: 4,
+    paddingBottom: 6,
+    borderRadius: 14,
   },
   tabActive: {
-    backgroundColor: '#1E293B',
+    backgroundColor: 'rgba(30, 41, 59, 0.9)',
+  },
+  activePill: {
+    width: 24,
+    height: 3,
+    borderRadius: 999,
+    marginBottom: 5,
+    backgroundColor: 'transparent',
+  },
+  activePillVisible: {
+    backgroundColor: '#38BDF8',
   },
   iconWrap: {
-    marginBottom: 4,
+    marginBottom: 3,
     height: 22,
     justifyContent: 'center',
     alignItems: 'center',

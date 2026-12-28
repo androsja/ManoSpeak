@@ -92,7 +92,8 @@ function AppContent() {
       const result = await loadNotificationInboxEvents(preferences.languageIds);
       setNotificationEvents([...result.events]);
       setNotificationInboxOffline(result.offline);
-    } catch {
+    } catch (error) {
+      recordNonFatalError('notifications', error, {stage: 'refresh_inbox'});
       setNotificationInboxOffline(true);
     } finally {
       setNotificationInboxLoading(false);
@@ -175,6 +176,7 @@ function AppContent() {
           setAvailableSignChangeCount(pendingJsonCount);
         } catch (error) {
           console.warn('[Sign release] Failed to check for published JSON updates.', error);
+          recordNonFatalError('sign_library', error, {stage: 'sync_json_release'});
           const [installed, phrases] = await Promise.all([
             installedSignsForSelectedLanguage(),
             installedPhrasesForSelectedLanguage(),
@@ -242,7 +244,9 @@ function AppContent() {
     // rules are deployed. It never blocks translation or account activation.
     selectedSignLanguageId()
       .then(languageId => ensureAccountProfile(account, languageId))
-      .catch(() => undefined);
+      .catch(error => {
+        recordNonFatalError('auth', error, {stage: 'ensure_account_profile'});
+      });
   }, [account]);
 
   useEffect(() => {
@@ -258,7 +262,9 @@ function AppContent() {
       try {
         if (isPlayBillingSupported) await restorePlayPurchases();
         if (isAppleBillingSupported) await syncApplePurchases();
-      } catch { /* Reattempt receipt delivery on the next foreground or restore. */ }
+      } catch (error) {
+        recordNonFatalError('billing', error, {stage: 'refresh_entitlement'});
+      }
       finally { syncing = false; }
     };
     const unsubscribePlayPurchases = observePlayPurchaseUpdates(() => { void refreshEntitlement(); });
@@ -281,15 +287,33 @@ function AppContent() {
   }, []);
   useEffect(() => {
     if (!libraryCheckComplete) return;
-    if (notificationScreen) return;
+    if (notificationScreen === 'inbox') {
+      logScreenBreadcrumb('NotificationInbox');
+      return;
+    }
+    if (notificationScreen === 'preferences') {
+      logScreenBreadcrumb('NotificationPreferences');
+      return;
+    }
     if (libraryOpen) {
       logScreenBreadcrumb('SignLanguageLibrary');
     } else if (activationOpen || activationIsRequired) {
       logScreenBreadcrumb('AccountActivation');
+    } else if (activeTab === 'speak') {
+      logScreenBreadcrumb('SpeakToDeaf');
+    } else if (activeTab === 'signs') {
+      logScreenBreadcrumb('SignLanguageCatalog');
     } else {
       logScreenBreadcrumb('Listener');
     }
-  }, [activationIsRequired, activationOpen, libraryCheckComplete, libraryOpen, notificationScreen]);
+  }, [
+    activationIsRequired,
+    activationOpen,
+    activeTab,
+    libraryCheckComplete,
+    libraryOpen,
+    notificationScreen,
+  ]);
   if (!libraryCheckComplete) return null;
   if (NOTIFICATIONS_ENABLED && notificationScreen === 'preferences') {
     return (
@@ -486,7 +510,10 @@ function AppContent() {
       </View>
       <SimpleModeTabBar
         activeTab={activeTab}
-        onSelectTab={setActiveTab}
+        onSelectTab={tab => {
+          logBreadcrumb('tab_selected', {tab});
+          setActiveTab(tab);
+        }}
       />
     </SafeAreaView>
   );

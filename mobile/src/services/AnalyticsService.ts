@@ -7,7 +7,10 @@ export type AnalyticsScreenName =
   | 'AccountActivation'
   | 'Settings'
   | 'VozualPlus'
-  | 'AccessPolicyGuide';
+  | 'AccessPolicyGuide'
+  | 'NotificationInbox'
+  | 'NotificationPreferences'
+  | 'SpeakToDeaf';
 
 export type AnalyticsBreadcrumbMap = {
   library_opened: {source: 'header_badge' | 'update_banner' | 'initial_setup' | 'app'};
@@ -71,6 +74,15 @@ export type AnalyticsBreadcrumbMap = {
   };
   remote_config_load_result: {outcome: 'loaded' | 'fallback'};
   app_init_result: {outcome: 'ready' | 'fallback'};
+  tab_selected: {tab: 'speak' | 'listen' | 'signs'};
+  speak_phrase_played: {
+    source: 'voice' | 'text' | 'quick_phrase';
+    sign_count: number;
+    slow_mode: boolean;
+  };
+  speak_mic_action: {
+    action: 'start' | 'finish' | 'cancel' | 'permission_denied' | 'unavailable';
+  };
 };
 
 export type AnalyticsBreadcrumbName = keyof AnalyticsBreadcrumbMap;

@@ -1,5 +1,6 @@
 export type CrashlyticsArea =
   | 'app_init'
+  | 'app_update'
   | 'sign_library'
   | 'sign_download'
   | 'avatar_playback'
@@ -8,7 +9,8 @@ export type CrashlyticsArea =
   | 'auth'
   | 'remote_config'
   | 'usage_sync'
-  | 'onnx_ml';
+  | 'onnx_ml'
+  | 'notifications';
 
 type CrashlyticsContextValue = string | number | boolean;
 
