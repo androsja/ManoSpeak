@@ -849,7 +849,7 @@ export function SignLanguageLibraryScreen({
       alias.trim().toLocaleUpperCase('es-CO') !== item.gloss
     ));
     return (
-      <View style={styles.signRow}>
+      <View style={openCatalogDirectly ? styles.signGridCard : styles.signRow}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={newlyPublished
@@ -859,7 +859,7 @@ export function SignLanguageLibraryScreen({
           style={styles.signCopy}
         >
           <View style={styles.signGlossLine}>
-            <Text style={styles.signGloss}>{item.gloss}</Text>
+            <Text style={styles.signGloss} numberOfLines={1}>{item.gloss}</Text>
             {newlyPublished ? (
               <View style={styles.newSignBadge}>
                 <Text style={styles.newSignBadgeText}>{t('library.badge.new')}</Text>
@@ -867,11 +867,11 @@ export function SignLanguageLibraryScreen({
             ) : null}
           </View>
           {aliases.length > 0 ? (
-            <Text style={styles.signAliases} numberOfLines={2}>
-              {t('library.alsoRecognizes', {aliases: aliases.join(', ')})}
+            <Text style={styles.signAliases} numberOfLines={1}>
+              {openCatalogDirectly ? aliases.slice(0, 2).join(', ') : t('library.alsoRecognizes', {aliases: aliases.join(', ')})}
             </Text>
           ) : null}
-          {item.categories.length > 0 ? (
+          {!openCatalogDirectly && item.categories.length > 0 ? (
             <Text style={styles.signCategories} numberOfLines={1}>
               {item.categories.join(' · ')}
             </Text>
@@ -925,21 +925,19 @@ export function SignLanguageLibraryScreen({
   if (catalogLanguage) {
     return (
       <View style={styles.container}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('library.backLabel')}
-          onPress={() => {
-            if (openCatalogDirectly) {
-              onContinue(languages);
-              return;
-            }
-            logScreenBreadcrumb('SignLanguageLibrary');
-            setCatalogLanguageId('');
-          }}
-          style={styles.backButton}
-        >
-          <Text style={styles.backButtonText}>{t('library.back')}</Text>
-        </Pressable>
+        {!openCatalogDirectly && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('library.backLabel')}
+            onPress={() => {
+              logScreenBreadcrumb('SignLanguageLibrary');
+              setCatalogLanguageId('');
+            }}
+            style={styles.backButton}
+          >
+            <Text style={styles.backButtonText}>{t('library.back')}</Text>
+          </Pressable>
+        )}
         <Text style={styles.catalogTitle}>{catalogLanguage.name}</Text>
         <Text style={styles.catalogSummary}>
           {t('library.resourcesSummary', {
@@ -947,9 +945,11 @@ export function SignLanguageLibraryScreen({
             installed: catalogLanguage.installedSignCount,
           })}
         </Text>
-        <Text style={styles.reviewNotice}>
-          {t('library.reviewNotice')}
-        </Text>
+        {!openCatalogDirectly && (
+          <Text style={styles.reviewNotice}>
+            {t('library.reviewNotice')}
+          </Text>
+        )}
         <TextInput
           accessibilityLabel={t('library.searchLabel')}
           autoCapitalize="none"
@@ -1000,6 +1000,9 @@ export function SignLanguageLibraryScreen({
             : ''}
         </Text>
         <FlatList
+          key={openCatalogDirectly ? 'sign-grid-2' : 'sign-list-1'}
+          numColumns={openCatalogDirectly ? 2 : 1}
+          columnWrapperStyle={openCatalogDirectly ? styles.signGridRow : undefined}
           data={visibleSigns}
           initialNumToRender={18}
           keyboardShouldPersistTaps="handled"
@@ -1249,6 +1252,8 @@ const styles = StyleSheet.create({
   resultCount: {color: '#94A3B8', fontSize: 12, fontWeight: '700', marginBottom: 9},
   signList: {flex: 1},
   signRow: {alignItems: 'center', borderBottomColor: '#243247', borderBottomWidth: 1, flexDirection: 'row', minHeight: 82, paddingVertical: 12},
+  signGridRow: {gap: 10, marginBottom: 10},
+  signGridCard: {flex: 1, flexDirection: 'column', justifyContent: 'space-between', padding: 12, borderRadius: 16, backgroundColor: '#1E293B', borderWidth: 1, borderColor: '#334155', gap: 8},
   signCopy: {flex: 1, paddingRight: 12},
   signGlossLine: {alignItems: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 8},
   signGloss: {color: '#F8FAFC', fontSize: 16, fontWeight: '800'},
