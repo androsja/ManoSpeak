@@ -108,7 +108,7 @@ export const SpeakToDeafScreen: React.FC<Props> = ({
     const installedSet = new Set(installedSigns.map(sign => sign.gloss));
     return installedPhrases
       .filter(phrase => phrase.glossSequence.every(gloss => installedSet.has(gloss)))
-      .slice(0, 6);
+      .slice(0, 3);
   }, [installedPhrases, installedSigns]);
 
   const cleanupSubscriptions = useCallback(() => {
@@ -359,11 +359,11 @@ export const SpeakToDeafScreen: React.FC<Props> = ({
   const isMicActive = micPhase !== 'idle';
 
   return (
-    <ScrollView
-      style={styles.container}
-      contentContainerStyle={styles.content}
-      testID="speak-to-deaf-screen">
-      <Text style={styles.title}>{t('speak.headerTitle')}</Text>
+    <View style={styles.screenRoot} testID="speak-to-deaf-screen">
+      <ScrollView
+        style={styles.container}
+        contentContainerStyle={styles.content}>
+        <Text style={styles.title}>{t('speak.headerTitle')}</Text>
       <Text style={styles.subtitle}>{t('speak.headerSubtitle')}</Text>
 
       <View style={styles.avatarCard}>
@@ -476,38 +476,53 @@ export const SpeakToDeafScreen: React.FC<Props> = ({
           <Text style={styles.sendButtonText}>{t('speak.playText')}</Text>
         </Pressable>
       </View>
+      </ScrollView>
 
-      <Pressable
-        testID="speak-mic-button"
-        style={[styles.micButton, isMicActive && styles.micButtonActive]}
-        onPress={() => {
-          handleMicPress().catch(() => undefined);
-        }}>
-        <View style={styles.inlineRow}>
-          {isMicActive ? <StopIcon color="#FFFFFF" /> : <MicIcon color="#0F172A" />}
-          <Text style={[styles.micButtonText, isMicActive && styles.micButtonTextActive]}>
-            {micPhase === 'preparing'
-              ? t('speak.micPreparing')
-              : micPhase === 'finalizing'
-              ? t('speak.micFinalizing')
-              : micPhase === 'listening'
-              ? t('speak.micListening')
-              : t('speak.micTapToSpeak')}
-          </Text>
-        </View>
-      </Pressable>
-    </ScrollView>
+      <View style={styles.fixedMicFooter}>
+        <Pressable
+          testID="speak-mic-button"
+          style={[styles.micButton, isMicActive && styles.micButtonActive]}
+          onPress={() => {
+            handleMicPress().catch(() => undefined);
+          }}>
+          <View style={styles.inlineRow}>
+            {isMicActive ? <StopIcon color="#FFFFFF" /> : <MicIcon color="#0F172A" />}
+            <Text style={[styles.micButtonText, isMicActive && styles.micButtonTextActive]}>
+              {micPhase === 'preparing'
+                ? t('speak.micPreparing')
+                : micPhase === 'finalizing'
+                ? t('speak.micFinalizing')
+                : micPhase === 'listening'
+                ? t('speak.micListening')
+                : t('speak.micTapToSpeak')}
+            </Text>
+          </View>
+        </Pressable>
+      </View>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
+  screenRoot: {
+    flex: 1,
+    backgroundColor: '#0F172A',
+  },
   container: {
     flex: 1,
     backgroundColor: '#0F172A',
   },
   content: {
     padding: 16,
-    paddingBottom: 24,
+    paddingBottom: 16,
+  },
+  fixedMicFooter: {
+    paddingHorizontal: 16,
+    paddingTop: 8,
+    paddingBottom: 12,
+    backgroundColor: '#0F172A',
+    borderTopWidth: 1,
+    borderTopColor: '#1E293B',
   },
   title: {
     color: '#F8FAFC',
@@ -658,7 +673,6 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   micButton: {
-    marginTop: 12,
     backgroundColor: '#0EA5E9',
     borderRadius: 14,
     paddingVertical: 14,
