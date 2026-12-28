@@ -1,6 +1,7 @@
 import React from 'react';
 import {Pressable, StyleSheet, Text, View} from 'react-native';
 import {useI18n} from '../i18n/I18n';
+import {ListenTabIcon, SignsTabIcon, SpeakTabIcon} from './TabIcons';
 
 export type SimpleVozualTab = 'speak' | 'listen' | 'signs';
 
@@ -11,12 +12,24 @@ type Props = {
 
 const TABS: Array<{
   id: SimpleVozualTab;
-  icon: string;
   labelKey: 'nav.tab.speak' | 'nav.tab.listen' | 'nav.tab.signs';
+  renderIcon: (color: string, active: boolean) => React.ReactNode;
 }> = [
-  {id: 'speak', icon: '💬', labelKey: 'nav.tab.speak'},
-  {id: 'listen', icon: '👂', labelKey: 'nav.tab.listen'},
-  {id: 'signs', icon: '📖', labelKey: 'nav.tab.signs'},
+  {
+    id: 'speak',
+    labelKey: 'nav.tab.speak',
+    renderIcon: (color, active) => <SpeakTabIcon color={color} active={active} />,
+  },
+  {
+    id: 'listen',
+    labelKey: 'nav.tab.listen',
+    renderIcon: (color, active) => <ListenTabIcon color={color} active={active} />,
+  },
+  {
+    id: 'signs',
+    labelKey: 'nav.tab.signs',
+    renderIcon: (color, active) => <SignsTabIcon color={color} active={active} />,
+  },
 ];
 
 export const SimpleModeTabBar: React.FC<Props> = ({activeTab, onSelectTab}) => {
@@ -27,6 +40,7 @@ export const SimpleModeTabBar: React.FC<Props> = ({activeTab, onSelectTab}) => {
       {TABS.map(tab => {
         const selected = tab.id === activeTab;
         const label = t(tab.labelKey);
+        const iconColor = selected ? '#38BDF8' : '#94A3B8';
         return (
           <Pressable
             key={tab.id}
@@ -36,7 +50,7 @@ export const SimpleModeTabBar: React.FC<Props> = ({activeTab, onSelectTab}) => {
             accessibilityLabel={label}
             style={[styles.tab, selected && styles.tabActive]}
             onPress={() => onSelectTab(tab.id)}>
-            <Text style={styles.icon}>{tab.icon}</Text>
+            <View style={styles.iconWrap}>{tab.renderIcon(iconColor, selected)}</View>
             <Text style={[styles.label, selected && styles.labelActive]}>{label}</Text>
           </Pressable>
         );
@@ -64,9 +78,11 @@ const styles = StyleSheet.create({
   tabActive: {
     backgroundColor: '#1E293B',
   },
-  icon: {
-    fontSize: 18,
-    marginBottom: 2,
+  iconWrap: {
+    marginBottom: 4,
+    height: 22,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   label: {
     color: '#94A3B8',

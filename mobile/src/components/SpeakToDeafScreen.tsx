@@ -19,6 +19,7 @@ import {
   normalizeSpeech,
 } from '../services/VoiceCommandService';
 import {SkeletalAvatar} from './SkeletalAvatar';
+import {MicIcon, RepeatIcon, StopIcon} from './TabIcons';
 
 type NativeVoiceModule = {
   startSpeech: (locale: string, options: Record<string, unknown>, callback: (error?: string) => void) => void;
@@ -266,7 +267,10 @@ export const SpeakToDeafScreen: React.FC<Props> = ({
               testID="speak-repeat-button"
               style={styles.controlChip}
               onPress={handleRepeat}>
-              <Text style={styles.controlChipText}>🔁 {t('speak.repeat')}</Text>
+              <View style={styles.inlineRow}>
+                <RepeatIcon color="#E2E8F0" />
+                <Text style={styles.controlChipText}>{t('speak.repeat')}</Text>
+              </View>
             </Pressable>
           </View>
         </View>
@@ -320,9 +324,12 @@ export const SpeakToDeafScreen: React.FC<Props> = ({
         onPress={() => {
           handleToggleMic().catch(() => undefined);
         }}>
-        <Text style={styles.micButtonText}>
-          {listening ? `⏹️ ${t('speak.micListening')}` : `🎙️ ${t('speak.micTapToSpeak')}`}
-        </Text>
+        <View style={styles.inlineRow}>
+          {listening ? <StopIcon color="#FFFFFF" /> : <MicIcon color="#0F172A" />}
+          <Text style={[styles.micButtonText, listening && styles.micButtonTextActive]}>
+            {listening ? t('speak.micListening') : t('speak.micTapToSpeak')}
+          </Text>
+        </View>
       </Pressable>
     </ScrollView>
   );
@@ -480,5 +487,14 @@ const styles = StyleSheet.create({
     color: '#0F172A',
     fontSize: 15,
     fontWeight: '800',
+  },
+  micButtonTextActive: {
+    color: '#FFFFFF',
+  },
+  inlineRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
   },
 });
