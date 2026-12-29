@@ -168,11 +168,10 @@ main:not(.home) li {
 
 .eyebrow,
 .section-kicker {
-  color: var(--accent);
-  font-size: 0.78rem;
-  font-weight: 900;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  color: var(--muted);
+  font-size: 0.92rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
 }
 
 .eyebrow {
@@ -182,9 +181,9 @@ main:not(.home) li {
 }
 
 .eyebrow span {
-  width: 30px;
-  height: 2px;
-  background: var(--accent);
+  width: 18px;
+  height: 1px;
+  background: rgba(169, 184, 201, 0.45);
 }
 
 .hero h1 {
