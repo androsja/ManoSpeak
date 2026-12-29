@@ -18,8 +18,8 @@ type AppStoreLookupResponse = {
   results?: ReadonlyArray<{version?: unknown}>;
 };
 
-const APP_STORE_ID = '6809208001';
-const APP_STORE_URL = `https://apps.apple.com/co/app/vozual/id${APP_STORE_ID}`;
+export const APP_STORE_ID = '6809208001';
+export const APP_STORE_URL = `https://apps.apple.com/co/app/vozual/id${APP_STORE_ID}`;
 const APP_STORE_LOOKUP_URL = `https://itunes.apple.com/lookup?id=${APP_STORE_ID}&country=co`;
 
 export function compareAppVersions(left: string, right: string): number {

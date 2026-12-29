@@ -27,6 +27,8 @@
 		C0DE9111A001000000000011 /* VozualStoreKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE9210A001000000000010 /* VozualStoreKit.swift */; };
 		C0DE9112A001000000000012 /* SceneDelegate.mm in Sources */ = {isa = PBXBuildFile; fileRef = C0DE9213A001000000000013 /* SceneDelegate.mm */; };
 		C0DE9114A001000000000014 /* VozualAppVersion.m in Sources */ = {isa = PBXBuildFile; fileRef = C0DE9214A001000000000014 /* VozualAppVersion.m */; };
+		C0DE9115A001000000000015 /* VozualInAppReview.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE9215A001000000000015 /* VozualInAppReview.swift */; };
+		C0DE9116A001000000000016 /* VozualInAppReviewBridge.m in Sources */ = {isa = PBXBuildFile; fileRef = C0DE9216A001000000000016 /* VozualInAppReviewBridge.m */; };
 		C0DEF101A001000000000101 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = C0DEF102A001000000000102 /* GoogleService-Info.plist */; };
 /* End PBXBuildFile section */
 
@@ -73,6 +75,8 @@
 		C0DE9212A001000000000012 /* SceneDelegate.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = SceneDelegate.h; path = Vozual/SceneDelegate.h; sourceTree = "<group>"; };
 		C0DE9213A001000000000013 /* SceneDelegate.mm */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.objcpp; name = SceneDelegate.mm; path = Vozual/SceneDelegate.mm; sourceTree = "<group>"; };
 		C0DE9214A001000000000014 /* VozualAppVersion.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = VozualAppVersion.m; path = Vozual/VozualAppVersion.m; sourceTree = "<group>"; };
+		C0DE9215A001000000000015 /* VozualInAppReview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = VozualInAppReview.swift; path = Vozual/VozualInAppReview.swift; sourceTree = "<group>"; };
+		C0DE9216A001000000000016 /* VozualInAppReviewBridge.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = VozualInAppReviewBridge.m; path = Vozual/VozualInAppReviewBridge.m; sourceTree = "<group>"; };
 		C0DEF102A001000000000102 /* GoogleService-Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = "GoogleService-Info.plist"; path = "Vozual/GoogleService-Info.plist"; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
@@ -133,6 +137,8 @@
 				C0DE9210A001000000000010 /* VozualStoreKit.swift */,
 				C0DE9211A001000000000011 /* VozualStoreKitBridge.m */,
 				C0DE9214A001000000000014 /* VozualAppVersion.m */,
+				C0DE9215A001000000000015 /* VozualInAppReview.swift */,
+				C0DE9216A001000000000016 /* VozualInAppReviewBridge.m */,
 				13B07FB51A68108700A75B9A /* Images.xcassets */,
 				13B07FB61A68108700A75B9A /* Info.plist */,
 				C0DEF102A001000000000102 /* GoogleService-Info.plist */,
@@ -493,6 +499,8 @@
 				C0DE9111A001000000000011 /* VozualStoreKit.swift in Sources */,
 				C0DE9112A001000000000012 /* SceneDelegate.mm in Sources */,
 				C0DE9114A001000000000014 /* VozualAppVersion.m in Sources */,
+				C0DE9115A001000000000015 /* VozualInAppReview.swift in Sources */,
+				C0DE9116A001000000000016 /* VozualInAppReviewBridge.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -566,7 +574,7 @@
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = Vozual/Vozual.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 36;
+				CURRENT_PROJECT_VERSION = 37;
 				DEVELOPMENT_TEAM = 285H7QF84F;
 				ENABLE_BITCODE = NO;
 				INFOPLIST_FILE = Vozual/Info.plist;
@@ -577,7 +585,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 3.0.4;
+				MARKETING_VERSION = 3.0.5;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",
@@ -603,7 +611,7 @@
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = Vozual/Vozual.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 36;
+				CURRENT_PROJECT_VERSION = 37;
 				DEVELOPMENT_TEAM = 285H7QF84F;
 				INFOPLIST_FILE = Vozual/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Vozual;
@@ -613,7 +621,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 3.0.4;
+				MARKETING_VERSION = 3.0.5;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-ObjC",

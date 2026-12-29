@@ -54,4 +54,11 @@ describe('internationalization catalogue', () => {
     expect(translate('es-CO', 'settings.minuteExplanation')).toContain('incluso durante los silencios');
     expect(translate('en-US', 'settings.minuteExplanation')).toContain('including during silence');
   });
+
+  it('uses the unified brand slogan in both locales', () => {
+    expect(translate('es-CO', 'activation.subtitle')).toBe('Tu voz, en señas.');
+    expect(translate('es-CO', 'listener.subtitle')).toBe('Tu voz, en señas.');
+    expect(translate('en-US', 'activation.subtitle')).toBe('Your voice, in signs.');
+    expect(translate('en-US', 'listener.subtitle')).toBe('Your voice, in signs.');
+  });
 });

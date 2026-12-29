@@ -9,7 +9,7 @@
     "Dices: «Hola».",
     "Y también: «Gracias».",
     "Traductor de voz a Lengua de Señas Colombiana.",
-    "Haz visible lo que dices."
+    "Tu voz, en señas."
   ],
   "sourceAssets": [
     "assets/videos/hola.mp4",
@@ -29,7 +29,7 @@
   },
   "file": {
     "name": "vozual-hook-v1.mp4",
-    "bytes": 701175,
-    "sha256": "eb8133b30a986c537c8df7de6049f1cfd729e254746c84b8eeb3848fb5ee7214"
+    "bytes": 694929,
+    "sha256": "d4679e7cada5f7ade03673f25718379871ca99b3331abcd405ec3b2574744794"
   }
 }

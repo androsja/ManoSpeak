@@ -223,7 +223,7 @@ def build_frame(
         draw = ImageDraw.Draw(canvas)
         fade_text(draw, "Traductor de voz a", 1000, font(45, 7), MUTED, local, 0.25)
         fade_text(draw, "Lengua de Señas Colombiana", 1073, font(43, 2), WHITE, local, 0.45)
-        fade_text(draw, "Haz visible lo que dices.", 1285, font(44, 0), CYAN, local, 0.85)
+        fade_text(draw, "Tu voz, en señas.", 1285, font(44, 0), CYAN, local, 0.85)
 
     return Image.alpha_composite(base, canvas).convert("RGB")
 
@@ -277,7 +277,7 @@ def main() -> None:
             "Dices: «Hola».",
             "Y también: «Gracias».",
             "Traductor de voz a Lengua de Señas Colombiana.",
-            "Haz visible lo que dices.",
+            "Tu voz, en señas.",
         ],
         "sourceAssets": [
             "assets/videos/hola.mp4",

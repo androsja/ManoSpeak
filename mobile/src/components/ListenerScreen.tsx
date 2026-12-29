@@ -88,6 +88,12 @@ import {
   speechStartupDurationBucket,
 } from '../services/AnalyticsService';
 import {
+  completeTranslationAndMaybeRequestReview,
+  maybeRequestInAppReview,
+  openStoreReviewPage,
+  recordInAppReviewError,
+} from '../services/InAppReviewService';
+import {
   logCrashlyticsBreadcrumb,
   recordNonFatalError,
   setCrashlyticsContext,
@@ -361,6 +367,22 @@ export function ListenerScreen({
   const accessTestLoadErrorRef = useRef('');
   accessTestLoadErrorRef.current = t('settings.accessTestLoadError');
   const compactMode = pictureInPictureMode;
+  const pendingReviewAfterListeningRef = useRef(false);
+  const compactModeRef = useRef(compactMode);
+  compactModeRef.current = compactMode;
+  const errorMessageRef = useRef(errorMessage);
+  errorMessageRef.current = errorMessage;
+  const settingsModalOpenRef = useRef(false);
+  settingsModalOpenRef.current =
+    settingsVisible ||
+    playBillingVisible ||
+    billingSandboxVisible ||
+    licensesVisible ||
+    tutorialVisible ||
+    speedMenuVisible ||
+    quotaBlockedModalVisible ||
+    transcriptConfirmationVisible ||
+    ambiguousCandidates.length > 0;
   const microphonePreparing = listening && !recognitionReady;
   // Android may report a terminal recognition error while the asynchronous
   // start request is still unwinding. A terminal session must never leave the
@@ -1116,6 +1138,8 @@ export function ListenerScreen({
       lastSpeechErrorAnalyticsRef.current = '';
       return;
     }
+    pendingReviewAfterListeningRef.current = false;
+    recordInAppReviewError();
     if (trimmed === lastSpeechErrorAnalyticsRef.current) return;
     if (
       trimmed === quotaBlockedMessageRef.current
@@ -1207,6 +1231,7 @@ export function ListenerScreen({
 
   const startSign = useCallback((word: KnownWord, continuation: boolean) => {
     if (quotaBlockedRef.current) return;
+    pendingReviewAfterListeningRef.current = false;
     clearPhraseContinuationTimer();
     if (!phraseInProgressRef.current) playbackHistory.current = [];
     playbackHistory.current.push(word);
@@ -1224,12 +1249,19 @@ export function ListenerScreen({
     refreshSpeechPlaybackPosition();
   }, [clearPhraseContinuationTimer, refreshSpeechPlaybackPosition]);
 
-  const finishPhrase = useCallback(() => {
+  const finishPhrase = useCallback((completedSuccessfully = true) => {
     clearPhraseContinuationTimer();
-    if (phraseInProgressRef.current && playbackHistory.current.length > 0) {
+    const playedSignsCount = playbackHistory.current.length;
+    const phraseCompletedCleanly =
+      completedSuccessfully &&
+      phraseInProgressRef.current &&
+      playedSignsCount > 0 &&
+      !errorMessageRef.current.trim() &&
+      !quotaBlockedRef.current;
+    if (phraseInProgressRef.current && playedSignsCount > 0) {
       logBreadcrumb('sign_playback_completed', {
         source: 'voice',
-        sign_count: playbackHistory.current.length,
+        sign_count: playedSignsCount,
       });
     }
     phraseInProgressRef.current = false;
@@ -1242,6 +1274,23 @@ export function ListenerScreen({
     setActiveClip('IDLE');
     setPlaybackId((value) => value + 1);
     pictureInPicture?.reportPlaybackEvent('play-sign', 'IDLE');
+    if (phraseCompletedCleanly) {
+      if (listeningRef.current) {
+        pendingReviewAfterListeningRef.current = true;
+        void completeTranslationAndMaybeRequestReview({
+          hasError: false,
+          isTranslating: true,
+          deferPrompt: true,
+        });
+      } else {
+        pendingReviewAfterListeningRef.current = false;
+        void completeTranslationAndMaybeRequestReview({
+          hasError: false,
+          isTranslating: false,
+          deferPrompt: compactModeRef.current || settingsModalOpenRef.current,
+        });
+      }
+    }
   }, [clearPhraseContinuationTimer, refreshSpeechPlaybackPosition]);
 
   const playNextSign = useCallback(() => {
@@ -2030,6 +2079,13 @@ export function ListenerScreen({
     setListening(false);
     setPhraseFinalizing(false);
     setMicrophonePermissionBlocked(false);
+    const shouldPromptAfterStop =
+      pendingReviewAfterListeningRef.current &&
+      !errorMessageRef.current.trim() &&
+      !quotaBlockedRef.current &&
+      !compactModeRef.current &&
+      !settingsModalOpenRef.current;
+    pendingReviewAfterListeningRef.current = false;
     setErrorMessage('');
     try {
       await pictureInPicture?.stopListeningService();
@@ -2044,6 +2100,12 @@ export function ListenerScreen({
       speechAudio?.restoreAudioAfter(900);
     } finally {
       // UI and lifecycle state were already cleared synchronously above.
+      if (shouldPromptAfterStop) {
+        void maybeRequestInAppReview({
+          hasError: Boolean(errorMessageRef.current.trim()),
+          isTranslating: listeningRef.current || playingRef.current,
+        });
+      }
     }
   }, [clearDeferredSpeech, clearPhraseContinuationTimer, markRecognitionUnavailable, resetSpeechPlaybackPosition]);
 
@@ -2373,7 +2435,7 @@ export function ListenerScreen({
   const onSignEnd = useCallback(() => {
     if (quotaBlockedRef.current) {
       signQueue.current = [];
-      finishPhrase();
+      finishPhrase(false);
       return;
     }
     const nextWord = signQueue.current.shift();
@@ -3276,6 +3338,18 @@ export function ListenerScreen({
                     style={styles.settingsTutorialRow}
                   >
                     <Text style={styles.settingsTutorialButtonText}>{t('settings.userGuide')}</Text>
+                    <Text style={styles.settingsActionChevron}>›</Text>
+                  </Pressable>
+                  <Pressable
+                    testID="settings-rate-app-button"
+                    accessibilityRole="button"
+                    accessibilityLabel={t('settings.rateAppLabel')}
+                    onPress={() => {
+                      openStoreReviewPage().catch(() => undefined);
+                    }}
+                    style={styles.settingsTutorialRow}
+                  >
+                    <Text style={styles.settingsTutorialButtonText}>{t('settings.rateApp')}</Text>
                     <Text style={styles.settingsActionChevron}>›</Text>
                   </Pressable>
 

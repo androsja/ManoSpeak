@@ -1,6 +1,7 @@
 import {
   nextPhraseSuggestionIndex,
   phraseSuggestionsForInstalledLibrary,
+  selectRandomQuickPhrases,
 } from '../PhraseSuggestionService';
 import type {InstalledPhrase, InstalledSign} from '../SignLanguageService';
 
@@ -30,5 +31,24 @@ describe('PhraseSuggestionService', () => {
     expect(nextPhraseSuggestionIndex(0, 0.999, 1)).toBe(0);
     expect(nextPhraseSuggestionIndex(0, 0, 5)).toBe(1);
     expect(nextPhraseSuggestionIndex(0, 0.999, 5)).toBe(4);
+  });
+
+  it('picks random quick phrases without immediate repeats when more than 3 are available', () => {
+    const pool = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6'].map(id => ({id}));
+    const first = selectRandomQuickPhrases(pool, 3, new Set(), () => 0.42);
+    expect(first).toHaveLength(3);
+
+    const firstIds = new Set(first.map(item => item.id));
+    expect(firstIds.size).toBe(3);
+
+    const second = selectRandomQuickPhrases(pool, 3, firstIds, () => 0.17);
+    expect(second).toHaveLength(3);
+    for (const item of second) {
+      expect(firstIds.has(item.id)).toBe(false);
+    }
+
+    const smallPool = ['a', 'b'].map(id => ({id}));
+    expect(selectRandomQuickPhrases(smallPool, 3, new Set(['a']), () => 0.5).map(item => item.id).sort())
+      .toEqual(['a', 'b']);
   });
 });

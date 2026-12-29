@@ -162,12 +162,17 @@ android {
     compileSdk rootProject.ext.compileSdkVersion
 
     namespace "com.androsja.vozual"
+    testOptions {
+        unitTests {
+            returnDefaultValues = true
+        }
+    }
     defaultConfig {
         applicationId "com.androsja.vozual"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 36
-        versionName "3.0.4"
+        versionCode 37
+        versionName "3.0.5"
         versionNameSuffix accessPolicyTestBuild ? "-access-test" : ""
         buildConfigField "boolean", "ACCESS_POLICY_TEST_BUILD", accessPolicyTestBuild.toString()
     }
@@ -314,6 +319,11 @@ dependencies {
     implementation("com.facebook.react:react-android")
     // Google Play's user-consented flexible in-app update flow.
     implementation("com.google.android.play:app-update:2.1.0")
+    // Official Google Play In-App Review API (includes FakeReviewManager for local testing).
+    implementation("com.google.android.play:review:2.0.2")
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.mockito:mockito-core:2.28.2")
+    testImplementation("org.robolectric:robolectric:4.14.1")
     // Native checkout uses server-verified, account-bound Play subscriptions.
     implementation("com.android.billingclient:billing:9.1.0")
     implementation("com.google.mlkit:genai-prompt:1.0.0-beta4")

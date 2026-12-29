@@ -40,6 +40,7 @@ import {
 import {I18nProvider} from './src/i18n/I18n';
 import {logBreadcrumb, logScreenBreadcrumb} from './src/services/AnalyticsService';
 import {initializeCrashlytics, recordNonFatalError} from './src/services/CrashlyticsService';
+import {initializeInAppReview} from './src/services/InAppReviewService';
 import {clearLocalSignPreviewUsage} from './src/services/SignPreviewUsageService';
 import {NOTIFICATIONS_ENABLED} from './src/config/featureFlags';
 import {
@@ -284,6 +285,7 @@ function AppContent() {
   const activationIsRequired = accessConfig.activationRequired && accountReady && !account;
   useEffect(() => {
     initializeCrashlytics();
+    initializeInAppReview().catch(() => undefined);
   }, []);
   useEffect(() => {
     if (!libraryCheckComplete) return;

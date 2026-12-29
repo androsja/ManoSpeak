@@ -1,7 +1,7 @@
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {
   DeviceEventEmitter,
-  KeyboardAvoidingView,
+  Keyboard,
   NativeEventEmitter,
   NativeModules,
   PermissionsAndroid,
@@ -18,7 +18,12 @@ import {useI18n} from '../i18n/I18n';
 import {logBreadcrumb} from '../services/AnalyticsService';
 import {ensureAndroidSpeechModel} from '../services/AndroidSpeechModelService';
 import {logCrashlyticsBreadcrumb, recordNonFatalError} from '../services/CrashlyticsService';
+import {
+  completeTranslationAndMaybeRequestReview,
+  recordInAppReviewError,
+} from '../services/InAppReviewService';
 import type {InstalledPhrase, InstalledSign} from '../services/SignLanguageService';
+import {selectRandomQuickPhrases} from '../services/PhraseSuggestionService';
 import {
   androidDirectSignVocabulary,
   extractKnownSpeechWords,
@@ -52,6 +57,7 @@ type MicPhase = 'idle' | 'preparing' | 'listening' | 'finalizing';
 
 type PlaybackSpeed = 0.5 | 1 | 2 | 3 | 4;
 const PLAYBACK_SPEEDS: readonly PlaybackSpeed[] = [0.5, 1, 2, 3, 4];
+const QUICK_PHRASE_COUNT = 3;
 
 type Props = {
   installedSigns: readonly InstalledSign[];
@@ -103,23 +109,119 @@ export const SpeakToDeafScreen: React.FC<Props> = ({
   const [playbackSpeed, setPlaybackSpeed] = useState<PlaybackSpeed>(1);
   const [micPhase, setMicPhase] = useState<MicPhase>('idle');
   const [statusMessage, setStatusMessage] = useState('');
+  const [keyboardInset, setKeyboardInset] = useState(0);
 
   const micPhaseRef = useRef<MicPhase>('idle');
   const partialTextRef = useRef('');
   const finalizeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const scrollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const keyboardEventSeqRef = useRef(0);
+  const rootRef = useRef<React.ComponentRef<typeof View> | null>(null);
+  const scrollViewRef = useRef<React.ComponentRef<typeof ScrollView> | null>(null);
+  const inputRef = useRef<React.ComponentRef<typeof TextInput> | null>(null);
   const subscriptionRef = useRef<{remove: () => void}[]>([]);
+  const pendingTranslationReviewRef = useRef(false);
+  const statusMessageRef = useRef(statusMessage);
+  statusMessageRef.current = statusMessage;
+
+  const dismissKeyboard = useCallback(() => {
+    inputRef.current?.blur?.();
+    Keyboard.dismiss?.();
+  }, []);
+
+  useEffect(() => {
+    if (!statusMessage.trim()) return;
+    pendingTranslationReviewRef.current = false;
+    recordInAppReviewError();
+  }, [statusMessage]);
+
+  useEffect(() => {
+    if (typeof Keyboard?.addListener !== 'function') return undefined;
+    const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
+    const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
+    const scheduleScrollToInput = () => {
+      if (scrollTimerRef.current) clearTimeout(scrollTimerRef.current);
+      scrollTimerRef.current = setTimeout(() => {
+        scrollViewRef.current?.scrollToEnd({animated: true});
+      }, 60);
+    };
+
+    const showSubscription = Keyboard.addListener(showEvent, event => {
+      const eventSeq = ++keyboardEventSeqRef.current;
+      const keyboardScreenY = event?.endCoordinates?.screenY;
+      const fallbackHeight = Math.max(0, (event?.endCoordinates?.height ?? 0) - 64);
+      const node = rootRef.current;
+      if (typeof keyboardScreenY === 'number' && typeof node?.measureInWindow === 'function') {
+        node.measureInWindow((_x, y, _width, height) => {
+          if (keyboardEventSeqRef.current !== eventSeq) return;
+          const overlap = height > 0 ? Math.max(0, y + height - keyboardScreenY) : fallbackHeight;
+          setKeyboardInset(overlap);
+          scheduleScrollToInput();
+        });
+      } else {
+        setKeyboardInset(fallbackHeight);
+        scheduleScrollToInput();
+      }
+    });
+
+    const hideSubscription = Keyboard.addListener(hideEvent, () => {
+      keyboardEventSeqRef.current += 1;
+      if (scrollTimerRef.current) {
+        clearTimeout(scrollTimerRef.current);
+        scrollTimerRef.current = null;
+      }
+      inputRef.current?.blur?.();
+      setKeyboardInset(0);
+      scrollViewRef.current?.scrollTo?.({y: 0, animated: false});
+    });
+
+    return () => {
+      if (scrollTimerRef.current) {
+        clearTimeout(scrollTimerRef.current);
+        scrollTimerRef.current = null;
+      }
+      showSubscription.remove();
+      hideSubscription.remove();
+    };
+  }, []);
 
   const updateMicPhase = useCallback((next: MicPhase) => {
     micPhaseRef.current = next;
     setMicPhase(next);
   }, []);
 
-  const quickPhrases = useMemo(() => {
+  const playablePhrases = useMemo(() => {
     const installedSet = new Set(installedSigns.map(sign => sign.gloss));
-    return installedPhrases
-      .filter(phrase => phrase.glossSequence.every(gloss => installedSet.has(gloss)))
-      .slice(0, 3);
+    return installedPhrases.filter(
+      phrase => phrase.glossSequence.every(gloss => installedSet.has(gloss)),
+    );
   }, [installedPhrases, installedSigns]);
+
+  const playableSignature = useMemo(
+    () => playablePhrases.map(phrase => phrase.id).join('|'),
+    [playablePhrases],
+  );
+  const [quickPhrases, setQuickPhrases] = useState<readonly InstalledPhrase[]>(() =>
+    selectRandomQuickPhrases(playablePhrases, QUICK_PHRASE_COUNT),
+  );
+  const prevPlayableSignatureRef = useRef(playableSignature);
+
+  useEffect(() => {
+    if (prevPlayableSignatureRef.current === playableSignature) return;
+    prevPlayableSignatureRef.current = playableSignature;
+    setQuickPhrases(selectRandomQuickPhrases(playablePhrases, QUICK_PHRASE_COUNT));
+  }, [playablePhrases, playableSignature]);
+
+  const handleRefreshQuickPhrases = useCallback(() => {
+    dismissKeyboard();
+    setQuickPhrases(current =>
+      selectRandomQuickPhrases(
+        playablePhrases,
+        QUICK_PHRASE_COUNT,
+        new Set(current.map(phrase => phrase.id)),
+      ),
+    );
+  }, [dismissKeyboard, playablePhrases]);
 
   const cleanupSubscriptions = useCallback(() => {
     if (finalizeTimerRef.current) {
@@ -173,6 +275,7 @@ export const SpeakToDeafScreen: React.FC<Props> = ({
       slow_mode: playbackSpeed < 1,
     });
     setStatusMessage('');
+    pendingTranslationReviewRef.current = true;
     setSpokenText(displayText);
     setActiveGlosses(glosses);
     setCurrentIndex(0);
@@ -196,14 +299,16 @@ export const SpeakToDeafScreen: React.FC<Props> = ({
   const handleSubmitText = useCallback(() => {
     const trimmed = textInput.trim();
     if (!trimmed) return;
+    dismissKeyboard();
     const glosses = resolveSpanishToInstalledGlosses(trimmed, installedSigns, installedPhrases);
     playGlossSequence(glosses, trimmed, 'text');
-  }, [installedPhrases, installedSigns, playGlossSequence, textInput]);
+  }, [dismissKeyboard, installedPhrases, installedSigns, playGlossSequence, textInput]);
 
   const handleQuickPhrase = useCallback((phrase: InstalledPhrase) => {
+    dismissKeyboard();
     setTextInput(phrase.spanish);
     playGlossSequence([...phrase.glossSequence], phrase.spanish, 'quick_phrase');
-  }, [playGlossSequence]);
+  }, [dismissKeyboard, playGlossSequence]);
 
   const handleRepeat = useCallback(() => {
     if (activeGlosses.length === 0) return;
@@ -401,188 +506,248 @@ export const SpeakToDeafScreen: React.FC<Props> = ({
 
   const currentClip = activeGlosses[currentIndex] ?? '';
   const isMicActive = micPhase !== 'idle';
+  const isKeyboardOpen = keyboardInset > 0;
 
   return (
-    <KeyboardAvoidingView
-      style={styles.screenRoot}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    <View
+      ref={rootRef}
+      style={[styles.screenRoot, keyboardInset > 0 && {paddingBottom: keyboardInset}]}
       testID="speak-to-deaf-screen">
-      <View style={[styles.mainBody, isWideScreen && styles.contentWide]}>
-        <View style={styles.headerCard}>
-          <Text style={styles.title}>{t('speak.headerTitle')}</Text>
-          <Text style={styles.subtitle}>{t('speak.headerSubtitle')}</Text>
-        </View>
-
-        <View style={styles.avatarCard}>
-          {currentClip ? (
-            <SkeletalAvatar
-              clip={currentClip}
-              playbackId={playbackId}
-              playbackSpeed={playbackSpeed}
-              paused={false}
-              continuePhrase={currentIndex < activeGlosses.length - 1}
-              avatarZoom={1}
-              renderMode="rigged"
-              onClipEnd={() => {
-                if (currentIndex < activeGlosses.length - 1) {
-                  setCurrentIndex(index => index + 1);
-                  setPlaybackId(id => id + 1);
-                }
-              }}
-            />
-          ) : (
-            <View style={styles.emptyAvatar}>
-              <View style={styles.emptyIconCircle}>
-                <SpeakTabIcon color="#38BDF8" size={28} active />
-              </View>
-              <Text style={styles.emptyAvatarText}>{t('speak.emptyAvatarHint')}</Text>
-            </View>
-          )}
-        </View>
-
-        <View style={styles.controlsBar} testID="speak-controls-bar">
-          <View style={styles.speedChipsRow}>
-            {PLAYBACK_SPEEDS.map(speed => {
-              const active = playbackSpeed === speed;
-              return (
-                <Pressable
-                  key={speed}
-                  testID={`speak-speed-${speed}`}
-                  style={[styles.speedChip, active && styles.speedChipActive]}
-                  onPress={() => {
-                    logBreadcrumb('playback_speed_changed', {speed});
-                    setPlaybackSpeed(speed);
-                  }}>
-                  <Text style={[styles.speedChipText, active && styles.speedChipTextActive]}>
-                    {speed}x
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
-          {activeGlosses.length > 0 && (
-            <Pressable
-              testID="speak-repeat-button"
-              style={styles.repeatChip}
-              onPress={handleRepeat}>
-              <View style={styles.inlineRow}>
-                <RepeatIcon color="#E2E8F0" />
-                <Text style={styles.controlChipText}>{t('speak.repeat')}</Text>
-              </View>
-            </Pressable>
-          )}
-        </View>
-
-        {isMicActive && (
-          <View style={styles.listeningBanner} testID="speak-listening-banner">
-            <Text style={styles.listeningBannerTitle}>
-              {micPhase === 'preparing'
-                ? t('speak.micPreparing')
-                : micPhase === 'finalizing'
-                ? t('speak.micFinalizing')
-                : t('speak.micListeningBanner')}
-            </Text>
-            {partialText ? (
-              <Text style={styles.partialText} testID="speak-partial-text">
-                “{partialText}”
-              </Text>
-            ) : null}
-          </View>
-        )}
-
-        {activeGlosses.length > 0 && (
-          <View style={styles.glossBar} testID="speak-gloss-bar">
-            <Text style={styles.spokenCaption} numberOfLines={1}>
-              {spokenText}
-            </Text>
-            <View style={styles.glossPillRow}>
-              <Text style={styles.glossLabel}>{t('speak.glossLabel')}</Text>
-              {activeGlosses.map((gloss, idx) => (
-                <View
-                  key={`${gloss}-${idx}`}
-                  style={[
-                    styles.glossChip,
-                    idx === currentIndex && styles.glossChipActive,
-                  ]}>
-                  <Text style={styles.glossChipText}>{gloss}</Text>
-                </View>
-              ))}
-            </View>
-          </View>
-        )}
-
-        {statusMessage ? (
-          <View style={styles.statusBanner}>
-            <Text style={styles.statusMessage} testID="speak-status-message">
-              {statusMessage}
-            </Text>
-          </View>
-        ) : null}
-
-        {quickPhrases.length > 0 && (
-          <View style={styles.section}>
-            <Text style={styles.sectionLabel}>{t('speak.quickPhrases')}</Text>
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.chipsRow}>
-              {quickPhrases.map(phrase => (
-                <Pressable
-                  key={phrase.id}
-                  testID={`speak-quick-phrase-${phrase.id}`}
-                  style={styles.quickChip}
-                  onPress={() => handleQuickPhrase(phrase)}>
-                  <Text style={styles.quickChipText} numberOfLines={1}>
-                    {phrase.spanish}
-                  </Text>
-                </Pressable>
-              ))}
-            </ScrollView>
-          </View>
-        )}
-
-        <View style={styles.inputRow}>
-          <TextInput
-            testID="speak-text-input"
-            style={styles.input}
-            value={textInput}
-            onChangeText={setTextInput}
-            placeholder={t('speak.inputPlaceholder')}
-            placeholderTextColor="#64748B"
-            returnKeyType="send"
-            onSubmitEditing={handleSubmitText}
-          />
-          <Pressable
-            testID="speak-text-submit"
-            style={styles.sendButton}
-            onPress={handleSubmitText}>
-            <Text style={styles.sendButtonText}>{t('speak.playText')}</Text>
-          </Pressable>
-        </View>
-      </View>
-
-      <View style={[styles.fixedMicFooter, isWideScreen && styles.contentWide]}>
+      <View style={[styles.workspaceArea, isWideScreen && styles.contentWide]}>
         <Pressable
-          testID="speak-mic-button"
-          style={[styles.micButton, isMicActive && styles.micButtonActive]}
-          onPress={() => {
-            handleMicPress().catch(() => undefined);
-          }}>
-          <View style={styles.inlineRow}>
-            {isMicActive ? <StopIcon color="#FFFFFF" /> : <MicIcon color="#0F172A" />}
-            <Text style={[styles.micButtonText, isMicActive && styles.micButtonTextActive]}>
-              {micPhase === 'preparing'
-                ? t('speak.micPreparing')
-                : micPhase === 'finalizing'
-                ? t('speak.micFinalizing')
-                : micPhase === 'listening'
-                ? t('speak.micListening')
-                : t('speak.micTapToSpeak')}
-            </Text>
+          testID="speak-dismiss-keyboard-area"
+          accessible={false}
+          importantForAccessibility="no"
+          disabled={!isKeyboardOpen}
+          style={[styles.upperStage, isKeyboardOpen && styles.upperStageKeyboard]}
+          onPress={dismissKeyboard}>
+          <View style={styles.headerCard}>
+            <Text style={styles.title}>{t('speak.headerTitle')}</Text>
+            {!isKeyboardOpen && (
+              <Text style={styles.subtitle} numberOfLines={2}>
+                {t('speak.headerSubtitle')}
+              </Text>
+            )}
+          </View>
+
+          <View style={[styles.avatarCard, isKeyboardOpen && styles.avatarCardCompact]}>
+            <View
+              style={styles.avatarTouchLayer}
+              pointerEvents={isKeyboardOpen ? 'none' : 'auto'}>
+              {currentClip ? (
+                <SkeletalAvatar
+                  clip={currentClip}
+                  playbackId={playbackId}
+                  playbackSpeed={playbackSpeed}
+                  paused={false}
+                  continuePhrase={currentIndex < activeGlosses.length - 1}
+                  avatarZoom={1}
+                  renderMode="rigged"
+                  onClipEnd={() => {
+                    if (currentIndex < activeGlosses.length - 1) {
+                      setCurrentIndex(index => index + 1);
+                      setPlaybackId(id => id + 1);
+                      return;
+                    }
+                    if (pendingTranslationReviewRef.current) {
+                      pendingTranslationReviewRef.current = false;
+                      void completeTranslationAndMaybeRequestReview({
+                        hasError: Boolean(statusMessageRef.current.trim()),
+                        isTranslating: micPhaseRef.current !== 'idle',
+                      });
+                    }
+                  }}
+                />
+              ) : (
+                <View style={styles.emptyAvatar}>
+                  <View style={styles.emptyIconCircle}>
+                    <SpeakTabIcon color="#38BDF8" size={28} active />
+                  </View>
+                  <Text style={styles.emptyAvatarText}>{t('speak.emptyAvatarHint')}</Text>
+                </View>
+              )}
+            </View>
+          </View>
+
+          <View style={styles.controlsBar} testID="speak-controls-bar">
+            <View style={styles.speedChipsRow}>
+              {PLAYBACK_SPEEDS.map(speed => {
+                const active = playbackSpeed === speed;
+                return (
+                  <Pressable
+                    key={speed}
+                    testID={`speak-speed-${speed}`}
+                    style={[styles.speedChip, active && styles.speedChipActive]}
+                    onPress={() => {
+                      logBreadcrumb('playback_speed_changed', {speed});
+                      setPlaybackSpeed(speed);
+                    }}>
+                    <Text style={[styles.speedChipText, active && styles.speedChipTextActive]}>
+                      {speed}x
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+            {activeGlosses.length > 0 && (
+              <Pressable
+                testID="speak-repeat-button"
+                style={styles.repeatChip}
+                onPress={handleRepeat}>
+                <View style={styles.inlineRow}>
+                  <RepeatIcon color="#E2E8F0" />
+                  <Text style={styles.controlChipText}>{t('speak.repeat')}</Text>
+                </View>
+              </Pressable>
+            )}
           </View>
         </Pressable>
+
+        <ScrollView
+          ref={scrollViewRef}
+          style={[
+            styles.lowerScroll,
+            isKeyboardOpen ? styles.lowerScrollKeyboard : styles.lowerScrollIdle,
+          ]}
+          contentContainerStyle={[
+            styles.lowerContent,
+            isKeyboardOpen && styles.lowerContentKeyboard,
+          ]}
+          keyboardDismissMode="on-drag"
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}>
+          {isMicActive && (
+            <View style={styles.listeningBanner} testID="speak-listening-banner">
+              <Text style={styles.listeningBannerTitle}>
+                {micPhase === 'preparing'
+                  ? t('speak.micPreparing')
+                  : micPhase === 'finalizing'
+                  ? t('speak.micFinalizing')
+                  : t('speak.micListeningBanner')}
+              </Text>
+              {partialText ? (
+                <Text style={styles.partialText} testID="speak-partial-text">
+                  “{partialText}”
+                </Text>
+              ) : null}
+            </View>
+          )}
+
+          {activeGlosses.length > 0 && (
+            <View style={styles.glossBar} testID="speak-gloss-bar">
+              <Text style={styles.spokenCaption} numberOfLines={1}>
+                {spokenText}
+              </Text>
+              <View style={styles.glossPillRow}>
+                <Text style={styles.glossLabel}>{t('speak.glossLabel')}</Text>
+                {activeGlosses.map((gloss, idx) => (
+                  <View
+                    key={`${gloss}-${idx}`}
+                    style={[
+                      styles.glossChip,
+                      idx === currentIndex && styles.glossChipActive,
+                    ]}>
+                    <Text style={styles.glossChipText}>{gloss}</Text>
+                  </View>
+                ))}
+              </View>
+            </View>
+          )}
+
+          {statusMessage ? (
+            <View style={styles.statusBanner}>
+              <Text style={styles.statusMessage} testID="speak-status-message">
+                {statusMessage}
+              </Text>
+            </View>
+          ) : null}
+
+          {quickPhrases.length > 0 && (
+            <View style={styles.quickPhrasesCard} testID="speak-quick-phrases-card">
+              <View style={styles.quickPhrasesHeaderRow}>
+                <Text style={styles.sectionLabel}>{t('speak.quickPhrases')}</Text>
+                {playablePhrases.length > QUICK_PHRASE_COUNT && (
+                  <Pressable
+                    testID="speak-shuffle-quick-phrases"
+                    accessibilityRole="button"
+                    accessibilityLabel={t('speak.shuffleQuickPhrasesLabel')}
+                    style={styles.shuffleButton}
+                    onPress={handleRefreshQuickPhrases}>
+                    <Text style={styles.shuffleButtonText}>
+                      {t('speak.shuffleQuickPhrases')}
+                    </Text>
+                  </Pressable>
+                )}
+              </View>
+              <View style={styles.chipsWrap}>
+                {quickPhrases.map(phrase => (
+                  <Pressable
+                    key={phrase.id}
+                    testID={`speak-quick-phrase-${phrase.id}`}
+                    style={styles.quickChip}
+                    onPress={() => handleQuickPhrase(phrase)}>
+                    <Text style={styles.quickChipText} numberOfLines={2}>
+                      {phrase.spanish}
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
+            </View>
+          )}
+
+          <View style={styles.inputRow}>
+            <TextInput
+              ref={inputRef}
+              testID="speak-text-input"
+              style={styles.input}
+              value={textInput}
+              onChangeText={setTextInput}
+              placeholder={t('speak.inputPlaceholder')}
+              placeholderTextColor="#64748B"
+              returnKeyType="send"
+              onSubmitEditing={handleSubmitText}
+              onFocus={() => {
+                if (!isKeyboardOpen) return;
+                if (scrollTimerRef.current) clearTimeout(scrollTimerRef.current);
+                scrollTimerRef.current = setTimeout(() => {
+                  scrollViewRef.current?.scrollToEnd({animated: true});
+                }, 60);
+              }}
+            />
+            <Pressable
+              testID="speak-text-submit"
+              style={styles.sendButton}
+              onPress={handleSubmitText}>
+              <Text style={styles.sendButtonText}>{t('speak.playText')}</Text>
+            </Pressable>
+          </View>
+        </ScrollView>
       </View>
-    </KeyboardAvoidingView>
+
+      {!isKeyboardOpen && (
+        <View style={[styles.fixedMicFooter, isWideScreen && styles.contentWide]}>
+          <Pressable
+            testID="speak-mic-button"
+            style={[styles.micButton, isMicActive && styles.micButtonActive]}
+            onPress={() => {
+              handleMicPress().catch(() => undefined);
+            }}>
+            <View style={styles.inlineRow}>
+              {isMicActive ? <StopIcon color="#FFFFFF" /> : <MicIcon color="#0F172A" />}
+              <Text style={[styles.micButtonText, isMicActive && styles.micButtonTextActive]}>
+                {micPhase === 'preparing'
+                  ? t('speak.micPreparing')
+                  : micPhase === 'finalizing'
+                  ? t('speak.micFinalizing')
+                  : micPhase === 'listening'
+                  ? t('speak.micListening')
+                  : t('speak.micTapToSpeak')}
+              </Text>
+            </View>
+          </Pressable>
+        </View>
+      )}
+    </View>
   );
 };
 
@@ -591,11 +756,40 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#0F172A',
   },
-  mainBody: {
+  workspaceArea: {
     flex: 1,
+    overflow: 'hidden',
     paddingHorizontal: 14,
-    paddingTop: 10,
+    paddingTop: 8,
+  },
+  upperStage: {
+    flex: 1,
+    minHeight: 230,
+    overflow: 'hidden',
+  },
+  upperStageKeyboard: {
+    minHeight: 175,
+  },
+  lowerScroll: {
+    flexGrow: 0,
+    flexShrink: 1,
+    overflow: 'hidden',
+  },
+  lowerScrollIdle: {
+    maxHeight: '50%',
+  },
+  lowerScrollKeyboard: {
+    maxHeight: '58%',
+  },
+  lowerContent: {
+    paddingTop: 6,
     paddingBottom: 10,
+  },
+  lowerContentKeyboard: {
+    paddingBottom: 12,
+  },
+  avatarTouchLayer: {
+    flex: 1,
   },
   contentWide: {
     width: '100%',
@@ -603,7 +797,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   headerCard: {
-    marginBottom: 8,
+    marginBottom: 6,
   },
   title: {
     color: '#F8FAFC',
@@ -619,22 +813,28 @@ const styles = StyleSheet.create({
   },
   avatarCard: {
     flex: 1,
-    minHeight: 220,
+    minHeight: 130,
     borderRadius: 20,
     overflow: 'hidden',
     backgroundColor: '#111C33',
     borderWidth: 1,
     borderColor: 'rgba(56, 189, 248, 0.22)',
   },
+  avatarCardCompact: {
+    minHeight: 100,
+  },
   controlsBar: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
     marginTop: 8,
+    paddingBottom: 4,
     gap: 8,
   },
   speedChipsRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     gap: 6,
   },
@@ -786,29 +986,57 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '600',
   },
-  section: {
-    marginTop: 14,
+  quickPhrasesCard: {
+    marginTop: 10,
+    padding: 10,
+    borderRadius: 14,
+    backgroundColor: '#162238',
+    borderWidth: 1,
+    borderColor: '#283548',
+    overflow: 'hidden',
+  },
+  quickPhrasesHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 8,
+    gap: 8,
   },
   sectionLabel: {
     color: '#94A3B8',
     fontSize: 11,
     fontWeight: '800',
-    marginBottom: 8,
     letterSpacing: 0.7,
     textTransform: 'uppercase',
   },
-  chipsRow: {
+  shuffleButton: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: 'rgba(56, 189, 248, 0.38)',
+    backgroundColor: 'rgba(56, 189, 248, 0.1)',
+  },
+  shuffleButtonText: {
+    color: '#38BDF8',
+    fontSize: 11,
+    fontWeight: '800',
+    letterSpacing: 0.4,
+  },
+  chipsWrap: {
     flexDirection: 'row',
     flexWrap: 'wrap',
+    alignItems: 'flex-start',
     gap: 8,
   },
   quickChip: {
     backgroundColor: '#1E293B',
-    borderRadius: 12,
-    paddingHorizontal: 12,
-    paddingVertical: 9,
+    borderRadius: 10,
+    paddingHorizontal: 11,
+    paddingVertical: 7,
     borderWidth: 1,
     borderColor: '#334155',
+    maxWidth: '100%',
   },
   quickChipText: {
     color: '#E2E8F0',
@@ -818,7 +1046,7 @@ const styles = StyleSheet.create({
   inputRow: {
     flexDirection: 'row',
     gap: 8,
-    marginTop: 14,
+    marginTop: 10,
   },
   input: {
     flex: 1,

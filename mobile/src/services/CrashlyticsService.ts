@@ -10,7 +10,8 @@ export type CrashlyticsArea =
   | 'remote_config'
   | 'usage_sync'
   | 'onnx_ml'
-  | 'notifications';
+  | 'notifications'
+  | 'in_app_review';
 
 type CrashlyticsContextValue = string | number | boolean;
 

@@ -83,6 +83,8 @@ export type AnalyticsBreadcrumbMap = {
   speak_mic_action: {
     action: 'start' | 'finish' | 'cancel' | 'permission_denied' | 'unavailable';
   };
+  in_app_review_requested: {platform: string};
+  store_review_page_opened: {platform: string};
 };
 
 export type AnalyticsBreadcrumbName = keyof AnalyticsBreadcrumbMap;

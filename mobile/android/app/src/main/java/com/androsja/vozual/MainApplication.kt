@@ -26,6 +26,7 @@ class MainApplication : Application(), ReactApplication {
           add(PlayBillingPackage())
           add(VozualBuildConfigPackage())
           add(VozualAppUpdatePackage())
+          add(VozualInAppReviewPackage())
         },
     )
   }

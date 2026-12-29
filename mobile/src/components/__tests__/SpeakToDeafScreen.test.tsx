@@ -1,5 +1,5 @@
 import React from 'react';
-import {DeviceEventEmitter, NativeModules, PermissionsAndroid, Platform} from 'react-native';
+import {DeviceEventEmitter, Keyboard, NativeModules, PermissionsAndroid, Platform} from 'react-native';
 import renderer, {act} from 'react-test-renderer';
 import {I18nProvider} from '../../i18n/I18n';
 import type {InstalledPhrase, InstalledSign} from '../../services/SignLanguageService';
@@ -136,5 +136,129 @@ describe('SpeakToDeafScreen', () => {
     expect(stopListeningService).toHaveBeenCalled();
     expect(tree!.root.findByProps({testID: 'mock-speak-avatar'}).props.clip).toBe('HOLA');
     Object.defineProperty(Platform, 'OS', {value: previousOs, configurable: true});
+  });
+
+  it('adds bottom keyboard overlap padding on Android and dismisses keyboard on submit', async () => {
+    const previousOs = Platform.OS;
+    Object.defineProperty(Platform, 'OS', {value: 'android', configurable: true});
+    const listeners: Record<string, (event: {endCoordinates: {height: number; screenY: number}}) => void> = {};
+    const addListenerSpy = jest.spyOn(Keyboard, 'addListener').mockImplementation(((
+      eventName: string,
+      callback: (event: {endCoordinates: {height: number; screenY: number}}) => void,
+    ) => {
+      listeners[eventName] = callback;
+      return {remove: jest.fn()};
+    }) as typeof Keyboard.addListener);
+    const dismissSpy = jest.spyOn(Keyboard, 'dismiss').mockImplementation(jest.fn());
+
+    let tree: renderer.ReactTestRenderer;
+    await act(async () => {
+      tree = renderer.create(
+        <I18nProvider>
+          <SpeakToDeafScreen installedSigns={SIGNS} installedPhrases={PHRASES} />
+        </I18nProvider>,
+      );
+    });
+
+    const root = tree!.root.findByProps({testID: 'speak-to-deaf-screen'});
+    root.instance.measureInWindow = (
+      cb: (x: number, y: number, width: number, height: number) => void,
+    ) => cb(0, 40, 411, 790);
+
+    act(() => {
+      listeners.keyboardDidShow?.({endCoordinates: {height: 320, screenY: 600}});
+    });
+    expect(root.props.style).toEqual(
+      expect.arrayContaining([expect.objectContaining({paddingBottom: 230})]),
+    );
+    expect(tree!.root.findAllByProps({testID: 'speak-mic-button'})).toHaveLength(0);
+
+    act(() => {
+      tree!.root.findByProps({testID: 'speak-dismiss-keyboard-area'}).props.onPress();
+    });
+    expect(dismissSpy).toHaveBeenCalledTimes(1);
+
+    act(() => {
+      tree!.root.findByProps({testID: 'speak-text-input'}).props.onChangeText('hola');
+    });
+    act(() => {
+      tree!.root.findByProps({testID: 'speak-text-submit'}).props.onPress();
+    });
+    expect(dismissSpy).toHaveBeenCalledTimes(2);
+
+    act(() => {
+      listeners.keyboardDidHide?.({endCoordinates: {height: 0, screenY: 923}});
+    });
+    expect(tree!.root.findByProps({testID: 'speak-mic-button'})).toBeDefined();
+
+    addListenerSpy.mockRestore();
+    dismissSpy.mockRestore();
+    Object.defineProperty(Platform, 'OS', {value: previousOs, configurable: true});
+  });
+
+  it('shows shuffle button only when more than 3 phrases are playable and rotates without repeats', async () => {
+    let smallTree: renderer.ReactTestRenderer;
+    await act(async () => {
+      smallTree = renderer.create(
+        <I18nProvider>
+          <SpeakToDeafScreen installedSigns={SIGNS} installedPhrases={PHRASES} />
+        </I18nProvider>,
+      );
+    });
+    expect(
+      smallTree!.root.findAllByProps({testID: 'speak-shuffle-quick-phrases'}),
+    ).toHaveLength(0);
+
+    const manyPhrases: InstalledPhrase[] = [1, 2, 3, 4, 5, 6].map(num => ({
+      id: `phrase-${num}`,
+      spanish: `Frase ${num}`,
+      glossSequence: ['HOLA', 'GRACIAS'],
+    } as InstalledPhrase));
+
+    let largeTree: renderer.ReactTestRenderer;
+    await act(async () => {
+      largeTree = renderer.create(
+        <I18nProvider>
+          <SpeakToDeafScreen installedSigns={SIGNS} installedPhrases={manyPhrases} />
+        </I18nProvider>,
+      );
+    });
+
+    const quickCard = largeTree!.root.findByProps({testID: 'speak-quick-phrases-card'});
+    const controlsBar = largeTree!.root.findByProps({testID: 'speak-controls-bar'});
+    expect(quickCard.props.style).toEqual(
+      expect.objectContaining({overflow: 'hidden'}),
+    );
+    expect(
+      quickCard.findAll(el => el.props.testID === 'speak-controls-bar'),
+    ).toHaveLength(0);
+    expect(
+      controlsBar.findAll(el => el.props.testID === 'speak-quick-phrases-card'),
+    ).toHaveLength(0);
+    expect(
+      quickCard.findAll(el => String(el.props.testID ?? '').startsWith('speak-quick-phrase-')).length,
+    ).toBeGreaterThan(0);
+
+    const shuffleBtn = largeTree!.root.findByProps({testID: 'speak-shuffle-quick-phrases'});
+    const visibleIds = (node: renderer.ReactTestRenderer) =>
+      Array.from(
+        new Set(
+          node.root
+            .findAll(el => String(el.props.testID ?? '').startsWith('speak-quick-phrase-'))
+            .map(el => el.props.testID as string),
+        ),
+      );
+
+    const initialBatch = visibleIds(largeTree!);
+    expect(initialBatch).toHaveLength(3);
+
+    act(() => {
+      shuffleBtn.props.onPress();
+    });
+    const nextBatch = visibleIds(largeTree!);
+    expect(nextBatch).toHaveLength(3);
+    for (const id of nextBatch) {
+      expect(initialBatch).not.toContain(id);
+    }
   });
 });
