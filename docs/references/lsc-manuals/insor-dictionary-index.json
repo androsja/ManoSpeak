@@ -4,10 +4,10 @@
   "pdfPageOffset": 52,
   "totalEntries": 1184,
   "statusCounts": {
-    "not_started": 1072,
+    "not_started": 1070,
     "approved": 94,
     "legacy_approved": 17,
-    "draft": 1
+    "draft": 3
   },
   "entries": [
     {
@@ -4330,8 +4330,9 @@
         139
       ],
       "section": "I. HOMBRE > Tiempo: Meses del año",
-      "status": "not_started",
-      "catalogGloss": null
+      "status": "draft",
+      "catalogGloss": "DICIEMBRE",
+      "draftPath": "mobile/assets/motions/drafts/family/diciembre.authoring.json"
     },
     {
       "entry": "DIECINUEVE",
@@ -8840,8 +8841,9 @@
         138
       ],
       "section": "I. HOMBRE > Tiempo: Meses del año",
-      "status": "not_started",
-      "catalogGloss": null
+      "status": "draft",
+      "catalogGloss": "NOVIEMBRE",
+      "draftPath": "mobile/assets/motions/drafts/family/noviembre.authoring.json"
     },
     {
       "entry": "NOVIO",

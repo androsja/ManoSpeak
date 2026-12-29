@@ -33,7 +33,7 @@ function analyticHand(wrist, direction, side, acrossDirection) {
   return points;
 }
 
-function fanOpenHand(handPoints) {
+function fanOpenHand(handPoints, spread = 1, thumbSpread = 1) {
   // Spread all five fingers cleanly so the open/curved '5' stays airy rather than bunched.
   // indexMcp - pinkyMcp already points toward the radial/thumb side for both hands.
   const wrist = handPoints[0];
@@ -51,7 +51,7 @@ function fanOpenHand(handPoints) {
   thumbExtras.forEach((extra, jointIndex) => {
     const point = result[1 + jointIndex];
     result[1 + jointIndex] = point.map((value, axis) => round(
-      value + across[axis] * extra + forward[axis] * extra * 0.45,
+      value + across[axis] * extra * thumbSpread + forward[axis] * extra * thumbSpread * 0.45,
     ));
   });
 
@@ -59,7 +59,7 @@ function fanOpenHand(handPoints) {
     const baseIndex = 5 + fingerIndex * 4;
     [0.2, 0.52, 0.8, 1].forEach((t, jointIndex) => {
       const point = result[baseIndex + jointIndex];
-      const delta = fan * (t - 0.2);
+      const delta = fan * spread * (t - 0.2);
       result[baseIndex + jointIndex] = point.map((value, axis) => round(value + across[axis] * delta));
     });
   });
@@ -156,8 +156,8 @@ function buildFrames(recipe) {
 
     const leftHand = analyticHand(pose.leftWrist, pose.leftDirection, 'left', pose.leftAcross);
     const rightHand = analyticHand(pose.rightWrist, pose.rightDirection, 'right', pose.rightAcross);
-    const finalLeft = fanOpenHand(leftHand);
-    const finalRight = fanOpenHand(rightHand);
+    const finalLeft = fanOpenHand(leftHand, recipe.fingerSpread ?? 1, recipe.thumbSpread ?? 1);
+    const finalRight = fanOpenHand(rightHand, recipe.fingerSpread ?? 1, recipe.thumbSpread ?? 1);
 
     finalLeft.forEach((point, i) => { bodyHands[33 + i] = point; });
     finalRight.forEach((point, i) => { bodyHands[54 + i] = point; });

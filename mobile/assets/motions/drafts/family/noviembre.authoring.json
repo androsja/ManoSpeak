@@ -1,0 +1,195 @@
+{
+  "gloss": "NOVIEMBRE",
+  "status": "draft",
+  "language": "lsc-CO",
+  "categories": [
+    "tiempo_lugares"
+  ],
+  "lexicalClass": "noun",
+  "reference": "docs/references/lsc-manuals/diccionario-basico-lsc-insor-mineducacion.pdf",
+  "referenceCitation": "Instituto Nacional para Sordos (INSOR) and Instituto Caro y Cuervo. (2006). Diccionario básico de la Lengua de Señas Colombiana. Ministerio de Educación Nacional; calibrated against owner-supplied 4-frame demonstration (2026-12-27).",
+  "referenceSection": "I. HOMBRE > Tiempo: Meses del año — NOVIEMBRE",
+  "referencePage": 138,
+  "referencePdfPage": 190,
+  "referenceUrl": "https://www.colombiaaprende.edu.co/sites/default/files/files_public/2022-04/Diccionario-lengua-de-senas.pdf#page=190",
+  "handshapeReference": {
+    "referencePage": 51,
+    "referencePdfPage": 51,
+    "alphabetPage": 573,
+    "alphabetPdfPage": 625,
+    "section": "Tabla con configuraciones manuales (Mano en H, p. LI / PDF p. 51) & Anexo 3 — Alfabeto manual — H (p. 573 / PDF p. 625)"
+  },
+  "ownerVisualReference": "Owner-supplied 4-frame demonstration (2026-12-27): 'realmente es esto tocar con dos dedos el cuello toca y se devuelve toca y se devuelve esa es la seña'. Wrist rests in front of the right collarbone/shoulder while the extended index and middle fingers ('H') angle diagonally up-inward (~38 deg) to touch the lower-right side of the neck twice, withdrawing diagonally out-and-down between touches.",
+  "description": "The right hand forms configuration 'H' (index and middle fingers extended straight and together, ring and pinky curled underneath, thumb tucked behind the palm) in front of the right upper chest/collarbone, angled diagonally up and inward toward the lower-right side of the neck. The fingertips tap the right side of the neck, pull away diagonally outward and slightly downward, tap the neck a second time, and pull away cleanly. The left arm rests relaxed beside the hip.",
+  "authoringNotes": "LSC Interpretation Checklist (INSOR DBLSC printed p. 138 / PDF p. 190 + owner 4-frame photo sequence 2026-12-27): (1) Entry type: single lexical noun ('Undécimo mes del año'); example 'PRO1 QUERER ABUELO NOVIEMBRE PRO1POS IR VISITAR'. (2) Doublets/homonyms: none noted. (3) Motivation (racional): conventional 'H' contact on the side of the neck. (4) Scope: neutral calendar month citation form. (5) Spatial/Verb class: none (verbType: 'none', requiresSubjectMarker: false). (6) Modifiable axes: none in neutral citation. (7) Non-manual markers: neutral, calm closed-lip facial expression matching the owner demonstration and INSOR p. 138 (animated now: smile 0, mouthPucker 0, mouthOpening 0, eyeWidening 0, browRaise 0; documented for future rig: optional natural attentive gaze). (8) Procedural placement calibrated to the owner's 4-frame photos and visual review: wrist at [0.3469, 0.7017, -0.2282] (clearing chest/collarbone), fingers angled up-inward (forward [0.61, -0.44, 0.66]) so index/middle tips land squarely on the front-right neck skin [0.462, 0.604, -0.075] twice ('toca y se devuelve, toca y se devuelve'), palm facing down-inward-back toward upper chest/neck; pending owner visual review and Deaf-led regional review.",
+  "fps": 30,
+  "durationMs": 1100,
+  "coordinateSpace": "normalized-body-x-right-y-down-z-away",
+  "neckTarget": [
+    0.462,
+    0.604,
+    -0.075
+  ],
+  "restPose": {
+    "leftElbow": [
+      0.75,
+      1.07,
+      0
+    ],
+    "leftWrist": [
+      0.735,
+      1.36,
+      0
+    ]
+  },
+  "handPose": {
+    "sourceModel": "mobile/assets/models/vozual_woman_avatar_hands_v4.glb",
+    "coordinateSpace": "wrist-relative-x-index-y-down-z-away",
+    "palmScale": 0.88,
+    "restRotationsDegrees": {
+      "thumb": [
+        [6, 6, -4],
+        [8, 0, 0],
+        [6, 0, 0]
+      ],
+      "index": [
+        [10, 0, 0],
+        [14, 0, 0],
+        [10, 0, 0]
+      ],
+      "middle": [
+        [12, 0, 0],
+        [16, 0, 0],
+        [12, 0, 0]
+      ],
+      "ring": [
+        [14, 0, 0],
+        [18, 0, 0],
+        [14, 0, 0]
+      ],
+      "pinky": [
+        [16, 0, 0],
+        [20, 0, 0],
+        [16, 0, 0]
+      ]
+    },
+    "jointRotationsDegrees": {
+      "thumb": [
+        [34, 24, -22],
+        [48, 0, 0],
+        [26, 0, 0]
+      ],
+      "index": [
+        [2, 0, 2],
+        [4, 0, 0],
+        [2, 0, 0]
+      ],
+      "middle": [
+        [2, 0, -2],
+        [4, 0, 0],
+        [2, 0, 0]
+      ],
+      "ring": [
+        [88, 0, 0],
+        [108, 0, 0],
+        [78, 0, 0]
+      ],
+      "pinky": [
+        [90, 0, 0],
+        [110, 0, 0],
+        [80, 0, 0]
+      ]
+    }
+  },
+  "keyframes": [
+    {
+      "ms": 0,
+      "label": "tap-1-start",
+      "rightWrist": [0.3469, 0.7017, -0.2282],
+      "rightElbow": [0.24, 0.945, -0.125],
+      "rightDirection": [0.61, -0.44, 0.66],
+      "rightAcross": [-0.42, -0.76, 0.49],
+      "curl": 1
+    },
+    {
+      "ms": 133,
+      "label": "tap-1-hold",
+      "rightWrist": [0.3469, 0.7017, -0.2282],
+      "rightElbow": [0.24, 0.945, -0.125],
+      "rightDirection": [0.61, -0.44, 0.66],
+      "rightAcross": [-0.42, -0.76, 0.49],
+      "curl": 1
+    },
+    {
+      "ms": 333,
+      "label": "withdraw-1",
+      "rightWrist": [0.305, 0.728, -0.252],
+      "rightElbow": [0.225, 0.955, -0.135],
+      "rightDirection": [0.61, -0.44, 0.66],
+      "rightAcross": [-0.42, -0.76, 0.49],
+      "curl": 1
+    },
+    {
+      "ms": 533,
+      "label": "tap-2-contact",
+      "rightWrist": [0.3469, 0.7017, -0.2282],
+      "rightElbow": [0.24, 0.945, -0.125],
+      "rightDirection": [0.61, -0.44, 0.66],
+      "rightAcross": [-0.42, -0.76, 0.49],
+      "curl": 1
+    },
+    {
+      "ms": 667,
+      "label": "tap-2-hold",
+      "rightWrist": [0.3469, 0.7017, -0.2282],
+      "rightElbow": [0.24, 0.945, -0.125],
+      "rightDirection": [0.61, -0.44, 0.66],
+      "rightAcross": [-0.42, -0.76, 0.49],
+      "curl": 1
+    },
+    {
+      "ms": 900,
+      "label": "withdraw-2",
+      "rightWrist": [0.298, 0.733, -0.257],
+      "rightElbow": [0.225, 0.955, -0.135],
+      "rightDirection": [0.61, -0.44, 0.66],
+      "rightAcross": [-0.42, -0.76, 0.49],
+      "curl": 1
+    },
+    {
+      "ms": 1100,
+      "label": "withdraw-hold",
+      "rightWrist": [0.298, 0.733, -0.257],
+      "rightElbow": [0.225, 0.955, -0.135],
+      "rightDirection": [0.61, -0.44, 0.66],
+      "rightAcross": [-0.42, -0.76, 0.49],
+      "curl": 1
+    }
+  ],
+  "strokes": [
+    {
+      "fromMs": 0,
+      "toMs": 333
+    },
+    {
+      "fromMs": 333,
+      "toMs": 900
+    }
+  ],
+  "releaseMetadata": {
+    "languageId": "lsc-co",
+    "gloss": "NOVIEMBRE",
+    "speechAliases": [
+      "noviembre"
+    ],
+    "categories": [
+      "tiempo_lugares"
+    ],
+    "lexicalClass": "noun",
+    "verbType": "none",
+    "requiresSubjectMarker": false,
+    "motionFormat": "legacy-json-v2",
+    "jsonCompression": "gzip",
+    "reviewStatus": "draft"
+  }
+}

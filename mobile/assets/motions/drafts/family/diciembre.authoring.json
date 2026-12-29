@@ -1,0 +1,224 @@
+{
+  "gloss": "DICIEMBRE",
+  "status": "draft",
+  "language": "lsc-CO",
+  "reference": "docs/references/lsc-manuals/diccionario-basico-lsc-insor-mineducacion.pdf",
+  "referenceCitation": "Instituto Nacional para Sordos (INSOR) and Instituto Caro y Cuervo. (2006). Diccionario básico de la Lengua de Señas Colombiana. Ministerio de Educación Nacional.",
+  "referenceSection": "Tiempo — Meses del año — DICIEMBRE",
+  "referencePage": 139,
+  "referencePdfPage": 191,
+  "referenceUrl": "https://www.colombiaaprende.edu.co/sites/default/files/files_public/2022-04/Diccionario-lengua-de-senas.pdf#page=191",
+  "description": "Both hands form an open 5 with fingers together and thumbs apart, joined palm to palm with fingers pointing up at chest height. The joined hands rotate forward at the wrists until the fingers point down and forward, outer edge (pinky side) downward. Cross-reference: NAVIDAD (Religión).",
+  "authoringNotes": "INSOR printed page 139 (PDF page 191): DICIEMBRE, 'Duodécimo y último mes del año'; example 'DICIEMBRE MES ALEGRE FIESTA(x2) VACACIONES'. Manual: 'Las manos en 5 con los dedos juntos excepto el pulgar, unidas por sus palmas y el borde externo hacia adelante, giran simultáneamente hacia adelante hasta que el borde externo queda hacia abajo.' No facial or non-manual marker is described in the reference, so the face stays neutral and relaxed. Fingers stay together (fingerSpread 0, no fan) and the thumb stays extended apart as in the reference. The sign ends at 865 ms with the hands ending straight in front of the camera (forward turn of 90 degrees from the palm-joined start, fingers pointing at the viewer, not dropped) (the owner-specified end instant); nothing is animated after it. The thumb is rotated 20 degrees toward the index (thumbAdductDegrees 40) while staying apart from the fingers. The rig cannot yet animate the arc of the forearm rotation exactly; the draft approximates it with a forward wrist rotation of both hands. Pending owner visual review and Deaf-led regional review of the palm orientation and the direction of the turn.",
+  "fps": 30,
+  "durationMs": 865,
+  "coordinateSpace": "normalized-body-x-right-y-down-z-away",
+  "keyframes": [
+    {
+      "ms": 0,
+      "label": "ready-palms-joined",
+      "rightWrist": [
+        0.46,
+        0.9,
+        -0.3
+      ],
+      "rightElbow": [
+        0.36,
+        1.05,
+        -0.15
+      ],
+      "leftWrist": [
+        0.54,
+        0.9,
+        -0.3
+      ],
+      "leftElbow": [
+        0.64,
+        1.05,
+        -0.15
+      ],
+      "rightDirection": [
+        0.1,
+        -0.995,
+        0
+      ],
+      "leftDirection": [
+        -0.1,
+        -0.995,
+        0
+      ],
+      "rightAcross": [
+        0,
+        0,
+        1
+      ],
+      "leftAcross": [
+        0,
+        0,
+        -1
+      ],
+      "headPitch": 0,
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 400,
+      "label": "hold-palms-joined",
+      "rightWrist": [
+        0.46,
+        0.9,
+        -0.3
+      ],
+      "rightElbow": [
+        0.36,
+        1.05,
+        -0.15
+      ],
+      "leftWrist": [
+        0.54,
+        0.9,
+        -0.3
+      ],
+      "leftElbow": [
+        0.64,
+        1.05,
+        -0.15
+      ],
+      "rightDirection": [
+        0.1,
+        -0.995,
+        0
+      ],
+      "leftDirection": [
+        -0.1,
+        -0.995,
+        0
+      ],
+      "rightAcross": [
+        0,
+        0,
+        1
+      ],
+      "leftAcross": [
+        0,
+        0,
+        -1
+      ],
+      "headPitch": 0
+    },
+    {
+      "ms": 500,
+      "label": "forward-turn-midpoint",
+      "rightWrist": [
+        0.46,
+        0.9,
+        -0.36
+      ],
+      "rightElbow": [
+        0.36,
+        1.05,
+        -0.2
+      ],
+      "leftWrist": [
+        0.54,
+        0.9,
+        -0.36
+      ],
+      "leftElbow": [
+        0.64,
+        1.05,
+        -0.2
+      ],
+      "rightDirection": [
+        0.1,
+        -0.7622142209033831,
+        -0.6395736716381065
+      ],
+      "leftDirection": [
+        -0.1,
+        -0.7622142209033831,
+        -0.6395736716381065
+      ],
+      "rightAcross": [
+        0,
+        -0.6427876096865393,
+        0.766044443118978
+      ],
+      "leftAcross": [
+        0,
+        0.6427876096865393,
+        -0.766044443118978
+      ],
+      "headPitch": 0
+    },
+    {
+      "ms": 865,
+      "label": "outer-edge-down-end",
+      "rightWrist": [
+        0.46,
+        0.9,
+        -0.36
+      ],
+      "rightElbow": [
+        0.36,
+        1.05,
+        -0.2
+      ],
+      "leftWrist": [
+        0.54,
+        0.9,
+        -0.36
+      ],
+      "leftElbow": [
+        0.64,
+        1.05,
+        -0.2
+      ],
+      "rightDirection": [
+        0.1,
+        -6.092617825758082e-17,
+        -0.995
+      ],
+      "leftDirection": [
+        -0.1,
+        -6.092617825758082e-17,
+        -0.995
+      ],
+      "rightAcross": [
+        0,
+        -1,
+        6.123233995736766e-17
+      ],
+      "leftAcross": [
+        0,
+        1,
+        -6.123233995736766e-17
+      ],
+      "headPitch": 0,
+      "tangentMode": "zero"
+    }
+  ],
+  "strokes": [
+    {
+      "fromMs": 0,
+      "toMs": 865
+    }
+  ],
+  "releaseMetadata": {
+    "languageId": "lsc-co",
+    "gloss": "DICIEMBRE",
+    "speechAliases": [
+      "diciembre"
+    ],
+    "categories": [
+      "tiempo_lugares"
+    ],
+    "lexicalClass": "noun",
+    "verbType": "none",
+    "requiresSubjectMarker": false,
+    "motionFormat": "legacy-json-v2",
+    "jsonCompression": "gzip",
+    "reviewStatus": "draft"
+  },
+  "fingerSpread": 0,
+  "thumbAdductDegrees": 40
+}

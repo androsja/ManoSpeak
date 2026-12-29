@@ -12,12 +12,14 @@ python3 scripts/build-insor-dictionary-index.py
 - **Total INSOR entries:** 1184
 - **Approved (`approved`):** 94
 - **Legacy approved (`legacy_approved`):** 17
-- **Drafts (`draft`):** 1
+- **Drafts (`draft`):** 3
 - **Pending / Blocked in catalog:** 0
-- **Not started (`not_started`):** 1072
+- **Not started (`not_started`):** 1070
 
 ## Currently In Progress / Pending / Blocked
 
+- **DICIEMBRE** — `draft` (`mobile/assets/motions/drafts/family/diciembre.authoring.json`) | I. HOMBRE > Tiempo: Meses del año | INSOR p. 139 (PDF p. 191)
+- **NOVIEMBRE** — `draft` (`mobile/assets/motions/drafts/family/noviembre.authoring.json`) | I. HOMBRE > Tiempo: Meses del año | INSOR p. 138 (PDF p. 190)
 - **PAN** — `draft` (`mobile/assets/motions/drafts/food/pan.authoring.json`) | I. HOMBRE > Alimentación: Comidas, bebidas y afines | INSOR p. 70 (PDF p. 122)
 
 ## Progress by INSOR Thematic Section
@@ -35,7 +37,7 @@ python3 scripts/build-insor-dictionary-index.py
 | I. HOMBRE > Inteligencia | 5 | 0 | 16 | 21 |
 | I. HOMBRE > Espacio | 2 | 0 | 12 | 14 |
 | I. HOMBRE > Tiempo: Días de la semana | 0 | 0 | 7 | 7 |
-| I. HOMBRE > Tiempo: Meses del año | 10 | 0 | 2 | 12 |
+| I. HOMBRE > Tiempo: Meses del año | 10 | 2 | 0 | 12 |
 | I. HOMBRE > Tiempo: Expresiones de tiempo | 7 | 0 | 27 | 34 |
 | I. HOMBRE > Cantidad: Números | 10 | 0 | 15 | 25 |
 | I. HOMBRE > Cantidad: Expresiones de cantidad | 1 | 0 | 4 | 5 |
@@ -76,7 +78,6 @@ Sections where Vozual already has approved signs, showing the next `not_started`
 - **I. HOMBRE > Salud** (1/26): `ACNÉ` (p.103/PDF 155), `ALGODÓN` (p.104/PDF 156), `CÁNCER` (p.104/PDF 156), `CIRUGÍA` (p.105/PDF 157), `DESMAYARSE` (p.105/PDF 157), `DIARREA` (p.106/PDF 158) (+19 more)
 - **I. HOMBRE > Inteligencia** (5/21): `ATENCIÓN` (p.115/PDF 167), `CREER` (p.116/PDF 168), `DECIDIR` (p.116/PDF 168), `DEFENDER` (p.117/PDF 169), `DESCUBRIR` (p.117/PDF 169), `DUDAR` (p.117/PDF 169) (+10 more)
 - **I. HOMBRE > Espacio** (2/14): `ABAJO` (p.125/PDF 177), `ADELANTE` (p.125/PDF 177), `ADENTRO` (p.126/PDF 178), `AFUERA` (p.126/PDF 178), `ARRIBA` (p.127/PDF 179), `CERCA` (p.128/PDF 180) (+6 more)
-- **I. HOMBRE > Tiempo: Meses del año** (10/12): `NOVIEMBRE` (p.138/PDF 190), `DICIEMBRE` (p.139/PDF 191)
 - **I. HOMBRE > Tiempo: Expresiones de tiempo** (7/34): `A-VECES` (p.141/PDF 193), `AÑO` (p.143/PDF 195), `AÑO-PASADO` (p.143/PDF 195), `DE-PRONTO` (p.144/PDF 196), `DEPRONTO` (p.144/PDF 196), `DÍA` (p.145/PDF 197) (+21 more)
 - **I. HOMBRE > Cantidad: Números** (10/25): `ONCE` (p.158/PDF 210), `CATORCE` (p.159/PDF 211), `DOCE` (p.159/PDF 211), `TRECE` (p.159/PDF 211), `DIECISIETE` (p.160/PDF 212), `DIECISÉIS` (p.160/PDF 212) (+9 more)
 - **I. HOMBRE > Cantidad: Expresiones de cantidad** (1/5): `MÁS` (p.165/PDF 217), `MENOS` (p.166/PDF 218), `NADA` (p.167/PDF 219), `POCO` (p.167/PDF 219)
