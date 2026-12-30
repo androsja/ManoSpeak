@@ -78,6 +78,9 @@ describe('SpeakToDeafScreen', () => {
       tree!.root.findByProps({testID: 'speak-text-submit'}).props.onPress();
     });
     expect(tree!.root.findByProps({testID: 'speak-status-message'})).toBeDefined();
+    act(() => {
+      tree!.unmount();
+    });
   });
 
   it('shows listening banner until user finishes speaking on Android and plays recognized phrase', async () => {
@@ -135,6 +138,9 @@ describe('SpeakToDeafScreen', () => {
 
     expect(stopListeningService).toHaveBeenCalled();
     expect(tree!.root.findByProps({testID: 'mock-speak-avatar'}).props.clip).toBe('HOLA');
+    act(() => {
+      tree!.unmount();
+    });
     Object.defineProperty(Platform, 'OS', {value: previousOs, configurable: true});
   });
 
@@ -193,6 +199,9 @@ describe('SpeakToDeafScreen', () => {
 
     addListenerSpy.mockRestore();
     dismissSpy.mockRestore();
+    act(() => {
+      tree!.unmount();
+    });
     Object.defineProperty(Platform, 'OS', {value: previousOs, configurable: true});
   });
 
@@ -259,6 +268,73 @@ describe('SpeakToDeafScreen', () => {
     expect(nextBatch).toHaveLength(3);
     for (const id of nextBatch) {
       expect(initialBatch).not.toContain(id);
+    }
+    act(() => {
+      smallTree!.unmount();
+      largeTree!.unmount();
+    });
+  });
+
+  it('auto-dismisses no-match status messages after 4 seconds and clears on edit or dismiss', async () => {
+    jest.useFakeTimers();
+    let tree: renderer.ReactTestRenderer;
+    try {
+      await act(async () => {
+        tree = renderer.create(
+          <I18nProvider>
+            <SpeakToDeafScreen installedSigns={SIGNS} installedPhrases={PHRASES} />
+          </I18nProvider>,
+        );
+      });
+
+      const input = tree!.root.findByProps({testID: 'speak-text-input'});
+      const submit = tree!.root.findByProps({testID: 'speak-text-submit'});
+
+      act(() => {
+        input.props.onChangeText('palabra sin sena disponible');
+      });
+      act(() => {
+        submit.props.onPress();
+      });
+
+      const statusText = tree!.root.findByProps({testID: 'speak-status-message'});
+      expect(String(statusText.props.children)).not.toContain('instaladas');
+
+      act(() => {
+        jest.advanceTimersByTime(3999);
+      });
+      expect(tree!.root.findAllByProps({testID: 'speak-status-message'}).length).toBeGreaterThan(0);
+
+      act(() => {
+        jest.advanceTimersByTime(1);
+      });
+      expect(tree!.root.findAllByProps({testID: 'speak-status-message'})).toHaveLength(0);
+
+      // Re-trigger and confirm typing clears it immediately without waiting 4s.
+      act(() => {
+        submit.props.onPress();
+      });
+      expect(tree!.root.findAllByProps({testID: 'speak-status-message'}).length).toBeGreaterThan(0);
+      act(() => {
+        tree!.root.findByProps({testID: 'speak-text-input'}).props.onChangeText('otra');
+      });
+      expect(tree!.root.findAllByProps({testID: 'speak-status-message'})).toHaveLength(0);
+
+      // Re-trigger and confirm tapping dismiss clears it immediately.
+      act(() => {
+        submit.props.onPress();
+      });
+      expect(tree!.root.findAllByProps({testID: 'speak-status-message'}).length).toBeGreaterThan(0);
+      act(() => {
+        tree!.root.findByProps({testID: 'speak-status-dismiss'}).props.onPress();
+      });
+      expect(tree!.root.findAllByProps({testID: 'speak-status-message'})).toHaveLength(0);
+
+      act(() => {
+        tree!.unmount();
+      });
+    } finally {
+      jest.useRealTimers();
     }
   });
 });

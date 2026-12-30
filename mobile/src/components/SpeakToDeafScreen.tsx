@@ -58,6 +58,7 @@ type MicPhase = 'idle' | 'preparing' | 'listening' | 'finalizing';
 type PlaybackSpeed = 0.5 | 1 | 2 | 3 | 4;
 const PLAYBACK_SPEEDS: readonly PlaybackSpeed[] = [0.5, 1, 2, 3, 4];
 const QUICK_PHRASE_COUNT = 3;
+const STATUS_MESSAGE_TIMEOUT_MS = 4000;
 
 type Props = {
   installedSigns: readonly InstalledSign[];
@@ -109,6 +110,7 @@ export const SpeakToDeafScreen: React.FC<Props> = ({
   const [playbackSpeed, setPlaybackSpeed] = useState<PlaybackSpeed>(1);
   const [micPhase, setMicPhase] = useState<MicPhase>('idle');
   const [statusMessage, setStatusMessage] = useState('');
+  const [statusSeq, setStatusSeq] = useState(0);
   const [keyboardInset, setKeyboardInset] = useState(0);
 
   const micPhaseRef = useRef<MicPhase>('idle');
@@ -129,11 +131,29 @@ export const SpeakToDeafScreen: React.FC<Props> = ({
     Keyboard.dismiss?.();
   }, []);
 
+  const showStatusMessage = useCallback((message: string) => {
+    setStatusMessage(message);
+    setStatusSeq(seq => seq + 1);
+  }, []);
+
+  const clearStatusMessage = useCallback(() => {
+    setStatusMessage(current => (current ? '' : current));
+  }, []);
+
+  const handleChangeText = useCallback((value: string) => {
+    setTextInput(value);
+    setStatusMessage(current => (current ? '' : current));
+  }, []);
+
   useEffect(() => {
-    if (!statusMessage.trim()) return;
+    if (!statusMessage.trim()) return undefined;
     pendingTranslationReviewRef.current = false;
     recordInAppReviewError();
-  }, [statusMessage]);
+    const timer = setTimeout(() => {
+      setStatusMessage('');
+    }, STATUS_MESSAGE_TIMEOUT_MS);
+    return () => clearTimeout(timer);
+  }, [statusMessage, statusSeq]);
 
   useEffect(() => {
     if (typeof Keyboard?.addListener !== 'function') return undefined;
@@ -266,7 +286,7 @@ export const SpeakToDeafScreen: React.FC<Props> = ({
     source: 'voice' | 'text' | 'quick_phrase',
   ) => {
     if (glosses.length === 0) {
-      setStatusMessage(t('speak.noMatches'));
+      showStatusMessage(t('speak.noMatches'));
       return;
     }
     logBreadcrumb('speak_phrase_played', {
@@ -274,13 +294,13 @@ export const SpeakToDeafScreen: React.FC<Props> = ({
       sign_count: glosses.length,
       slow_mode: playbackSpeed < 1,
     });
-    setStatusMessage('');
+    clearStatusMessage();
     pendingTranslationReviewRef.current = true;
     setSpokenText(displayText);
     setActiveGlosses(glosses);
     setCurrentIndex(0);
     setPlaybackId(id => id + 1);
-  }, [playbackSpeed, t]);
+  }, [clearStatusMessage, playbackSpeed, showStatusMessage, t]);
 
   const completeUtterance = useCallback((finalText: string) => {
     const trimmed = finalText.trim();
@@ -288,13 +308,13 @@ export const SpeakToDeafScreen: React.FC<Props> = ({
     setPartialText('');
     partialTextRef.current = '';
     if (!trimmed) {
-      setStatusMessage(t('speak.noMatches'));
+      showStatusMessage(t('speak.noSpeechHeard'));
       return;
     }
     setTextInput(trimmed);
     const glosses = resolveSpanishToInstalledGlosses(trimmed, installedSigns, installedPhrases);
     playGlossSequence(glosses, trimmed, 'voice');
-  }, [installedPhrases, installedSigns, playGlossSequence, stopNativeSpeech, t]);
+  }, [installedPhrases, installedSigns, playGlossSequence, showStatusMessage, stopNativeSpeech, t]);
 
   const handleSubmitText = useCallback(() => {
     const trimmed = textInput.trim();
@@ -353,7 +373,7 @@ export const SpeakToDeafScreen: React.FC<Props> = ({
       return;
     }
 
-    setStatusMessage('');
+    clearStatusMessage();
     setPartialText('');
     partialTextRef.current = '';
 
@@ -363,14 +383,14 @@ export const SpeakToDeafScreen: React.FC<Props> = ({
       );
       if (granted !== PermissionsAndroid.RESULTS.GRANTED) {
         logBreadcrumb('speak_mic_action', {action: 'permission_denied'});
-        setStatusMessage(t('speak.micPermissionDenied'));
+        showStatusMessage(t('speak.micPermissionDenied'));
         return;
       }
 
       const pip = NativeModules.VozualPictureInPicture as AndroidPipSpeechModule | undefined;
       if (!pip) {
         logBreadcrumb('speak_mic_action', {action: 'unavailable'});
-        setStatusMessage(t('speak.micUnavailable'));
+        showStatusMessage(t('speak.micUnavailable'));
         return;
       }
 
@@ -415,7 +435,7 @@ export const SpeakToDeafScreen: React.FC<Props> = ({
                 completeUtterance(fallback);
               } else {
                 stopNativeSpeech().catch(() => undefined);
-                setStatusMessage(t('speak.noMatches'));
+                showStatusMessage(t('speak.noSpeechHeard'));
               }
             }
           },
@@ -437,7 +457,7 @@ export const SpeakToDeafScreen: React.FC<Props> = ({
       } catch (error) {
         recordNonFatalError('speech_recognition', error, {stage: 'speak_android_start'});
         await stopNativeSpeech();
-        setStatusMessage(t('speak.micUnavailable'));
+        showStatusMessage(t('speak.micUnavailable'));
       }
       return;
     }
@@ -445,7 +465,7 @@ export const SpeakToDeafScreen: React.FC<Props> = ({
     const iosSpeech = NativeModules.VozualSpeechRecognizer as IosSpeechRecognizerModule | undefined;
     if (!iosSpeech) {
       logBreadcrumb('speak_mic_action', {action: 'unavailable'});
-      setStatusMessage(t('speak.micUnavailable'));
+      showStatusMessage(t('speak.micUnavailable'));
       return;
     }
 
@@ -454,7 +474,7 @@ export const SpeakToDeafScreen: React.FC<Props> = ({
       const nextStatus = await iosSpeech.requestPermissions?.() ?? 'denied';
       if (nextStatus !== 'granted') {
         logBreadcrumb('speak_mic_action', {action: 'permission_denied'});
-        setStatusMessage(t('speak.micPermissionDenied'));
+        showStatusMessage(t('speak.micPermissionDenied'));
         return;
       }
     }
@@ -489,7 +509,7 @@ export const SpeakToDeafScreen: React.FC<Props> = ({
             completeUtterance(partialTextRef.current);
           } else {
             stopNativeSpeech().catch(() => undefined);
-            setStatusMessage(t('speak.noMatches'));
+            showStatusMessage(t('speak.noSpeechHeard'));
           }
         }),
       );
@@ -500,9 +520,9 @@ export const SpeakToDeafScreen: React.FC<Props> = ({
     } catch (error) {
       recordNonFatalError('speech_recognition', error, {stage: 'speak_ios_start'});
       await stopNativeSpeech();
-      setStatusMessage(t('speak.micUnavailable'));
+      showStatusMessage(t('speak.micUnavailable'));
     }
-  }, [completeUtterance, handleFinishSpeaking, stopNativeSpeech, t, updateMicPhase]);
+  }, [clearStatusMessage, completeUtterance, handleFinishSpeaking, showStatusMessage, stopNativeSpeech, t, updateMicPhase]);
 
   const currentClip = activeGlosses[currentIndex] ?? '';
   const isMicActive = micPhase !== 'idle';
@@ -659,6 +679,15 @@ export const SpeakToDeafScreen: React.FC<Props> = ({
               <Text style={styles.statusMessage} testID="speak-status-message">
                 {statusMessage}
               </Text>
+              <Pressable
+                testID="speak-status-dismiss"
+                accessibilityRole="button"
+                accessibilityLabel={t('speak.dismissStatusLabel')}
+                hitSlop={8}
+                style={styles.statusDismissButton}
+                onPress={clearStatusMessage}>
+                <Text style={styles.statusDismissText}>×</Text>
+              </Pressable>
             </View>
           ) : null}
 
@@ -701,7 +730,7 @@ export const SpeakToDeafScreen: React.FC<Props> = ({
               testID="speak-text-input"
               style={styles.input}
               value={textInput}
-              onChangeText={setTextInput}
+              onChangeText={handleChangeText}
               placeholder={t('speak.inputPlaceholder')}
               placeholderTextColor="#64748B"
               returnKeyType="send"
@@ -974,6 +1003,10 @@ const styles = StyleSheet.create({
   },
   statusBanner: {
     marginTop: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 10,
@@ -982,9 +1015,20 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(251, 191, 36, 0.35)',
   },
   statusMessage: {
+    flex: 1,
     color: '#FDE68A',
     fontSize: 13,
     fontWeight: '600',
+  },
+  statusDismissButton: {
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+  },
+  statusDismissText: {
+    color: '#FDE68A',
+    fontSize: 16,
+    fontWeight: '800',
+    lineHeight: 18,
   },
   quickPhrasesCard: {
     marginTop: 10,

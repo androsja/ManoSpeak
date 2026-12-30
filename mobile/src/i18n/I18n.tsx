@@ -493,7 +493,9 @@ const esCO = {
   'speak.micFinalizing': 'Procesando tu frase...',
   'speak.micPermissionDenied': 'Necesitamos permiso de micrófono para escucharte.',
   'speak.micUnavailable': 'El micrófono no está disponible en este dispositivo.',
-  'speak.noMatches': 'No encontré señas instaladas para esa frase. Prueba otra o usa una frase rápida.',
+  'speak.noMatches': 'Todavía no tengo señas para esa frase. Prueba otra o descarga más en Señas.',
+  'speak.noSpeechHeard': 'No alcancé a escucharte. Toca el micrófono e inténtalo de nuevo.',
+  'speak.dismissStatusLabel': 'Cerrar aviso',
   'speak.emptyAvatarHint': 'Elige una frase rápida, escribe o toca el micrófono para empezar.',
   'speak.glossLabel': 'Glosas:',
 } as const;
@@ -977,7 +979,9 @@ const enUS: TranslationCatalog = {
   'speak.micFinalizing': 'Processing your phrase...',
   'speak.micPermissionDenied': 'Microphone permission is required to listen.',
   'speak.micUnavailable': 'Speech recognition is unavailable on this device.',
-  'speak.noMatches': 'No installed signs matched that phrase. Try another or tap a quick phrase.',
+  'speak.noMatches': 'I do not have signs for that phrase yet. Try another one or download more in Signs.',
+  'speak.noSpeechHeard': 'I could not hear you. Tap the mic and try again.',
+  'speak.dismissStatusLabel': 'Dismiss notice',
   'speak.emptyAvatarHint': 'Pick a quick phrase, type, or tap the mic to start.',
   'speak.glossLabel': 'Glosses:',
 };
