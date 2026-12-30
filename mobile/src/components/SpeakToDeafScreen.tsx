@@ -23,6 +23,10 @@ import {
   recordInAppReviewError,
 } from '../services/InAppReviewService';
 import type {InstalledPhrase, InstalledSign} from '../services/SignLanguageService';
+import {
+  DEFAULT_PLAYBACK_SPEED,
+  type PlaybackSpeed,
+} from '../services/PlaybackSpeed';
 import {selectRandomQuickPhrases} from '../services/PhraseSuggestionService';
 import {
   androidDirectSignVocabulary,
@@ -55,14 +59,13 @@ type IosSpeechRecognizerModule = {
 
 type MicPhase = 'idle' | 'preparing' | 'listening' | 'finalizing';
 
-type PlaybackSpeed = 0.5 | 1 | 2 | 3 | 4;
-const PLAYBACK_SPEEDS: readonly PlaybackSpeed[] = [0.5, 1, 2, 3, 4];
 const QUICK_PHRASE_COUNT = 3;
 const STATUS_MESSAGE_TIMEOUT_MS = 4000;
 
 type Props = {
   installedSigns: readonly InstalledSign[];
   installedPhrases: readonly InstalledPhrase[];
+  playbackSpeed?: PlaybackSpeed;
 };
 
 export function resolveSpanishToInstalledGlosses(
@@ -96,6 +99,7 @@ export function resolveSpanishToInstalledGlosses(
 export const SpeakToDeafScreen: React.FC<Props> = ({
   installedSigns,
   installedPhrases,
+  playbackSpeed = DEFAULT_PLAYBACK_SPEED,
 }) => {
   const {t} = useI18n();
   const {width: windowWidth} = useWindowDimensions();
@@ -107,7 +111,6 @@ export const SpeakToDeafScreen: React.FC<Props> = ({
   const [activeGlosses, setActiveGlosses] = useState<string[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [playbackId, setPlaybackId] = useState(0);
-  const [playbackSpeed, setPlaybackSpeed] = useState<PlaybackSpeed>(1);
   const [micPhase, setMicPhase] = useState<MicPhase>('idle');
   const [statusMessage, setStatusMessage] = useState('');
   const [statusSeq, setStatusSeq] = useState(0);
@@ -589,27 +592,8 @@ export const SpeakToDeafScreen: React.FC<Props> = ({
             </View>
           </View>
 
-          <View style={styles.controlsBar} testID="speak-controls-bar">
-            <View style={styles.speedChipsRow}>
-              {PLAYBACK_SPEEDS.map(speed => {
-                const active = playbackSpeed === speed;
-                return (
-                  <Pressable
-                    key={speed}
-                    testID={`speak-speed-${speed}`}
-                    style={[styles.speedChip, active && styles.speedChipActive]}
-                    onPress={() => {
-                      logBreadcrumb('playback_speed_changed', {speed});
-                      setPlaybackSpeed(speed);
-                    }}>
-                    <Text style={[styles.speedChipText, active && styles.speedChipTextActive]}>
-                      {speed}x
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-            {activeGlosses.length > 0 && (
+          {activeGlosses.length > 0 && (
+            <View style={styles.controlsBar} testID="speak-controls-bar">
               <Pressable
                 testID="speak-repeat-button"
                 style={styles.repeatChip}
@@ -619,8 +603,8 @@ export const SpeakToDeafScreen: React.FC<Props> = ({
                   <Text style={styles.controlChipText}>{t('speak.repeat')}</Text>
                 </View>
               </Pressable>
-            )}
-          </View>
+            </View>
+          )}
         </Pressable>
 
         <ScrollView
@@ -854,42 +838,15 @@ const styles = StyleSheet.create({
   },
   controlsBar: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    justifyContent: 'flex-end',
     marginTop: 8,
-    paddingBottom: 4,
+    paddingBottom: 2,
     gap: 8,
-  },
-  speedChipsRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    gap: 6,
-  },
-  speedChip: {
-    backgroundColor: '#1E293B',
-    borderRadius: 9,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderWidth: 1,
-    borderColor: '#334155',
-  },
-  speedChipActive: {
-    backgroundColor: '#0C4A6E',
-    borderColor: '#38BDF8',
-  },
-  speedChipText: {
-    color: '#94A3B8',
-    fontSize: 12,
-    fontWeight: '700',
-  },
-  speedChipTextActive: {
-    color: '#38BDF8',
   },
   repeatChip: {
     backgroundColor: '#1E293B',
-    paddingHorizontal: 10,
+    paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 9,
     borderWidth: 1,

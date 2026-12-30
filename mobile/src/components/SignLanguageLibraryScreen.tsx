@@ -45,6 +45,7 @@ import type {AccessGuideStage} from './AccessPolicyGuide';
 type Props = {
   initialSetup: boolean;
   openCatalogDirectly?: boolean;
+  shellHeaderManaged?: boolean;
   onContinue: (statuses: readonly SignLanguageStatus[]) => void;
   onSelectedLanguageChange?: (languageId: string) => Promise<void>;
   accountId?: string;
@@ -407,6 +408,7 @@ function ModernDownloadShowcase({
 export function SignLanguageLibraryScreen({
   initialSetup,
   openCatalogDirectly = false,
+  shellHeaderManaged = false,
   onContinue,
   onSelectedLanguageChange,
   accountId,
@@ -924,7 +926,7 @@ export function SignLanguageLibraryScreen({
 
   if (catalogLanguage) {
     return (
-      <View style={styles.container}>
+      <View style={[styles.container, openCatalogDirectly && shellHeaderManaged && styles.directContainer]}>
         {!openCatalogDirectly && (
           <Pressable
             accessibilityRole="button"
@@ -1187,6 +1189,7 @@ export function SignLanguageLibraryScreen({
 
 const styles = StyleSheet.create({
   container: {flex: 1, alignSelf: 'center', width: '100%', maxWidth: 1024, backgroundColor: '#0F172A', padding: 24, paddingTop: 48},
+  directContainer: {paddingHorizontal: 16, paddingTop: 10, paddingBottom: 8},
   initialContent: {flexGrow: 1, width: '100%', maxWidth: 760, alignSelf: 'center'},
   brand: {color: '#38BDF8', fontSize: 15, fontWeight: '900', letterSpacing: 4, marginBottom: 18},
   title: {color: '#F8FAFC', fontSize: 28, fontWeight: '800', marginBottom: 12},

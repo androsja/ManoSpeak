@@ -94,3 +94,34 @@ export const RepeatIcon: React.FC<{color: string; size?: number}> = ({color, siz
     />
   </Svg>
 );
+
+export const NotificationBellIcon: React.FC<{color: string; size?: number}> = ({color, size = 18}) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+    <Path
+      d="M6 9.5a6 6 0 1 1 12 0c0 3.5 1.3 5 2 5.8H4c.7-.8 2-2.3 2-5.8Z"
+      stroke={color}
+      strokeWidth={1.85}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <Path
+      d="M9.8 18.2a2.4 2.4 0 0 0 4.4 0"
+      stroke={color}
+      strokeWidth={1.85}
+      strokeLinecap="round"
+    />
+  </Svg>
+);
+
+export const SettingsGearIcon: React.FC<{color: string; size?: number}> = ({color, size = 18}) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+    <Circle cx="12" cy="12" r="3" stroke={color} strokeWidth={1.85} />
+    <Path
+      d="M19.4 13.5a7.7 7.7 0 0 0 .1-3l1.7-1.3-1.8-3.1-2 .6a7.6 7.6 0 0 0-2.6-1.5L14.3 3h-3.6l-.5 2.2a7.6 7.6 0 0 0-2.6 1.5l-2-.6-1.8 3.1L5.5 10.5a7.7 7.7 0 0 0 .1 3L3.9 14.8l1.8 3.1 2-.6c.7.6 1.6 1.1 2.6 1.5l.5 2.2h3.6l.5-2.2c1-.4 1.9-.9 2.6-1.5l2 .6 1.8-3.1-1.9-1.3Z"
+      stroke={color}
+      strokeWidth={1.65}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </Svg>
+);

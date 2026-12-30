@@ -56,16 +56,36 @@ describe('SpeakToDeafScreen', () => {
 
     const avatar = tree!.root.findByProps({testID: 'mock-speak-avatar'});
     expect(avatar.props.clip).toBe('HOLA');
-    expect(avatar.props.playbackSpeed).toBe(1);
+    expect(avatar.props.playbackSpeed).toBe(2);
     expect(avatar.props.continuePhrase).toBe(true);
 
     act(() => avatar.props.onClipEnd());
     expect(tree!.root.findByProps({testID: 'mock-speak-avatar'}).props.clip).toBe('GRACIAS');
 
-    act(() => tree!.root.findByProps({testID: 'speak-speed-2'}).props.onPress());
-    expect(tree!.root.findByProps({testID: 'mock-speak-avatar'}).props.playbackSpeed).toBe(2);
+    await act(async () => {
+      tree!.update(
+        <I18nProvider>
+          <SpeakToDeafScreen
+            installedSigns={SIGNS}
+            installedPhrases={PHRASES}
+            playbackSpeed={1}
+          />
+        </I18nProvider>,
+      );
+    });
+    expect(tree!.root.findByProps({testID: 'mock-speak-avatar'}).props.playbackSpeed).toBe(1);
 
-    act(() => tree!.root.findByProps({testID: 'speak-speed-0.5'}).props.onPress());
+    await act(async () => {
+      tree!.update(
+        <I18nProvider>
+          <SpeakToDeafScreen
+            installedSigns={SIGNS}
+            installedPhrases={PHRASES}
+            playbackSpeed={0.5}
+          />
+        </I18nProvider>,
+      );
+    });
     expect(tree!.root.findByProps({testID: 'mock-speak-avatar'}).props.playbackSpeed).toBe(0.5);
 
     act(() => tree!.root.findByProps({testID: 'speak-repeat-button'}).props.onPress());
@@ -231,6 +251,17 @@ describe('SpeakToDeafScreen', () => {
           <SpeakToDeafScreen installedSigns={SIGNS} installedPhrases={manyPhrases} />
         </I18nProvider>,
       );
+    });
+
+    expect(
+      largeTree!.root.findAllByProps({testID: 'speak-controls-bar'}),
+    ).toHaveLength(0);
+
+    const firstQuickChip = largeTree!.root.findAll(
+      el => String(el.props.testID ?? '').startsWith('speak-quick-phrase-'),
+    )[0];
+    act(() => {
+      firstQuickChip.props.onPress();
     });
 
     const quickCard = largeTree!.root.findByProps({testID: 'speak-quick-phrases-card'});

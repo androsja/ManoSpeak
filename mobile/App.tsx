@@ -5,6 +5,13 @@ import {AccountActivationScreen} from './src/components/AccountActivationScreen'
 import { ListenerScreen } from './src/components/ListenerScreen';
 import {SimpleModeTabBar, type SimpleVozualTab} from './src/components/SimpleModeTabBar';
 import {SpeakToDeafScreen} from './src/components/SpeakToDeafScreen';
+import {VozualAppHeader} from './src/components/VozualAppHeader';
+import {
+  DEFAULT_PLAYBACK_SPEED,
+  loadPlaybackPreferences,
+  savePlaybackPreferences,
+  type PlaybackSpeed,
+} from './src/services/PlaybackPreferencesService';
 import {
   DEFAULT_APP_ACCESS_CONFIG,
   loadAppAccessConfig,
@@ -59,6 +66,10 @@ import {
 
 function AppContent() {
   const [activeTab, setActiveTab] = useState<SimpleVozualTab>('listen');
+  const [playbackSpeed, setPlaybackSpeed] = useState<PlaybackSpeed>(DEFAULT_PLAYBACK_SPEED);
+  const [settingsOpenTrigger, setSettingsOpenTrigger] = useState(0);
+  const [listenerCompactMode, setListenerCompactMode] = useState(false);
+  const [appUpdateAvailable, setAppUpdateAvailable] = useState(false);
   const [accessConfig, setAccessConfig] = useState<AppAccessConfig>(DEFAULT_APP_ACCESS_CONFIG);
   const [account, setAccount] = useState<ActivationAccount | null>(null);
   const [hasPlusEntitlement, setHasPlusEntitlement] = useState(false);
@@ -80,6 +91,35 @@ function AppContent() {
   const initialSetupPending = useRef(true);
   const allowJsonReleaseChecks = useRef(false);
   const completePlusActivationFlow = useCallback(() => setOpenPlusAfterActivation(false), []);
+
+  useEffect(() => {
+    let active = true;
+    loadPlaybackPreferences()
+      .then(preferences => {
+        if (active) setPlaybackSpeed(preferences.speed);
+      })
+      .catch(() => undefined);
+    return () => { active = false; };
+  }, []);
+
+  const handleSelectPlaybackSpeed = useCallback((speed: PlaybackSpeed) => {
+    logBreadcrumb('playback_speed_changed', {speed});
+    setPlaybackSpeed(speed);
+    void savePlaybackPreferences({speed});
+  }, []);
+
+  const refreshInstalledLibraryState = useCallback(async () => {
+    try {
+      const [signs, phrases] = await Promise.all([
+        installedSignsForSelectedLanguage(),
+        installedPhrasesForSelectedLanguage(),
+      ]);
+      setAvailableSigns(signs);
+      setAvailablePhrases(phrases);
+    } catch {
+      // Keep previously loaded signs if disk refresh fails momentarily.
+    }
+  }, []);
 
   useEffect(() => {
     if (!NOTIFICATIONS_ENABLED) return undefined;
@@ -337,8 +377,7 @@ function AppContent() {
           onOpenPreferences={() => setNotificationScreen('preferences')}
           onOpenLibrary={() => {
             setNotificationScreen(null);
-            setInitialLibrarySetup(false);
-            setLibraryOpen(true);
+            setActiveTab('signs');
           }}
           onSetRead={setInboxEventRead}
           onClearAll={clearInboxEvents}
@@ -421,19 +460,41 @@ function AppContent() {
     );
   }
 
+  const unreadNotificationCount = notificationEvents.reduce(
+    (count, event) => count + (event.read ? 0 : 1),
+    0,
+  );
+  const showListenerPane = activeTab === 'listen' || listenerCompactMode;
+
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="light-content" />
+      {!listenerCompactMode && (
+        <VozualAppHeader
+          playbackSpeed={playbackSpeed}
+          onSelectPlaybackSpeed={handleSelectPlaybackSpeed}
+          showNotifications={NOTIFICATIONS_ENABLED}
+          notificationUnreadCount={unreadNotificationCount}
+          onOpenNotificationInbox={NOTIFICATIONS_ENABLED
+            ? () => setNotificationScreen('inbox')
+            : undefined}
+          appUpdateAvailable={appUpdateAvailable}
+          onOpenSettings={() => setSettingsOpenTrigger(count => count + 1)}
+        />
+      )}
       <View style={styles.tabBody}>
-        {activeTab === 'speak' ? (
+        {activeTab === 'speak' && (
           <SpeakToDeafScreen
             installedSigns={availableSigns}
             installedPhrases={availablePhrases}
+            playbackSpeed={playbackSpeed}
           />
-        ) : activeTab === 'signs' ? (
+        )}
+        {activeTab === 'signs' && (
           <SignLanguageLibraryScreen
             initialSetup={false}
             openCatalogDirectly
+            shellHeaderManaged
             accountId={account?.uid}
             accessStage={signPreviewAccessStage}
             previewLimitsEnabled={accessConfig.monetizationEnabled && accessConfig.quotaEnforcementEnabled}
@@ -467,8 +528,19 @@ function AppContent() {
               })();
             }}
           />
-        ) : (
+        )}
+        <View
+          pointerEvents={showListenerPane ? 'auto' : 'box-none'}
+          style={showListenerPane ? styles.activePane : styles.modalHostPane}>
           <ListenerScreen
+            isActiveTab={activeTab === 'listen'}
+            shellHeaderManaged
+            externalPlaybackSpeed={playbackSpeed}
+            onPlaybackSpeedChange={handleSelectPlaybackSpeed}
+            openSettingsTrigger={settingsOpenTrigger}
+            onCompactModeChange={setListenerCompactMode}
+            onAppUpdateAvailableChange={setAppUpdateAvailable}
+            onNavigateToListenTab={() => setActiveTab('listen')}
             account={account}
             accessConfig={accessConfig}
             hasPlusEntitlement={hasPlusEntitlement}
@@ -482,16 +554,12 @@ function AppContent() {
             installedSigns={availableSigns}
             installedPhrases={availablePhrases}
             availableSignChangeCount={availableSignChangeCount}
-            notificationUnreadCount={notificationEvents.reduce(
-              (count, event) => count + (event.read ? 0 : 1),
-              0,
-            )}
+            notificationUnreadCount={unreadNotificationCount}
             onOpenNotificationInbox={NOTIFICATIONS_ENABLED
               ? () => setNotificationScreen('inbox')
               : undefined}
             onManageSignLanguages={() => {
-              setInitialLibrarySetup(false);
-              setLibraryOpen(true);
+              setActiveTab('signs');
             }}
             onSignOut={() => closeActivationSession()}
             onDeleteAccount={async () => {
@@ -508,15 +576,20 @@ function AppContent() {
               }
             }}
           />
-        )}
+        </View>
       </View>
-      <SimpleModeTabBar
-        activeTab={activeTab}
-        onSelectTab={tab => {
-          logBreadcrumb('tab_selected', {tab});
-          setActiveTab(tab);
-        }}
-      />
+      {!listenerCompactMode && (
+        <SimpleModeTabBar
+          activeTab={activeTab}
+          onSelectTab={tab => {
+            if (activeTab === 'signs' && tab !== 'signs') {
+              void refreshInstalledLibraryState();
+            }
+            logBreadcrumb('tab_selected', {tab});
+            setActiveTab(tab);
+          }}
+        />
+      )}
     </SafeAreaView>
   );
 }
@@ -538,5 +611,15 @@ const styles = StyleSheet.create({
   },
   tabBody: {
     flex: 1,
+  },
+  activePane: {
+    flex: 1,
+  },
+  modalHostPane: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: 0,
+    bottom: 0,
   },
 });

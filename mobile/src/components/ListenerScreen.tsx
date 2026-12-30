@@ -115,20 +115,26 @@ import {
   type BillingSandboxEntitlement,
 } from '../services/BillingSandboxService';
 
+import {
+  AVATAR_ZOOM_MAX,
+  AVATAR_ZOOM_MIN,
+  AVATAR_ZOOM_STEP,
+  DEFAULT_AVATAR_ZOOM,
+  DEFAULT_PLAYBACK_SPEED,
+  PLAYBACK_PREFERENCES_PATH,
+  type PlaybackListeningMode,
+  type PlaybackSpeed,
+} from '../services/PlaybackPreferencesService';
 import {SUPPORTED_APP_LOCALES, useI18n} from '../i18n/I18n';
 
 const isBillingSupported = isPlayBillingSupported || isAppleBillingSupported;
 // The shared linguistic catalog controls what speech can activate a published
 // avatar clip. A clip may stay in VOZUAL without entering this vocabulary.
 const PLAYBACK_SPEEDS = [0.5, 1, 2, 3, 4] as const;
-const PLAYBACK_SPEED_PREFERENCE_PATH = `${RNFS.DocumentDirectoryPath}/vozual-playback-speed.json`;
-const AVATAR_ZOOM_MIN = 0.85;
-const AVATAR_ZOOM_MAX = 1.3;
-const AVATAR_ZOOM_STEP = 0.05;
-const DEFAULT_AVATAR_ZOOM = 1;
+const PLAYBACK_SPEED_PREFERENCE_PATH = PLAYBACK_PREFERENCES_PATH;
 const CONTINUOUS_PREFIX_WAIT_MS = 1200;
 const MIN_FINAL_SPEECH_CONFIDENCE = 0.55;
-type ListeningMode = 'continuous' | 'phrase';
+type ListeningMode = PlaybackListeningMode;
 // Reviewed LSC playback requires a person to confirm the transcript first.
 // Continuous mode remains unavailable until it can preserve that boundary.
 const LISTENING_MODES: readonly ListeningMode[] = ['phrase'];
@@ -211,6 +217,14 @@ const pictureInPicture = NativeModules.VozualPictureInPicture as {
 } | undefined;
 
 type ListenerScreenProps = {
+  isActiveTab?: boolean;
+  shellHeaderManaged?: boolean;
+  externalPlaybackSpeed?: PlaybackSpeed;
+  onPlaybackSpeedChange?: (speed: PlaybackSpeed) => void;
+  openSettingsTrigger?: number;
+  onCompactModeChange?: (compact: boolean) => void;
+  onAppUpdateAvailableChange?: (available: boolean) => void;
+  onNavigateToListenTab?: () => void;
   account?: ActivationAccount | null;
   accessConfig: AppAccessConfig;
   hasPlusEntitlement?: boolean;
@@ -229,6 +243,14 @@ type ListenerScreenProps = {
 };
 
 export function ListenerScreen({
+  isActiveTab = true,
+  shellHeaderManaged = false,
+  externalPlaybackSpeed,
+  onPlaybackSpeedChange,
+  openSettingsTrigger = 0,
+  onCompactModeChange,
+  onAppUpdateAvailableChange,
+  onNavigateToListenTab,
   account,
   accessConfig,
   hasPlusEntitlement = false,
@@ -309,7 +331,9 @@ export function ListenerScreen({
   const [plannedLsc, setPlannedLsc] = useState('');
   const [playingSign, setPlayingSign] = useState(false);
   const [playbackPaused, setPlaybackPaused] = useState(false);
-  const [playbackSpeed, setPlaybackSpeed] = useState<(typeof PLAYBACK_SPEEDS)[number]>(2);
+  const [playbackSpeed, setPlaybackSpeed] = useState<PlaybackSpeed>(
+    externalPlaybackSpeed ?? DEFAULT_PLAYBACK_SPEED,
+  );
   const [speedMenuVisible, setSpeedMenuVisible] = useState(false);
   const [avatarZoom, setAvatarZoom] = useState(DEFAULT_AVATAR_ZOOM);
   const avatarRenderMode: AvatarRenderMode = 'rigged';
@@ -620,6 +644,22 @@ export function ListenerScreen({
     setSettingsAccountPage(false);
     setSettingsVisible(true);
   }, [refreshAppUpdate]);
+  const prevSettingsTriggerRef = useRef(openSettingsTrigger);
+  useEffect(() => {
+    if (openSettingsTrigger > prevSettingsTriggerRef.current) {
+      prevSettingsTriggerRef.current = openSettingsTrigger;
+      openSettings();
+    }
+  }, [openSettings, openSettingsTrigger]);
+
+  useEffect(() => {
+    onAppUpdateAvailableChange?.(appUpdateStatus.available);
+  }, [appUpdateStatus.available, onAppUpdateAvailableChange]);
+
+  useEffect(() => {
+    onCompactModeChange?.(compactMode);
+  }, [compactMode, onCompactModeChange]);
+
   const showQuotaBlockedModal = useCallback(() => {
     logBreadcrumb('quota_blocked_shown', {
       has_account: Boolean(account?.uid),
@@ -1005,13 +1045,23 @@ export function ListenerScreen({
   ]);
 
   useEffect(() => {
+    if (externalPlaybackSpeed !== undefined) {
+      setPlaybackSpeed(externalPlaybackSpeed);
+    }
+  }, [externalPlaybackSpeed]);
+
+  useEffect(() => {
     let active = true;
     RNFS.readFile(PLAYBACK_SPEED_PREFERENCE_PATH, 'utf8')
       .then((raw) => {
         const preferences = JSON.parse(raw) as {speed?: unknown; zoom?: unknown; listeningMode?: unknown};
         const storedSpeed = Number(preferences.speed);
         const storedZoom = Number(preferences.zoom);
-        if (active && PLAYBACK_SPEEDS.includes(storedSpeed as (typeof PLAYBACK_SPEEDS)[number])) {
+        if (
+          active
+          && externalPlaybackSpeed === undefined
+          && PLAYBACK_SPEEDS.includes(storedSpeed as (typeof PLAYBACK_SPEEDS)[number])
+        ) {
           setPlaybackSpeed(storedSpeed as (typeof PLAYBACK_SPEEDS)[number]);
         }
         if (active && Number.isFinite(storedZoom) && storedZoom >= AVATAR_ZOOM_MIN && storedZoom <= AVATAR_ZOOM_MAX) {
@@ -1029,7 +1079,7 @@ export function ListenerScreen({
       // A first launch has no preference file. Playback starts at 2×.
       .catch(() => undefined);
     return () => { active = false; };
-  }, [accessPolicy.canUseContinuousMode]);
+  }, [accessPolicy.canUseContinuousMode, externalPlaybackSpeed]);
 
   useEffect(() => {
     if (accessPolicy.canUseContinuousMode || listeningModeRef.current !== 'continuous') return;
@@ -1048,9 +1098,10 @@ export function ListenerScreen({
   const choosePlaybackSpeed = useCallback((speed: (typeof PLAYBACK_SPEEDS)[number]) => {
     logBreadcrumb('playback_speed_changed', {speed});
     setPlaybackSpeed(speed);
+    onPlaybackSpeedChange?.(speed);
     RNFS.writeFile(PLAYBACK_SPEED_PREFERENCE_PATH, JSON.stringify({speed, zoom: avatarZoom, listeningMode: listeningModeRef.current}), 'utf8')
       .catch(() => undefined);
-  }, [avatarZoom]);
+  }, [avatarZoom, onPlaybackSpeedChange]);
 
   const chooseAvatarZoom = useCallback((direction: -1 | 1) => {
     setAvatarZoom((current) => {
@@ -2110,6 +2161,22 @@ export function ListenerScreen({
   }, [clearDeferredSpeech, clearPhraseContinuationTimer, markRecognitionUnavailable, resetSpeechPlaybackPosition]);
 
   useEffect(() => {
+    if (isActiveTab || pictureInPictureModeRef.current) return;
+    if (listeningRef.current) {
+      void stopListening();
+    } else {
+      clearDeferredSpeech();
+      clearPhraseContinuationTimer();
+    }
+    signQueue.current = [];
+    playingRef.current = false;
+    phraseInProgressRef.current = false;
+    setPlayingSign(false);
+    setActiveClip('IDLE');
+    setAvatarReady(false);
+  }, [clearDeferredSpeech, clearPhraseContinuationTimer, isActiveTab, stopListening]);
+
+  useEffect(() => {
     if (!accessPolicy.quotaBlocked) return undefined;
     let active = true;
     const blockExhaustedAccount = async () => {
@@ -2472,8 +2539,14 @@ export function ListenerScreen({
     }, PHRASE_CONTINUATION_GRACE_MS);
   }, [clearPhraseContinuationTimer, finishPhrase, refreshSpeechPlaybackPosition, startSign]);
 
+  const showListenerUi = !shellHeaderManaged || isActiveTab || compactMode;
+
   return (
-    <View style={styles.safeArea}>
+    <View
+      pointerEvents={showListenerUi ? 'auto' : 'box-none'}
+      style={showListenerUi ? styles.safeArea : styles.hiddenOverlayHost}>
+      {!shellHeaderManaged && (
+        <>
       {!compactMode && <View style={styles.header}>
         <View style={styles.headerRow}>
           <Text style={styles.logo}>VOZUAL</Text>
@@ -2512,10 +2585,13 @@ export function ListenerScreen({
         </View>
         <Text style={styles.subtitle}>{t('listener.subtitle')}</Text>
       </View>}
+        </>
+      )}
 
+      {showListenerUi && <>
       <View style={[styles.avatarCard, compactMode && styles.avatarCardCompact]}>
         {!compactMode && <View pointerEvents="box-none" style={styles.avatarToolbar}>
-          <Pressable
+          {!shellHeaderManaged && <Pressable
             testID="listener-settings-button"
             accessibilityRole="button"
             accessibilityLabel={appUpdateStatus.available
@@ -2527,7 +2603,7 @@ export function ListenerScreen({
             <Text style={styles.avatarSettingsIcon}>⚙</Text>
             <Text style={styles.avatarSettingsText}>{t('listener.settings')}</Text>
             {appUpdateStatus.available && <View testID="app-update-dot" style={styles.appUpdateDot} />}
-          </Pressable>
+          </Pressable>}
           <Pressable
             testID="listener-access-time-button"
             accessibilityRole="button"
@@ -2563,7 +2639,7 @@ export function ListenerScreen({
             renderMode={avatarRenderMode}
             onClipEnd={onSignEnd}
           />
-        ) : (
+        ) : (isActiveTab || !shellHeaderManaged) ? (
           <SkeletalAvatar
             key={`full-avatar-${avatarLayoutEpoch}`}
             clip={activeClip}
@@ -2580,7 +2656,7 @@ export function ListenerScreen({
             onUnavailable={() => setAvatarReady(false)}
             onPlaybackDiagnostic={reportPlaybackDiagnostic}
           />
-        )}
+        ) : null}
       </View>
 
       {!compactMode && <View style={styles.panel}>
@@ -2849,6 +2925,7 @@ export function ListenerScreen({
           </View>
         )}
       </View>}
+      </>}
 
       <Modal
         animationType="fade"
@@ -3334,6 +3411,7 @@ export function ListenerScreen({
                     onPress={() => {
                       setSettingsVisible(false);
                       setTutorialVisible(true);
+                      onNavigateToListenTab?.();
                     }}
                     style={styles.settingsTutorialRow}
                   >
@@ -3595,6 +3673,7 @@ export function ListenerScreen({
 
 const styles = StyleSheet.create({
   safeArea: { flex: 1, alignSelf: 'center', width: '100%', maxWidth: 1024, backgroundColor: '#07111F' },
+  hiddenOverlayHost: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: 'transparent' },
   // App.tsx owns the system inset. Keeping a second SafeAreaView and adding
   // StatusBar.currentHeight here stacked the top inset on Android phones.
   header: { paddingHorizontal: 24, paddingTop: 14, paddingBottom: 8 },
