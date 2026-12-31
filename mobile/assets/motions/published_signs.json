@@ -76,6 +76,11 @@
     "REUNIÓN",
     "ANCIANO",
     "MES",
-    "DICIEMBRE"
+    "DICIEMBRE",
+    "NOVIEMBRE",
+    "LUNES",
+    "MIÉRCOLES",
+    "JUEVES",
+    "SÁBADO"
   ]
 }

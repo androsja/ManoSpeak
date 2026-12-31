@@ -4,10 +4,10 @@
   "pdfPageOffset": 52,
   "totalEntries": 1184,
   "statusCounts": {
-    "not_started": 1069,
-    "approved": 96,
+    "not_started": 1063,
+    "approved": 101,
     "legacy_approved": 17,
-    "draft": 2
+    "draft": 3
   },
   "entries": [
     {
@@ -7146,8 +7146,8 @@
         132
       ],
       "section": "I. HOMBRE > Tiempo: Días de la semana",
-      "status": "not_started",
-      "catalogGloss": null
+      "status": "approved",
+      "catalogGloss": "JUEVES"
     },
     {
       "entry": "JUGAR/JUEGO",
@@ -7663,8 +7663,8 @@
         131
       ],
       "section": "I. HOMBRE > Tiempo: Días de la semana",
-      "status": "not_started",
-      "catalogGloss": null
+      "status": "approved",
+      "catalogGloss": "LUNES"
     },
     {
       "entry": "LUZ",
@@ -7883,8 +7883,9 @@
         131
       ],
       "section": "I. HOMBRE > Tiempo: Días de la semana",
-      "status": "not_started",
-      "catalogGloss": null
+      "status": "draft",
+      "catalogGloss": "MARTES",
+      "draftPath": "mobile/assets/motions/drafts/family/martes.authoring.json"
     },
     {
       "entry": "MARTILLO",
@@ -8202,8 +8203,8 @@
         132
       ],
       "section": "I. HOMBRE > Tiempo: Días de la semana",
-      "status": "not_started",
-      "catalogGloss": null
+      "status": "approved",
+      "catalogGloss": "MIÉRCOLES"
     },
     {
       "entry": "MIL",
@@ -8840,9 +8841,8 @@
         138
       ],
       "section": "I. HOMBRE > Tiempo: Meses del año",
-      "status": "draft",
-      "catalogGloss": "NOVIEMBRE",
-      "draftPath": "mobile/assets/motions/drafts/family/noviembre.authoring.json"
+      "status": "approved",
+      "catalogGloss": "NOVIEMBRE"
     },
     {
       "entry": "NOVIO",
@@ -11097,8 +11097,8 @@
         133
       ],
       "section": "I. HOMBRE > Tiempo: Días de la semana",
-      "status": "not_started",
-      "catalogGloss": null
+      "status": "approved",
+      "catalogGloss": "SÁBADO"
     },
     {
       "entry": "SABER",
@@ -12857,8 +12857,9 @@
         132
       ],
       "section": "I. HOMBRE > Tiempo: Días de la semana",
-      "status": "not_started",
-      "catalogGloss": null
+      "status": "draft",
+      "catalogGloss": "VIERNES",
+      "draftPath": "mobile/assets/motions/drafts/family/viernes.authoring.json"
     },
     {
       "entry": "VINO",

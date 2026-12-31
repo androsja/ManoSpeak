@@ -3154,7 +3154,8 @@
           "approvedAt": "2026-12-26T15:45:31.711Z"
         },
         "publicationStatus": "owner-approved-prototype",
-        "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool."
+        "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool.",
+        "publishedAt": "2026-12-26T15:46:20.480Z"
       }
     },
     {
@@ -4455,7 +4456,8 @@
           "approvedAt": "2026-12-27T05:34:18.545Z"
         },
         "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool.",
-        "publicationStatus": "owner-approved-prototype"
+        "publicationStatus": "owner-approved-prototype",
+        "publishedAt": "2026-11-27T00:36:13.585Z"
       }
     },
     {
@@ -7079,7 +7081,8 @@
           "approvedAt": "2026-12-23T12:55:03.462Z"
         },
         "publicationStatus": "owner-approved-prototype",
-        "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool."
+        "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool.",
+        "publishedAt": "2026-12-23T13:00:54.698Z"
       }
     },
     {
@@ -7210,7 +7213,8 @@
           "approvedAt": "2026-12-25T16:08:02.172Z"
         },
         "publicationStatus": "owner-approved-prototype",
-        "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool."
+        "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool.",
+        "publishedAt": "2026-12-25T16:08:46.441Z"
       }
     },
     {
@@ -7259,7 +7263,8 @@
           "approvedAt": "2026-12-25T22:58:53.788Z"
         },
         "publicationStatus": "owner-approved-prototype",
-        "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool."
+        "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool.",
+        "publishedAt": "2026-12-25T22:59:41.463Z"
       }
     },
     {
@@ -7308,7 +7313,8 @@
           "approvedAt": "2026-12-26T01:42:34.864Z"
         },
         "publicationStatus": "owner-approved-prototype",
-        "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool."
+        "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool.",
+        "publishedAt": "2026-12-26T01:51:38.071Z"
       }
     },
     {
@@ -7348,7 +7354,8 @@
           "approvedAt": "2026-12-27T02:48:19.386Z"
         },
         "publicationStatus": "owner-approved-prototype",
-        "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool."
+        "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool.",
+        "publishedAt": "2026-12-27T02:49:07.697Z"
       }
     },
     {
@@ -7387,7 +7394,8 @@
           "approvedAt": "2026-12-27T05:18:05.706Z"
         },
         "publicationStatus": "owner-approved-prototype",
-        "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool."
+        "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool.",
+        "publishedAt": "2026-12-27T05:19:01.921Z"
       }
     },
     {
@@ -7429,7 +7437,8 @@
           "approvedAt": "2026-12-27T18:33:50.561Z"
         },
         "publicationStatus": "owner-approved-prototype",
-        "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool."
+        "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool.",
+        "publishedAt": "2026-12-27T18:34:41.138Z"
       }
     },
     {
@@ -7478,7 +7487,8 @@
           "approvedAt": "2026-12-27T19:18:42.906Z"
         },
         "publicationStatus": "owner-approved-prototype",
-        "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool."
+        "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool.",
+        "publishedAt": "2026-12-27T19:19:32.093Z"
       }
     },
     {
@@ -7520,7 +7530,8 @@
           "approvedAt": "2026-12-31T03:16:09.154Z"
         },
         "publicationStatus": "owner-approved-prototype",
-        "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool."
+        "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool.",
+        "publishedAt": "2026-12-31T03:16:59.137Z"
       }
     },
     {
@@ -7559,7 +7570,211 @@
           "approvedAt": "2026-12-31T03:20:39.189Z"
         },
         "publicationStatus": "owner-approved-prototype",
-        "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool."
+        "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool.",
+        "publishedAt": "2026-12-31T03:21:24.891Z"
+      }
+    },
+    {
+      "id": "noviembre",
+      "gloss": "NOVIEMBRE",
+      "categories": [
+        "tiempo_lugares"
+      ],
+      "lexicalClass": "noun",
+      "spanish": {
+        "lemmas": [
+          "noviembre"
+        ],
+        "synonyms": [],
+        "forms": [
+          {
+            "text": "noviembre"
+          }
+        ],
+        "overrideDefaults": true
+      },
+      "lsc": {
+        "verbType": "none",
+        "requiresSubjectMarker": false
+      },
+      "motion": {
+        "clip": "NOVIEMBRE",
+        "published": true
+      },
+      "review": {
+        "status": "approved",
+        "regionalVariants": [],
+        "ownerApproval": {
+          "status": "approved",
+          "approvedBy": "project_owner",
+          "approvedAt": "2026-12-31T03:35:00.470Z"
+        },
+        "publicationStatus": "owner-approved-prototype",
+        "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool.",
+        "publishedAt": "2026-12-31T03:35:48.454Z"
+      }
+    },
+    {
+      "id": "lunes",
+      "gloss": "LUNES",
+      "categories": [
+        "tiempo_lugares"
+      ],
+      "lexicalClass": "noun",
+      "spanish": {
+        "lemmas": [
+          "lunes"
+        ],
+        "synonyms": [],
+        "forms": [
+          {
+            "text": "lunes"
+          }
+        ],
+        "overrideDefaults": true
+      },
+      "lsc": {
+        "verbType": "none",
+        "requiresSubjectMarker": false
+      },
+      "motion": {
+        "clip": "LUNES",
+        "published": true
+      },
+      "review": {
+        "status": "approved",
+        "regionalVariants": [],
+        "ownerApproval": {
+          "status": "approved",
+          "approvedBy": "project_owner",
+          "approvedAt": "2026-12-31T04:42:49.259Z"
+        },
+        "publicationStatus": "owner-approved-prototype",
+        "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool.",
+        "publishedAt": "2026-12-31T04:56:36.822Z"
+      }
+    },
+    {
+      "id": "miercoles",
+      "gloss": "MIÉRCOLES",
+      "categories": [
+        "tiempo_lugares"
+      ],
+      "lexicalClass": "noun",
+      "spanish": {
+        "lemmas": [
+          "miércoles"
+        ],
+        "synonyms": [],
+        "forms": [
+          {
+            "text": "miércoles"
+          }
+        ],
+        "overrideDefaults": true
+      },
+      "lsc": {
+        "verbType": "none",
+        "requiresSubjectMarker": false
+      },
+      "motion": {
+        "clip": "MIÉRCOLES",
+        "published": true
+      },
+      "review": {
+        "status": "approved",
+        "regionalVariants": [],
+        "ownerApproval": {
+          "status": "approved",
+          "approvedBy": "project_owner",
+          "approvedAt": "2026-12-31T04:42:51.352Z"
+        },
+        "publicationStatus": "owner-approved-prototype",
+        "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool.",
+        "publishedAt": "2026-12-31T04:45:30.869Z"
+      }
+    },
+    {
+      "id": "jueves",
+      "gloss": "JUEVES",
+      "categories": [
+        "tiempo_lugares"
+      ],
+      "lexicalClass": "noun",
+      "spanish": {
+        "lemmas": [
+          "jueves"
+        ],
+        "synonyms": [],
+        "forms": [
+          {
+            "text": "jueves"
+          }
+        ],
+        "overrideDefaults": true
+      },
+      "lsc": {
+        "verbType": "none",
+        "requiresSubjectMarker": false
+      },
+      "motion": {
+        "clip": "JUEVES",
+        "published": true
+      },
+      "review": {
+        "status": "approved",
+        "regionalVariants": [],
+        "ownerApproval": {
+          "status": "approved",
+          "approvedBy": "project_owner",
+          "approvedAt": "2026-12-31T05:09:15.356Z"
+        },
+        "publicationStatus": "owner-approved-prototype",
+        "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool.",
+        "publishedAt": "2026-12-31T05:10:09.073Z"
+      }
+    },
+    {
+      "id": "sabado",
+      "gloss": "SÁBADO",
+      "categories": [
+        "tiempo_lugares"
+      ],
+      "lexicalClass": "noun",
+      "spanish": {
+        "lemmas": [
+          "sábado"
+        ],
+        "synonyms": [],
+        "forms": [
+          {
+            "text": "sábado"
+          },
+          {
+            "text": "sábados"
+          }
+        ],
+        "overrideDefaults": true
+      },
+      "lsc": {
+        "verbType": "none",
+        "requiresSubjectMarker": false
+      },
+      "motion": {
+        "clip": "SÁBADO",
+        "published": true
+      },
+      "review": {
+        "status": "approved",
+        "regionalVariants": [],
+        "ownerApproval": {
+          "status": "approved",
+          "approvedBy": "project_owner",
+          "approvedAt": "2026-12-31T05:41:19.244Z"
+        },
+        "publicationStatus": "owner-approved-prototype",
+        "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool.",
+        "publishedAt": "2026-12-31T05:42:11.608Z"
       }
     }
   ]

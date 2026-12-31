@@ -1,0 +1,271 @@
+{
+  "gloss": "MARTES",
+  "status": "draft",
+  "language": "lsc-CO",
+  "categories": [
+    "tiempo_lugares"
+  ],
+  "lexicalClass": "noun",
+  "reference": "docs/references/lsc-manuals/diccionario-basico-lsc-insor-mineducacion.pdf",
+  "referenceCitation": "Instituto Nacional para Sordos (INSOR) and Instituto Caro y Cuervo. (2006). Diccionario básico de la Lengua de Señas Colombiana. Ministerio de Educación Nacional; cross-checked against Diccionario LSC SignWriting 2023.",
+  "referenceSection": "I. HOMBRE > Tiempo: Días de la semana — MARTES",
+  "referencePage": 131,
+  "referencePdfPage": 183,
+  "referenceUrl": "https://www.colombiaaprende.edu.co/sites/default/files/files_public/2022-04/Diccionario-lengua-de-senas.pdf#page=183",
+  "signWritingReference": {
+    "file": "docs/references/lsc-manuals/diccionario-lsc-signwriting-2023.pdf",
+    "referencePage": 81,
+    "referencePdfPage": 95,
+    "fsw": [
+      "AS18d50S2f004M513x526S18d50488x475S2f004493x505",
+      "AS18d50S22f04M513x522S18d50488x478S22f04488x508"
+    ]
+  },
+  "handshapeReference": {
+    "referencePage": 51,
+    "referencePdfPage": 51,
+    "alphabetPage": 573,
+    "alphabetPdfPage": 625,
+    "axesPage": 572,
+    "axesPdfPage": 624,
+    "section": "Tabla con configuraciones manuales (Mano en M, p. LI / PDF p. 51), Anexo 3 — Referencia para orientación y movimiento (p. 572 / PDF p. 624, ATRÁS/ADELANTE), & Alfabeto manual — M (p. 573 / PDF p. 625)"
+  },
+  "description": "The right hand is raised beside the right shoulder in configuration 'M' (index, middle, and ring fingers straight and held close together angling forward, outward, and slightly downward over the tucked thumb, with the pinky curled tightly into the palm), palm angled downward, outward, and forward. With the elbow lowered beside the right side, the hand performs three short repeated forward pulses ('de atrás hacia adelante varias veces') along the forward-outward arrow axis. The left arm rests relaxed beside the hip.",
+  "authoringNotes": "LSC Interpretation Checklist (INSOR DBLSC printed p. 131 / PDF p. 183 + Annex 3 p. 572 / PDF p. 624 'ATRÁS/ADELANTE' + SignWriting 2023 p. 81 / PDF p. 95 'martes'): (1) Entry type: single lexical noun ('Segundo día de la semana'); example 'PRÓXIMO MARTES ESTADIO BALONCESTO PRO1 JUGAR'. (2) Doublets/homonyms: none noted; Spanish invariable noun 'martes' covers both singular ('el martes') and plural ('los martes'). (3) Motivation (racional): initialized from manual alphabet 'M' (inferred from form; INSOR omits an explicit parenthetical note under MARTES). (4) Scope: neutral calendar weekday citation form. (5) Spatial/Verb class: none (verbType: 'none', requiresSubjectMarker: false). (6) Modifiable axes: none in neutral citation. (7) Non-manual markers: INSOR p. 131 photograph shows calm closed lips and relaxed brows, and neither SignWriting entry includes facial diacritics; therefore animated facial controls stay at neutral resting baseline (smile 0, mouthPucker 0, mouthOpening 0, eyeWidening 0, browRaise 0). Optional conversational mouthing ('ma-'/'martes') or brief natural gaze toward the hand are contextual rather than obligatory and are documented for future rig capabilities. (8) Movement & anatomy refinement: uses analytic solveElbow (upperArm 0.32, forearm 0.29, elbowHint [0.19, 0.96, -0.10]) so arm lengths stay invariant on every frame; positions the right wrist cleanly beside the shoulder (x=0.270 -> 0.255, y=0.702 -> 0.720, z=-0.205 -> -0.290) matching the INSOR p. 131 shoulder separation while keeping fingertips inside the 100% phone viewport left margin (x >= 0.171); pairs the primary -z forward pulse (-8.5 cm) with a subtle diagonal forward-outward-downward beat (-1.5 cm X, +1.8 cm Y, ~5 deg wrist nod) following the INSOR arrow so the 3 pulses remain legible in VOZUAL's orthographic front camera; pending owner visual review and Deaf-led regional review.",
+  "fps": 30,
+  "durationMs": 1700,
+  "coordinateSpace": "normalized-body-x-right-y-down-z-away",
+  "restPose": {
+    "leftElbow": [
+      0.75,
+      1.07,
+      0
+    ],
+    "leftWrist": [
+      0.735,
+      1.36,
+      0
+    ]
+  },
+  "arm": {
+    "shoulder": [
+      0.29,
+      0.68,
+      0
+    ],
+    "elbowHint": [
+      0.19,
+      0.96,
+      -0.1
+    ],
+    "upperArm": 0.32,
+    "forearm": 0.29
+  },
+  "handPose": {
+    "sourceModel": "mobile/assets/models/vozual_woman_avatar_hands_v4.glb",
+    "coordinateSpace": "wrist-relative-x-index-y-down-z-away",
+    "palmScale": 0.9,
+    "restRotationsDegrees": {
+      "thumb": [
+        [26, 26, -38],
+        [56, 4, -6],
+        [38, 0, 0]
+      ],
+      "index": [
+        [78, 0, 1],
+        [8, 0, 0],
+        [4, 0, 0]
+      ],
+      "middle": [
+        [80, 0, 0],
+        [8, 0, 0],
+        [4, 0, 0]
+      ],
+      "ring": [
+        [82, 0, -1],
+        [8, 0, 0],
+        [4, 0, 0]
+      ],
+      "pinky": [
+        [88, 0, 0],
+        [108, 0, 0],
+        [78, 0, 0]
+      ]
+    },
+    "jointRotationsDegrees": {
+      "thumb": [
+        [26, 26, -38],
+        [56, 4, -6],
+        [38, 0, 0]
+      ],
+      "index": [
+        [78, 0, 1],
+        [8, 0, 0],
+        [4, 0, 0]
+      ],
+      "middle": [
+        [80, 0, 0],
+        [8, 0, 0],
+        [4, 0, 0]
+      ],
+      "ring": [
+        [82, 0, -1],
+        [8, 0, 0],
+        [4, 0, 0]
+      ],
+      "pinky": [
+        [88, 0, 0],
+        [108, 0, 0],
+        [78, 0, 0]
+      ]
+    }
+  },
+  "keyframes": [
+    {
+      "ms": 0,
+      "label": "ready-M-back-start",
+      "rightWrist": [0.27, 0.702, -0.205],
+      "rightDirection": [-0.02, -0.91, -0.41],
+      "rightAcross": [0.76, -0.1, -0.64],
+      "curl": 1
+    },
+    {
+      "ms": 167,
+      "label": "ready-M-back-hold",
+      "rightWrist": [0.27, 0.702, -0.205],
+      "rightDirection": [-0.02, -0.91, -0.41],
+      "rightAcross": [0.76, -0.1, -0.64],
+      "curl": 1
+    },
+    {
+      "ms": 367,
+      "label": "forward-1",
+      "rightWrist": [0.255, 0.72, -0.29],
+      "rightDirection": [-0.06, -0.87, -0.49],
+      "rightAcross": [0.74, -0.14, -0.66],
+      "curl": 1
+    },
+    {
+      "ms": 400,
+      "label": "forward-1-hold",
+      "rightWrist": [0.255, 0.72, -0.29],
+      "rightDirection": [-0.06, -0.87, -0.49],
+      "rightAcross": [0.74, -0.14, -0.66],
+      "curl": 1
+    },
+    {
+      "ms": 600,
+      "label": "back-1",
+      "rightWrist": [0.268, 0.704, -0.212],
+      "rightDirection": [-0.02, -0.91, -0.41],
+      "rightAcross": [0.76, -0.1, -0.64],
+      "curl": 1
+    },
+    {
+      "ms": 800,
+      "label": "forward-2",
+      "rightWrist": [0.255, 0.72, -0.29],
+      "rightDirection": [-0.06, -0.87, -0.49],
+      "rightAcross": [0.74, -0.14, -0.66],
+      "curl": 1
+    },
+    {
+      "ms": 833,
+      "label": "forward-2-hold",
+      "rightWrist": [0.255, 0.72, -0.29],
+      "rightDirection": [-0.06, -0.87, -0.49],
+      "rightAcross": [0.74, -0.14, -0.66],
+      "curl": 1
+    },
+    {
+      "ms": 1033,
+      "label": "back-2",
+      "rightWrist": [0.268, 0.704, -0.212],
+      "rightDirection": [-0.02, -0.91, -0.41],
+      "rightAcross": [0.76, -0.1, -0.64],
+      "curl": 1
+    },
+    {
+      "ms": 1233,
+      "label": "forward-3",
+      "rightWrist": [0.255, 0.72, -0.29],
+      "rightDirection": [-0.06, -0.87, -0.49],
+      "rightAcross": [0.74, -0.14, -0.66],
+      "curl": 1
+    },
+    {
+      "ms": 1267,
+      "label": "forward-3-hold",
+      "rightWrist": [0.255, 0.72, -0.29],
+      "rightDirection": [-0.06, -0.87, -0.49],
+      "rightAcross": [0.74, -0.14, -0.66],
+      "curl": 1
+    },
+    {
+      "ms": 1467,
+      "label": "recover-3",
+      "rightWrist": [0.266, 0.706, -0.22],
+      "rightDirection": [-0.02, -0.91, -0.41],
+      "rightAcross": [0.76, -0.1, -0.64],
+      "curl": 1
+    },
+    {
+      "ms": 1700,
+      "label": "finish-hold",
+      "rightWrist": [0.266, 0.706, -0.22],
+      "rightDirection": [-0.02, -0.91, -0.41],
+      "rightAcross": [0.76, -0.1, -0.64],
+      "curl": 1
+    }
+  ],
+  "handKeyframes": [
+    {
+      "frame": 0,
+      "transitionFrames": 0,
+      "smile": 0,
+      "mouthPucker": 0,
+      "mouthOpening": 0,
+      "eyeWidening": 0,
+      "browRaise": 0
+    },
+    {
+      "frame": 51,
+      "transitionFrames": 0,
+      "smile": 0,
+      "mouthPucker": 0,
+      "mouthOpening": 0,
+      "eyeWidening": 0,
+      "browRaise": 0
+    }
+  ],
+  "strokes": [
+    {
+      "fromMs": 167,
+      "toMs": 600
+    },
+    {
+      "fromMs": 600,
+      "toMs": 1033
+    },
+    {
+      "fromMs": 1033,
+      "toMs": 1467
+    }
+  ],
+  "releaseMetadata": {
+    "languageId": "lsc-co",
+    "gloss": "MARTES",
+    "speechAliases": [
+      "martes"
+    ],
+    "categories": [
+      "tiempo_lugares"
+    ],
+    "lexicalClass": "noun",
+    "verbType": "none",
+    "requiresSubjectMarker": false,
+    "motionFormat": "legacy-json-v2",
+    "jsonCompression": "gzip",
+    "reviewStatus": "draft"
+  }
+}

@@ -914,6 +914,55 @@
         "QUERER",
         "APRENDER"
       ]
+    },
+    {
+      "id": "en-noviembre-tambien-quiero-ayudar",
+      "spanish": "En noviembre también quiero ayudar",
+      "glossSequence": [
+        "NOVIEMBRE",
+        "YO",
+        "TAMBIÉN",
+        "QUERER",
+        "AYUDAR"
+      ]
+    },
+    {
+      "id": "el-lunes-quiero-hacer-una-pregunta",
+      "spanish": "El lunes quiero hacer una pregunta",
+      "glossSequence": [
+        "LUNES",
+        "YO",
+        "QUERER",
+        "PREGUNTAR"
+      ]
+    },
+    {
+      "id": "yo-quiero-aprender-el-miercoles",
+      "spanish": "Yo quiero aprender el miércoles",
+      "glossSequence": [
+        "MIÉRCOLES",
+        "YO",
+        "QUERER",
+        "APRENDER"
+      ]
+    },
+    {
+      "id": "el-jueves-tenemos-una-reunion",
+      "spanish": "El jueves tenemos una reunión",
+      "glossSequence": [
+        "JUEVES",
+        "NOSOTROS",
+        "REUNIÓN"
+      ]
+    },
+    {
+      "id": "el-sabado-llega-mi-hermano",
+      "spanish": "El sábado llega mi hermano",
+      "glossSequence": [
+        "SÁBADO",
+        "HERMANO",
+        "LLEGAR"
+      ]
     }
   ]
 }

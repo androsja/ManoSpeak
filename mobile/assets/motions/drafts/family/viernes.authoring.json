@@ -1,0 +1,233 @@
+{
+  "gloss": "VIERNES",
+  "status": "draft",
+  "language": "lsc-CO",
+  "categories": [
+    "tiempo_lugares"
+  ],
+  "lexicalClass": "noun",
+  "reference": "docs/references/lsc-manuals/diccionario-basico-lsc-insor-mineducacion.pdf",
+  "referenceCitation": "Instituto Nacional para Sordos (INSOR) and Instituto Caro y Cuervo. (2006). Diccionario básico de la Lengua de Señas Colombiana. Ministerio de Educación Nacional; cross-checked against Diccionario LSC SignWriting 2023.",
+  "referenceSection": "I. HOMBRE > Tiempo: Días de la semana — VIERNES",
+  "referencePage": 132,
+  "referencePdfPage": 184,
+  "referenceUrl": "https://www.colombiaaprende.edu.co/sites/default/files/files_public/2022-04/Diccionario-lengua-de-senas.pdf#page=184",
+  "signWritingReference": {
+    "file": "docs/references/lsc-manuals/diccionario-lsc-signwriting-2023.pdf",
+    "referencePage": 140,
+    "referencePdfPage": 154,
+    "fsw": "AS10e00S27102M518x520S10e00483x484S27102503x480"
+  },
+  "handshapeReference": {
+    "referencePage": 51,
+    "referencePdfPage": 51,
+    "alphabetPage": 573,
+    "alphabetPdfPage": 625,
+    "axesPage": 572,
+    "axesPdfPage": 624,
+    "section": "Tabla con configuraciones manuales (Mano en V, p. LI / PDF p. 51), Anexo 3 — Referencia para orientación y movimiento (p. 572 / PDF p. 624, ATRÁS / A LOS LADOS), & Alfabeto manual — V (p. 573 / PDF p. 625)"
+  },
+  "description": "The right hand holds configuration 'V' (index and middle fingers extended upward and splayed in a clear V, ring and pinky curled into the palm, thumb tucked across the curled fingers) beside the right shoulder/upper chest with the palm facing backward toward the signer. Pivoting smoothly from a nearly still elbow beside the torso, the forearm and 'V' hand move horizontally side-to-side three times ('se mueve repetidamente hacia los lados'). The left arm rests relaxed beside the hip.",
+  "authoringNotes": "LSC Interpretation Checklist (INSOR DBLSC printed p. 132 / PDF p. 184 + SignWriting 2023 p. 140 / PDF p. 154 'viernes'): (1) Entry type: single lexical noun ('Quinto día de la semana'); example 'PRO1 COLEGIO COMPAÑERO(x2) PRÓXIMO VIERNES POR-LA-NOCHE FIESTA'. (2) Doublets/homonyms: none noted; invariable Spanish noun 'viernes' covers singular and plural ('el viernes', 'los viernes'). (3) Motivation (racional): initialized from manual alphabet 'V' ('La V, letra inicial de la palabra'). (4) Scope: neutral calendar weekday citation form. (5) Spatial/Verb class: none (verbType: 'none', requiresSubjectMarker: false). (6) Modifiable axes: none in neutral citation. (7) Reference comparison & palm orientation: INSOR text explicitly specifies 'con la palma hacia atrás' and SignWriting 2023 codes AS10e00S27102 (white palm S10e00 facing signer = palm back, side-to-side arrows S27102), whereas the INSOR p. 132 photograph shows the model's palm facing forward toward the camera. This draft follows INSOR text + SignWriting 2023 (palm facing back toward the signer with a comfortable ~12 deg medial turn) and flags the INSOR photo-vs-text divergence for owner visual review. (8) Non-manual markers: INSOR p. 132 photograph shows calm closed lips, neutral gaze forward, and relaxed eyebrows, and SignWriting p. 140 carries no facial glyphs; animated facial controls remain at neutral baseline (smile 0, mouthPucker 0, mouthOpening 0, eyeWidening 0, browRaise 0), while optional conversational mouthing ('viernes') and natural listener-directed gaze are noted as contextual rather than obligatory. (9) Calibration: elbow hovers naturally around x=0.224..0.232, y=0.974, z=-0.135 while forearm pivots on radius 0.245 from 2 deg to 18 deg (three lateral side-to-side cycles centered at x=0.273, y=0.733 beside the right shoulder, well clear of the neck and frame margin); pending owner visual review and Deaf-led regional review.",
+  "fps": 30,
+  "durationMs": 1600,
+  "coordinateSpace": "normalized-body-x-right-y-down-z-away",
+  "restPose": {
+    "leftElbow": [
+      0.75,
+      1.07,
+      0
+    ],
+    "leftWrist": [
+      0.735,
+      1.36,
+      0
+    ]
+  },
+  "arcPivot": {
+    "forearmXyRadius": 0.245,
+    "wristZ": -0.275,
+    "palmMedialBiasZ": 0.21
+  },
+  "handPose": {
+    "sourceModel": "mobile/assets/models/vozual_woman_avatar_hands_v4.glb",
+    "coordinateSpace": "wrist-relative-x-index-y-down-z-away",
+    "palmScale": 0.9,
+    "restRotationsDegrees": {
+      "thumb": [
+        [26, 26, -38],
+        [56, 4, -6],
+        [38, 0, 0]
+      ],
+      "index": [
+        [2, 0, -12],
+        [4, 0, 0],
+        [2, 0, 0]
+      ],
+      "middle": [
+        [2, 0, 12],
+        [4, 0, 0],
+        [2, 0, 0]
+      ],
+      "ring": [
+        [86, 0, 0],
+        [106, 0, 0],
+        [76, 0, 0]
+      ],
+      "pinky": [
+        [88, 0, 0],
+        [108, 0, 0],
+        [78, 0, 0]
+      ]
+    },
+    "jointRotationsDegrees": {
+      "thumb": [
+        [26, 26, -38],
+        [56, 4, -6],
+        [38, 0, 0]
+      ],
+      "index": [
+        [2, 0, -12],
+        [4, 0, 0],
+        [2, 0, 0]
+      ],
+      "middle": [
+        [2, 0, 12],
+        [4, 0, 0],
+        [2, 0, 0]
+      ],
+      "ring": [
+        [86, 0, 0],
+        [106, 0, 0],
+        [76, 0, 0]
+      ],
+      "pinky": [
+        [88, 0, 0],
+        [108, 0, 0],
+        [78, 0, 0]
+      ]
+    }
+  },
+  "arcKeyframes": [
+    {
+      "ms": 0,
+      "label": "ready-V-center",
+      "forearmAngleDegrees": 10,
+      "handTiltDegrees": 2,
+      "rightElbow": [0.228, 0.974, -0.135]
+    },
+    {
+      "ms": 133,
+      "label": "ready-V-hold",
+      "forearmAngleDegrees": 10,
+      "handTiltDegrees": 2,
+      "rightElbow": [0.228, 0.974, -0.135]
+    },
+    {
+      "ms": 300,
+      "label": "outer-1",
+      "forearmAngleDegrees": 2,
+      "handTiltDegrees": -2.5,
+      "rightElbow": [0.224, 0.974, -0.135]
+    },
+    {
+      "ms": 500,
+      "label": "inner-1",
+      "forearmAngleDegrees": 18,
+      "handTiltDegrees": 6.5,
+      "rightElbow": [0.232, 0.974, -0.135]
+    },
+    {
+      "ms": 700,
+      "label": "outer-2",
+      "forearmAngleDegrees": 2,
+      "handTiltDegrees": -2.5,
+      "rightElbow": [0.224, 0.974, -0.135]
+    },
+    {
+      "ms": 900,
+      "label": "inner-2",
+      "forearmAngleDegrees": 18,
+      "handTiltDegrees": 6.5,
+      "rightElbow": [0.232, 0.974, -0.135]
+    },
+    {
+      "ms": 1100,
+      "label": "outer-3",
+      "forearmAngleDegrees": 2,
+      "handTiltDegrees": -2.5,
+      "rightElbow": [0.224, 0.974, -0.135]
+    },
+    {
+      "ms": 1300,
+      "label": "inner-3",
+      "forearmAngleDegrees": 18,
+      "handTiltDegrees": 6.5,
+      "rightElbow": [0.232, 0.974, -0.135]
+    },
+    {
+      "ms": 1467,
+      "label": "center-settle",
+      "forearmAngleDegrees": 10,
+      "handTiltDegrees": 2,
+      "rightElbow": [0.228, 0.974, -0.135]
+    },
+    {
+      "ms": 1600,
+      "label": "finish-hold",
+      "forearmAngleDegrees": 10,
+      "handTiltDegrees": 2,
+      "rightElbow": [0.228, 0.974, -0.135]
+    }
+  ],
+  "handKeyframes": [
+    {
+      "frame": 0,
+      "transitionFrames": 0,
+      "smile": 0,
+      "mouthPucker": 0,
+      "mouthOpening": 0,
+      "eyeWidening": 0,
+      "browRaise": 0
+    },
+    {
+      "frame": 48,
+      "transitionFrames": 0,
+      "smile": 0,
+      "mouthPucker": 0,
+      "mouthOpening": 0,
+      "eyeWidening": 0,
+      "browRaise": 0
+    }
+  ],
+  "strokes": [
+    {
+      "fromMs": 133,
+      "toMs": 500
+    },
+    {
+      "fromMs": 500,
+      "toMs": 900
+    },
+    {
+      "fromMs": 900,
+      "toMs": 1467
+    }
+  ],
+  "releaseMetadata": {
+    "languageId": "lsc-co",
+    "gloss": "VIERNES",
+    "speechAliases": [
+      "viernes"
+    ],
+    "categories": [
+      "tiempo_lugares"
+    ],
+    "lexicalClass": "noun",
+    "verbType": "none",
+    "requiresSubjectMarker": false,
+    "motionFormat": "legacy-json-v2",
+    "jsonCompression": "gzip",
+    "reviewStatus": "draft"
+  }
+}

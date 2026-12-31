@@ -1,0 +1,365 @@
+{
+  "status": "draft",
+  "language": "lsc-CO",
+  "categories": [
+    "tiempo_lugares"
+  ],
+  "lexicalClass": "noun",
+  "reference": "docs/references/lsc-manuals/diccionario-basico-lsc-insor-mineducacion.pdf",
+  "referenceCitation": "Instituto Nacional para Sordos (INSOR) and Instituto Caro y Cuervo. (2006). Diccionario básico de la Lengua de Señas Colombiana. Ministerio de Educación Nacional; cross-checked against Diccionario LSC SignWriting 2023.",
+  "gloss": "SÁBADO",
+  "referenceSection": "I. HOMBRE > Tiempo: Días de la semana — SÁBADO",
+  "referencePage": 133,
+  "referencePdfPage": 185,
+  "referenceUrl": "https://www.colombiaaprende.edu.co/sites/default/files/files_public/2022-04/Diccionario-lengua-de-senas.pdf#page=185",
+  "signWritingReference": {
+    "file": "docs/references/lsc-manuals/diccionario-lsc-signwriting-2023.pdf",
+    "referencePage": 124,
+    "referencePdfPage": 138,
+    "fsw": "AS1ce11S20600S36d00M521x524S36d00479x476S1ce11471x482S20600476x513"
+  },
+  "handshapeReference": {
+    "section": "Owner 7-frame demonstration: open frames 1, 3, 5, 6; closed frames 2, 4, 7"
+  },
+  "description": "The right hand is raised beside the face with the palm facing forward and the index, ring and pinky fingers extended and spread. The middle finger and thumb tap their pads together three times, opening between taps, while the arm stays still. The left arm rests relaxed beside the hip.",
+  "authoringNotes": "The owner's 7-frame demonstration (2026-12-31) supersedes INSOR for handshape, location, orientation and movement, and the owner asked for at least three repetitions; the frames show three closures. The owner confirmed (2026-12-31) that the middle finger, not the index, touches the thumb. INSOR p. 133 describes a different form: an index-thumb circle strikes the opposite side of the chest repeatedly with the pinky edge forward; SignWriting 2023 p. 124 agrees with INSOR. The two forms may be variants, to be confirmed in Deaf-led regional review. A further owner close-up sets a high contact: the middle finger bends mainly at the knuckle and points forward, and the nearly straight thumb rises to meet it in front of the index base. Hand, wrist and elbow positions were estimated from the frames, scaled by shoulder width; depth and timing are authoring estimates. `pinch` runs from open (0) to pads touching (1). Entry type: single lexical noun; neutral citation form, no verb class, no modifiable axes noted. Motivation: none stated. Non-manual markers: neutral closed lips in every frame, so none are animated. Pending owner visual review and Deaf-led regional review.",
+  "fps": 30,
+  "durationMs": 1500,
+  "coordinateSpace": "normalized-body-x-right-y-down-z-away",
+  "restPose": {
+    "leftElbow": [
+      0.75,
+      1.07,
+      0
+    ],
+    "leftWrist": [
+      0.735,
+      1.36,
+      0
+    ]
+  },
+  "arm": {
+    "shoulder": [
+      0.29,
+      0.68,
+      0
+    ],
+    "elbowHint": [
+      0.2,
+      1.05,
+      -0.1
+    ],
+    "upperArm": 0.32,
+    "forearm": 0.29
+  },
+  "handPose": {
+    "sourceModel": "mobile/assets/models/vozual_woman_avatar_hands_v4.glb",
+    "coordinateSpace": "wrist-relative-x-index-y-down-z-away",
+    "palmScale": 0.9,
+    "restRotationsDegrees": {
+      "thumb": [
+        [
+          10,
+          24,
+          -10
+        ],
+        [
+          8,
+          0,
+          0
+        ],
+        [
+          6,
+          0,
+          0
+        ]
+      ],
+      "index": [
+        [
+          3,
+          0,
+          -9
+        ],
+        [
+          6,
+          0,
+          0
+        ],
+        [
+          4,
+          0,
+          0
+        ]
+      ],
+      "ring": [
+        [
+          2,
+          0,
+          4
+        ],
+        [
+          6,
+          0,
+          0
+        ],
+        [
+          4,
+          0,
+          0
+        ]
+      ],
+      "pinky": [
+        [
+          0,
+          0,
+          20
+        ],
+        [
+          8,
+          0,
+          0
+        ],
+        [
+          4,
+          0,
+          0
+        ]
+      ],
+      "middle": [
+        [
+          26,
+          0,
+          -3
+        ],
+        [
+          22,
+          0,
+          0
+        ],
+        [
+          12,
+          0,
+          0
+        ]
+      ]
+    },
+    "jointRotationsDegrees": {
+      "thumb": [
+        [
+          28,
+          34,
+          -39
+        ],
+        [
+          6,
+          0,
+          0
+        ],
+        [
+          16,
+          0,
+          0
+        ]
+      ],
+      "middle": [
+        [
+          54,
+          0,
+          -25
+        ],
+        [
+          39,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          0
+        ]
+      ],
+      "index": [
+        [
+          3,
+          0,
+          -9
+        ],
+        [
+          6,
+          0,
+          0
+        ],
+        [
+          4,
+          0,
+          0
+        ]
+      ],
+      "ring": [
+        [
+          2,
+          0,
+          4
+        ],
+        [
+          6,
+          0,
+          0
+        ],
+        [
+          4,
+          0,
+          0
+        ]
+      ],
+      "pinky": [
+        [
+          0,
+          0,
+          20
+        ],
+        [
+          8,
+          0,
+          0
+        ],
+        [
+          4,
+          0,
+          0
+        ]
+      ]
+    }
+  },
+  "timeline": [
+    {
+      "ms": 0,
+      "label": "open",
+      "pinch": 0,
+      "stop": true
+    },
+    {
+      "ms": 200,
+      "label": "open-hold",
+      "pinch": 0,
+      "stop": true
+    },
+    {
+      "ms": 333,
+      "label": "tap-1",
+      "pinch": 1,
+      "stop": true
+    },
+    {
+      "ms": 400,
+      "label": "tap-1-hold",
+      "pinch": 1,
+      "stop": true
+    },
+    {
+      "ms": 567,
+      "label": "release-1",
+      "pinch": 0,
+      "stop": true
+    },
+    {
+      "ms": 700,
+      "label": "tap-2",
+      "pinch": 1,
+      "stop": true
+    },
+    {
+      "ms": 767,
+      "label": "tap-2-hold",
+      "pinch": 1,
+      "stop": true
+    },
+    {
+      "ms": 933,
+      "label": "release-2",
+      "pinch": 0,
+      "stop": true
+    },
+    {
+      "ms": 1067,
+      "label": "tap-3",
+      "pinch": 1,
+      "stop": true
+    },
+    {
+      "ms": 1500,
+      "label": "finish-hold",
+      "pinch": 1,
+      "stop": true
+    }
+  ],
+  "handKeyframes": [
+    {
+      "frame": 0,
+      "transitionFrames": 0,
+      "smile": 0,
+      "mouthPucker": 0,
+      "mouthOpening": 0,
+      "eyeWidening": 0,
+      "browRaise": 0
+    },
+    {
+      "frame": 45,
+      "transitionFrames": 0,
+      "smile": 0,
+      "mouthPucker": 0,
+      "mouthOpening": 0,
+      "eyeWidening": 0,
+      "browRaise": 0
+    }
+  ],
+  "releaseMetadata": {
+    "languageId": "lsc-co",
+    "gloss": "SÁBADO",
+    "speechAliases": [
+      "sábado",
+      "sábados"
+    ],
+    "categories": [
+      "tiempo_lugares"
+    ],
+    "lexicalClass": "noun",
+    "verbType": "none",
+    "requiresSubjectMarker": false,
+    "motionFormat": "legacy-json-v2",
+    "jsonCompression": "gzip",
+    "reviewStatus": "draft"
+  },
+  "strokes": [
+    {
+      "fromMs": 200,
+      "toMs": 333
+    },
+    {
+      "fromMs": 567,
+      "toMs": 700
+    },
+    {
+      "fromMs": 933,
+      "toMs": 1067
+    }
+  ],
+  "ownerReference": "Owner-provided 7-frame demonstration, 2026-12-31",
+  "wristPose": {
+    "rightWrist": [
+      0.24,
+      0.65,
+      -0.32
+    ],
+    "rightDirection": [
+      0.1,
+      -1,
+      -0.08
+    ],
+    "rightAcross": [
+      1,
+      0,
+      0.1
+    ]
+  }
+}

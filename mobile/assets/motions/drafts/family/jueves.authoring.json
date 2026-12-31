@@ -1,0 +1,433 @@
+{
+  "status": "draft",
+  "language": "lsc-CO",
+  "categories": [
+    "tiempo_lugares"
+  ],
+  "lexicalClass": "noun",
+  "reference": "docs/references/lsc-manuals/diccionario-basico-lsc-insor-mineducacion.pdf",
+  "referenceCitation": "Instituto Nacional para Sordos (INSOR) and Instituto Caro y Cuervo. (2006). Diccionario básico de la Lengua de Señas Colombiana. Ministerio de Educación Nacional; cross-checked against Diccionario LSC SignWriting 2023.",
+  "gloss": "JUEVES",
+  "referenceSection": "I. HOMBRE > Tiempo: Días de la semana — JUEVES",
+  "referencePage": 132,
+  "referencePdfPage": 184,
+  "referenceUrl": "https://www.colombiaaprende.edu.co/sites/default/files/files_public/2022-04/Diccionario-lengua-de-senas.pdf#page=184",
+  "signWritingReference": {
+    "file": "docs/references/lsc-manuals/diccionario-lsc-signwriting-2023.pdf",
+    "referencePage": 70,
+    "referencePdfPage": 84,
+    "fsw": "AS19a40S2a30cM522x525S19a40479x505S2a30c499x476"
+  },
+  "handshapeReference": {
+    "alphabetPage": 573,
+    "alphabetPdfPage": 625,
+    "section": "Alfabeto manual — I and J (p. 573 / PDF p. 625)"
+  },
+  "description": "The right hand holds configuration 'Y' (pinky and thumb extended, the other fingers closed) beside the right shoulder with the palm facing forward and the elbow out to the side. With the elbow almost still, the forearm rotates so the pinky draws a hook, down, inward and up, twice. The left arm rests relaxed beside the hip.",
+  "authoringNotes": "INSOR p. 132: 'La mano en I o en Y describe un movimiento curvo hacia adentro.' The owner's 8-frame demonstration (2026-12-31) supersedes the photograph for handshape (Y), hand height, elbow position, forearm rotation and the two repetitions; the SignWriting entry also prints two arrowheads. Hand and wrist positions were estimated from those frames. Depth and timing are authoring estimates. The pinky bends at the knuckle toward the palm (`pinkyHook` 0 to 1) as the forearm turns, as the frames show. Entry type: single lexical noun; neutral citation form, no verb class, no modifiable axes noted. Doublets: none noted. Motivation: J is the initial letter and the path matches the alphabet J (inferred). Non-manual markers: neutral closed lips in every reference, so none are animated. Pending owner visual review and Deaf-led regional review.",
+  "fps": 30,
+  "durationMs": 1700,
+  "coordinateSpace": "normalized-body-x-right-y-down-z-away",
+  "restPose": {
+    "leftElbow": [
+      0.75,
+      1.07,
+      0
+    ],
+    "leftWrist": [
+      0.735,
+      1.36,
+      0
+    ]
+  },
+  "arm": {
+    "shoulder": [
+      0.29,
+      0.68,
+      0
+    ],
+    "elbowHint": [
+      0.14,
+      0.92,
+      -0.12
+    ],
+    "upperArm": 0.32,
+    "forearm": 0.29
+  },
+  "handPose": {
+    "sourceModel": "mobile/assets/models/vozual_woman_avatar_hands_v4.glb",
+    "coordinateSpace": "wrist-relative-x-index-y-down-z-away",
+    "palmScale": 0.9,
+    "restRotationsDegrees": {
+      "thumb": [
+        [
+          -5,
+          11,
+          6
+        ],
+        [
+          -17,
+          5,
+          12
+        ],
+        [
+          -6,
+          0,
+          4
+        ]
+      ],
+      "index": [
+        [
+          74,
+          0,
+          0
+        ],
+        [
+          102,
+          0,
+          0
+        ],
+        [
+          72,
+          0,
+          0
+        ]
+      ],
+      "middle": [
+        [
+          76,
+          0,
+          0
+        ],
+        [
+          104,
+          0,
+          0
+        ],
+        [
+          74,
+          0,
+          0
+        ]
+      ],
+      "ring": [
+        [
+          78,
+          0,
+          0
+        ],
+        [
+          106,
+          0,
+          0
+        ],
+        [
+          76,
+          0,
+          0
+        ]
+      ],
+      "pinky": [
+        [
+          6,
+          0,
+          0
+        ],
+        [
+          24,
+          0,
+          0
+        ],
+        [
+          18,
+          0,
+          0
+        ]
+      ]
+    },
+    "jointRotationsDegrees": {
+      "thumb": [
+        [
+          -5,
+          11,
+          6
+        ],
+        [
+          -17,
+          5,
+          12
+        ],
+        [
+          -6,
+          0,
+          4
+        ]
+      ],
+      "index": [
+        [
+          74,
+          0,
+          0
+        ],
+        [
+          102,
+          0,
+          0
+        ],
+        [
+          72,
+          0,
+          0
+        ]
+      ],
+      "middle": [
+        [
+          76,
+          0,
+          0
+        ],
+        [
+          104,
+          0,
+          0
+        ],
+        [
+          74,
+          0,
+          0
+        ]
+      ],
+      "ring": [
+        [
+          78,
+          0,
+          0
+        ],
+        [
+          106,
+          0,
+          0
+        ],
+        [
+          76,
+          0,
+          0
+        ]
+      ],
+      "pinky": [
+        [
+          50,
+          0,
+          0
+        ],
+        [
+          16,
+          0,
+          0
+        ],
+        [
+          10,
+          0,
+          0
+        ]
+      ]
+    }
+  },
+  "timeline": [
+    {
+      "ms": 0,
+      "label": "ready-Y",
+      "rightWrist": [
+        0.23,
+        0.655,
+        -0.27
+      ],
+      "rightDirection": [
+        0.35,
+        -0.9,
+        -0.1
+      ],
+      "supinationDegrees": 0,
+      "pinkyHook": 0.15,
+      "stop": true
+    },
+    {
+      "ms": 200,
+      "label": "ready-Y-hold",
+      "rightWrist": [
+        0.23,
+        0.655,
+        -0.27
+      ],
+      "rightDirection": [
+        0.35,
+        -0.9,
+        -0.1
+      ],
+      "supinationDegrees": 0,
+      "pinkyHook": 0.15,
+      "stop": true
+    },
+    {
+      "ms": 367,
+      "label": "outer-1",
+      "rightWrist": [
+        0.225,
+        0.655,
+        -0.27
+      ],
+      "rightDirection": [
+        0,
+        -1,
+        -0.1
+      ],
+      "supinationDegrees": 0,
+      "pinkyHook": 0
+    },
+    {
+      "ms": 567,
+      "label": "low-1",
+      "rightWrist": [
+        0.245,
+        0.69,
+        -0.29
+      ],
+      "rightDirection": [
+        0.15,
+        -0.6,
+        -0.75
+      ],
+      "supinationDegrees": 95,
+      "pinkyHook": 1
+    },
+    {
+      "ms": 733,
+      "label": "hook-1",
+      "rightWrist": [
+        0.265,
+        0.635,
+        -0.285
+      ],
+      "rightDirection": [
+        0.32,
+        -0.72,
+        -0.62
+      ],
+      "supinationDegrees": 97,
+      "pinkyHook": 0.85
+    },
+    {
+      "ms": 1000,
+      "label": "outer-2",
+      "rightWrist": [
+        0.225,
+        0.655,
+        -0.27
+      ],
+      "rightDirection": [
+        0,
+        -1,
+        -0.1
+      ],
+      "supinationDegrees": 0,
+      "pinkyHook": 0
+    },
+    {
+      "ms": 1200,
+      "label": "low-2",
+      "rightWrist": [
+        0.245,
+        0.69,
+        -0.29
+      ],
+      "rightDirection": [
+        0.15,
+        -0.6,
+        -0.75
+      ],
+      "supinationDegrees": 95,
+      "pinkyHook": 1
+    },
+    {
+      "ms": 1367,
+      "label": "hook-2",
+      "rightWrist": [
+        0.265,
+        0.635,
+        -0.285
+      ],
+      "rightDirection": [
+        0.32,
+        -0.72,
+        -0.62
+      ],
+      "supinationDegrees": 97,
+      "pinkyHook": 0.85,
+      "stop": true
+    },
+    {
+      "ms": 1700,
+      "label": "finish-hold",
+      "rightWrist": [
+        0.265,
+        0.635,
+        -0.285
+      ],
+      "rightDirection": [
+        0.32,
+        -0.72,
+        -0.62
+      ],
+      "supinationDegrees": 97,
+      "pinkyHook": 0.85,
+      "stop": true
+    }
+  ],
+  "handKeyframes": [
+    {
+      "frame": 0,
+      "transitionFrames": 0,
+      "smile": 0,
+      "mouthPucker": 0,
+      "mouthOpening": 0,
+      "eyeWidening": 0,
+      "browRaise": 0
+    },
+    {
+      "frame": 51,
+      "transitionFrames": 0,
+      "smile": 0,
+      "mouthPucker": 0,
+      "mouthOpening": 0,
+      "eyeWidening": 0,
+      "browRaise": 0
+    }
+  ],
+  "strokes": [
+    {
+      "fromMs": 367,
+      "toMs": 733
+    },
+    {
+      "fromMs": 1000,
+      "toMs": 1367
+    }
+  ],
+  "releaseMetadata": {
+    "languageId": "lsc-co",
+    "gloss": "JUEVES",
+    "speechAliases": [
+      "jueves"
+    ],
+    "categories": [
+      "tiempo_lugares"
+    ],
+    "lexicalClass": "noun",
+    "verbType": "none",
+    "requiresSubjectMarker": false,
+    "motionFormat": "legacy-json-v2",
+    "jsonCompression": "gzip",
+    "reviewStatus": "draft"
+  },
+  "ownerReference": "Owner-provided 8-frame demonstration, 2026-12-31"
+}

@@ -1,0 +1,559 @@
+{
+  "gloss": "MIÉRCOLES",
+  "status": "draft",
+  "language": "lsc-CO",
+  "categories": [
+    "tiempo_lugares"
+  ],
+  "lexicalClass": "noun",
+  "reference": "docs/references/lsc-manuals/diccionario-basico-lsc-insor-mineducacion.pdf",
+  "referenceCitation": "Instituto Nacional para Sordos (INSOR) and Instituto Caro y Cuervo. (2006). Diccionario básico de la Lengua de Señas Colombiana. Ministerio de Educación Nacional; cross-checked against Diccionario LSC SignWriting 2023.",
+  "referenceSection": "I. HOMBRE > Tiempo: Días de la semana — MIÉRCOLES",
+  "referencePage": 132,
+  "referencePdfPage": 184,
+  "referenceUrl": "https://www.colombiaaprende.edu.co/sites/default/files/files_public/2022-04/Diccionario-lengua-de-senas.pdf#page=184",
+  "signWritingReference": {
+    "file": "docs/references/lsc-manuals/diccionario-lsc-signwriting-2023.pdf",
+    "referencePage": 84,
+    "referencePdfPage": 98,
+    "fsw": "AS18d50S2ea02M513x522S18d50487x478S2ea02488x507"
+  },
+  "handshapeReference": {
+    "alphabetPage": 573,
+    "alphabetPdfPage": 625,
+    "section": "Alfabeto manual — M (p. 573 / PDF p. 625)"
+  },
+  "description": "The right hand holds configuration 'M' (index, middle and ring fingers together and bent down at the knuckles, pinky folded, thumb tucked) at shoulder height, with the elbow raised out to the side. The wrist rotates so the hanging fingers trace two circles: from the outer front, low and inward toward the neck, then up and back outward. The spin gathers speed and the fingers swing outward into a forward diagonal. The left arm rests relaxed beside the hip.",
+  "authoringNotes": "INSOR p. 132: 'La mano en M describe pequeños círculos de adentro hacia afuera.' The owner's 11-frame demonstration supersedes the photograph for hand height, elbow position and wrist rotation; hand and wrist positions were estimated from those frames, scaled by eye distance. Depth and timing are authoring estimates. The frames show two circles. At the owner's request (2026-12-30) the hand is turned toward the camera more than in the frames so the three fingers of the M stay readable; the wrist was shifted to compensate. Also at the owner's request, the spin gathers speed and the fingers swing outward with it: `lift` opens the three knuckles from hanging (0) toward the front diagonal (1) and `spinLean` tilts them away from the circle center; the second circle is faster and more open than the first. Entry type: single lexical noun; neutral citation form, no verb class. Motivation: M is the initial letter (inferred). Non-manual markers: neutral closed lips in every reference, so none are animated. Pending owner visual review and Deaf-led regional review.",
+  "fps": 30,
+  "durationMs": 1833,
+  "coordinateSpace": "normalized-body-x-right-y-down-z-away",
+  "restPose": {
+    "leftElbow": [
+      0.75,
+      1.07,
+      0
+    ],
+    "leftWrist": [
+      0.735,
+      1.36,
+      0
+    ]
+  },
+  "handPose": {
+    "sourceModel": "mobile/assets/models/vozual_woman_avatar_hands_v4.glb",
+    "coordinateSpace": "wrist-relative-x-index-y-down-z-away",
+    "palmScale": 0.9,
+    "restRotationsDegrees": {
+      "thumb": [
+        [
+          34,
+          24,
+          -22
+        ],
+        [
+          48,
+          0,
+          0
+        ],
+        [
+          26,
+          0,
+          0
+        ]
+      ],
+      "index": [
+        [
+          14,
+          0,
+          1
+        ],
+        [
+          6,
+          0,
+          0
+        ],
+        [
+          4,
+          0,
+          0
+        ]
+      ],
+      "middle": [
+        [
+          16,
+          0,
+          0
+        ],
+        [
+          6,
+          0,
+          0
+        ],
+        [
+          4,
+          0,
+          0
+        ]
+      ],
+      "ring": [
+        [
+          18,
+          0,
+          -1
+        ],
+        [
+          6,
+          0,
+          0
+        ],
+        [
+          4,
+          0,
+          0
+        ]
+      ],
+      "pinky": [
+        [
+          88,
+          0,
+          0
+        ],
+        [
+          106,
+          0,
+          0
+        ],
+        [
+          78,
+          0,
+          0
+        ]
+      ]
+    },
+    "jointRotationsDegrees": {
+      "thumb": [
+        [
+          34,
+          24,
+          -22
+        ],
+        [
+          48,
+          0,
+          0
+        ],
+        [
+          26,
+          0,
+          0
+        ]
+      ],
+      "index": [
+        [
+          58,
+          0,
+          1
+        ],
+        [
+          10,
+          0,
+          0
+        ],
+        [
+          6,
+          0,
+          0
+        ]
+      ],
+      "middle": [
+        [
+          60,
+          0,
+          0
+        ],
+        [
+          10,
+          0,
+          0
+        ],
+        [
+          6,
+          0,
+          0
+        ]
+      ],
+      "ring": [
+        [
+          62,
+          0,
+          -1
+        ],
+        [
+          10,
+          0,
+          0
+        ],
+        [
+          6,
+          0,
+          0
+        ]
+      ],
+      "pinky": [
+        [
+          88,
+          0,
+          0
+        ],
+        [
+          106,
+          0,
+          0
+        ],
+        [
+          78,
+          0,
+          0
+        ]
+      ]
+    }
+  },
+  "handKeyframes": [
+    {
+      "frame": 0,
+      "transitionFrames": 0,
+      "smile": 0,
+      "mouthPucker": 0,
+      "mouthOpening": 0,
+      "eyeWidening": 0,
+      "browRaise": 0
+    },
+    {
+      "frame": 55,
+      "transitionFrames": 0,
+      "smile": 0,
+      "mouthPucker": 0,
+      "mouthOpening": 0,
+      "eyeWidening": 0,
+      "browRaise": 0
+    }
+  ],
+  "strokes": [
+    {
+      "fromMs": 267,
+      "toMs": 950
+    },
+    {
+      "fromMs": 950,
+      "toMs": 1460
+    }
+  ],
+  "releaseMetadata": {
+    "languageId": "lsc-co",
+    "gloss": "MIÉRCOLES",
+    "speechAliases": [
+      "miércoles"
+    ],
+    "categories": [
+      "tiempo_lugares"
+    ],
+    "lexicalClass": "noun",
+    "verbType": "none",
+    "requiresSubjectMarker": false,
+    "motionFormat": "legacy-json-v2",
+    "jsonCompression": "gzip",
+    "reviewStatus": "draft"
+  },
+  "ownerReference": "Owner-provided 11-frame demonstration, 2026-12-30",
+  "poses": {
+    "raise": {
+      "rightWrist": [
+        0.3225,
+        0.6958,
+        -0.24
+      ],
+      "rightElbow": [
+        0.09,
+        0.9,
+        -0.1
+      ],
+      "rightDirection": [
+        0.2,
+        -0.8,
+        -0.55
+      ],
+      "fingerDirection": [
+        0.45,
+        0.75,
+        -0.1
+      ],
+      "spinLean": [
+        0,
+        0,
+        0
+      ]
+    },
+    "outer": {
+      "rightWrist": [
+        0.2952,
+        0.595,
+        -0.31
+      ],
+      "rightElbow": [
+        0.07,
+        0.86,
+        -0.1
+      ],
+      "rightDirection": [
+        0.2,
+        -0.05,
+        -0.97
+      ],
+      "fingerDirection": [
+        -0.05,
+        1,
+        -0.1
+      ],
+      "spinLean": [
+        -0.45,
+        0,
+        0
+      ]
+    },
+    "low": {
+      "rightWrist": [
+        0.3454,
+        0.648,
+        -0.315
+      ],
+      "rightElbow": [
+        0.07,
+        0.86,
+        -0.1
+      ],
+      "rightDirection": [
+        0.38,
+        0.05,
+        -0.92
+      ],
+      "fingerDirection": [
+        -0.06,
+        1,
+        0
+      ],
+      "spinLean": [
+        -0.2,
+        0,
+        0
+      ]
+    },
+    "inner": {
+      "rightWrist": [
+        0.374,
+        0.6118,
+        -0.265
+      ],
+      "rightElbow": [
+        0.07,
+        0.86,
+        -0.1
+      ],
+      "rightDirection": [
+        0.42,
+        0,
+        -0.9
+      ],
+      "fingerDirection": [
+        0,
+        1,
+        0
+      ],
+      "spinLean": [
+        0.3,
+        0,
+        0
+      ]
+    },
+    "neck": {
+      "rightWrist": [
+        0.4067,
+        0.5843,
+        -0.2
+      ],
+      "rightElbow": [
+        0.07,
+        0.86,
+        -0.1
+      ],
+      "rightDirection": [
+        0.42,
+        -0.2,
+        -0.88
+      ],
+      "fingerDirection": [
+        0.15,
+        1,
+        0.05
+      ],
+      "spinLean": [
+        0.45,
+        0,
+        0
+      ]
+    },
+    "top": {
+      "rightWrist": [
+        0.3707,
+        0.5879,
+        -0.2
+      ],
+      "rightElbow": [
+        0.07,
+        0.86,
+        -0.1
+      ],
+      "rightDirection": [
+        0.3,
+        -0.55,
+        -0.78
+      ],
+      "fingerDirection": [
+        0.25,
+        1,
+        0.05
+      ],
+      "spinLean": [
+        0.15,
+        0,
+        0
+      ]
+    },
+    "finish": {
+      "rightWrist": [
+        0.365,
+        0.615,
+        -0.27
+      ],
+      "rightElbow": [
+        0.07,
+        0.86,
+        -0.1
+      ],
+      "rightDirection": [
+        0.12,
+        0.2,
+        -0.97
+      ],
+      "fingerDirection": [
+        0,
+        1,
+        0
+      ],
+      "spinLean": [
+        0,
+        0,
+        0
+      ]
+    },
+    "lowDown": {
+      "rightWrist": [
+        0.335,
+        0.632,
+        -0.315
+      ],
+      "rightElbow": [
+        0.07,
+        0.86,
+        -0.1
+      ],
+      "rightDirection": [
+        0.12,
+        0.2,
+        -0.97
+      ],
+      "fingerDirection": [
+        0,
+        1,
+        0
+      ],
+      "spinLean": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "timeline": [
+    {
+      "ms": 0,
+      "pose": "raise",
+      "lift": 0
+    },
+    {
+      "ms": 267,
+      "pose": "outer",
+      "lift": 0.15
+    },
+    {
+      "ms": 417,
+      "pose": "lowDown",
+      "lift": 0
+    },
+    {
+      "ms": 533,
+      "pose": "inner",
+      "lift": 0.4
+    },
+    {
+      "ms": 650,
+      "pose": "neck",
+      "lift": 0.4
+    },
+    {
+      "ms": 800,
+      "pose": "top",
+      "lift": 0.3
+    },
+    {
+      "ms": 950,
+      "pose": "outer",
+      "lift": 0.35
+    },
+    {
+      "ms": 1060,
+      "pose": "low",
+      "lift": 0.8
+    },
+    {
+      "ms": 1140,
+      "pose": "inner",
+      "lift": 0.8
+    },
+    {
+      "ms": 1220,
+      "pose": "neck",
+      "lift": 0.7
+    },
+    {
+      "ms": 1330,
+      "pose": "top",
+      "lift": 0.25
+    },
+    {
+      "ms": 1460,
+      "pose": "outer",
+      "lift": 0.35
+    },
+    {
+      "ms": 1650,
+      "pose": "finish",
+      "lift": 0
+    },
+    {
+      "ms": 1833,
+      "pose": "finish",
+      "lift": 0
+    }
+  ]
+}

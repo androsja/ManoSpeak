@@ -1,0 +1,274 @@
+{
+  "gloss": "LUNES",
+  "status": "draft",
+  "language": "lsc-CO",
+  "categories": [
+    "tiempo_lugares"
+  ],
+  "lexicalClass": "noun",
+  "reference": "docs/references/lsc-manuals/diccionario-basico-lsc-insor-mineducacion.pdf",
+  "referenceCitation": "Instituto Nacional para Sordos (INSOR) and Instituto Caro y Cuervo. (2006). Diccionario básico de la Lengua de Señas Colombiana. Ministerio de Educación Nacional; cross-checked against Diccionario LSC SignWriting 2023.",
+  "referenceSection": "I. HOMBRE > Tiempo: Días de la semana — LUNES",
+  "referencePage": 131,
+  "referencePdfPage": 183,
+  "referenceUrl": "https://www.colombiaaprende.edu.co/sites/default/files/files_public/2022-04/Diccionario-lengua-de-senas.pdf#page=183",
+  "signWritingReference": {
+    "file": "docs/references/lsc-manuals/diccionario-lsc-signwriting-2023.pdf",
+    "referencePage": 75,
+    "referencePdfPage": 89,
+    "fsw": "AS1dc20S27102M523x522S1dc20478x479S27102508x482"
+  },
+  "handshapeReference": {
+    "referencePage": 51,
+    "referencePdfPage": 51,
+    "alphabetPage": 573,
+    "alphabetPdfPage": 625,
+    "axesPage": 572,
+    "axesPdfPage": 624,
+    "section": "Tabla con configuraciones manuales (Mano en L, p. LI / PDF p. 51), Anexo 3 — Referencia para orientación y movimiento (p. 572 / PDF p. 624, ADENTRO), & Alfabeto manual — L (p. 573 / PDF p. 625)"
+  },
+  "description": "The right hand holds configuration 'L' (index finger extended upward, thumb extended inward toward the midline, middle, ring, and pinky fingers curled into the palm) beside the right shoulder with the palm facing forward. Pivoting naturally from a nearly stationary elbow like the hand of a clock, the forearm and 'L' hand swing smoothly inward ('hacia adentro') and slightly downward along a gentle arc three times. The left arm rests relaxed beside the hip.",
+  "authoringNotes": "LSC Interpretation Checklist (INSOR DBLSC printed p. 131 / PDF p. 183 + Annex 3 p. 572 / PDF p. 624 'ADENTRO' + SignWriting 2023 p. 75 / PDF p. 89 'lunes'): (1) Entry type: single lexical noun ('Primer día de la semana'); example 'PRÓXIMO LUNES TRABAJAR PRO2 IR'. (2) Doublets/homonyms: none noted. (3) Motivation (racional): initialized from the manual alphabet 'L' ('La L, letra inicial de la palabra'). (4) Scope: neutral calendar weekday citation form. (5) Spatial/Verb class: none (verbType: 'none', requiresSubjectMarker: false). (6) Modifiable axes: none in neutral citation. (7) Non-manual markers: INSOR p. 131 photograph shows gentle partial lip rounding/mouthing ('lu-'), while SignWriting p. 75 carries no obligatory facial glyph; subtle smooth partial mouthing is animated as an optional/contextual cue (mouthPucker 0 -> 0.22 -> 0.18 -> 0, mouthOpening 0 -> 0.06 -> 0.04 -> 0, smile 0, eyeWidening 0, browRaise 0). (8) Movement calibration (updated per 2026-12-30 owner feedback): elbow stays nearly still (0.215 -> 0.221, y 0.942 -> 0.945) while the forearm pivots on a constant ~0.276 XY radius like a clock hand (4 deg -> 17.5 deg clockwise), carrying the wrist inward (+6.3 cm, x=0.234 -> 0.297) and naturally slightly downward (+1.4 cm, y=0.667 -> 0.681) with a gentle 12-deg hand tilt over smooth 267 ms pulses; pending owner visual review and Deaf-led regional review.",
+  "fps": 30,
+  "durationMs": 2000,
+  "coordinateSpace": "normalized-body-x-right-y-down-z-away",
+  "restPose": {
+    "leftElbow": [
+      0.75,
+      1.07,
+      0
+    ],
+    "leftWrist": [
+      0.735,
+      1.36,
+      0
+    ]
+  },
+  "arcPivot": {
+    "forearmXyRadius": 0.276,
+    "wristZ": -0.28,
+    "palmForwardBiasX": 0.14
+  },
+  "handPose": {
+    "sourceModel": "mobile/assets/models/vozual_woman_avatar_hands_v4.glb",
+    "coordinateSpace": "wrist-relative-x-index-y-down-z-away",
+    "palmScale": 0.9,
+    "restRotationsDegrees": {
+      "thumb": [
+        [-12, 15, 12],
+        [-34, 8, 20],
+        [-14, 0, 6]
+      ],
+      "index": [
+        [0, 0, 0],
+        [0, 0, 0],
+        [0, 0, 0]
+      ],
+      "middle": [
+        [74, 0, 0],
+        [102, 0, 0],
+        [72, 0, 0]
+      ],
+      "ring": [
+        [76, 0, 0],
+        [104, 0, 0],
+        [74, 0, 0]
+      ],
+      "pinky": [
+        [78, 0, 0],
+        [106, 0, 0],
+        [76, 0, 0]
+      ]
+    },
+    "jointRotationsDegrees": {
+      "thumb": [
+        [-12, 15, 12],
+        [-34, 8, 20],
+        [-14, 0, 6]
+      ],
+      "index": [
+        [0, 0, 0],
+        [0, 0, 0],
+        [0, 0, 0]
+      ],
+      "middle": [
+        [74, 0, 0],
+        [102, 0, 0],
+        [72, 0, 0]
+      ],
+      "ring": [
+        [76, 0, 0],
+        [104, 0, 0],
+        [74, 0, 0]
+      ],
+      "pinky": [
+        [78, 0, 0],
+        [106, 0, 0],
+        [76, 0, 0]
+      ]
+    }
+  },
+  "arcKeyframes": [
+    {
+      "ms": 0,
+      "label": "ready-L-start",
+      "forearmAngleDegrees": 4,
+      "handTiltDegrees": 2,
+      "rightElbow": [0.215, 0.942, -0.18]
+    },
+    {
+      "ms": 167,
+      "label": "ready-L-hold",
+      "forearmAngleDegrees": 4,
+      "handTiltDegrees": 2,
+      "rightElbow": [0.215, 0.942, -0.18]
+    },
+    {
+      "ms": 433,
+      "label": "inward-1",
+      "forearmAngleDegrees": 17.5,
+      "handTiltDegrees": 13.5,
+      "rightElbow": [0.221, 0.945, -0.18]
+    },
+    {
+      "ms": 500,
+      "label": "inward-1-hold",
+      "forearmAngleDegrees": 17.5,
+      "handTiltDegrees": 13.5,
+      "rightElbow": [0.221, 0.945, -0.18]
+    },
+    {
+      "ms": 733,
+      "label": "return-1",
+      "forearmAngleDegrees": 5.5,
+      "handTiltDegrees": 3.5,
+      "rightElbow": [0.216, 0.942, -0.18]
+    },
+    {
+      "ms": 1000,
+      "label": "inward-2",
+      "forearmAngleDegrees": 17.5,
+      "handTiltDegrees": 13.5,
+      "rightElbow": [0.221, 0.945, -0.18]
+    },
+    {
+      "ms": 1067,
+      "label": "inward-2-hold",
+      "forearmAngleDegrees": 17.5,
+      "handTiltDegrees": 13.5,
+      "rightElbow": [0.221, 0.945, -0.18]
+    },
+    {
+      "ms": 1300,
+      "label": "return-2",
+      "forearmAngleDegrees": 5.5,
+      "handTiltDegrees": 3.5,
+      "rightElbow": [0.216, 0.942, -0.18]
+    },
+    {
+      "ms": 1567,
+      "label": "inward-3",
+      "forearmAngleDegrees": 17.5,
+      "handTiltDegrees": 13.5,
+      "rightElbow": [0.221, 0.945, -0.18]
+    },
+    {
+      "ms": 1633,
+      "label": "inward-3-hold",
+      "forearmAngleDegrees": 17.5,
+      "handTiltDegrees": 13.5,
+      "rightElbow": [0.221, 0.945, -0.18]
+    },
+    {
+      "ms": 1867,
+      "label": "return-3",
+      "forearmAngleDegrees": 6.5,
+      "handTiltDegrees": 4,
+      "rightElbow": [0.216, 0.943, -0.18]
+    },
+    {
+      "ms": 2000,
+      "label": "finish-hold",
+      "forearmAngleDegrees": 6.5,
+      "handTiltDegrees": 4,
+      "rightElbow": [0.216, 0.943, -0.18]
+    }
+  ],
+  "handKeyframes": [
+    {
+      "frame": 0,
+      "transitionFrames": 0,
+      "smile": 0,
+      "mouthPucker": 0,
+      "mouthOpening": 0,
+      "eyeWidening": 0,
+      "browRaise": 0
+    },
+    {
+      "frame": 6,
+      "transitionFrames": 6,
+      "smile": 0,
+      "mouthPucker": 0.22,
+      "mouthOpening": 0.06,
+      "eyeWidening": 0,
+      "browRaise": 0
+    },
+    {
+      "frame": 36,
+      "transitionFrames": 10,
+      "smile": 0,
+      "mouthPucker": 0.18,
+      "mouthOpening": 0.04,
+      "eyeWidening": 0,
+      "browRaise": 0
+    },
+    {
+      "frame": 52,
+      "transitionFrames": 10,
+      "smile": 0,
+      "mouthPucker": 0,
+      "mouthOpening": 0,
+      "eyeWidening": 0,
+      "browRaise": 0
+    },
+    {
+      "frame": 60,
+      "transitionFrames": 0,
+      "smile": 0,
+      "mouthPucker": 0,
+      "mouthOpening": 0,
+      "eyeWidening": 0,
+      "browRaise": 0
+    }
+  ],
+  "strokes": [
+    {
+      "fromMs": 167,
+      "toMs": 733
+    },
+    {
+      "fromMs": 733,
+      "toMs": 1300
+    },
+    {
+      "fromMs": 1300,
+      "toMs": 1867
+    }
+  ],
+  "releaseMetadata": {
+    "languageId": "lsc-co",
+    "gloss": "LUNES",
+    "speechAliases": [
+      "lunes"
+    ],
+    "categories": [
+      "tiempo_lugares"
+    ],
+    "lexicalClass": "noun",
+    "verbType": "none",
+    "requiresSubjectMarker": false,
+    "motionFormat": "legacy-json-v2",
+    "jsonCompression": "gzip",
+    "reviewStatus": "draft"
+  }
+}
