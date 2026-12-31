@@ -5,9 +5,9 @@
   "totalEntries": 1184,
   "statusCounts": {
     "not_started": 1061,
-    "approved": 103,
+    "approved": 104,
     "legacy_approved": 17,
-    "draft": 3
+    "draft": 2
   },
   "entries": [
     {
@@ -7884,9 +7884,8 @@
         131
       ],
       "section": "I. HOMBRE > Tiempo: Días de la semana",
-      "status": "draft",
-      "catalogGloss": "MARTES",
-      "draftPath": "mobile/assets/motions/drafts/family/martes.authoring.json"
+      "status": "approved",
+      "catalogGloss": "MARTES"
     },
     {
       "entry": "MARTILLO",

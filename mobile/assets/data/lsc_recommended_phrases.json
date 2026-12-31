@@ -985,6 +985,17 @@
         "NOSOTROS",
         "REUNIÓN"
       ]
+    },
+    {
+      "id": "el-martes-quiero-ayudar-aqui",
+      "spanish": "El martes quiero ayudar aquí",
+      "glossSequence": [
+        "MARTES",
+        "YO",
+        "QUERER",
+        "AYUDAR",
+        "AQUÍ"
+      ]
     }
   ]
 }
