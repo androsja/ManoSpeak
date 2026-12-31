@@ -7776,6 +7776,89 @@
         "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool.",
         "publishedAt": "2026-12-31T05:42:11.608Z"
       }
+    },
+    {
+      "id": "viernes",
+      "gloss": "VIERNES",
+      "categories": [
+        "tiempo_lugares"
+      ],
+      "lexicalClass": "noun",
+      "spanish": {
+        "lemmas": [
+          "viernes"
+        ],
+        "synonyms": [],
+        "forms": [
+          {
+            "text": "viernes"
+          }
+        ],
+        "overrideDefaults": true
+      },
+      "lsc": {
+        "verbType": "none",
+        "requiresSubjectMarker": false
+      },
+      "motion": {
+        "clip": "VIERNES",
+        "published": true
+      },
+      "review": {
+        "status": "approved",
+        "regionalVariants": [],
+        "ownerApproval": {
+          "status": "approved",
+          "approvedBy": "project_owner",
+          "approvedAt": "2026-12-31T15:16:00.046Z"
+        },
+        "publicationStatus": "owner-approved-prototype",
+        "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool.",
+        "publishedAt": "2026-12-31T15:16:00.046Z"
+      }
+    },
+    {
+      "id": "semana",
+      "gloss": "SEMANA",
+      "categories": [
+        "tiempo_lugares"
+      ],
+      "lexicalClass": "noun",
+      "spanish": {
+        "lemmas": [
+          "semana"
+        ],
+        "synonyms": [],
+        "forms": [
+          {
+            "text": "semana"
+          },
+          {
+            "text": "semanas"
+          }
+        ],
+        "overrideDefaults": true
+      },
+      "lsc": {
+        "verbType": "none",
+        "requiresSubjectMarker": false
+      },
+      "motion": {
+        "clip": "SEMANA",
+        "published": true
+      },
+      "review": {
+        "status": "approved",
+        "regionalVariants": [],
+        "ownerApproval": {
+          "status": "approved",
+          "approvedBy": "project_owner",
+          "approvedAt": "2026-12-31T16:55:09.499Z"
+        },
+        "publicationStatus": "owner-approved-prototype",
+        "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool.",
+        "publishedAt": "2026-12-31T16:55:09.499Z"
+      }
     }
   ]
 }

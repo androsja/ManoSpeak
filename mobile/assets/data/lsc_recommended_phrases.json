@@ -963,6 +963,28 @@
         "HERMANO",
         "LLEGAR"
       ]
+    },
+    {
+      "id": "el-viernes-quiero-comer-aqui",
+      "spanish": "El viernes quiero comer aquí",
+      "glossSequence": [
+        "VIERNES",
+        "YO",
+        "QUERER",
+        "COMER",
+        "AQUÍ"
+      ]
+    },
+    {
+      "id": "en-una-semana-tenemos-una-reunion",
+      "spanish": "En una semana tenemos una reunión",
+      "glossSequence": [
+        "UNO",
+        "SEMANA",
+        "DESPUÉS",
+        "NOSOTROS",
+        "REUNIÓN"
+      ]
     }
   ]
 }
