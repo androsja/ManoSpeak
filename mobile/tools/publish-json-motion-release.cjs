@@ -170,6 +170,7 @@ function buildRelease(releaseId, version, glosses, inputs = {}) {
         verbType: input.descriptor.verbType,
         requiresSubjectMarker: input.descriptor.requiresSubjectMarker,
         motionFormat: 'legacy-json-v2',
+        // Released apps require this field even though those chunks are not uploaded.
         jsonChunkCount: chunks.length,
         jsonCompression: 'gzip',
         jsonCompressedChunkCount: compressedChunks.length,
@@ -241,12 +242,11 @@ async function publish(releaseId, version, glosses, dryRun, inputs = {}) {
     releasePath,
     version,
     phraseCount: phrases.length,
-    signs: signs.map(({metadata, chunks, compressedChunks}) => ({
+    signs: signs.map(({metadata, compressedChunks}) => ({
       id: metadata.id,
       gloss: metadata.gloss,
       sizeBytes: metadata.sizeBytes,
       sha256: metadata.sha256,
-      chunkCount: chunks.length,
       compressedSizeBytes: metadata.compressedSizeBytes,
       compressedChunkCount: compressedChunks.length,
     })),
@@ -270,19 +270,9 @@ async function publish(releaseId, version, glosses, dryRun, inputs = {}) {
     throw new Error('The active JSON pointer changed during preparation; run publication again.');
   }
   await firestoreRequest(token, 'POST', `signJsonReleases?documentId=${encodeURIComponent(releaseId)}`, firestoreDocument(manifest));
-  for (const {metadata, chunks, compressedChunks} of signs) {
-    for (const [index, contentBase64] of chunks.entries()) {
-      const documentId = String(index).padStart(4, '0');
-      const chunkPath = `${releasePath}/motions/${metadata.id}/chunks?documentId=${documentId}`;
-      await firestoreRequest(token, 'POST', chunkPath, firestoreDocument({
-        releaseId,
-        signId: metadata.id,
-        index,
-        count: chunks.length,
-        sha256: metadata.sha256,
-        contentBase64,
-      }));
-    }
+  // Only the gzip copy is uploaded: the uncompressed copy took over 90% of the
+  // storage and app versions since 1.5.2 never read it when gzip is declared.
+  for (const {metadata, compressedChunks} of signs) {
     for (const [index, contentBase64] of compressedChunks.entries()) {
       const documentId = String(index).padStart(4, '0');
       const chunkPath = `${releasePath}/motions/${metadata.id}/compressedChunks?documentId=${documentId}`;

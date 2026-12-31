@@ -112,7 +112,7 @@ function createJsonReleaseClient({request = fetch, getToken} = {}) {
     return compressed ? zlib.gunzipSync(bytes, {maxOutputLength: sign.sizeBytes}) : bytes;
   }
 
-  async function readSign(releaseId, sign, verifyFallback = false) {
+  async function readSign(releaseId, sign) {
     const bytes = await chunks(releaseId, sign, sign.jsonCompression === 'gzip');
     if (bytes.length !== sign.sizeBytes || hash(bytes) !== sign.sha256) {
       throw new Error(`JSON content size/hash mismatch for ${sign.gloss}.`);
@@ -122,14 +122,10 @@ function createJsonReleaseClient({request = fetch, getToken} = {}) {
         || hash(Buffer.from(JSON.stringify(motion.avatarProfile ?? {}))) !== sign.profileSha256) {
       throw new Error(`JSON motion/profile mismatch for ${sign.gloss}.`);
     }
-    if (verifyFallback && sign.jsonCompression === 'gzip') {
-      const fallback = await chunks(releaseId, sign, false);
-      if (!fallback.equals(bytes)) throw new Error(`Fallback chunks differ for ${sign.gloss}.`);
-    }
     return {metadata: sign, bytes, motion};
   }
 
-  async function download(manifest, fallbackGlosses = []) {
+  async function download(manifest) {
     validateManifest(manifest);
     const results = Array(manifest.signs.length);
     let next = 0;
@@ -137,19 +133,19 @@ function createJsonReleaseClient({request = fetch, getToken} = {}) {
       while (next < manifest.signs.length) {
         const index = next++;
         const sign = manifest.signs[index];
-        results[index] = await readSign(manifest.releaseId, sign, fallbackGlosses.includes(sign.gloss));
+        results[index] = await readSign(manifest.releaseId, sign);
       }
     }
     await Promise.all(Array.from({length: Math.min(4, results.length)}, worker));
     return results;
   }
 
-  async function verify(manifest, fallbackGlosses = []) {
+  async function verify(manifest) {
     const remote = validateManifest((await document(`signJsonReleases/${safeId(manifest.releaseId)}`)).data);
     if (!isDeepStrictEqual(remote.signs, manifest.signs) || !isDeepStrictEqual(remote.phrases, manifest.phrases)) {
       throw new Error('Published JSON manifest differs from the prepared release.');
     }
-    const verified = await download(remote, fallbackGlosses);
+    const verified = await download(remote);
     return {releaseId: remote.releaseId, version: remote.version, signs: verified.length, phrases: remote.phrases.length};
   }
 

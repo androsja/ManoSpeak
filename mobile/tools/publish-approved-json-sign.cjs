@@ -368,7 +368,7 @@ async function publishApprovedSigns(options, dependencies = {}) {
     }
     if (options.verifyOnly) {
       log(`Verifying ${snapshot.manifest.releaseId}...`);
-      const verification = await client.verify(snapshot.manifest, options.glosses);
+      const verification = await client.verify(snapshot.manifest);
       await client.assertActive(snapshot);
       return finish({status: 'verified', ...verification});
     }
@@ -385,7 +385,7 @@ async function publishApprovedSigns(options, dependencies = {}) {
       && local.signs.every(sign => sameSign(sign.metadata, snapshot.manifest.signs.find(item => item.gloss === sign.metadata.gloss)));
     if (unchanged) {
       log('Requested signs are already current; verifying without creating a release.');
-      const verification = await client.verify(snapshot.manifest, options.glosses);
+      const verification = await client.verify(snapshot.manifest);
       await client.assertActive(snapshot);
       const backupCadence = await backUpIfDue(snapshot);
       return finish({status: 'already-current', ...verification, backupCadence});
@@ -413,8 +413,8 @@ async function publishApprovedSigns(options, dependencies = {}) {
       accessTokenProvider: getToken,
       expectedPointerUpdateTime: snapshot.pointer.updateTime,
       beforeActivate: async uploaded => {
-        log('Verifying uploaded JSON and fallback chunks before activation...');
-        const verification = await client.verify(uploaded.manifest, uploaded.manifest.signs.map(sign => sign.gloss));
+        log('Verifying uploaded JSON before activation...');
+        const verification = await client.verify(uploaded.manifest);
         writeJson(path.join(directory, 'verified-before-activation.json'), verification);
       },
       onPublished: summary => writeJson(path.join(directory, 'publication.json'), {...summary, countedGlosses}),
@@ -422,7 +422,7 @@ async function publishApprovedSigns(options, dependencies = {}) {
     const active = await client.active();
     if (active.manifest.releaseId !== staged.release.manifest.releaseId) throw new Error('The published release is no longer active; inspect the saved evidence.');
     log('Verifying the active pointer and downloaded JSON...');
-    const verification = await client.verify(staged.release.manifest, options.glosses);
+    const verification = await client.verify(staged.release.manifest);
     await client.assertActive(active);
     const backupCadence = await backUpIfDue(active);
     log(`Backup cadence: ${backupCadence.signsSinceBackup}/${BACKUP_EVERY_SIGNS} changed or new signs.`);

@@ -126,8 +126,8 @@ It runs the published-sign build, avatar audit, release asset verification,
 Jest, typecheck and lint. It reads the active JSON release, retains unrequested
 live motions and existing phrases, and selects the next unused release ID.
 New local phrases using a selected sign may be added; existing phrases are
-retained unchanged. A staged manifest and verification of all uploaded JSON
-and fallback chunks precede a conditional active-pointer update. The active
+retained unchanged. A staged manifest and verification of all uploaded
+gzip JSON precede a conditional active-pointer update. The active
 release is then verified again. An unchanged sign produces an `already-current`
 result without a new release or repeated validation gates.
 

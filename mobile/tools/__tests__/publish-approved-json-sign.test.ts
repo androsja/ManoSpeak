@@ -67,7 +67,7 @@ function remoteDocuments(test: Fixture) {
   docs.set('signJsonReleasePointers/lsc-co', document(test.snapshot.pointer.data));
   docs.set(`signJsonReleases/${test.release.manifest.releaseId}`, document(test.release.manifest));
   for (const sign of test.release.signs) {
-    for (const [folder, parts] of [['chunks', sign.chunks], ['compressedChunks', sign.compressedChunks]] as Array<[string, string[]]>) {
+    for (const [folder, parts] of [['compressedChunks', sign.compressedChunks]] as Array<[string, string[]]>) {
       parts.forEach((contentBase64, index) => docs.set(
         `signJsonReleases/${test.release.manifest.releaseId}/motions/${sign.metadata.id}/${folder}/${String(index).padStart(4, '0')}`,
         document({releaseId: test.release.manifest.releaseId, signId: sign.metadata.id,
@@ -158,7 +158,7 @@ describe('approved JSON sign publication command', () => {
       client, validate, publish: publisher, getToken, loadLocal: () => test.local, reportsRoot: path.join(test.root, 'reports'), log: jest.fn(),
     });
     expect(result.status).toBe('already-current');
-    expect(client.verify).toHaveBeenCalledWith(test.release.manifest, ['ENERO']);
+    expect(client.verify).toHaveBeenCalledWith(test.release.manifest);
     expect(validate).not.toHaveBeenCalled(); expect(publisher).not.toHaveBeenCalled(); expect(getToken).not.toHaveBeenCalled();
     expect(fs.existsSync(path.join(result.evidenceDirectory, 'result.json'))).toBe(true);
   });
@@ -244,7 +244,10 @@ describe('approved JSON sign publication command', () => {
     expect(docs.get('signJsonReleasePointers/lsc-co')!.fields.version).toEqual({integerValue: '6'});
     const activation = requests.findIndex(request => request.method === 'PATCH');
     expect(requests.slice(0, activation).some(request => request.method === 'GET'
-      && request.key.includes('lsc-co-json-v6/motions/lsc-co-enero/chunks/0000'))).toBe(true);
+      && request.key.includes('lsc-co-json-v6/motions/lsc-co-enero/compressedChunks/0000'))).toBe(true);
+    // The uncompressed copy must never be uploaded again.
+    expect(requests.some(request => request.key.includes('/chunks'))).toBe(false);
+    expect([...docs.keys()].some(key => key.includes('lsc-co-json-v6/') && key.includes('/chunks/'))).toBe(false);
     expect(fs.existsSync(path.join(result.evidenceDirectory, 'verified-before-activation.json'))).toBe(true);
     expect(result.backupCadence).toMatchObject({publishedSigns: earlierCount + 1,
       signsSinceBackup: earlierCount === 19 ? 0 : 1});
@@ -285,7 +288,7 @@ describe('approved JSON sign publication command', () => {
     expect(publisher).not.toHaveBeenCalled();
   });
 
-  it('verifies public compressed JSON and uncompressed fallback chunks and detects corruption', async () => {
+  it('verifies public compressed JSON without an uncompressed copy and detects corruption', async () => {
     const docs = remoteDocuments(test);
     const request = jest.fn(async (url: string) => {
       const key = url.split('/documents/')[1];
@@ -293,11 +296,11 @@ describe('approved JSON sign publication command', () => {
     });
     const client = createJsonReleaseClient({request});
     const active = await client.active();
-    await expect(client.verify(active.manifest, ['ENERO'])).resolves.toMatchObject({signs: 2, version: 5});
-    const key = `signJsonReleases/lsc-co-json-v5/motions/${test.release.signs[1].metadata.id}/chunks/0000`;
+    await expect(client.verify(active.manifest)).resolves.toMatchObject({signs: 2, version: 5});
+    const key = `signJsonReleases/lsc-co-json-v5/motions/${test.release.signs[1].metadata.id}/compressedChunks/0000`;
     const damaged = docs.get(key)!;
     damaged.fields.contentBase64 = {stringValue: Buffer.from('damaged').toString('base64')};
-    await expect(client.verify(active.manifest, ['ENERO'])).rejects.toThrow('Fallback chunks differ');
+    await expect(client.verify(active.manifest)).rejects.toThrow();
   });
 
   it('rejects a pointer that changes during verification', async () => {
