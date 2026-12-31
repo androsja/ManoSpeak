@@ -1,5 +1,55 @@
 # Firebase backup and JSON release recovery
 
+## Full backup command
+
+```bash
+python3 scripts/backup-firebase.py                    # new backup
+python3 scripts/backup-firebase.py --resume <STAMP>   # continue a failed run
+python3 scripts/backup-firebase.py --verify <STAMP>   # recheck local checksums
+```
+
+Requirements: `gcloud` and `firebase` logged in with the owner's account, Node
+24 LTS, and at least 10 GB free. The command replaces the one-off scripts used
+on December 2, 2026, which only worked for that day's account and file counts.
+
+Each backup is stored in `../Vozual-Firebase-Backups/vozual-lsc-prod/<STAMP>/`:
+
+| Folder | Content |
+| :--- | :--- |
+| `Firestore/` | Native export of every collection: users, access, billing, notifications and all historical sign releases |
+| `Authentication/` | Accounts, password-hash parameters and sign-in provider configuration |
+| `FunctionsDeployed/` | Deployed source ZIP, configuration and invocation permissions of each Function |
+| `Signs/active-release/` | Active sign release as readable JSON files, with catalog and phrases |
+| `LocalSource/` | Sign motions, drafts, generators, catalogs, and `functions/` with its ignored environment files |
+| `ProjectConfig/` | Remote Config, deployed rules, indexes and field overrides |
+| `HostingDeployed/` | Live Hosting files |
+| `ServiceInventory/` | Services, scheduler, Pub/Sub, Eventarc and IAM inventories |
+
+The run is complete only when it prints `COMPLETE` and `SHA256SUMS` exists. It
+stops with `INCOMPLETE` and the list of failed parts otherwise. Firestore is
+exported to the private bucket `vozual-lsc-prod-firestore-backup-20261130`
+first and then downloaded. The command never deletes the cloud export or older
+backups, so both locations grow with each run; removing any of them requires
+owner approval.
+
+Not included: Secret Manager values (its API was disabled on December 2),
+Analytics and Crashlytics history, service-account keys, and Google Play or App
+Store data. The parts are captured minutes apart, not as one atomic snapshot.
+
+### Recovery
+
+1. Run `--verify <STAMP>` before using a backup.
+2. Import `Firestore/` into a separate project first: upload the folder to a
+   bucket of that project and run `gcloud firestore import`. Never rehearse
+   against production.
+3. Import `Authentication/users.json` with `firebase auth:import` and the hash
+   parameters in `project-config.json`. Keep the UIDs, because purchases and
+   access records depend on them.
+4. Redeploy Functions from each source ZIP after recreating its environment
+   parameters, permissions, triggers and scheduler jobs from the inventories.
+5. Compare rules, indexes, Remote Config and Hosting before restoring them.
+6. To recover signs in the existing project, follow "Recovery boundary" below.
+
 ## December 2 pre-production snapshot
 
 At the owner's request, a new snapshot was captured under:
@@ -49,7 +99,12 @@ A local Firebase project snapshot was captured on November 30, 2026 at:
 
 `../Vozual-Firebase-Backups/vozual-lsc-prod/2026-11-30T151640Z/`
 
-It contains a completed native export of the default Firestore database, an
+On December 31, 2026 this local folder was no longer present on the owner's
+Mac. Its Firestore export remains in the private backup bucket under the same
+timestamp; the Authentication export was not found there. The description below
+records the original capture.
+
+It contained a completed native export of the default Firestore database, an
 Authentication account export, Firebase configuration and rules, the active
 Remote Config template, and sanitized service inventory. Its `SHA256SUMS`
 checksums were verified successfully. The backup README and manifest record

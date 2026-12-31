@@ -15,7 +15,7 @@ Welcome to the **Vozual** repository. This file serves as the main entry point a
 | [PERFORMANCE.md](file:///Users/jflorezgaleano/Documents/JulianFlorez/TraductorSeñas/docs/PERFORMANCE.md) | Mobile execution metrics (30+ FPS, <15MB model footprint, <100ms latency). |
 | [DESIGN.md](file:///Users/jflorezgaleano/Documents/JulianFlorez/TraductorSeñas/docs/DESIGN.md) | Vocal synthesis modulation (TTS) and UI translation presentation. |
 | [FIREBASE_ACTIVATION_AND_MONETIZATION.md](docs/FIREBASE_ACTIVATION_AND_MONETIZATION.md) | Accounts, access policy, Google Play billing, rollout and monetization boundaries. |
-| [FIREBASE_BACKUPS.md](docs/FIREBASE_BACKUPS.md) | Local Firebase data backups and JSON release archives after every 20 sign publications. |
+| [FIREBASE_BACKUPS.md](docs/FIREBASE_BACKUPS.md) | Full local Firebase backup command, recovery steps, and JSON release archives after every 20 sign publications. |
 | [WORKSPACE_STRUCTURE.md](docs/WORKSPACE_STRUCTURE.md) | Canonical repository layout, file destinations, and what must stay uncommitted. |
 | [ANDROID_INTERNAL_BILLING_HANDOFF.md](docs/ANDROID_INTERNAL_BILLING_HANDOFF.md) | Latest Google Play internal billing status, device evidence and remaining sandbox cases. |
 | [LSC_SIGN_INTERPRETATION_MANUAL.md](docs/LSC_SIGN_INTERPRETATION_MANUAL.md) | Authoring & interpretation guide distilled from INSOR DBLSC (neutral vs. discourse forms, 7 verb types, intensity, quantity, modality, aspect, classifiers, and flexible non-manual rules). |
@@ -38,7 +38,7 @@ Vozual/
 ├── mobile/                   # React Native app, tests, tools, and runtime assets
 ├── pruebas/                  # Manual and store validation plans/evidence indexes
 ├── schemas/                  # Versioned data contracts and fixtures
-├── scripts/                  # Cross-module maintenance and automation scripts
+├── scripts/                  # Cross-module maintenance, Firebase backup, and automation scripts
 ├── datasets/                 # Local ML datasets; ignored, stable input path for tools
 ├── analysis_results/         # Reviewed, versioned evaluation evidence only
 ├── local/                    # Ignored private source material and owner-only records
@@ -69,6 +69,15 @@ See [docs/WORKSPACE_STRUCTURE.md](docs/WORKSPACE_STRUCTURE.md) before adding a n
 - After owner approval has been recorded and the reviewed motion promoted, use `npm --prefix mobile run publish:sign -- "GLOSS"`. This is the standard JSON publication command. Reuse it instead of writing temporary auth, version-selection, chunk-upload, or hash-verification scripts.
 - When the owner asks Codex, Claude, or Antigravity to publish a sign from an editable draft, use `npm --prefix mobile run publish:draft -- "GLOSS"`. In an agent session, pass the exact Spanish recommendation with `--phrase` and its comma-separated LSC glosses with `--sequence`. Run with `--preview` to report the mandatory publication date, the aliases, exact phrase IDs and sequences, and projected phrase count. Use `--approved` only after the owner has visually approved the draft, explicitly approved the phrase and its sequence, and authorized Firebase publication. The command promotes the reviewed sources and calls the standard JSON publisher. A request to pause publication takes precedence.
 - For phrase-only publication, use `npm --prefix mobile run publish:phrase -- "SPANISH PHRASE" --sequence "GLOSS, GLOSS"`. Preview the exact phrase and sequence with `--preview`, and use `--approved` after explicit owner approval and publication authorization. Every gloss must exist in the active JSON release.
+
+### Firebase backups
+
+- **Full backup (users, Functions and every sign):** when the owner asks for a Firebase backup, run `python3 scripts/backup-firebase.py`. Do not write a new backup script or repeat the steps by hand.
+- It saves to `../Vozual-Firebase-Backups/vozual-lsc-prod/<STAMP>/` and captures all of Firestore (including every historical sign release), Authentication accounts, deployed Functions source, rules, indexes, Remote Config, Hosting, the active sign release as JSON files, and local sign sources and drafts.
+- It needs `gcloud` and `firebase` logged in with the owner's account, Node 24, and 10 GB free. Run it in the background: it downloads several gigabytes. A backup is valid only when it ends with `COMPLETE`. After a failure, continue with `--resume <STAMP>`; recheck an old copy with `--verify <STAMP>`.
+- **Signs only:** `npm --prefix mobile run publish:sign -- --backup-only`. The publisher also runs it automatically every 20 sign publications.
+- Take a full backup weekly and always before deleting or migrating Firebase data. The command never deletes anything; deleting old releases, cloud exports or local backups needs explicit owner approval.
+- Backups contain personal data and credentials. Never commit, share or print them. Restore only into a separate project first. See [docs/FIREBASE_BACKUPS.md](docs/FIREBASE_BACKUPS.md).
 
 ## 5. Quick Commands
 

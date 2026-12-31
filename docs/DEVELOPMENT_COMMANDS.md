@@ -157,9 +157,10 @@ npm --prefix mobile run publish:sign -- --verify-only
 `--dry-run` runs preparation and validation without Firebase writes.
 `--backup-only` downloads and verifies the current active JSON release, then
 archives its pointer, manifest, catalog, phrases and all motion JSON files
-locally without changing Firebase. Every real publication creates this same
-pre-publication archive before its first Firebase write; publication aborts if
-the archive cannot be completed. The publisher retains the 10 newest completed
+locally without changing Firebase. The publisher creates the same archive
+automatically after every 20 new or changed signs. For a full project backup
+(users, Functions and all sign releases), run `python3
+scripts/backup-firebase.py`; see `docs/FIREBASE_BACKUPS.md`. The publisher retains the 10 newest completed
 JSON release backup folders and prunes older ones after verifying a new
 archive. This limit applies only to `json-release-backups`, not to full
 Firestore backups or publication evidence. Backups are stored under
