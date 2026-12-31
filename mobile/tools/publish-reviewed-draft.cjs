@@ -67,6 +67,11 @@ function addPhrase(entries, manifest, language, spanish, sequence, gloss) {
   return matching ? entries : [...entries, proposed];
 }
 
+/** A sign new to Firebase is dated now; an already published sign keeps its original date. */
+function publicationDate(newSign, existing, now = new Date()) {
+  return newSign ? now.toISOString() : existing?.review?.publishedAt;
+}
+
 function assertUnchanged(sources) {
   for (const {file, original} of sources) {
     const current = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : undefined;
@@ -159,6 +164,8 @@ async function prepare(gloss, input, client, snapshot) {
   console.log(`\n${gloss} · ${active.releaseId}\nBorrador: ${path.relative(mobile, draft.file)}\nAlias: ${aliases.join(', ')}`);
   for (const phrase of pending) console.log(`${phrase.id}\n  ${phrase.spanish}\n  ${phrase.glossSequence.join(' · ')}`);
   console.log(`Recomendaciones en la próxima versión: ${active.phrases.length + pending.length}.`);
+  const recordedDate = publicationDate(newSign, existing);
+  console.log(`Fecha de publicación: ${newSign ? `${recordedDate} (se fija al publicar)` : recordedDate ?? 'sin registrar'}`);
   if (input.preview) return null;
   if (input.approved && pending.some(phrase => phrase.id !== requested)) {
     throw new Error('Hay otras frases nuevas en el catálogo. Revisa la lista con el modo interactivo.');
@@ -176,9 +183,11 @@ async function prepare(gloss, input, client, snapshot) {
     : {status: 'approved', approvedBy: 'project_owner', approvedAt: new Date().toISOString()};
   const scope = sameApproval ? priorReview.scope
     : 'The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool.';
+  const publishedAt = publicationDate(newSign, existing);
   entry.review = {
     ...existing?.review, status: 'approved', regionalVariants: existing?.review?.regionalVariants ?? [],
     ownerApproval, publicationStatus: 'owner-approved-prototype', reviewScope: scope,
+    ...(publishedAt ? {publishedAt} : {}),
   };
   const motion = {
     ...draft.value,
@@ -270,4 +279,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = {addPhrase, reviewPhrases};
+module.exports = {addPhrase, publicationDate, reviewPhrases};

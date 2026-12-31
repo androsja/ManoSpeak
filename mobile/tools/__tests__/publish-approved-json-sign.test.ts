@@ -6,7 +6,7 @@ import crypto from 'node:crypto';
 const {buildRelease, publish} = require('../publish-json-motion-release.cjs');
 const {createJsonReleaseClient} = require('../json-release-client.cjs');
 const {
-  assertApproved, backupCadenceProgress, chooseVersion, mergePhrases, parseArguments, publishApprovedSigns, sameSign, stageRelease,
+  assertApproved, assertPublicationDates, backupCadenceProgress, chooseVersion, mergePhrases, parseArguments, publishApprovedSigns, sameSign, stageRelease,
 } = require('../publish-approved-json-sign.cjs');
 
 const hash = (value: string | Buffer) => crypto.createHash('sha256').update(value).digest('hex');
@@ -103,6 +103,23 @@ describe('approved JSON sign publication command', () => {
     expect(() => assertApproved('ENERO', {...test.motion, publicationReview: {status: 'draft'}}, entry, ['ENERO'])).toThrow('needs an approved motion');
     expect(() => assertApproved('ENERO', test.motion, {...entry, review: {status: 'approved'}}, ['ENERO'])).toThrow('needs an approved motion');
     expect(() => assertApproved('ENERO', test.motion, entry, [])).toThrow('published_signs');
+  });
+
+  it('refuses to upload a new sign without a valid publication date', async () => {
+    const [sign] = test.local.signs;
+    const dated = (publishedAt?: string) => [{...sign, metadata: {...sign.metadata, publishedAt}}];
+    expect(() => assertPublicationDates(dated(), [])).toThrow('Missing publication date for new signs: ENERO');
+    expect(() => assertPublicationDates(dated('ayer'), [])).toThrow('Missing publication date');
+    expect(() => assertPublicationDates(dated(approvedAt), [])).not.toThrow();
+    expect(() => assertPublicationDates(dated(), test.snapshot.manifest.signs)).not.toThrow();
+
+    const manifest = {...test.snapshot.manifest, signs: test.snapshot.manifest.signs.filter((item: {gloss: string}) => item.gloss !== 'ENERO')};
+    const client = {active: jest.fn().mockResolvedValue({...test.snapshot, manifest})};
+    const validate = jest.fn(); const publisher = jest.fn();
+    await expect(publishApprovedSigns(parseArguments(['ENERO']), {
+      client, validate, publish: publisher, loadLocal: () => test.local, reportsRoot: path.join(test.root, 'reports'), log: jest.fn(),
+    })).rejects.toThrow('Missing publication date');
+    expect(validate).not.toHaveBeenCalled(); expect(publisher).not.toHaveBeenCalled();
   });
 
   it('retains remote motions despite unrelated local edits and replaces only the requested sign', () => {

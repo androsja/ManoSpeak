@@ -409,8 +409,9 @@ notification event for v114, so this metadata correction sent no push. The
 badge itself is rendered from release metadata and does not require an app
 binary update; reopen or refresh the library on code32 to check it.
 
-For every newly published sign, set `review.publishedAt` in the linguistic
-catalog to the UTC release-activation timestamp. The JSON publisher copies it
+For every new sign, `review.publishedAt` in the linguistic catalog is mandatory
+before upload. `publish:draft` sets the UTC publication time automatically and
+`publish:sign` rejects a new sign without it. The JSON publisher copies it
 into the sign manifest, where the library uses it for the seven-day NUEVA
 badge. Preserve existing timestamps on later releases. If a published sign is
 missing this field, recover its first-release timestamp from immutable release

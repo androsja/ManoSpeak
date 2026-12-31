@@ -80,6 +80,17 @@ function loadLocal(glosses) {
   return {signs, phrases: all.manifest.phrases};
 }
 
+/** New signs must carry their publication date before anything is uploaded. */
+function assertPublicationDates(signs, activeSigns) {
+  const missing = signs.map(sign => sign.metadata)
+    .filter(({gloss, publishedAt}) => !activeSigns.some(sign => sign.gloss === gloss)
+      && !(typeof publishedAt === 'string' && Number.isFinite(Date.parse(publishedAt))))
+    .map(({gloss}) => gloss);
+  if (missing.length) {
+    throw new Error(`Missing publication date for new signs: ${missing.join(', ')}. Set review.publishedAt (UTC, ISO 8601) in lsc_linguistic_catalog.json before publishing.`);
+  }
+}
+
 function runValidation(directory, log) {
   const gates = [
     ['build:published-signs'], ['audit:avatar-signs'], ['verify:release-assets'],
@@ -366,6 +377,7 @@ async function publishApprovedSigns(options, dependencies = {}) {
       return finish({status: 'backup-created', ...progress.backup});
     }
     const local = localLoader(options.glosses);
+    assertPublicationDates(local.signs, snapshot.manifest.signs);
     const availableGlosses = Array.from(new Set([...snapshot.manifest.signs.map(sign => sign.gloss), ...options.glosses]));
     const phrases = mergePhrases(snapshot.manifest.phrases, local.phrases, availableGlosses, options.glosses);
     dependencies.checkReview?.({snapshot, local, phrases});
@@ -435,4 +447,4 @@ if (require.main === module) {
   })().catch(error => { process.stderr.write(`${error.message}\n`); process.exitCode = 1; });
 }
 
-module.exports = {assertApproved, backupCadenceProgress, chooseVersion, createActiveReleaseBackup, loadLocal, mergePhrases, parseArguments, pruneOldReleaseBackups, publishApprovedSigns, sameSign, stageRelease};
+module.exports = {assertApproved, assertPublicationDates, backupCadenceProgress, chooseVersion, createActiveReleaseBackup, loadLocal, mergePhrases, parseArguments, pruneOldReleaseBackups, publishApprovedSigns, sameSign, stageRelease};
