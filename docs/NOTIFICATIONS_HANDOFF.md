@@ -17,6 +17,9 @@ broadcast campaigns.
   weekday, IANA time zone, quiet-hour interval, and sign-language catalogue.
 - The default is weekly, Wednesday at 18:00 in the installation time zone,
   with quiet hours disabled. Times are offered in 15-minute increments.
+- The app offers quiet hours only for immediate delivery. Saving a daily or
+  weekly schedule turns them off and keeps the chosen interval for later.
+  Schedules saved by earlier builds keep their quiet hours until saved again.
 - Immediate mode sends for each qualifying release. Daily and weekly modes
   group distinct new sign IDs across releases in that window. Empty windows
   produce no message. Quiet hours defer immediate or scheduled delivery until

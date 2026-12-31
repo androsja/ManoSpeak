@@ -236,11 +236,16 @@ export function NotificationPreferencesScreen({onClose}: PreferencesScreenProps)
 
   const save = async (consentedOverride?: boolean) => {
     if (!preferences) return;
-    const deliveryMinute = parseMinuteOfDay(deliveryTime);
-    const quietStartMinute = parseMinuteOfDay(quietStart);
-    const quietEndMinute = parseMinuteOfDay(quietEnd);
-    if (deliveryMinute === null || quietStartMinute === null || quietEndMinute === null
-        || quietStartMinute === quietEndMinute) {
+    const frequency = preferences.frequencyByType.new_signs;
+    const isDigest = frequency === 'daily' || frequency === 'weekly';
+    // Hidden time fields must not block saving, so they fall back to the stored values.
+    const deliveryMinute = isDigest ? parseMinuteOfDay(deliveryTime)
+      : preferences.deliveryTime.hour * 60 + preferences.deliveryTime.minute;
+    const quietVisible = frequency === 'immediate' && preferences.quietHours.enabled;
+    const editedStart = parseMinuteOfDay(quietStart);
+    const editedEnd = parseMinuteOfDay(quietEnd);
+    const quietValid = editedStart !== null && editedEnd !== null && editedStart !== editedEnd;
+    if (deliveryMinute === null || (quietVisible && !quietValid)) {
       setError(t('notifications.preferences.invalidTime'));
       setMessage('');
       return;
@@ -249,7 +254,12 @@ export function NotificationPreferencesScreen({onClose}: PreferencesScreenProps)
       ...preferences,
       consented: consentedOverride ?? preferences.consented,
       deliveryTime: {hour: Math.floor(deliveryMinute / 60), minute: deliveryMinute % 60},
-      quietHours: {...preferences.quietHours, startMinute: quietStartMinute, endMinute: quietEndMinute},
+      quietHours: {
+        // Digests already have a chosen send time; quiet hours would silently move it.
+        enabled: preferences.quietHours.enabled && !isDigest,
+        startMinute: quietValid ? editedStart : preferences.quietHours.startMinute,
+        endMinute: quietValid ? editedEnd : preferences.quietHours.endMinute,
+      },
     };
     setSaving(true);
     setError('');
@@ -270,6 +280,13 @@ export function NotificationPreferencesScreen({onClose}: PreferencesScreenProps)
       setSaving(false);
     }
   };
+
+  const quietStartMinute = parseMinuteOfDay(quietStart);
+  const quietEndMinute = parseMinuteOfDay(quietEnd);
+  const quietEndsNextDay = quietStartMinute !== null && quietEndMinute !== null
+    && quietEndMinute < quietStartMinute;
+  const quietRangeValid = quietStartMinute !== null && quietEndMinute !== null
+    && quietStartMinute !== quietEndMinute;
 
   const frequencyOptions: Array<{
     value: NotificationPreferences['frequencyByType']['new_signs']; label: string; detail: string;
@@ -382,7 +399,7 @@ export function NotificationPreferencesScreen({onClose}: PreferencesScreenProps)
               style={styles.timeZoneValue}>{preferences.timeZone}</Text>
           </View>
 
-          <View style={styles.preferenceSection}>
+          {preferences.frequencyByType.new_signs === 'immediate' && <View style={styles.preferenceSection}>
             <View style={styles.quietHeading}>
               <View style={styles.quietCopy}>
                 <Text accessibilityRole="header" style={styles.sectionTitle}>{t('notifications.preferences.quietHours')}</Text>
@@ -397,13 +414,20 @@ export function NotificationPreferencesScreen({onClose}: PreferencesScreenProps)
                 trackColor={{false: '#405267', true: '#168D8B'}}
                 thumbColor={preferences.quietHours.enabled ? '#16D9D1' : '#B6C4D4'} />
             </View>
-            <View style={styles.timeFieldsRow}>
+            {preferences.quietHours.enabled && <View style={styles.timeFieldsRow}>
               <TimeField testID="notification-quiet-start" label={t('notifications.preferences.quietStart')}
                 value={quietStart} onChange={setQuietStart} disabled={saving} />
-              <TimeField testID="notification-quiet-end" label={t('notifications.preferences.quietEnd')}
+              <TimeField testID="notification-quiet-end" label={t(quietEndsNextDay
+                ? 'notifications.preferences.quietEndNextDay' : 'notifications.preferences.quietEnd')}
                 value={quietEnd} onChange={setQuietEnd} disabled={saving} />
-            </View>
-          </View>
+            </View>}
+            {preferences.quietHours.enabled && quietRangeValid && (
+              <Text testID="notification-quiet-summary" style={styles.frequencyDetail}>
+                {t(quietEndsNextDay ? 'notifications.preferences.quietSummaryNextDay'
+                  : 'notifications.preferences.quietSummary', {start: quietStart, end: quietEnd})}
+              </Text>
+            )}
+          </View>}
 
           {message ? <Text accessibilityLiveRegion="polite" style={styles.successMessage}>{message}</Text> : null}
           {error ? <Text accessibilityRole="alert" style={styles.errorMessage}>{error}</Text> : null}
@@ -506,7 +530,7 @@ const styles = StyleSheet.create({
   timeInputDisabled: {opacity: 0.6},
   quietHeading: {flexDirection: 'row', alignItems: 'center', gap: 12},
   quietCopy: {flex: 1, gap: 5},
-  timeFieldsRow: {flexDirection: 'row', gap: 12},
+  timeFieldsRow: {flexDirection: 'row', alignItems: 'flex-end', gap: 12},
   consentCard: {padding: 14, borderRadius: 16, gap: 12, backgroundColor: '#15394B', borderWidth: 1, borderColor: '#168D8B'},
   consentTitle: {color: '#F7F9FC', fontSize: 14, fontWeight: '800'},
   pushActionButton: {minHeight: 44, paddingHorizontal: 14, alignItems: 'center', justifyContent: 'center', borderRadius: 12, backgroundColor: '#16D9D1'},

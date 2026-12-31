@@ -155,7 +155,7 @@ describe('NotificationInboxScreen', () => {
     expect(clearAll).toHaveBeenCalledTimes(1);
   });
 
-  it('loads the saved schedule and lets a user edit weekly delivery and quiet hours', async () => {
+  it('loads the saved schedule and lets a user edit weekly delivery', async () => {
     loadPreferencesMock.mockResolvedValue(defaultPreferences());
     savePreferencesMock.mockResolvedValue('off');
     const renderer = await renderPreferences();
@@ -167,9 +167,6 @@ describe('NotificationInboxScreen', () => {
 
     await act(async () => {
       deliveryInput.props.onChange('19:15');
-      renderer.root.findByProps({testID: 'notification-quiet-start'}).props.onChange('22:15');
-      renderer.root.findByProps({testID: 'notification-quiet-end'}).props.onChange('07:30');
-      renderer.root.findByProps({testID: 'notification-quiet-hours-enabled'}).props.onValueChange(true);
     });
     await act(async () => {
       renderer.root.findByProps({testID: 'notification-preferences-save'}).props.onPress();
@@ -177,7 +174,7 @@ describe('NotificationInboxScreen', () => {
     expect(savePreferencesMock).toHaveBeenCalledWith(expect.objectContaining({
       weeklyDay: 5,
       deliveryTime: {hour: 19, minute: 15},
-      quietHours: {enabled: true, startMinute: 1335, endMinute: 450},
+      quietHours: {enabled: false, startMinute: 1260, endMinute: 480},
     }));
     expect(renderer.root.findAll(node => String(node.type) === 'Text')
       .some(node => node.props.children === 'notifications.preferences.pushOff')).toBe(true);
@@ -195,7 +192,7 @@ describe('NotificationInboxScreen', () => {
     expect(consent.props.disabled).toBe(true);
     expect(renderer.root.findAll(node => String(node.type) === 'Text')
       .some(node => node.props.children === 'notifications.preferences.pushNeedsFrequency')).toBe(true);
-    expect(renderer.root.findByProps({testID: 'notification-quiet-start'}).props.disabled).toBe(false);
+    expect(renderer.root.findAll(node => node.props.testID === 'notification-quiet-hours-enabled')).toHaveLength(0);
     expect(renderer.root.findByProps({testID: 'notification-frequency-off'}).props.accessibilityState.selected).toBe(true);
     await act(async () => renderer.root.findByProps({testID: 'notification-preferences-save'}).props.onPress());
     expect(savePreferencesMock).toHaveBeenCalledWith(expect.objectContaining({
@@ -238,10 +235,44 @@ describe('NotificationInboxScreen', () => {
       .toBe('notifications.preferences.pushEnable');
   });
 
+  it('offers quiet hours only for immediate delivery and explains when they end the next day', async () => {
+    loadPreferencesMock.mockResolvedValue({...defaultPreferences(), frequencyByType: {new_signs: 'immediate'}});
+    savePreferencesMock.mockResolvedValue('off');
+    const renderer = await renderPreferences();
+    const count = (testID: string) => renderer.root.findAll(node => node.props.testID === testID).length;
+    expect(count('notification-quiet-start')).toBe(0);
+    await act(async () => renderer.root.findByProps({testID: 'notification-quiet-hours-enabled'}).props.onValueChange(true));
+    expect(renderer.root.findByProps({testID: 'notification-quiet-end'}).props.label).toBe('notifications.preferences.quietEndNextDay');
+    expect(renderer.root.findByProps({testID: 'notification-quiet-summary'}).props.children)
+      .toBe('notifications.preferences.quietSummaryNextDay');
+
+    await act(async () => renderer.root.findByProps({testID: 'notification-quiet-start'}).props.onChange('06:00'));
+    expect(renderer.root.findByProps({testID: 'notification-quiet-end'}).props.label).toBe('notifications.preferences.quietEnd');
+    expect(renderer.root.findByProps({testID: 'notification-quiet-summary'}).props.children)
+      .toBe('notifications.preferences.quietSummary');
+
+    await act(async () => renderer.root.findByProps({testID: 'notification-quiet-start'}).props.onChange('08:00'));
+    await act(async () => renderer.root.findByProps({testID: 'notification-preferences-save'}).props.onPress());
+    expect(savePreferencesMock).not.toHaveBeenCalled();
+
+    await act(async () => renderer.root.findByProps({testID: 'notification-quiet-start'}).props.onChange('22:15'));
+    await act(async () => renderer.root.findByProps({testID: 'notification-preferences-save'}).props.onPress());
+    expect(savePreferencesMock).toHaveBeenLastCalledWith(expect.objectContaining({
+      quietHours: {enabled: true, startMinute: 1335, endMinute: 480},
+    }));
+
+    await act(async () => renderer.root.findByProps({testID: 'notification-frequency-daily'}).props.onPress());
+    expect(count('notification-quiet-hours-enabled')).toBe(0);
+    await act(async () => renderer.root.findByProps({testID: 'notification-preferences-save'}).props.onPress());
+    expect(savePreferencesMock).toHaveBeenLastCalledWith(expect.objectContaining({
+      quietHours: {enabled: false, startMinute: 1335, endMinute: 480},
+    }));
+  });
+
   it('rejects invalid times before saving', async () => {
     loadPreferencesMock.mockResolvedValue(defaultPreferences());
     const renderer = await renderPreferences();
-    await act(async () => renderer.root.findByProps({testID: 'notification-quiet-start'}).props.onChange('22:10'));
+    await act(async () => renderer.root.findByProps({testID: 'notification-delivery-time'}).props.onChange('22:10'));
     await act(async () => {
       renderer.root.findByProps({testID: 'notification-preferences-save'}).props.onPress();
     });
