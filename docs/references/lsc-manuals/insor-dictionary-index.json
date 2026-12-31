@@ -4,10 +4,10 @@
   "pdfPageOffset": 52,
   "totalEntries": 1184,
   "statusCounts": {
-    "not_started": 1062,
+    "not_started": 1061,
     "approved": 103,
     "legacy_approved": 17,
-    "draft": 2
+    "draft": 3
   },
   "entries": [
     {
@@ -4550,8 +4550,9 @@
         133
       ],
       "section": "I. HOMBRE > Tiempo: Días de la semana",
-      "status": "not_started",
-      "catalogGloss": null
+      "status": "draft",
+      "catalogGloss": "DOMINGO",
+      "draftPath": "mobile/assets/motions/drafts/family/domingo.authoring.json"
     },
     {
       "entry": "¿DÓNDE?",

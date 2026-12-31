@@ -26,14 +26,13 @@
     "referencePdfPage": 51,
     "alphabetPage": 573,
     "alphabetPdfPage": 625,
-    "axesPage": 572,
-    "axesPdfPage": 624,
-    "section": "Tabla con configuraciones manuales (Mano en M, p. LI / PDF p. 51), Anexo 3 — Referencia para orientación y movimiento (p. 572 / PDF p. 624, ATRÁS/ADELANTE), & Alfabeto manual — M (p. 573 / PDF p. 625)"
+    "section": "Tabla con configuraciones manuales (Mano en M, p. LI / PDF p. 51) & Alfabeto manual — M (p. 573 / PDF p. 625)"
   },
-  "description": "The right hand is raised beside the right shoulder in configuration 'M' (index, middle, and ring fingers straight and held close together angling forward, outward, and slightly downward over the tucked thumb, with the pinky curled tightly into the palm), palm angled downward, outward, and forward. With the elbow lowered beside the right side, the hand performs three short repeated forward pulses ('de atrás hacia adelante varias veces') along the forward-outward arrow axis. The left arm rests relaxed beside the hip.",
-  "authoringNotes": "LSC Interpretation Checklist (INSOR DBLSC printed p. 131 / PDF p. 183 + Annex 3 p. 572 / PDF p. 624 'ATRÁS/ADELANTE' + SignWriting 2023 p. 81 / PDF p. 95 'martes'): (1) Entry type: single lexical noun ('Segundo día de la semana'); example 'PRÓXIMO MARTES ESTADIO BALONCESTO PRO1 JUGAR'. (2) Doublets/homonyms: none noted; Spanish invariable noun 'martes' covers both singular ('el martes') and plural ('los martes'). (3) Motivation (racional): initialized from manual alphabet 'M' (inferred from form; INSOR omits an explicit parenthetical note under MARTES). (4) Scope: neutral calendar weekday citation form. (5) Spatial/Verb class: none (verbType: 'none', requiresSubjectMarker: false). (6) Modifiable axes: none in neutral citation. (7) Non-manual markers: INSOR p. 131 photograph shows calm closed lips and relaxed brows, and neither SignWriting entry includes facial diacritics; therefore animated facial controls stay at neutral resting baseline (smile 0, mouthPucker 0, mouthOpening 0, eyeWidening 0, browRaise 0). Optional conversational mouthing ('ma-'/'martes') or brief natural gaze toward the hand are contextual rather than obligatory and are documented for future rig capabilities. (8) Movement & anatomy refinement: uses analytic solveElbow (upperArm 0.32, forearm 0.29, elbowHint [0.19, 0.96, -0.10]) so arm lengths stay invariant on every frame; positions the right wrist cleanly beside the shoulder (x=0.270 -> 0.255, y=0.702 -> 0.720, z=-0.205 -> -0.290) matching the INSOR p. 131 shoulder separation while keeping fingertips inside the 100% phone viewport left margin (x >= 0.171); pairs the primary -z forward pulse (-8.5 cm) with a subtle diagonal forward-outward-downward beat (-1.5 cm X, +1.8 cm Y, ~5 deg wrist nod) following the INSOR arrow so the 3 pulses remain legible in VOZUAL's orthographic front camera; pending owner visual review and Deaf-led regional review.",
+  "ownerReference": "Owner-provided 6-frame demonstration, 2026-12-31",
+  "description": "The right hand is raised in front of the right shoulder/collarbone in configuration 'M' (index, middle, and ring fingers extended downward with natural visible separation over the tucked thumb, with the pinky curled into the palm, back of the hand forward/up and palm facing downward/inward) with the elbow out to the side. The hand moves smoothly up and down three times in front of the right shoulder/upper chest: rising to cheek/nose height and lowering down clearly in front of the upper chest over the dark shirt, three times cleanly. The left arm rests relaxed beside the hip.",
+  "authoringNotes": "LSC Interpretation Checklist (INSOR DBLSC printed p. 131 / PDF p. 183 + SignWriting 2023 p. 81 / PDF p. 95 'martes' + owner 6-frame demonstration & visual reviews 2026-12-31): The owner's demonstration supersedes the INSOR photograph for hand location (in front of the right shoulder/upper chest), hanging 'M' wrist orientation, elbow abduction, and vertical up-and-down movement ('subir y bajar la mano haciendo la M'). Per 2026-12-31 owner visual reviews: (a) index (-9 deg) and ring (+11 deg) spread naturally apart from middle so the three 'M' fingers show clear separation; (b) the lowest pose lowers further (rightWrist y=0.700, fingertips ~0.81) so all three hanging fingers sit clearly over the upper chest/black shirt; (c) the up-and-down lowering beat repeats three times (UP 1 -> DOWN 1 -> UP 2 -> DOWN 2 -> UP 3 -> DOWN 3). (1) Entry type: single lexical noun ('Segundo día de la semana'); example 'PRÓXIMO MARTES ESTADIO BALONCESTO PRO1 JUGAR'. (2) Doublets/homonyms: none noted; Spanish invariable noun 'martes' covers singular and plural ('los martes'). (3) Motivation (racional): initialized from manual alphabet 'M' (inferred). (4) Scope: neutral calendar weekday citation form. (5) Spatial/Verb class: none (verbType: 'none', requiresSubjectMarker: false). (6) Modifiable axes: none in neutral citation. (7) Non-manual markers: the owner's 6 demonstration frames, INSOR p. 131 photograph, and SignWriting p. 81 all show neutral closed lips, relaxed brows, and direct gaze; therefore animated facial controls stay at neutral resting baseline (smile 0, mouthPucker 0, mouthOpening 0, eyeWidening 0, browRaise 0), with optional conversational mouthing ('ma-'/'martes') noted as contextual rather than obligatory. (8) Movement & anatomy calibration: uses analytic solveElbow (upperArm 0.32, forearm 0.29, elbowHint [-0.05, 1.15, 0.0]) so bone lengths remain constant across every frame; pending owner visual review in 3D and Deaf-led regional review.",
   "fps": 30,
-  "durationMs": 1700,
+  "durationMs": 2100,
   "coordinateSpace": "normalized-body-x-right-y-down-z-away",
   "restPose": {
     "leftElbow": [
@@ -54,9 +53,9 @@
       0
     ],
     "elbowHint": [
-      0.19,
-      0.96,
-      -0.1
+      -0.05,
+      1.15,
+      0
     ],
     "upperArm": 0.32,
     "forearm": 0.29
@@ -67,23 +66,23 @@
     "palmScale": 0.9,
     "restRotationsDegrees": {
       "thumb": [
-        [26, 26, -38],
-        [56, 4, -6],
-        [38, 0, 0]
+        [38, 32, -12],
+        [54, 0, 0],
+        [30, 0, 0]
       ],
       "index": [
-        [78, 0, 1],
-        [8, 0, 0],
+        [14, 0, -6],
+        [6, 0, 0],
         [4, 0, 0]
       ],
       "middle": [
-        [80, 0, 0],
-        [8, 0, 0],
+        [16, 0, 0],
+        [6, 0, 0],
         [4, 0, 0]
       ],
       "ring": [
-        [82, 0, -1],
-        [8, 0, 0],
+        [18, 0, 7],
+        [6, 0, 0],
         [4, 0, 0]
       ],
       "pinky": [
@@ -94,24 +93,24 @@
     },
     "jointRotationsDegrees": {
       "thumb": [
-        [26, 26, -38],
-        [56, 4, -6],
-        [38, 0, 0]
+        [38, 32, -12],
+        [54, 0, 0],
+        [30, 0, 0]
       ],
       "index": [
-        [78, 0, 1],
-        [8, 0, 0],
-        [4, 0, 0]
+        [74, 0, -9],
+        [10, 0, 0],
+        [6, 0, 0]
       ],
       "middle": [
-        [80, 0, 0],
-        [8, 0, 0],
-        [4, 0, 0]
+        [76, 0, 0],
+        [10, 0, 0],
+        [6, 0, 0]
       ],
       "ring": [
-        [82, 0, -1],
-        [8, 0, 0],
-        [4, 0, 0]
+        [78, 0, 11],
+        [10, 0, 0],
+        [6, 0, 0]
       ],
       "pinky": [
         [88, 0, 0],
@@ -123,98 +122,106 @@
   "keyframes": [
     {
       "ms": 0,
-      "label": "ready-M-back-start",
-      "rightWrist": [0.27, 0.702, -0.205],
-      "rightDirection": [-0.02, -0.91, -0.41],
-      "rightAcross": [0.76, -0.1, -0.64],
-      "curl": 1
+      "label": "ready-raise",
+      "rightWrist": [0.315, 0.6, -0.205],
+      "rightDirection": [0.12, -0.45, -0.88],
+      "rightAcross": [0.97, -0.06, 0.22],
+      "curl": 0.65
     },
     {
-      "ms": 167,
-      "label": "ready-M-back-hold",
-      "rightWrist": [0.27, 0.702, -0.205],
-      "rightDirection": [-0.02, -0.91, -0.41],
-      "rightAcross": [0.76, -0.1, -0.64],
-      "curl": 1
+      "ms": 200,
+      "label": "up-1",
+      "rightWrist": [0.335, 0.53, -0.215],
+      "rightDirection": [0.08, -0.32, -0.94],
+      "rightAcross": [0.98, -0.04, 0.14],
+      "curl": 0.86
     },
     {
-      "ms": 367,
-      "label": "forward-1",
-      "rightWrist": [0.255, 0.72, -0.29],
-      "rightDirection": [-0.06, -0.87, -0.49],
-      "rightAcross": [0.74, -0.14, -0.66],
-      "curl": 1
+      "ms": 267,
+      "label": "up-1-hold",
+      "rightWrist": [0.335, 0.53, -0.215],
+      "rightDirection": [0.08, -0.32, -0.94],
+      "rightAcross": [0.98, -0.04, 0.14],
+      "curl": 0.86
     },
     {
-      "ms": 400,
-      "label": "forward-1-hold",
-      "rightWrist": [0.255, 0.72, -0.29],
-      "rightDirection": [-0.06, -0.87, -0.49],
-      "rightAcross": [0.74, -0.14, -0.66],
+      "ms": 533,
+      "label": "down-1",
+      "rightWrist": [0.352, 0.7, -0.235],
+      "rightDirection": [0.06, -0.02, -0.998],
+      "rightAcross": [0.99, -0.02, 0.08],
       "curl": 1
     },
     {
       "ms": 600,
-      "label": "back-1",
-      "rightWrist": [0.268, 0.704, -0.212],
-      "rightDirection": [-0.02, -0.91, -0.41],
-      "rightAcross": [0.76, -0.1, -0.64],
+      "label": "down-1-hold",
+      "rightWrist": [0.352, 0.7, -0.235],
+      "rightDirection": [0.06, -0.02, -0.998],
+      "rightAcross": [0.99, -0.02, 0.08],
       "curl": 1
     },
     {
-      "ms": 800,
-      "label": "forward-2",
-      "rightWrist": [0.255, 0.72, -0.29],
-      "rightDirection": [-0.06, -0.87, -0.49],
-      "rightAcross": [0.74, -0.14, -0.66],
-      "curl": 1
+      "ms": 867,
+      "label": "up-2",
+      "rightWrist": [0.34, 0.535, -0.218],
+      "rightDirection": [0.08, -0.28, -0.95],
+      "rightAcross": [0.985, -0.04, 0.12],
+      "curl": 0.88
     },
     {
-      "ms": 833,
-      "label": "forward-2-hold",
-      "rightWrist": [0.255, 0.72, -0.29],
-      "rightDirection": [-0.06, -0.87, -0.49],
-      "rightAcross": [0.74, -0.14, -0.66],
-      "curl": 1
+      "ms": 933,
+      "label": "up-2-hold",
+      "rightWrist": [0.34, 0.535, -0.218],
+      "rightDirection": [0.08, -0.28, -0.95],
+      "rightAcross": [0.985, -0.04, 0.12],
+      "curl": 0.88
     },
     {
-      "ms": 1033,
-      "label": "back-2",
-      "rightWrist": [0.268, 0.704, -0.212],
-      "rightDirection": [-0.02, -0.91, -0.41],
-      "rightAcross": [0.76, -0.1, -0.64],
-      "curl": 1
-    },
-    {
-      "ms": 1233,
-      "label": "forward-3",
-      "rightWrist": [0.255, 0.72, -0.29],
-      "rightDirection": [-0.06, -0.87, -0.49],
-      "rightAcross": [0.74, -0.14, -0.66],
+      "ms": 1200,
+      "label": "down-2",
+      "rightWrist": [0.352, 0.7, -0.235],
+      "rightDirection": [0.06, -0.02, -0.998],
+      "rightAcross": [0.99, -0.02, 0.08],
       "curl": 1
     },
     {
       "ms": 1267,
-      "label": "forward-3-hold",
-      "rightWrist": [0.255, 0.72, -0.29],
-      "rightDirection": [-0.06, -0.87, -0.49],
-      "rightAcross": [0.74, -0.14, -0.66],
+      "label": "down-2-hold",
+      "rightWrist": [0.352, 0.7, -0.235],
+      "rightDirection": [0.06, -0.02, -0.998],
+      "rightAcross": [0.99, -0.02, 0.08],
       "curl": 1
     },
     {
-      "ms": 1467,
-      "label": "recover-3",
-      "rightWrist": [0.266, 0.706, -0.22],
-      "rightDirection": [-0.02, -0.91, -0.41],
-      "rightAcross": [0.76, -0.1, -0.64],
+      "ms": 1533,
+      "label": "up-3",
+      "rightWrist": [0.34, 0.535, -0.218],
+      "rightDirection": [0.08, -0.28, -0.95],
+      "rightAcross": [0.985, -0.04, 0.12],
+      "curl": 0.88
+    },
+    {
+      "ms": 1600,
+      "label": "up-3-hold",
+      "rightWrist": [0.34, 0.535, -0.218],
+      "rightDirection": [0.08, -0.28, -0.95],
+      "rightAcross": [0.985, -0.04, 0.12],
+      "curl": 0.88
+    },
+    {
+      "ms": 1867,
+      "label": "down-3",
+      "rightWrist": [0.352, 0.7, -0.235],
+      "rightDirection": [0.06, -0.02, -0.998],
+      "rightAcross": [0.99, -0.02, 0.08],
       "curl": 1
     },
     {
-      "ms": 1700,
+      "ms": 2100,
       "label": "finish-hold",
-      "rightWrist": [0.266, 0.706, -0.22],
-      "rightDirection": [-0.02, -0.91, -0.41],
-      "rightAcross": [0.76, -0.1, -0.64],
+      "rightWrist": [0.352, 0.7, -0.235],
+      "rightDirection": [0.06, -0.02, -0.998],
+      "rightAcross": [0.99, -0.02, 0.08],
       "curl": 1
     }
   ],
@@ -229,7 +236,7 @@
       "browRaise": 0
     },
     {
-      "frame": 51,
+      "frame": 63,
       "transitionFrames": 0,
       "smile": 0,
       "mouthPucker": 0,
@@ -240,16 +247,16 @@
   ],
   "strokes": [
     {
-      "fromMs": 167,
+      "fromMs": 0,
       "toMs": 600
     },
     {
       "fromMs": 600,
-      "toMs": 1033
+      "toMs": 1267
     },
     {
-      "fromMs": 1033,
-      "toMs": 1467
+      "fromMs": 1267,
+      "toMs": 1867
     }
   ],
   "releaseMetadata": {

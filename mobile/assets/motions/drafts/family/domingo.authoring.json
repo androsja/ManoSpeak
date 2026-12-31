@@ -1,0 +1,234 @@
+{
+  "gloss": "DOMINGO",
+  "status": "draft",
+  "language": "lsc-CO",
+  "categories": [
+    "tiempo_lugares"
+  ],
+  "lexicalClass": "noun",
+  "reference": "docs/references/lsc-manuals/diccionario-basico-lsc-insor-mineducacion.pdf",
+  "referenceCitation": "Instituto Nacional para Sordos (INSOR) and Instituto Caro y Cuervo. (2006). Diccionario básico de la Lengua de Señas Colombiana. Ministerio de Educación Nacional; cross-checked against Diccionario LSC SignWriting 2023.",
+  "referenceSection": "I. HOMBRE > Tiempo: Días de la semana — DOMINGO",
+  "referencePage": 133,
+  "referencePdfPage": 185,
+  "referenceUrl": "https://www.colombiaaprende.edu.co/sites/default/files/files_public/2022-04/Diccionario-lengua-de-senas.pdf#page=185",
+  "signWritingReference": {
+    "file": "docs/references/lsc-manuals/diccionario-lsc-signwriting-2023.pdf",
+    "referencePage": 37,
+    "referencePdfPage": 51,
+    "fsw": "AS1f510S2330aS21100S30000M541x518S30000482x483S2330a515x472S1f710494x463S21100519x454"
+  },
+  "handshapeReference": {
+    "referencePage": 51,
+    "referencePdfPage": 51,
+    "alphabetPage": 573,
+    "alphabetPdfPage": 625,
+    "axesPage": 572,
+    "axesPdfPage": 624,
+    "section": "Tabla con configuraciones manuales (Mano en A, p. LI / PDF p. 51) & Alfabeto manual — A (p. 573 / PDF p. 625)"
+  },
+  "description": "The right hand holds configuration 'A' (index, middle, ring, and pinky fingers curled compactly into the palm, thumb extended upright beside the radial index edge) raised to the center of the forehead with the palm facing inward and slightly backward and the elbow out to the right side. The thumb tip draws a small cross ('+') on the center forehead: first a short vertical stroke straight down, lifting slightly forward to arc to the avatar-right end of the crossbar, then a horizontal stroke across the midpoint, before releasing cleanly forward. The left arm rests relaxed beside the hip.",
+  "authoringNotes": "LSC Interpretation Checklist (INSOR DBLSC printed p. 133 / PDF p. 185 + SignWriting 2023 p. 37 / PDF p. 51 'domingo'): (1) Entry type: single lexical noun ('Séptimo día de la semana'); example 'PASADO DOMINGO PRO1 EMPEZAR ENTRENAR'. (2) Doublets/homonyms: none noted; Spanish singular 'domingo' and plural 'domingos' are included in candidate speech aliases. (3) Motivation (racional): explicitly '(La cruz)' — iconic/conventional cross traced with the thumb on the center forehead using 'A' configuration. (4) Scope: neutral calendar weekday citation form. (5) Spatial/Verb class: none (verbType: 'none', requiresSubjectMarker: false). (6) Modifiable axes: none in neutral citation. (7) Non-manual markers: INSOR p. 133 photograph shows calm closed lips, neutral gaze, and relaxed brows appropriate for the citation form, and SignWriting p. 37 shows a neutral head without facial diacritics; animated facial controls remain at neutral baseline (smile 0, mouthPucker 0, mouthOpening 0, eyeWidening 0, browRaise 0), with optional conversational mouthing ('domingo') and natural gaze noted as contextual rather than obligatory. (8) Calibration against vozual_woman_avatar.glb forehead vertices (y=0.3293..0.3763, x=0.476..0.526, front z=-0.2216..-0.2255): thumb tip traces vertical stroke y=0.328 -> 0.376 along x=0.501 (following the INSOR downward vertical arrow), lifts forward by -0.018 along z while relocating to [0.476, 0.354, -0.2234], and crosses horizontally left-to-right on screen [0.476 -> 0.526] at y=0.354 (following the INSOR horizontal arrow), keeping >= 3.5 cm clearance from curled fingers to face mesh; pending owner visual review and Deaf-led regional review.",
+  "fps": 30,
+  "durationMs": 1500,
+  "coordinateSpace": "normalized-body-x-right-y-down-z-away",
+  "foreheadTarget": {
+    "center": [0.5011, 0.3542, -0.2255],
+    "verticalTop": [0.5011, 0.328, -0.2216],
+    "verticalBottom": [0.5011, 0.376, -0.2239],
+    "crossbarStart": [0.476, 0.354, -0.2234],
+    "crossbarEnd": [0.526, 0.354, -0.2234]
+  },
+  "restPose": {
+    "leftElbow": [
+      0.75,
+      1.07,
+      0
+    ],
+    "leftWrist": [
+      0.735,
+      1.36,
+      0
+    ]
+  },
+  "arm": {
+    "shoulder": [
+      0.29,
+      0.68,
+      0
+    ],
+    "elbowHint": [
+      0.08,
+      0.9,
+      -0.18
+    ],
+    "upperArm": 0.3986,
+    "forearm": 0.291
+  },
+  "handOrientation": {
+    "rightDirection": [0.64, -0.75, 0.16],
+    "rightAcross": [0.1, -0.15, 0.98]
+  },
+  "handPose": {
+    "sourceModel": "mobile/assets/models/vozual_woman_avatar_hands_v4.glb",
+    "coordinateSpace": "wrist-relative-x-index-y-down-z-away",
+    "palmScale": 0.9,
+    "restRotationsDegrees": {
+      "thumb": [
+        [14, 8, -16],
+        [0, 0, 12],
+        [4, 0, 4]
+      ],
+      "index": [
+        [84, 0, 0],
+        [108, 0, 0],
+        [78, 0, 0]
+      ],
+      "middle": [
+        [86, 0, 0],
+        [110, 0, 0],
+        [80, 0, 0]
+      ],
+      "ring": [
+        [88, 0, 0],
+        [112, 0, 0],
+        [82, 0, 0]
+      ],
+      "pinky": [
+        [90, 0, 0],
+        [114, 0, 0],
+        [84, 0, 0]
+      ]
+    },
+    "jointRotationsDegrees": {
+      "thumb": [
+        [14, 8, -16],
+        [0, 0, 12],
+        [4, 0, 4]
+      ],
+      "index": [
+        [84, 0, 0],
+        [108, 0, 0],
+        [78, 0, 0]
+      ],
+      "middle": [
+        [86, 0, 0],
+        [110, 0, 0],
+        [80, 0, 0]
+      ],
+      "ring": [
+        [88, 0, 0],
+        [112, 0, 0],
+        [82, 0, 0]
+      ],
+      "pinky": [
+        [90, 0, 0],
+        [114, 0, 0],
+        [84, 0, 0]
+      ]
+    }
+  },
+  "thumbKeyframes": [
+    {
+      "ms": 0,
+      "label": "ready-top-forehead",
+      "thumbTip": [0.501, 0.328, -0.2216],
+      "arcZ": 0
+    },
+    {
+      "ms": 133,
+      "label": "hold-top-forehead",
+      "thumbTip": [0.501, 0.328, -0.2216],
+      "arcZ": 0
+    },
+    {
+      "ms": 467,
+      "label": "vertical-bottom-forehead",
+      "thumbTip": [0.501, 0.376, -0.2239],
+      "arcZ": -0.0028
+    },
+    {
+      "ms": 533,
+      "label": "vertical-bottom-pause",
+      "thumbTip": [0.501, 0.376, -0.2239],
+      "arcZ": 0
+    },
+    {
+      "ms": 800,
+      "label": "reposition-crossbar-start",
+      "thumbTip": [0.476, 0.354, -0.2234],
+      "arcZ": -0.018
+    },
+    {
+      "ms": 867,
+      "label": "crossbar-start-hold",
+      "thumbTip": [0.476, 0.354, -0.2234],
+      "arcZ": 0
+    },
+    {
+      "ms": 1200,
+      "label": "horizontal-crossbar-end",
+      "thumbTip": [0.526, 0.354, -0.2234],
+      "arcZ": -0.0022
+    },
+    {
+      "ms": 1367,
+      "label": "release-forward",
+      "thumbTip": [0.524, 0.356, -0.248],
+      "arcZ": 0
+    },
+    {
+      "ms": 1500,
+      "label": "finish-hold",
+      "thumbTip": [0.524, 0.356, -0.248],
+      "arcZ": 0
+    }
+  ],
+  "handKeyframes": [
+    {
+      "frame": 0,
+      "transitionFrames": 0,
+      "smile": 0,
+      "mouthPucker": 0,
+      "mouthOpening": 0,
+      "eyeWidening": 0,
+      "browRaise": 0
+    },
+    {
+      "frame": 45,
+      "transitionFrames": 0,
+      "smile": 0,
+      "mouthPucker": 0,
+      "mouthOpening": 0,
+      "eyeWidening": 0,
+      "browRaise": 0
+    }
+  ],
+  "strokes": [
+    {
+      "fromMs": 133,
+      "toMs": 467
+    },
+    {
+      "fromMs": 867,
+      "toMs": 1200
+    }
+  ],
+  "releaseMetadata": {
+    "languageId": "lsc-co",
+    "gloss": "DOMINGO",
+    "speechAliases": [
+      "domingo",
+      "domingos"
+    ],
+    "categories": [
+      "tiempo_lugares"
+    ],
+    "lexicalClass": "noun",
+    "verbType": "none",
+    "requiresSubjectMarker": false,
+    "motionFormat": "legacy-json-v2",
+    "jsonCompression": "gzip",
+    "reviewStatus": "draft"
+  }
+}

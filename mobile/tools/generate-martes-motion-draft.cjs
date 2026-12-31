@@ -56,7 +56,7 @@ function buildMotion(recipe) {
     reference: recipe.reference,
     publicationReview: {
       status: 'draft',
-      scope: 'INSOR printed page 131 (PDF page 183), MARTES, and Diccionario LSC SignWriting 2023 p. 81 (PDF p. 95); awaiting owner visual review and Deaf-led regional review.',
+      scope: 'INSOR printed page 131 (PDF page 183), MARTES, Diccionario LSC SignWriting 2023 p. 81 (PDF p. 95), and owner 6-frame demonstration (2026-12-31), which supersedes the photograph for hand location, orientation, and vertical up-and-down movement; awaiting owner visual review and Deaf-led regional review.',
     },
     authoring: {
       source: 'procedural-keyframes',
@@ -67,6 +67,7 @@ function buildMotion(recipe) {
       referenceCitation: recipe.referenceCitation,
       referenceUrl: recipe.referenceUrl,
       signWritingReference: recipe.signWritingReference,
+      ownerReference: recipe.ownerReference,
       handshapeReference: recipe.handshapeReference,
       speechAliases: recipe.releaseMetadata.speechAliases,
       strokes: recipe.strokes,

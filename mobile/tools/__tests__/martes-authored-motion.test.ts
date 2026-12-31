@@ -15,22 +15,10 @@ const {buildMotion} = require('../generate-martes-motion-draft.cjs');
 const frames = motion.frames as MotionFrame[];
 const distance = (a: number[], b: number[]) => Math.hypot(...a.map((value, axis) => value - b[axis]));
 
-function palmNormal(hand: number[][]): [number, number, number] {
-  const across = hand[5].map((value, axis) => value - hand[17][axis]);
-  const forward = hand[9].map((value, axis) => value - hand[0][axis]);
-  const raw: [number, number, number] = [
-    across[1] * forward[2] - across[2] * forward[1],
-    across[2] * forward[0] - across[0] * forward[2],
-    across[0] * forward[1] - across[1] * forward[0],
-  ];
-  const length = Math.hypot(...raw);
-  return [raw[0] / length, raw[1] / length, raw[2] / length];
-}
-
 describe('Authored MARTES draft (INSOR page 131 / PDF page 183)', () => {
   it('rebuilds deterministic v2 frames without fabricated facial landmarks', () => {
     expect(buildMotion(recipe)).toEqual(motion);
-    expect(parseJsonMotionDocument(motion).frames).toHaveLength(52);
+    expect(parseJsonMotionDocument(motion).frames).toHaveLength(64);
     expect(motion.publicationReview.status).toBe('draft');
     expect(recipe.status).toBe('draft');
     expect(motion.avatarProfile.activeHand).toBe('right');
@@ -41,38 +29,45 @@ describe('Authored MARTES draft (INSOR page 131 / PDF page 183)', () => {
     expect(zlib.gzipSync(bytes, {level: 9}).length).toBeLessThan(30000);
   });
 
-  it('holds configuration M beside the shoulder and pulses forward three short times', () => {
-    const forwardFrames = [11, 24, 37];
-    const backFrames = [5, 18, 31, 44];
-
+  it('holds configuration M with index, middle, and ring hanging downward over the tucked thumb', () => {
+    const downFrames = [16, 18, 36, 38, 56, 63];
     frames.forEach(frame => {
       const hand = frame.bodyHands.slice(54, 75);
-      // Index, middle, and ring form the 3-finger M roof pointing outward-forward (-x, -z) cleanly.
-      [[5, 8], [9, 12], [13, 16]].forEach(([base, tip]) => {
-        expect(hand[tip][0]).toBeLessThan(hand[base][0] - 0.03);
-        expect(hand[tip][2]).toBeLessThan(hand[base][2] - 0.04);
-      });
-      // Adjacent extended M fingertips stay close together; pinky stays curled into palm.
-      expect(distance(hand[8], hand[12])).toBeLessThan(0.03);
-      expect(distance(hand[12], hand[16])).toBeLessThan(0.03);
+      // Extended M fingertips show natural visible separation; pinky stays curled into palm.
+      expect(distance(hand[8], hand[12])).toBeGreaterThan(0.036);
+      expect(distance(hand[8], hand[12])).toBeLessThan(0.055);
+      expect(distance(hand[12], hand[16])).toBeGreaterThan(0.034);
+      expect(distance(hand[12], hand[16])).toBeLessThan(0.055);
       expect(distance(hand[20], hand[17])).toBeLessThan(0.045);
-      // Wrist stays beside the right shoulder and all hand points remain inside the 100% margin.
-      expect(frame.bodyHands[16][0]).toBeLessThan(frame.bodyHands[12][0] - 0.015);
-      expect(Math.min(...hand.map(point => point[0]))).toBeGreaterThan(0.165);
-      // Palm angles outward, downward, and forward toward the viewer.
-      const normal = palmNormal(hand);
-      expect(normal[0]).toBeLessThan(-0.35);
-      expect(normal[1]).toBeGreaterThan(0.2);
-      expect(normal[2]).toBeLessThan(-0.55);
+      // Thumb tucks behind the ring/middle fingers without sticking past the inner edge.
+      expect(hand[4][2]).toBeGreaterThan(hand[10][2]);
+      expect(hand[4][0]).toBeLessThan(hand[6][0]);
+      // All landmarks stay well inside the 100% phone viewport margins.
+      expect(Math.min(...hand.map(point => point[0]))).toBeGreaterThan(0.2);
     });
 
-    forwardFrames.forEach((frameIndex, idx) => {
-      const priorBack = frames[backFrames[idx]].bodyHands[16];
-      const forwardWrist = frames[frameIndex].bodyHands[16];
-      expect(forwardWrist[2]).toBeLessThan(priorBack[2] - 0.06);
-      expect(forwardWrist[0]).toBeLessThan(priorBack[0] - 0.008);
-      expect(forwardWrist[1]).toBeGreaterThan(priorBack[1] + 0.01);
+    downFrames.forEach(frameIndex => {
+      const hand = frames[frameIndex].bodyHands.slice(54, 75);
+      [[5, 8], [9, 12], [13, 16]].forEach(([base, tip]) => {
+        expect(hand[tip][1]).toBeGreaterThan(hand[base][1] + 0.09);
+        expect(hand[tip][1]).toBeGreaterThan(0.77);
+      });
     });
+  });
+
+  it('moves the M hand smoothly up and down three times over the upper chest', () => {
+    const at = (label: string) => {
+      const key = recipe.keyframes.find((entry: {label: string}) => entry.label === label);
+      return frames[Math.round((key.ms * recipe.fps) / 1000)].bodyHands;
+    };
+    const [up1, down1, up2, down2, up3, down3] = [
+      'up-1', 'down-1', 'up-2', 'down-2', 'up-3', 'down-3',
+    ].map(name => at(name)[16]);
+    expect(down1[1]).toBeGreaterThan(up1[1] + 0.14);
+    expect(up2[1]).toBeLessThan(down1[1] - 0.14);
+    expect(down2[1]).toBeGreaterThan(up2[1] + 0.14);
+    expect(up3[1]).toBeLessThan(down2[1] - 0.14);
+    expect(down3[1]).toBeGreaterThan(up3[1] + 0.14);
   });
 
   it('keeps arm lengths constant and moves smoothly without jumps', () => {
@@ -81,7 +76,7 @@ describe('Authored MARTES draft (INSOR page 131 / PDF page 183)', () => {
       expect(distance(bodyHands[14], bodyHands[16])).toBeCloseTo(recipe.arm.forearm, 3);
     });
     const tips = frames.map(frame => frame.bodyHands[66]);
-    expect(Math.max(...tips.slice(1).map((tip, index) => distance(tip, tips[index])))).toBeLessThan(0.04);
+    expect(Math.max(...tips.slice(1).map((tip, index) => distance(tip, tips[index])))).toBeLessThan(0.05);
   });
 
   it('preserves invariant phalanx lengths and passes hand tracking quality checks', () => {
