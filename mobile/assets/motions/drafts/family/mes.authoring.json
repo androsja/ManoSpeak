@@ -1,0 +1,371 @@
+{
+  "gloss": "MES",
+  "status": "draft",
+  "language": "lsc-CO",
+  "reference": "docs/references/lsc-manuals/diccionario-basico-lsc-insor-mineducacion.pdf",
+  "referenceCitation": "Instituto Nacional para Sordos (INSOR) and Instituto Caro y Cuervo. (2006). Diccionario básico de la Lengua de Señas Colombiana. Ministerio de Educación Nacional.",
+  "referenceSection": "Tiempo — Expresiones de tiempo — MES",
+  "referencePage": 148,
+  "referencePdfPage": 200,
+  "referenceUrl": "https://www.colombiaaprende.edu.co/sites/default/files/files_public/2022-04/Diccionario-lengua-de-senas.pdf#page=200",
+  "description": "Both hands form configuration 1. The non-dominant index points up with the palm inward. The dominant index is horizontal, palm down with the outer edge forward; the two index fingertips meet at a right angle, then the dominant index slides down along the back of the other index to its base.",
+  "authoringNotes": "INSOR printed page 148 (PDF page 200), MES: 'La mano en 1 con la palma hacia abajo y el borde externo hacia adelante, desliza la punta del índice de arriba hacia abajo sobre el índice de la mano contraria, que también se encuentra en 1 con la palma hacia adentro.' Owner reference stills (2026-12-30) show the fingertips meeting at 90 degrees near chin height, with the moving index passing behind the upright one. Handshape 1 is reused from the owner-approved HERMANO recipe. No facial marker is described, so the face stays neutral. Pending owner visual review and Deaf-led regional review.",
+  "fps": 30,
+  "durationMs": 1350,
+  "coordinateSpace": "normalized-body-x-right-y-down-z-away",
+  "keyframes": [
+    {
+      "ms": 0,
+      "label": "index-tips-touching",
+      "rightWrist": [
+        0.35,
+        0.548,
+        -0.278
+      ],
+      "rightElbow": [
+        0.17,
+        0.848,
+        -0.1
+      ],
+      "leftWrist": [
+        0.58,
+        0.77,
+        -0.3
+      ],
+      "leftElbow": [
+        0.76,
+        1.02,
+        -0.12
+      ],
+      "rightDirection": [
+        1,
+        0,
+        0
+      ],
+      "leftDirection": [
+        0,
+        -1,
+        0
+      ],
+      "rightAcross": [
+        0,
+        -0.6,
+        0.8
+      ],
+      "leftAcross": [
+        -0.6,
+        0,
+        0.8
+      ],
+      "headPitch": 0,
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 300,
+      "label": "contact-hold",
+      "rightWrist": [
+        0.35,
+        0.548,
+        -0.278
+      ],
+      "rightElbow": [
+        0.17,
+        0.848,
+        -0.1
+      ],
+      "leftWrist": [
+        0.58,
+        0.77,
+        -0.3
+      ],
+      "leftElbow": [
+        0.76,
+        1.02,
+        -0.12
+      ],
+      "rightDirection": [
+        1,
+        0,
+        0
+      ],
+      "leftDirection": [
+        0,
+        -1,
+        0
+      ],
+      "rightAcross": [
+        0,
+        -0.6,
+        0.8
+      ],
+      "leftAcross": [
+        -0.6,
+        0,
+        0.8
+      ],
+      "headPitch": 0,
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 1050,
+      "label": "slide-to-index-base",
+      "rightWrist": [
+        0.35,
+        0.6805,
+        -0.278
+      ],
+      "rightElbow": [
+        0.17,
+        0.9275,
+        -0.1
+      ],
+      "leftWrist": [
+        0.58,
+        0.77,
+        -0.3
+      ],
+      "leftElbow": [
+        0.76,
+        1.02,
+        -0.12
+      ],
+      "rightDirection": [
+        1,
+        0,
+        0
+      ],
+      "leftDirection": [
+        0,
+        -1,
+        0
+      ],
+      "rightAcross": [
+        0,
+        -0.6,
+        0.8
+      ],
+      "leftAcross": [
+        -0.6,
+        0,
+        0.8
+      ],
+      "headPitch": 0,
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 1350,
+      "label": "finish-hold",
+      "rightWrist": [
+        0.35,
+        0.6805,
+        -0.278
+      ],
+      "rightElbow": [
+        0.17,
+        0.9275,
+        -0.1
+      ],
+      "leftWrist": [
+        0.58,
+        0.77,
+        -0.3
+      ],
+      "leftElbow": [
+        0.76,
+        1.02,
+        -0.12
+      ],
+      "rightDirection": [
+        1,
+        0,
+        0
+      ],
+      "leftDirection": [
+        0,
+        -1,
+        0
+      ],
+      "rightAcross": [
+        0,
+        -0.6,
+        0.8
+      ],
+      "leftAcross": [
+        -0.6,
+        0,
+        0.8
+      ],
+      "headPitch": 0,
+      "tangentMode": "zero"
+    }
+  ],
+  "strokes": [
+    {
+      "fromMs": 300,
+      "toMs": 1050
+    }
+  ],
+  "releaseMetadata": {
+    "languageId": "lsc-co",
+    "gloss": "MES",
+    "speechAliases": [
+      "mes",
+      "meses"
+    ],
+    "categories": [
+      "tiempo_lugares"
+    ],
+    "lexicalClass": "noun",
+    "verbType": "none",
+    "requiresSubjectMarker": false,
+    "motionFormat": "legacy-json-v2",
+    "jsonCompression": "gzip",
+    "reviewStatus": "draft"
+  },
+  "handShape": {
+    "palmScale": 0.9,
+    "thumb": [
+      [
+        0.024,
+        0.016,
+        0
+      ],
+      [
+        0.03,
+        0.038,
+        0.018
+      ],
+      [
+        0.014,
+        0.058,
+        0.028
+      ],
+      [
+        -0.004,
+        0.066,
+        0.026
+      ]
+    ],
+    "fingers": [
+      {
+        "radial": 0.035,
+        "base": 0.032,
+        "lengths": [
+          0.051,
+          0.045,
+          0.032
+        ],
+        "flexionDegrees": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "radial": 0.012,
+        "base": 0.036,
+        "lengths": [
+          0.0546,
+          0.0462,
+          0.0336
+        ],
+        "flexionDegrees": [
+          65,
+          85,
+          45
+        ]
+      },
+      {
+        "radial": -0.012,
+        "base": 0.033,
+        "lengths": [
+          0.04992,
+          0.04224,
+          0.03072
+        ],
+        "flexionDegrees": [
+          65,
+          85,
+          45
+        ]
+      },
+      {
+        "radial": -0.035,
+        "base": 0.028,
+        "lengths": [
+          0.04264,
+          0.03608,
+          0.02624
+        ],
+        "flexionDegrees": [
+          65,
+          85,
+          45
+        ]
+      }
+    ],
+    "rigFingerJoints": {
+      "thumb": [
+        0.45,
+        0.88,
+        0.9
+      ],
+      "index": [
+        0,
+        0,
+        0
+      ],
+      "middle": [
+        0.95,
+        1,
+        0.95
+      ],
+      "ring": [
+        0.95,
+        1,
+        0.95
+      ],
+      "pinky": [
+        0.95,
+        1,
+        0.95
+      ]
+    }
+  },
+  "handBasis": {
+    "right": {
+      "forward": [
+        1,
+        0,
+        0
+      ],
+      "radial": [
+        0,
+        -0.6,
+        0.8
+      ],
+      "palm": [
+        0,
+        0.8,
+        0.6
+      ]
+    },
+    "left": {
+      "forward": [
+        0,
+        -1,
+        0
+      ],
+      "radial": [
+        -0.6,
+        0,
+        0.8
+      ],
+      "palm": [
+        -0.8,
+        0,
+        -0.6
+      ]
+    }
+  }
+}

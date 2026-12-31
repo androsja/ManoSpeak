@@ -7480,6 +7480,87 @@
         "publicationStatus": "owner-approved-prototype",
         "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool."
       }
+    },
+    {
+      "id": "mes",
+      "gloss": "MES",
+      "categories": [
+        "tiempo_lugares"
+      ],
+      "lexicalClass": "noun",
+      "spanish": {
+        "lemmas": [
+          "mes"
+        ],
+        "synonyms": [],
+        "forms": [
+          {
+            "text": "mes"
+          },
+          {
+            "text": "meses"
+          }
+        ],
+        "overrideDefaults": true
+      },
+      "lsc": {
+        "verbType": "none",
+        "requiresSubjectMarker": false
+      },
+      "motion": {
+        "clip": "MES",
+        "published": true
+      },
+      "review": {
+        "status": "approved",
+        "regionalVariants": [],
+        "ownerApproval": {
+          "status": "approved",
+          "approvedBy": "project_owner",
+          "approvedAt": "2026-12-31T03:16:09.154Z"
+        },
+        "publicationStatus": "owner-approved-prototype",
+        "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool."
+      }
+    },
+    {
+      "id": "diciembre",
+      "gloss": "DICIEMBRE",
+      "categories": [
+        "tiempo_lugares"
+      ],
+      "lexicalClass": "noun",
+      "spanish": {
+        "lemmas": [
+          "diciembre"
+        ],
+        "synonyms": [],
+        "forms": [
+          {
+            "text": "diciembre"
+          }
+        ],
+        "overrideDefaults": true
+      },
+      "lsc": {
+        "verbType": "none",
+        "requiresSubjectMarker": false
+      },
+      "motion": {
+        "clip": "DICIEMBRE",
+        "published": true
+      },
+      "review": {
+        "status": "approved",
+        "regionalVariants": [],
+        "ownerApproval": {
+          "status": "approved",
+          "approvedBy": "project_owner",
+          "approvedAt": "2026-12-31T03:20:39.189Z"
+        },
+        "publicationStatus": "owner-approved-prototype",
+        "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool."
+      }
     }
   ]
 }

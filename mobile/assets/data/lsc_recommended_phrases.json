@@ -894,6 +894,26 @@
         "APRENDER",
         "HOY"
       ]
+    },
+    {
+      "id": "quiero-aprender-los-meses",
+      "spanish": "Quiero aprender los meses",
+      "glossSequence": [
+        "YO",
+        "QUERER",
+        "APRENDER",
+        "MES"
+      ]
+    },
+    {
+      "id": "yo-quiero-aprender-en-diciembre",
+      "spanish": "Yo quiero aprender en diciembre",
+      "glossSequence": [
+        "DICIEMBRE",
+        "YO",
+        "QUERER",
+        "APRENDER"
+      ]
     }
   ]
 }

@@ -4,10 +4,10 @@
   "pdfPageOffset": 52,
   "totalEntries": 1184,
   "statusCounts": {
-    "not_started": 1070,
-    "approved": 94,
+    "not_started": 1069,
+    "approved": 96,
     "legacy_approved": 17,
-    "draft": 3
+    "draft": 2
   },
   "entries": [
     {
@@ -4330,9 +4330,8 @@
         139
       ],
       "section": "I. HOMBRE > Tiempo: Meses del año",
-      "status": "draft",
-      "catalogGloss": "DICIEMBRE",
-      "draftPath": "mobile/assets/motions/drafts/family/diciembre.authoring.json"
+      "status": "approved",
+      "catalogGloss": "DICIEMBRE"
     },
     {
       "entry": "DIECINUEVE",
@@ -8148,8 +8147,8 @@
         148
       ],
       "section": "I. HOMBRE > Tiempo: Expresiones de tiempo",
-      "status": "not_started",
-      "catalogGloss": null
+      "status": "approved",
+      "catalogGloss": "MES"
     },
     {
       "entry": "MESA",
