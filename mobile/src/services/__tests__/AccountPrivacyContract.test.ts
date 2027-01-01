@@ -37,6 +37,10 @@ describe('Android account privacy contract', () => {
     expect(firebaseConfig.hosting.public).toBe('hosting');
     expect(privacyPage).toContain('Política de privacidad');
     expect(privacyPage).toContain('no los guarda ni los envía');
+    expect(privacyPage).toContain('segundos de escucha activa de cada día y la zona horaria');
+    expect(privacyPage).toContain('transacción firmada por Apple');
+    expect(privacyPage).toContain('Firebase App Check');
+    expect(privacyPage).not.toContain('tampoco se envía actualmente');
     expect(deletionPage).toContain('Eliminar tu cuenta y datos');
     expect(deletionPage).toContain('INICIAR SOLICITUD');
     expect(deletionPage).not.toMatch(/contraseña[^<]*(envía|compart)/i);

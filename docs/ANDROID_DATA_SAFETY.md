@@ -24,7 +24,13 @@ This document is the engineering source for VOZUAL's Google Play Data safety ans
 | Crash logs | Yes | No | Yes when Crashlytics is bundled | Fatal and non-fatal JS/native stack traces plus sanitized technical breadcrumbs (`CrashlyticsService`), excluding user IDs, emails, audio, transcripts and recognized sign glosses/names. |
 | Diagnostics / device metadata | Yes | No | Yes when Firebase is used | Firebase user agent, OS/device/app/SDK version, crash state/memory metadata and temporary security/abuse signals. |
 
-The following are **not collected off device by VOZUAL**: microphone audio, recognized speech text, camera frames, face/body/hand landmarks, local playback-duration ledger, local sign-preview count ledger, contacts, precise location, health data, messages, files, payment card data and browsing history.
+The following are **not collected off device by VOZUAL**: microphone audio, recognized speech text, camera frames, face/body/hand landmarks, local sign-preview count ledger, contacts, precise location, health data, messages, files, payment card data and browsing history.
+
+For signed-in users, the app sends daily active-listening seconds and the device
+time zone to the `accountAccess` function. Firestore stores them under `usage` and
+`access`, linked to the account, to enforce the free daily limit; account deletion
+removes them. Declare this as account-linked App interactions for app
+functionality. Signed-out usage stays on the device.
 
 Google Play's definition of “collected” includes data transmitted from the device even when a service processes it transiently. Therefore the Console answers must not treat the local-first translation path as proof that all SDK behavior is offline.
 
