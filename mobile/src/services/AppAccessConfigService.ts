@@ -47,7 +47,7 @@ export const DEFAULT_APP_ACCESS_CONFIG: AppAccessConfig = {
   accessPolicyTestMode: false,
   freeTrialMinutes: 0,
   freeTrialDays: 7,
-  freeDailyMinutes: 600,
+  freeDailyMinutes: 120,
   freeDailySignPreviewLimit: 30,
   trialDailySignPreviewLimit: 30,
   freeAllSigns: true,

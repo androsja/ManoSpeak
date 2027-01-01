@@ -26,12 +26,12 @@ describe('AccessPolicyService', () => {
     expect(policy.canUseContinuousMode).toBe(true);
   });
 
-  it('provides 600 free minutes per day and keeps Plus unlimited', () => {
+  it('provides 120 free minutes per day and keeps Plus unlimited', () => {
     const config = DEFAULT_APP_ACCESS_CONFIG;
-    expect(resolveAccessPolicy(config, {...usage, consumedSeconds: 0}).remainingMinutes).toBe(600);
-    expect(resolveAccessPolicy(config, usage).remainingMinutes).toBe(545);
-    const exhausted = {...usage, consumedSeconds: 600 * 60};
-    expect(resolveAccessPolicy(config, {...usage, consumedSeconds: 600 * 60 - 1}).quotaBlocked).toBe(false);
+    expect(resolveAccessPolicy(config, {...usage, consumedSeconds: 0}).remainingMinutes).toBe(120);
+    expect(resolveAccessPolicy(config, usage).remainingMinutes).toBe(65);
+    const exhausted = {...usage, consumedSeconds: 120 * 60};
+    expect(resolveAccessPolicy(config, {...usage, consumedSeconds: 120 * 60 - 1}).quotaBlocked).toBe(false);
     expect(resolveAccessPolicy(config, exhausted).quotaBlocked).toBe(true);
     expect(resolveAccessPolicy(config, exhausted, true).quotaBlocked).toBe(false);
     expect(resolveAccessPolicy(config, exhausted, false, true).quotaBlocked).toBe(false);

@@ -37,7 +37,7 @@
       "valueType": "NUMBER"
     },
     "free_daily_minutes": {
-      "defaultValue": { "value": "600" },
+      "defaultValue": { "value": "120" },
       "description": "Daily active listening time for free accounts, including silence while listening remains on. Signed-in accounts reset at server midnight in the pinned account time zone; anonymous use follows device local midnight.",
       "valueType": "NUMBER"
     },

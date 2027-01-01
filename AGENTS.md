@@ -189,7 +189,7 @@ Follow this end-to-end workflow whenever creating, refining, or publishing a Col
 
 ## 8. VOZUAL Plus Billing Test Status
 
-- The normal free plan must enforce 600 minutes of active listening per day after
+- The normal free plan must enforce 120 minutes of active listening per day after
   the existing initial trial, with verified Plus exempt. Keep both
   `monetization_enabled` and `quota_enforcement_enabled` enabled in Remote Config
   and mobile fallback defaults. Historical test cleanup restored these switches

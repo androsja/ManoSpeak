@@ -17,7 +17,7 @@ VOZUAL uses Firebase for account activation and remotely controlled rollout. Sto
 
 The canonical defaults live in `remoteconfig.template.json` and in the mobile fallback service. Keep both representations synchronized.
 
-The owner requires the normal free plan to enforce 600 minutes of active
+The owner requires the normal free plan to enforce 120 minutes of active
 listening per day. Both `monetization_enabled` and `quota_enforcement_enabled`
 default to `true` in the template and mobile fallback. Keep the existing initial
 trial and verified Plus exemption. Shorter testing values belong to explicitly
@@ -29,7 +29,7 @@ Remote Config may change feature availability and presentation. It must not cont
 `continuous_mode_enabled` and `picture_in_picture_enabled` are shared Android/iOS rollout switches. `continuous_mode_requires_plus` and `pip_requires_plus` define whether those rolled-out features require a verified Plus entitlement. A rollout switch never grants paid access by itself.
 
 `free_daily_minutes` controls the free daily allowance; its repository default
-is 600 minutes of active listening per local calendar day, including silence
+is 120 minutes of active listening per local calendar day, including silence
 while listening remains on. Android and iOS read the same Remote Config value,
 and user-facing allowance text must use that
 loaded value. Current builds do not read `free_monthly_minutes`; that parameter
