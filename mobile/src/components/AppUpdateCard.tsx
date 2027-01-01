@@ -7,11 +7,23 @@ type Props = Readonly<{
   actionLabel: string;
   disabled: boolean;
   onPress: () => void;
+  onDismiss?: () => void;
+  dismissLabel?: string;
+  compact?: boolean;
 }>;
 
-export function AppUpdateCard({title, detail, actionLabel, disabled, onPress}: Props) {
+export function AppUpdateCard({
+  title,
+  detail,
+  actionLabel,
+  disabled,
+  onPress,
+  onDismiss,
+  dismissLabel,
+  compact = false,
+}: Props) {
   return (
-    <View testID="app-update-card" style={styles.card}>
+    <View testID="app-update-card" style={[styles.card, compact && styles.cardCompact]}>
       <View style={styles.copy}>
         <Text accessibilityRole="header" style={styles.title}>{title}</Text>
         <Text style={styles.detail}>{detail}</Text>
@@ -26,6 +38,18 @@ export function AppUpdateCard({title, detail, actionLabel, disabled, onPress}: P
       >
         <Text style={styles.actionText}>{actionLabel}</Text>
       </Pressable>
+      {onDismiss && (
+        <Pressable
+          testID="app-update-dismiss"
+          accessibilityRole="button"
+          accessibilityLabel={dismissLabel}
+          hitSlop={8}
+          onPress={onDismiss}
+          style={styles.dismissButton}
+        >
+          <Text accessible={false} style={styles.dismissText}>×</Text>
+        </Pressable>
+      )}
     </View>
   );
 }
@@ -38,11 +62,14 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     borderWidth: 1,
     flexDirection: 'row',
-    gap: 12,
+    gap: 8,
     justifyContent: 'space-between',
     marginTop: 14,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+  },
+  cardCompact: {
+    marginTop: 0,
   },
   copy: {flex: 1, gap: 4},
   title: {color: '#F4FAFC', fontSize: 13, fontWeight: '800'},
@@ -57,4 +84,17 @@ const styles = StyleSheet.create({
   },
   actionDisabled: {opacity: 0.65},
   actionText: {color: '#07111F', fontSize: 10, fontWeight: '900', textAlign: 'center'},
+  dismissButton: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  dismissText: {
+    color: '#B8C9D9',
+    fontSize: 20,
+    fontWeight: '700',
+    lineHeight: 22,
+  },
 });

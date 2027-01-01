@@ -2,6 +2,7 @@ import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {AppState, StatusBar, StyleSheet, View} from 'react-native';
 import {SafeAreaProvider, SafeAreaView} from 'react-native-safe-area-context';
 import {AccountActivationScreen} from './src/components/AccountActivationScreen';
+import {AppUpdateCard} from './src/components/AppUpdateCard';
 import { ListenerScreen } from './src/components/ListenerScreen';
 import {SimpleModeTabBar, type SimpleVozualTab} from './src/components/SimpleModeTabBar';
 import {SpeakToDeafScreen} from './src/components/SpeakToDeafScreen';
@@ -43,8 +44,14 @@ import {
   selectedSignLanguageId,
   type InstalledPhrase,
   type InstalledSign,
+  type SignLanguageStatus,
 } from './src/services/SignLanguageService';
-import {I18nProvider} from './src/i18n/I18n';
+import {
+  completeAndroidAppUpdate,
+  startAppUpdate,
+  type AppUpdateStatus,
+} from './src/services/AppUpdateService';
+import {I18nProvider, useI18n} from './src/i18n/I18n';
 import {logBreadcrumb, logScreenBreadcrumb} from './src/services/AnalyticsService';
 import {initializeCrashlytics, recordNonFatalError} from './src/services/CrashlyticsService';
 import {initializeInAppReview} from './src/services/InAppReviewService';
@@ -64,12 +71,40 @@ import {
   type NotificationInboxItem,
 } from './src/services/NotificationInboxService';
 
+function computePendingJsonSignUpdates(statuses: readonly SignLanguageStatus[]): {
+  count: number;
+  signature: string;
+} {
+  const pendingKeys: string[] = [];
+  for (const status of statuses) {
+    for (const sign of status.pendingSigns) {
+      if (sign.motionFormat === 'legacy-json-v2') {
+        pendingKeys.push(`${status.id}:${sign.id}:${sign.version}`);
+      }
+    }
+  }
+  pendingKeys.sort();
+  return {
+    count: pendingKeys.length,
+    signature: pendingKeys.join('|'),
+  };
+}
+
 function AppContent() {
+  const {t} = useI18n();
   const [activeTab, setActiveTab] = useState<SimpleVozualTab>('listen');
   const [playbackSpeed, setPlaybackSpeed] = useState<PlaybackSpeed>(DEFAULT_PLAYBACK_SPEED);
   const [settingsOpenTrigger, setSettingsOpenTrigger] = useState(0);
   const [listenerCompactMode, setListenerCompactMode] = useState(false);
   const [appUpdateAvailable, setAppUpdateAvailable] = useState(false);
+  const [appUpdateStatus, setAppUpdateStatus] = useState<AppUpdateStatus>({
+    available: false,
+    downloaded: false,
+    downloading: false,
+  });
+  const [appUpdateBannerDismissed, setAppUpdateBannerDismissed] = useState(false);
+  const [appUpdateActionPending, setAppUpdateActionPending] = useState(false);
+  const [appUpdateActionError, setAppUpdateActionError] = useState(false);
   const [accessConfig, setAccessConfig] = useState<AppAccessConfig>(DEFAULT_APP_ACCESS_CONFIG);
   const [account, setAccount] = useState<ActivationAccount | null>(null);
   const [hasPlusEntitlement, setHasPlusEntitlement] = useState(false);
@@ -84,6 +119,8 @@ function AppContent() {
   const [availableSigns, setAvailableSigns] = useState<InstalledSign[]>([]);
   const [availablePhrases, setAvailablePhrases] = useState<InstalledPhrase[]>([]);
   const [availableSignChangeCount, setAvailableSignChangeCount] = useState(0);
+  const [pendingSignUpdateSignature, setPendingSignUpdateSignature] = useState('');
+  const [dismissedSignUpdateSignature, setDismissedSignUpdateSignature] = useState('');
   const [notificationScreen, setNotificationScreen] = useState<'inbox' | 'preferences' | null>(null);
   const [notificationEvents, setNotificationEvents] = useState<NotificationInboxItem[]>([]);
   const [notificationInboxLoading, setNotificationInboxLoading] = useState(true);
@@ -108,18 +145,47 @@ function AppContent() {
     void savePlaybackPreferences({speed});
   }, []);
 
+  const applySignUpdateStatuses = useCallback((statuses: readonly SignLanguageStatus[]) => {
+    const pending = computePendingJsonSignUpdates(statuses);
+    setAvailableSignChangeCount(pending.count);
+    setPendingSignUpdateSignature(pending.signature);
+  }, []);
+
   const refreshInstalledLibraryState = useCallback(async () => {
     try {
-      const [signs, phrases] = await Promise.all([
+      const [signs, phrases, statuses] = await Promise.all([
         installedSignsForSelectedLanguage(),
         installedPhrasesForSelectedLanguage(),
+        listVersionedJsonReleaseLanguages().catch(() => null),
       ]);
       setAvailableSigns(signs);
       setAvailablePhrases(phrases);
+      if (statuses) applySignUpdateStatuses(statuses);
     } catch {
       // Keep previously loaded signs if disk refresh fails momentarily.
     }
-  }, []);
+  }, [applySignUpdateStatuses]);
+
+  const handleDismissSignUpdates = useCallback(() => {
+    setDismissedSignUpdateSignature(pendingSignUpdateSignature);
+  }, [pendingSignUpdateSignature]);
+
+  const handleAppUpdateBannerPress = useCallback(async () => {
+    setAppUpdateActionPending(true);
+    setAppUpdateActionError(false);
+    try {
+      if (appUpdateStatus.downloading) return;
+      if (appUpdateStatus.downloaded) {
+        await completeAndroidAppUpdate();
+        return;
+      }
+      await startAppUpdate();
+    } catch {
+      setAppUpdateActionError(true);
+    } finally {
+      setAppUpdateActionPending(false);
+    }
+  }, [appUpdateStatus.downloaded, appUpdateStatus.downloading]);
 
   useEffect(() => {
     if (!NOTIFICATIONS_ENABLED) return undefined;
@@ -211,10 +277,7 @@ function AppContent() {
           if (!mounted) return;
           setAvailableSigns(installed);
           setAvailablePhrases(phrases);
-          const pendingJsonCount = statuses.reduce((total, status) => (
-            total + status.pendingSigns.filter(sign => sign.motionFormat === 'legacy-json-v2').length
-          ), 0);
-          setAvailableSignChangeCount(pendingJsonCount);
+          applySignUpdateStatuses(statuses);
         } catch (error) {
           console.warn('[Sign release] Failed to check for published JSON updates.', error);
           recordNonFatalError('sign_library', error, {stage: 'sync_json_release'});
@@ -277,7 +340,7 @@ function AppContent() {
       mounted = false;
       appStateSubscription.remove();
     };
-  }, []);
+  }, [applySignUpdateStatuses]);
 
   useEffect(() => {
     if (!account) return;
@@ -426,12 +489,7 @@ function AppContent() {
                 });
                 setAvailableSigns(signs);
                 setAvailablePhrases(phrases);
-                const pendingJsonCount = statuses.reduce((total, status) => (
-                  total + status.pendingSigns.filter(
-                    sign => sign.motionFormat === 'legacy-json-v2',
-                  ).length
-                ), 0);
-                setAvailableSignChangeCount(pendingJsonCount);
+                applySignUpdateStatuses(statuses);
               } finally {
                 setLibraryOpen(false);
                 setInitialLibrarySetup(false);
@@ -465,6 +523,41 @@ function AppContent() {
     0,
   );
   const showListenerPane = activeTab === 'listen' || listenerCompactMode;
+  const visibleSignChangeCount =
+    availableSignChangeCount > 0 && dismissedSignUpdateSignature !== pendingSignUpdateSignature
+      ? availableSignChangeCount
+      : 0;
+  const showAppUpdateBanner = appUpdateStatus.available && !appUpdateBannerDismissed;
+  const sharedAppUpdateBanner = showAppUpdateBanner ? (
+    <AppUpdateCard
+      compact
+      title={appUpdateStatus.downloaded
+        ? t('settings.update.downloadedTitle')
+        : appUpdateStatus.downloading
+          ? t('settings.update.downloadingTitle')
+          : t('settings.update.availableTitle')}
+      detail={appUpdateActionError
+        ? t('settings.update.error')
+        : appUpdateStatus.downloaded
+          ? t('settings.update.downloadedDetail')
+          : appUpdateStatus.downloading
+            ? t('settings.update.downloadingDetail')
+            : appUpdateStatus.versionName
+              ? t('settings.update.availableVersion', {version: appUpdateStatus.versionName})
+              : t('settings.update.availableDetail')}
+      actionLabel={appUpdateActionPending
+        ? t('settings.update.opening')
+        : appUpdateStatus.downloaded
+          ? t('settings.update.install')
+          : appUpdateStatus.downloading
+            ? t('settings.update.downloadingAction')
+            : t('settings.update.action')}
+      disabled={appUpdateActionPending || appUpdateStatus.downloading}
+      onPress={() => { handleAppUpdateBannerPress().catch(() => undefined); }}
+      onDismiss={() => setAppUpdateBannerDismissed(true)}
+      dismissLabel={t('settings.update.dismiss')}
+    />
+  ) : null;
 
   return (
     <SafeAreaView style={styles.container}>
@@ -488,6 +581,10 @@ function AppContent() {
             installedSigns={availableSigns}
             installedPhrases={availablePhrases}
             playbackSpeed={playbackSpeed}
+            availableSignChangeCount={visibleSignChangeCount}
+            onReviewSignUpdates={() => setActiveTab('signs')}
+            onDismissSignUpdates={handleDismissSignUpdates}
+            appUpdateBanner={sharedAppUpdateBanner}
           />
         )}
         {activeTab === 'signs' && (
@@ -512,6 +609,21 @@ function AppContent() {
             onSelectedLanguageChange={account
               ? languageId => updateSelectedSignLanguage(account.uid, languageId)
               : undefined}
+            onLibraryUpdated={statuses => {
+              void (async () => {
+                try {
+                  const [signs, phrases] = await Promise.all([
+                    installedSignsForSelectedLanguage(),
+                    installedPhrasesForSelectedLanguage(),
+                  ]);
+                  setAvailableSigns(signs);
+                  setAvailablePhrases(phrases);
+                  applySignUpdateStatuses(statuses);
+                } catch {
+                  applySignUpdateStatuses(statuses);
+                }
+              })();
+            }}
             onContinue={statuses => {
               void (async () => {
                 try {
@@ -522,6 +634,7 @@ function AppContent() {
                   ]);
                   setAvailableSigns(signs);
                   setAvailablePhrases(phrases);
+                  applySignUpdateStatuses(statuses);
                 } finally {
                   setActiveTab('listen');
                 }
@@ -540,6 +653,7 @@ function AppContent() {
             openSettingsTrigger={settingsOpenTrigger}
             onCompactModeChange={setListenerCompactMode}
             onAppUpdateAvailableChange={setAppUpdateAvailable}
+            onAppUpdateStatusChange={setAppUpdateStatus}
             onNavigateToListenTab={() => setActiveTab('listen')}
             account={account}
             accessConfig={accessConfig}
@@ -553,7 +667,9 @@ function AppContent() {
             }}
             installedSigns={availableSigns}
             installedPhrases={availablePhrases}
-            availableSignChangeCount={availableSignChangeCount}
+            availableSignChangeCount={visibleSignChangeCount}
+            onDismissSignUpdates={handleDismissSignUpdates}
+            appUpdateBanner={sharedAppUpdateBanner}
             notificationUnreadCount={unreadNotificationCount}
             onOpenNotificationInbox={NOTIFICATIONS_ENABLED
               ? () => setNotificationScreen('inbox')

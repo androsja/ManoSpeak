@@ -3,7 +3,7 @@ import {DeviceEventEmitter, Keyboard, NativeModules, PermissionsAndroid, Platfor
 import renderer, {act} from 'react-test-renderer';
 import {I18nProvider} from '../../i18n/I18n';
 import type {InstalledPhrase, InstalledSign} from '../../services/SignLanguageService';
-import {SpeakToDeafScreen} from '../SpeakToDeafScreen';
+import {avatarZoomForStage, SpeakToDeafScreen} from '../SpeakToDeafScreen';
 
 jest.mock('../../services/AndroidSpeechModelService', () => ({
   ensureAndroidSpeechModel: jest.fn(async () => undefined),
@@ -319,13 +319,13 @@ describe('SpeakToDeafScreen', () => {
       });
 
       const input = tree!.root.findByProps({testID: 'speak-text-input'});
-      const submit = tree!.root.findByProps({testID: 'speak-text-submit'});
+      const submit = () => tree!.root.findByProps({testID: 'speak-text-submit'});
 
       act(() => {
         input.props.onChangeText('palabra sin sena disponible');
       });
       act(() => {
-        submit.props.onPress();
+        submit().props.onPress();
       });
 
       const statusText = tree!.root.findByProps({testID: 'speak-status-message'});
@@ -343,7 +343,7 @@ describe('SpeakToDeafScreen', () => {
 
       // Re-trigger and confirm typing clears it immediately without waiting 4s.
       act(() => {
-        submit.props.onPress();
+        submit().props.onPress();
       });
       expect(tree!.root.findAllByProps({testID: 'speak-status-message'}).length).toBeGreaterThan(0);
       act(() => {
@@ -353,7 +353,7 @@ describe('SpeakToDeafScreen', () => {
 
       // Re-trigger and confirm tapping dismiss clears it immediately.
       act(() => {
-        submit.props.onPress();
+        submit().props.onPress();
       });
       expect(tree!.root.findAllByProps({testID: 'speak-status-message'}).length).toBeGreaterThan(0);
       act(() => {
@@ -367,5 +367,75 @@ describe('SpeakToDeafScreen', () => {
     } finally {
       jest.useRealTimers();
     }
+  });
+
+  it('renders the dismissible sign update banner on Comunicar and forwards review/dismiss', async () => {
+    const onReviewSignUpdates = jest.fn();
+    const onDismissSignUpdates = jest.fn();
+    let tree: renderer.ReactTestRenderer;
+    await act(async () => {
+      tree = renderer.create(
+        <I18nProvider>
+          <SpeakToDeafScreen
+            installedSigns={SIGNS}
+            installedPhrases={PHRASES}
+            availableSignChangeCount={2}
+            onReviewSignUpdates={onReviewSignUpdates}
+            onDismissSignUpdates={onDismissSignUpdates}
+          />
+        </I18nProvider>,
+      );
+    });
+
+    act(() => tree!.root.findByProps({testID: 'sign-update-review'}).props.onPress());
+    expect(onReviewSignUpdates).toHaveBeenCalledTimes(1);
+
+    act(() => tree!.root.findByProps({testID: 'sign-update-dismiss'}).props.onPress());
+    expect(onDismissSignUpdates).toHaveBeenCalledTimes(1);
+
+    act(() => {
+      tree!.unmount();
+    });
+  });
+
+  it('gives the stage to the avatar after the first phrase and keeps mic and text side by side', async () => {
+    let tree: renderer.ReactTestRenderer;
+    await act(async () => {
+      tree = renderer.create(
+        <I18nProvider>
+          <SpeakToDeafScreen installedSigns={SIGNS} installedPhrases={PHRASES} />
+        </I18nProvider>,
+      );
+    });
+    const root = tree!.root;
+    const count = (testID: string) => root.findAllByProps({testID}).length;
+    const title = 'Hablarle a una persona sorda';
+    const titles = () => root.findAll(node => node.props.children === title).length;
+
+    expect(titles()).toBeGreaterThan(0);
+    expect(count('speak-text-submit')).toBe(0);
+
+    act(() => root.findByProps({testID: 'speak-quick-phrase-hola-gracias'}).props.onPress());
+    expect(titles()).toBe(0);
+    // The caption shows the phrase, so the input does not repeat it.
+    expect(root.findByProps({testID: 'speak-text-input'}).props.value).toBe('');
+    expect(count('speak-mic-button')).toBeGreaterThan(0);
+
+    act(() => root.findByProps({testID: 'speak-gloss-bar'}).props.onPress());
+    expect(root.findByProps({testID: 'speak-text-input'}).props.value).not.toBe('');
+    expect(count('speak-text-submit')).toBeGreaterThan(0);
+    expect(count('speak-mic-button')).toBeGreaterThan(0);
+
+    act(() => {
+      tree!.unmount();
+    });
+  });
+
+  it('zooms out on tall stages so wide signs keep both hands visible', () => {
+    expect(avatarZoomForStage(1002, 729)).toBe(1);
+    const zoom = avatarZoomForStage(1080, 1539);
+    expect(zoom).toBeLessThan(0.7);
+    expect(zoom * 1539).toBeGreaterThan(729 * 1.3);
+    expect(avatarZoomForStage(0, 0)).toBe(1);
   });
 });

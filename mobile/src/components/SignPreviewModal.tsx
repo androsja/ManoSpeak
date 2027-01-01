@@ -19,6 +19,7 @@ type Props = {
   installed: boolean;
   downloading: boolean;
   downloadDisabled: boolean;
+  downloadLabel?: string;
   downloadProgress: number;
   installedSignsSignature: string;
   dailyLimit: number | null;
@@ -46,6 +47,7 @@ export function SignPreviewModal({
   installed,
   downloading,
   downloadDisabled,
+  downloadLabel,
   downloadProgress,
   installedSignsSignature,
   dailyLimit,
@@ -235,7 +237,7 @@ export function SignPreviewModal({
                   <Text style={styles.downloadButtonText}>
                     {downloading
                       ? t('library.downloading', {progress: Math.round(downloadProgress * 100)})
-                      : t('library.action.downloadOne')}
+                      : (downloadLabel ?? t('library.action.downloadOne'))}
                   </Text>
                 </TouchableOpacity>
               </View>

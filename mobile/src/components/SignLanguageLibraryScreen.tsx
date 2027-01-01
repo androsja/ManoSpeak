@@ -47,6 +47,7 @@ type Props = {
   openCatalogDirectly?: boolean;
   shellHeaderManaged?: boolean;
   onContinue: (statuses: readonly SignLanguageStatus[]) => void;
+  onLibraryUpdated?: (statuses: readonly SignLanguageStatus[]) => void;
   onSelectedLanguageChange?: (languageId: string) => Promise<void>;
   accountId?: string;
   accessStage: AccessGuideStage;
@@ -276,6 +277,8 @@ function ModernDownloadShowcase({
   finalizing,
   detail,
   recentGlosses,
+  isUpdate = false,
+  compact = false,
   t,
 }: {
   signsProgress: number;
@@ -285,6 +288,8 @@ function ModernDownloadShowcase({
   finalizing: boolean;
   detail?: SignLibraryInstallProgress;
   recentGlosses: readonly string[];
+  isUpdate?: boolean;
+  compact?: boolean;
   t: (key: TranslationKey, params?: TranslationValues) => string;
 }) {
   const pulse = useRef(new Animated.Value(0)).current;
@@ -311,14 +316,14 @@ function ModernDownloadShowcase({
   }, [pulse]);
 
   const dotOpacity = pulse.interpolate({inputRange: [0, 1], outputRange: [0.4, 1]});
-  const isAndroid = Platform.OS === 'android';
+  const includeVoiceStep = !isUpdate && Platform.OS === 'android';
   const info = resolveInitialSetupProgress({
     signsProgress,
     signsDone,
     voiceProgress,
     voiceDone,
     finalizing,
-    isAndroid,
+    isAndroid: includeVoiceStep,
     detail,
     t,
   });
@@ -326,16 +331,24 @@ function ModernDownloadShowcase({
     t('library.install.step.signs'),
     t('library.install.step.integrity'),
     t('library.install.step.phrases'),
-    isAndroid
+    includeVoiceStep
       ? t('library.install.androidVoice', {progress: voiceDone ? 100 : voiceProgress})
       : t('library.install.step.offline'),
   ];
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.brand}>VOZUAL</Text>
-      <Text style={styles.title}>{t('library.install.title')}</Text>
-      <Text style={styles.description}>{t('library.install.subtitle')}</Text>
+    <ScrollView
+      style={[styles.container, compact && styles.directContainer]}
+      contentContainerStyle={styles.downloadShowcaseContent}
+      showsVerticalScrollIndicator={false}
+    >
+      {!compact && <Text style={styles.brand}>VOZUAL</Text>}
+      <Text style={compact ? styles.updateShowcaseTitle : styles.title}>
+        {t(isUpdate ? 'library.update.title' : 'library.install.title')}
+      </Text>
+      <Text style={compact ? styles.updateShowcaseDescription : styles.description}>
+        {t(isUpdate ? 'library.update.subtitle' : 'library.install.subtitle')}
+      </Text>
 
       <View style={styles.downloadCard}>
         <View style={styles.cardHeaderRow}>
@@ -401,7 +414,7 @@ function ModernDownloadShowcase({
           </View>
         ) : null}
       </View>
-    </View>
+    </ScrollView>
   );
 }
 
@@ -410,6 +423,7 @@ export function SignLanguageLibraryScreen({
   openCatalogDirectly = false,
   shellHeaderManaged = false,
   onContinue,
+  onLibraryUpdated,
   onSelectedLanguageChange,
   accountId,
   accessStage,
@@ -424,7 +438,6 @@ export function SignLanguageLibraryScreen({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [activeLanguageId, setActiveLanguageId] = useState('');
-  const [activeSignId, setActiveSignId] = useState('');
   const [progress, setProgress] = useState(0);
   const [signsDone, setSignsDone] = useState(false);
   const [installDetail, setInstallDetail] = useState<SignLibraryInstallProgress | undefined>(undefined);
@@ -645,7 +658,6 @@ export function SignLanguageLibraryScreen({
       pending_count: language.pendingSigns.length,
     });
     setActiveLanguageId(language.id);
-    setActiveSignId('');
     setProgress(0);
     setSignsDone(false);
     setInstallDetail(undefined);
@@ -672,7 +684,11 @@ export function SignLanguageLibraryScreen({
       } catch {
         // The local selection remains usable while the account profile syncs later.
       }
-      await load();
+      const refreshedStatuses = initialSetup
+        ? await listVersionedJsonReleaseLanguages()
+        : await listSignLanguages();
+      setLanguages(refreshedStatuses);
+      onLibraryUpdated?.(refreshedStatuses);
       logBreadcrumb('library_download_completed', {
         language_id: language.id,
         is_update: isUpdate,
@@ -680,7 +696,7 @@ export function SignLanguageLibraryScreen({
         success: true,
       });
       if (initialSetup) {
-        onContinue(await listVersionedJsonReleaseLanguages());
+        onContinue(refreshedStatuses);
         return;
       }
       Alert.alert(
@@ -718,82 +734,6 @@ export function SignLanguageLibraryScreen({
       language.pendingSizeBytes || language.totalSizeBytes,
       language.pendingSigns.length,
       () => { performInstall(language); },
-    );
-  };
-
-  const performInstallOneSign = async (
-    language: SignLanguageStatus,
-    selectedSignStatus: SignLanguageStatus,
-    sign: PublishedSign,
-  ) => {
-    const isUpdate = language.installedSignCount > 0;
-    logBreadcrumb('library_download_started', {
-      language_id: language.id,
-      is_update: isUpdate,
-      pending_count: 1,
-    });
-    setActiveLanguageId(language.id);
-    setActiveSignId(sign.id);
-    setProgress(0);
-    setInstallDetail(undefined);
-    try {
-      await installSignLanguageChanges(selectedSignStatus, handleInstallProgress);
-      try {
-        await onSelectedLanguageChange?.(language.id);
-      } catch {
-        // The local selection remains usable while the account profile syncs later.
-      }
-      await load();
-      logBreadcrumb('library_download_completed', {
-        language_id: language.id,
-        is_update: isUpdate,
-        installed_count: Math.min(language.signs.length, language.installedSignCount + 1),
-        success: true,
-      });
-      if (initialSetup) {
-        onContinue(await listVersionedJsonReleaseLanguages());
-        return;
-      }
-      Alert.alert(
-        t('library.updated.title'),
-        t('library.updated.detail', {count: 1, language: language.name}),
-      );
-    } catch (downloadError) {
-      recordNonFatalError('sign_download', downloadError, {
-        language_id: language.id,
-        sign_id: sign.id,
-      });
-      logBreadcrumb('library_download_completed', {
-        language_id: language.id,
-        is_update: isUpdate,
-        installed_count: language.installedSignCount,
-        success: false,
-      });
-      console.error(`Failed to download sign ${sign.gloss}`, downloadError);
-      Alert.alert(t('library.downloadError.title'), t('library.downloadError.detail'));
-    } finally {
-      setActiveLanguageId('');
-      setActiveSignId('');
-      setProgress(0);
-      setInstallDetail(undefined);
-    }
-  };
-
-  const installOneSign = async (language: SignLanguageStatus, sign: PublishedSign) => {
-    if (!language.pendingSigns.some(pending => pending.id === sign.id)) return;
-    const selectedSignStatus: SignLanguageStatus = {
-      ...language,
-      pendingSigns: language.pendingSigns.filter(pending => pending.id === sign.id),
-      removedSigns: [],
-      pendingPhrases: [],
-      removedPhrases: [],
-      pendingSizeBytes: sign.compressedSizeBytes ?? sign.sizeBytes,
-    };
-    confirmInitialDownload(
-      selectedSignStatus,
-      selectedSignStatus.pendingSizeBytes,
-      1,
-      () => { performInstallOneSign(language, selectedSignStatus, sign); },
     );
   };
 
@@ -842,8 +782,7 @@ export function SignLanguageLibraryScreen({
   const renderSign = ({item}: {item: PublishedSign}) => {
     const installed = installedSignIds.has(item.id);
     const updateAvailable = installed && pendingSignIds.has(item.id);
-    const canInstall = pendingSignIds.has(item.id);
-    const downloading = activeLanguageId === catalogLanguage?.id && activeSignId === item.id;
+    const pendingInstall = !installed && pendingSignIds.has(item.id);
     const newlyPublished = isNewlyPublishedSign(
       item.publishedAt ?? publishedAtForLscGloss(item.gloss),
     );
@@ -879,22 +818,12 @@ export function SignLanguageLibraryScreen({
             </Text>
           ) : null}
         </Pressable>
-        {canInstall ? (
-          <TouchableOpacity
-            accessibilityRole="button"
-            accessibilityLabel={`${updateAvailable ? t('library.action.updateOne') : t('library.action.downloadOne')} ${item.gloss}`}
-            disabled={activeLanguageId !== ''}
-            onPress={() => {
-              if (catalogLanguage) installOneSign(catalogLanguage, item).catch(() => undefined);
-            }}
-            style={[styles.signAction, activeLanguageId !== '' && styles.disabled]}
-          >
-            <Text style={styles.signActionText}>
-              {downloading
-                ? t('library.downloading', {progress: Math.round(progress * 100)})
-                : updateAvailable ? t('library.action.updateOne') : t('library.action.downloadOne')}
+        {updateAvailable || pendingInstall ? (
+          <View style={[styles.signStatus, updateAvailable && styles.signStatusUpdate]}>
+            <Text style={styles.signStatusText}>
+              {updateAvailable ? t('library.status.update') : t('library.status.pending')}
             </Text>
-          </TouchableOpacity>
+          </View>
         ) : (
           <TouchableOpacity
             accessibilityRole="button"
@@ -909,7 +838,7 @@ export function SignLanguageLibraryScreen({
     );
   };
 
-  if (initialSetup && activeLanguageId && !activeSignId) {
+  if (activeLanguageId) {
     return (
       <ModernDownloadShowcase
         signsProgress={progress}
@@ -919,12 +848,20 @@ export function SignLanguageLibraryScreen({
         finalizing={finalizingInstall}
         detail={installDetail}
         recentGlosses={recentInstallGlosses}
+        isUpdate={!initialSetup}
+        compact={openCatalogDirectly && shellHeaderManaged}
         t={t}
       />
     );
   }
 
   if (catalogLanguage) {
+    const catalogDownloading = activeLanguageId === catalogLanguage.id;
+    const bulkActionLabel = catalogLanguage.pendingSigns.length === 0 && catalogLanguage.removedSigns.length > 0
+      ? t('library.action.applyChanges', {count: catalogLanguage.changeCount})
+      : catalogLanguage.installedSignCount > 0
+        ? t('library.action.updateAll', {count: catalogLanguage.changeCount})
+        : t('library.action.downloadAll', {count: catalogLanguage.signs.length});
     return (
       <View style={[styles.container, openCatalogDirectly && shellHeaderManaged && styles.directContainer]}>
         {!openCatalogDirectly && (
@@ -947,6 +884,44 @@ export function SignLanguageLibraryScreen({
             installed: catalogLanguage.installedSignCount,
           })}
         </Text>
+        {catalogLanguage.changeCount > 0 && (
+          <View testID="catalog-bulk-update-card" style={styles.bulkUpdateCard}>
+            <View style={styles.bulkUpdateRow}>
+              <View style={styles.bulkUpdateCopy}>
+                <Text style={styles.update}>
+                  {t('library.availableChanges', {count: catalogLanguage.changeCount})}
+                </Text>
+                {catalogLanguage.pendingSigns.length > 0 ? (
+                  <Text style={styles.pendingSigns} numberOfLines={2}>
+                    {t('library.pending', {signs: catalogLanguage.pendingSigns.map(sign => sign.gloss).join(', ')})}
+                  </Text>
+                ) : null}
+              </View>
+              <TouchableOpacity
+                testID="catalog-bulk-update-button"
+                accessibilityRole="button"
+                accessibilityLabel={bulkActionLabel}
+                disabled={activeLanguageId !== ''}
+                onPress={() => install(catalogLanguage)}
+                style={[styles.bulkUpdateAction, activeLanguageId !== '' && styles.disabled]}
+              >
+                <Text style={styles.actionText}>
+                  {catalogDownloading ? '…' : bulkActionLabel}
+                </Text>
+              </TouchableOpacity>
+            </View>
+            {catalogDownloading ? (
+              <View style={styles.cardProgressWrap}>
+                <Text style={styles.progress}>
+                  {installDetail
+                    ? `${describeInstallProgress(installDetail, t).stageLabel} · ${Math.round(progress * 100)}%`
+                    : t('library.downloading', {progress: Math.round(progress * 100)})}
+                </Text>
+                <AnimatedShimmerBar progress={progress} />
+              </View>
+            ) : null}
+          </View>
+        )}
         {!openCatalogDirectly && (
           <Text style={styles.reviewNotice}>
             {t('library.reviewNotice')}
@@ -1030,7 +1005,8 @@ export function SignLanguageLibraryScreen({
         />
         <SignPreviewModal
           downloadDisabled={activeLanguageId !== ''}
-          downloading={Boolean(previewSign && activeLanguageId === catalogLanguage.id && activeSignId === previewSign.id)}
+          downloadLabel={bulkActionLabel}
+          downloading={catalogDownloading}
           downloadProgress={progress}
           installed={Boolean(previewSign && installedSignIds.has(previewSign.id))}
           installedSignsSignature={catalogInstalledSignature}
@@ -1041,8 +1017,9 @@ export function SignLanguageLibraryScreen({
         onRequestPlay={requestPreviewPlayback}
         onOpenPlus={onOpenPlus}
           onClose={() => setPreviewSign(null)}
-          onDownload={sign => {
-            installOneSign(catalogLanguage, sign).catch(() => undefined);
+          onDownload={() => {
+            setPreviewSign(null);
+            install(catalogLanguage);
           }}
           sign={previewSign}
         />
@@ -1212,6 +1189,9 @@ const styles = StyleSheet.create({
   stageText: {flex: 1, color: '#F8FAFC', fontSize: 15, fontWeight: '800', lineHeight: 20},
   counterText: {color: '#7DD3FC', fontSize: 12, fontWeight: '700', marginTop: 5},
   downloadCard: {backgroundColor: '#1E293B', borderColor: '#29394F', borderWidth: 1, borderRadius: 16, padding: 18, gap: 16},
+  downloadShowcaseContent: {flexGrow: 1, width: '100%', maxWidth: 760, alignSelf: 'center', paddingBottom: 16},
+  updateShowcaseTitle: {color: '#F8FAFC', fontSize: 22, fontWeight: '800', marginTop: 4, marginBottom: 6},
+  updateShowcaseDescription: {color: '#CBD5E1', fontSize: 14, lineHeight: 20, marginBottom: 16},
   progressTrack: {height: 8, borderRadius: 4, backgroundColor: '#0B1424', overflow: 'hidden'},
   progressFill: {height: '100%', borderRadius: 4, backgroundColor: '#16D9D1', overflow: 'hidden'},
   progressShimmer: {position: 'absolute', top: 0, bottom: 0, width: 80, backgroundColor: '#FFFFFF4D', borderRadius: 4},
@@ -1244,6 +1224,10 @@ const styles = StyleSheet.create({
   backButtonText: {color: '#7DD3FC', fontSize: 13, fontWeight: '900'},
   catalogTitle: {color: '#F8FAFC', fontSize: 26, fontWeight: '800'},
   catalogSummary: {color: '#94A3B8', fontSize: 14, lineHeight: 20, marginTop: 7},
+  bulkUpdateCard: {backgroundColor: '#15394B', borderColor: '#16D9D1', borderRadius: 12, borderWidth: 1, marginTop: 12, padding: 12},
+  bulkUpdateRow: {alignItems: 'center', flexDirection: 'row', gap: 10},
+  bulkUpdateCopy: {flex: 1},
+  bulkUpdateAction: {alignItems: 'center', backgroundColor: '#0284C7', borderRadius: 10, justifyContent: 'center', minHeight: 44, paddingHorizontal: 12, paddingVertical: 10},
   reviewNotice: {color: '#FBBF24', fontSize: 12, lineHeight: 18, marginTop: 8},
   searchInput: {backgroundColor: '#1E293B', borderColor: '#334155', borderRadius: 12, borderWidth: 1, color: '#F8FAFC', fontSize: 16, marginTop: 20, paddingHorizontal: 15, paddingVertical: 13},
   filterScroller: {flexGrow: 0, marginTop: 10, maxHeight: 50},

@@ -80,6 +80,7 @@ import {
 import {BillingSandboxSheet} from './BillingSandboxSheet';
 import {PlayBillingSheet} from './PlayBillingSheet';
 import {AppUpdateCard} from './AppUpdateCard';
+import {SignUpdateBanner} from './SignUpdateBanner';
 import {AccessPolicyGuide, type AccessGuideStage} from './AccessPolicyGuide';
 import {
   analyticsDurationBucket,
@@ -224,6 +225,7 @@ type ListenerScreenProps = {
   openSettingsTrigger?: number;
   onCompactModeChange?: (compact: boolean) => void;
   onAppUpdateAvailableChange?: (available: boolean) => void;
+  onAppUpdateStatusChange?: (status: AppUpdateStatus) => void;
   onNavigateToListenTab?: () => void;
   account?: ActivationAccount | null;
   accessConfig: AppAccessConfig;
@@ -232,6 +234,8 @@ type ListenerScreenProps = {
   installedSigns?: readonly InstalledSign[];
   installedPhrases?: readonly InstalledPhrase[];
   availableSignChangeCount?: number;
+  onDismissSignUpdates?: () => void;
+  appUpdateBanner?: React.ReactNode;
   notificationUnreadCount?: number;
   onOpenNotificationInbox?: () => void;
   onManageAccount?: (forPlus?: boolean) => void;
@@ -250,6 +254,7 @@ export function ListenerScreen({
   openSettingsTrigger = 0,
   onCompactModeChange,
   onAppUpdateAvailableChange,
+  onAppUpdateStatusChange,
   onNavigateToListenTab,
   account,
   accessConfig,
@@ -258,6 +263,8 @@ export function ListenerScreen({
   installedSigns = [],
   installedPhrases: _installedPhrases = [],
   availableSignChangeCount = 0,
+  onDismissSignUpdates,
+  appUpdateBanner,
   notificationUnreadCount = 0,
   onOpenNotificationInbox,
   onManageAccount,
@@ -654,7 +661,8 @@ export function ListenerScreen({
 
   useEffect(() => {
     onAppUpdateAvailableChange?.(appUpdateStatus.available);
-  }, [appUpdateStatus.available, onAppUpdateAvailableChange]);
+    onAppUpdateStatusChange?.(appUpdateStatus);
+  }, [appUpdateStatus, onAppUpdateAvailableChange, onAppUpdateStatusChange]);
 
   useEffect(() => {
     onCompactModeChange?.(compactMode);
@@ -2663,23 +2671,17 @@ export function ListenerScreen({
         {availableListeningModes.length > 1 && (
           <Text style={styles.modeHeading}>{t('listener.translationMode')}</Text>
         )}
-        {availableSignChangeCount > 0 && <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('listener.newSignsLabel', {count: availableSignChangeCount})}
-          onPress={() => {
-            logBreadcrumb('library_opened', {source: 'update_banner'});
-            onManageSignLanguages?.();
-          }}
-          style={styles.signUpdateCard}
-        >
-          <View style={styles.signUpdateCopy}>
-            <Text style={styles.signUpdateTitle}>
-              {t('listener.newSignsTitle', {count: availableSignChangeCount})}
-            </Text>
-            <Text style={styles.signUpdateDetail}>{t('listener.newSignsDetail')}</Text>
-          </View>
-          <Text style={styles.signUpdateAction}>{t('listener.download')}</Text>
-        </Pressable>}
+        {appUpdateBanner}
+        {availableSignChangeCount > 0 && (
+          <SignUpdateBanner
+            count={availableSignChangeCount}
+            onReview={() => {
+              logBreadcrumb('library_opened', {source: 'update_banner'});
+              onManageSignLanguages?.();
+            }}
+            onDismiss={() => onDismissSignUpdates?.()}
+          />
+        )}
         {availableListeningModes.length > 1 && <View style={styles.listeningModeControl}>
           {availableListeningModes.map(mode => {
             const selected = listeningMode === mode;
