@@ -996,6 +996,14 @@
         "AYUDAR",
         "AQUÍ"
       ]
+    },
+    {
+      "id": "mi-mama-esta-arriba",
+      "spanish": "Mi mamá está arriba",
+      "glossSequence": [
+        "MAMA",
+        "ARRIBA"
+      ]
     }
   ]
 }

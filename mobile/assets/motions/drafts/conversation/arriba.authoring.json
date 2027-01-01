@@ -1,0 +1,673 @@
+{
+  "gloss": "ARRIBA",
+  "status": "draft",
+  "language": "lsc-CO",
+  "reference": "docs/references/lsc-manuals/diccionario-basico-lsc-insor-mineducacion.pdf",
+  "referenceCitation": "Instituto Nacional para Sordos and Instituto Caro y Cuervo, Diccionario básico de la Lengua de Señas Colombiana, Ministerio de Educación Nacional, 2006, ARRIBA, printed page 127 (PDF page 179).",
+  "referencePage": 127,
+  "referencePdfPage": 179,
+  "referenceUrl": "https://www.colombiaaprende.edu.co/sites/default/files/files_public/2022-04/Diccionario-lengua-de-senas.pdf#page=179",
+  "description": "The sign starts with the right hand already raised in handshape 1, palm forward and index tip up. It makes three short upward movements beside the head, holds, and returns to rest.",
+  "ownerVisualReference": "The owner provided a photo of a signer and required copying its face: head tilted up, both eyes looking up toward the raised hand on the signer's right, brows slightly raised, lips closed and serious without a smile. The elbow opens outward, the forearm leans in, and the index rises beside the head. Update (owner, 2026-12-31): the finger repeats the upward movement several times; this draft uses three strokes while head and gaze stay raised. INSOR describes a single short movement, so the repetition is an owner decision. Update (owner, 2026-12-31): the sign starts at source frame 15, with everything before it removed.",
+  "authoringNotes": "INSOR allows the palm to face forward or backward; this draft uses palm forward. INSOR describes no non-manual marker for ARRIBA, so the face follows the owner reference. Gaze uses eyeYaw and eyePitch (radians, negative is signer's right and up), which need an app runtime that supports them; older apps still show the head tilt. frameWindow trims the lift: output frame 0 is source frame 15 (500 ms). keyframes and handShapeTiming use source time; handKeyframes use output frames.",
+  "fps": 30,
+  "durationMs": 2233,
+  "coordinateSpace": "normalized-body-x-right-y-down-z-away",
+  "handShapeTiming": {
+    "closeStartMs": 67,
+    "closeEndMs": 333,
+    "releaseStartMs": 1800,
+    "releaseEndMs": 2233
+  },
+  "keyframes": [
+    {
+      "ms": 0,
+      "label": "rest",
+      "leftWrist": [
+        0.79,
+        1.36,
+        -0.14
+      ],
+      "leftElbow": [
+        0.75,
+        1.04,
+        -0.06
+      ],
+      "leftDirection": [
+        0.12,
+        0.96,
+        -0.24
+      ],
+      "leftAcross": [
+        0,
+        -0.24,
+        0.97
+      ],
+      "headPitch": 0,
+      "rightWrist": [
+        0.21,
+        1.36,
+        -0.14
+      ],
+      "rightElbow": [
+        0.25,
+        1.04,
+        -0.06
+      ],
+      "rightDirection": [
+        -0.12,
+        0.96,
+        -0.24
+      ],
+      "rightAcross": [
+        0,
+        0.24,
+        -0.97
+      ],
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 267,
+      "label": "lift-and-form-index",
+      "leftWrist": [
+        0.79,
+        1.36,
+        -0.14
+      ],
+      "leftElbow": [
+        0.75,
+        1.04,
+        -0.06
+      ],
+      "leftDirection": [
+        0.12,
+        0.96,
+        -0.24
+      ],
+      "leftAcross": [
+        0,
+        -0.24,
+        0.97
+      ],
+      "headPitch": 0,
+      "rightWrist": [
+        0.23,
+        0.98,
+        -0.3
+      ],
+      "rightElbow": [
+        0.2,
+        1.01,
+        -0.06
+      ],
+      "rightDirection": [
+        0.15,
+        -0.75,
+        -0.6
+      ],
+      "rightAcross": [
+        0.9,
+        0.1,
+        0.1
+      ],
+      "tangentMode": "smooth"
+    },
+    {
+      "ms": 533,
+      "label": "index-up-start",
+      "leftWrist": [
+        0.79,
+        1.36,
+        -0.14
+      ],
+      "leftElbow": [
+        0.75,
+        1.04,
+        -0.06
+      ],
+      "leftDirection": [
+        0.12,
+        0.96,
+        -0.24
+      ],
+      "leftAcross": [
+        0,
+        -0.24,
+        0.97
+      ],
+      "headPitch": -0.1,
+      "rightWrist": [
+        0.28,
+        0.53,
+        -0.2
+      ],
+      "rightElbow": [
+        0.17,
+        0.94,
+        -0.06
+      ],
+      "rightDirection": [
+        0,
+        -1,
+        -0.05
+      ],
+      "rightAcross": [
+        1,
+        0,
+        0.1
+      ],
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 633,
+      "label": "index-up-hold",
+      "leftWrist": [
+        0.79,
+        1.36,
+        -0.14
+      ],
+      "leftElbow": [
+        0.75,
+        1.04,
+        -0.06
+      ],
+      "leftDirection": [
+        0.12,
+        0.96,
+        -0.24
+      ],
+      "leftAcross": [
+        0,
+        -0.24,
+        0.97
+      ],
+      "headPitch": -0.1,
+      "rightWrist": [
+        0.28,
+        0.53,
+        -0.2
+      ],
+      "rightElbow": [
+        0.17,
+        0.94,
+        -0.06
+      ],
+      "rightDirection": [
+        0,
+        -1,
+        -0.05
+      ],
+      "rightAcross": [
+        1,
+        0,
+        0.1
+      ],
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 833,
+      "label": "upward-stroke-1",
+      "leftWrist": [
+        0.79,
+        1.36,
+        -0.14
+      ],
+      "leftElbow": [
+        0.75,
+        1.04,
+        -0.06
+      ],
+      "leftDirection": [
+        0.12,
+        0.96,
+        -0.24
+      ],
+      "leftAcross": [
+        0,
+        -0.24,
+        0.97
+      ],
+      "headPitch": -0.3,
+      "rightWrist": [
+        0.28,
+        0.43,
+        -0.22
+      ],
+      "rightElbow": [
+        0.14,
+        0.84,
+        -0.12
+      ],
+      "rightDirection": [
+        0,
+        -1,
+        -0.05
+      ],
+      "rightAcross": [
+        1,
+        0,
+        0.1
+      ],
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 1000,
+      "label": "index-lowers-1",
+      "leftWrist": [
+        0.79,
+        1.36,
+        -0.14
+      ],
+      "leftElbow": [
+        0.75,
+        1.04,
+        -0.06
+      ],
+      "leftDirection": [
+        0.12,
+        0.96,
+        -0.24
+      ],
+      "leftAcross": [
+        0,
+        -0.24,
+        0.97
+      ],
+      "headPitch": -0.3,
+      "rightWrist": [
+        0.28,
+        0.53,
+        -0.2
+      ],
+      "rightElbow": [
+        0.17,
+        0.94,
+        -0.06
+      ],
+      "rightDirection": [
+        0,
+        -1,
+        -0.05
+      ],
+      "rightAcross": [
+        1,
+        0,
+        0.1
+      ],
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 1167,
+      "label": "upward-stroke-2",
+      "leftWrist": [
+        0.79,
+        1.36,
+        -0.14
+      ],
+      "leftElbow": [
+        0.75,
+        1.04,
+        -0.06
+      ],
+      "leftDirection": [
+        0.12,
+        0.96,
+        -0.24
+      ],
+      "leftAcross": [
+        0,
+        -0.24,
+        0.97
+      ],
+      "headPitch": -0.3,
+      "rightWrist": [
+        0.28,
+        0.43,
+        -0.22
+      ],
+      "rightElbow": [
+        0.14,
+        0.84,
+        -0.12
+      ],
+      "rightDirection": [
+        0,
+        -1,
+        -0.05
+      ],
+      "rightAcross": [
+        1,
+        0,
+        0.1
+      ],
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 1333,
+      "label": "index-lowers-2",
+      "leftWrist": [
+        0.79,
+        1.36,
+        -0.14
+      ],
+      "leftElbow": [
+        0.75,
+        1.04,
+        -0.06
+      ],
+      "leftDirection": [
+        0.12,
+        0.96,
+        -0.24
+      ],
+      "leftAcross": [
+        0,
+        -0.24,
+        0.97
+      ],
+      "headPitch": -0.3,
+      "rightWrist": [
+        0.28,
+        0.53,
+        -0.2
+      ],
+      "rightElbow": [
+        0.17,
+        0.94,
+        -0.06
+      ],
+      "rightDirection": [
+        0,
+        -1,
+        -0.05
+      ],
+      "rightAcross": [
+        1,
+        0,
+        0.1
+      ],
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 1500,
+      "label": "upward-stroke-3",
+      "leftWrist": [
+        0.79,
+        1.36,
+        -0.14
+      ],
+      "leftElbow": [
+        0.75,
+        1.04,
+        -0.06
+      ],
+      "leftDirection": [
+        0.12,
+        0.96,
+        -0.24
+      ],
+      "leftAcross": [
+        0,
+        -0.24,
+        0.97
+      ],
+      "headPitch": -0.3,
+      "rightWrist": [
+        0.28,
+        0.43,
+        -0.22
+      ],
+      "rightElbow": [
+        0.14,
+        0.84,
+        -0.12
+      ],
+      "rightDirection": [
+        0,
+        -1,
+        -0.05
+      ],
+      "rightAcross": [
+        1,
+        0,
+        0.1
+      ],
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 1733,
+      "label": "raised-hold",
+      "leftWrist": [
+        0.79,
+        1.36,
+        -0.14
+      ],
+      "leftElbow": [
+        0.75,
+        1.04,
+        -0.06
+      ],
+      "leftDirection": [
+        0.12,
+        0.96,
+        -0.24
+      ],
+      "leftAcross": [
+        0,
+        -0.24,
+        0.97
+      ],
+      "headPitch": -0.3,
+      "rightWrist": [
+        0.28,
+        0.43,
+        -0.22
+      ],
+      "rightElbow": [
+        0.14,
+        0.84,
+        -0.12
+      ],
+      "rightDirection": [
+        0,
+        -1,
+        -0.05
+      ],
+      "rightAcross": [
+        1,
+        0,
+        0.1
+      ],
+      "tangentMode": "zero"
+    },
+    {
+      "ms": 1967,
+      "label": "lower-return",
+      "leftWrist": [
+        0.79,
+        1.36,
+        -0.14
+      ],
+      "leftElbow": [
+        0.75,
+        1.04,
+        -0.06
+      ],
+      "leftDirection": [
+        0.12,
+        0.96,
+        -0.24
+      ],
+      "leftAcross": [
+        0,
+        -0.24,
+        0.97
+      ],
+      "headPitch": 0,
+      "rightWrist": [
+        0.23,
+        0.95,
+        -0.3
+      ],
+      "rightElbow": [
+        0.2,
+        1,
+        -0.08
+      ],
+      "rightDirection": [
+        0.12,
+        -0.5,
+        -0.75
+      ],
+      "rightAcross": [
+        0.9,
+        0.1,
+        0.1
+      ],
+      "tangentMode": "smooth"
+    },
+    {
+      "ms": 2233,
+      "label": "return-rest",
+      "leftWrist": [
+        0.79,
+        1.36,
+        -0.14
+      ],
+      "leftElbow": [
+        0.75,
+        1.04,
+        -0.06
+      ],
+      "leftDirection": [
+        0.12,
+        0.96,
+        -0.24
+      ],
+      "leftAcross": [
+        0,
+        -0.24,
+        0.97
+      ],
+      "headPitch": 0,
+      "rightWrist": [
+        0.21,
+        1.36,
+        -0.14
+      ],
+      "rightElbow": [
+        0.25,
+        1.04,
+        -0.06
+      ],
+      "rightDirection": [
+        -0.12,
+        0.96,
+        -0.24
+      ],
+      "rightAcross": [
+        0,
+        0.24,
+        -0.97
+      ],
+      "tangentMode": "zero"
+    }
+  ],
+  "handKeyframes": [
+    {
+      "frame": 0,
+      "transitionFrames": 1,
+      "smile": 0,
+      "mouthPucker": 0,
+      "mouthOpening": 0,
+      "eyeWidening": 0.02,
+      "browRaise": 0.04,
+      "eyeYaw": -0.075,
+      "eyePitch": -0.05,
+      "indexBend": 0,
+      "fistBend": 1,
+      "thumbBend": 1
+    },
+    {
+      "frame": 4,
+      "transitionFrames": 4,
+      "smile": 0,
+      "mouthPucker": 0,
+      "mouthOpening": 0,
+      "eyeWidening": 0.04,
+      "browRaise": 0.08,
+      "eyeYaw": -0.15,
+      "eyePitch": -0.1,
+      "indexBend": 0,
+      "fistBend": 1,
+      "thumbBend": 1
+    },
+    {
+      "frame": 10,
+      "transitionFrames": 6,
+      "smile": 0,
+      "mouthPucker": 0,
+      "mouthOpening": 0,
+      "eyeWidening": 0.12,
+      "browRaise": 0.2,
+      "eyeYaw": -0.35,
+      "eyePitch": -0.3,
+      "indexBend": 0,
+      "fistBend": 1,
+      "thumbBend": 1
+    },
+    {
+      "frame": 37,
+      "transitionFrames": 1,
+      "smile": 0,
+      "mouthPucker": 0,
+      "mouthOpening": 0,
+      "eyeWidening": 0.12,
+      "browRaise": 0.2,
+      "eyeYaw": -0.35,
+      "eyePitch": -0.3,
+      "indexBend": 0,
+      "fistBend": 1,
+      "thumbBend": 1
+    },
+    {
+      "frame": 52,
+      "transitionFrames": 14,
+      "smile": 0,
+      "mouthPucker": 0,
+      "mouthOpening": 0,
+      "eyeWidening": 0,
+      "browRaise": 0,
+      "eyeYaw": 0,
+      "eyePitch": 0,
+      "indexBend": 0,
+      "fistBend": 0.12,
+      "thumbBend": 0.15
+    }
+  ],
+  "releaseMetadata": {
+    "languageId": "lsc-co",
+    "gloss": "ARRIBA",
+    "speechAliases": [
+      "ARRIBA",
+      "arriba"
+    ],
+    "categories": [
+      "tiempo_lugares"
+    ],
+    "lexicalClass": "adverb",
+    "verbType": "none",
+    "requiresSubjectMarker": false,
+    "motionFormat": "legacy-json-v2",
+    "jsonCompression": "gzip",
+    "reviewStatus": "draft"
+  },
+  "authoringReview": {
+    "status": "draft",
+    "scope": "First authored draft; awaiting owner visual review."
+  },
+  "frameWindow": {
+    "startFrame": 15,
+    "endFrame": 67
+  }
+}

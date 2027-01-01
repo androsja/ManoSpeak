@@ -4,8 +4,8 @@
   "pdfPageOffset": 52,
   "totalEntries": 1184,
   "statusCounts": {
-    "not_started": 1061,
-    "approved": 104,
+    "not_started": 1060,
+    "approved": 105,
     "legacy_approved": 17,
     "draft": 2
   },
@@ -1008,8 +1008,8 @@
         127
       ],
       "section": "I. HOMBRE > Espacio",
-      "status": "not_started",
-      "catalogGloss": null
+      "status": "approved",
+      "catalogGloss": "ARRIBA"
     },
     {
       "entry": "ARROZ",

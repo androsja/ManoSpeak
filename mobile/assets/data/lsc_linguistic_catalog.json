@@ -7899,6 +7899,49 @@
         "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool.",
         "publishedAt": "2026-12-31T18:00:04.106Z"
       }
+    },
+    {
+      "id": "arriba",
+      "gloss": "ARRIBA",
+      "categories": [
+        "tiempo_lugares"
+      ],
+      "lexicalClass": "adverb",
+      "spanish": {
+        "lemmas": [
+          "arriba"
+        ],
+        "synonyms": [],
+        "forms": [
+          {
+            "text": "ARRIBA"
+          },
+          {
+            "text": "arriba"
+          }
+        ],
+        "overrideDefaults": true
+      },
+      "lsc": {
+        "verbType": "none",
+        "requiresSubjectMarker": false
+      },
+      "motion": {
+        "clip": "ARRIBA",
+        "published": true
+      },
+      "review": {
+        "status": "approved",
+        "regionalVariants": [],
+        "ownerApproval": {
+          "status": "approved",
+          "approvedBy": "project_owner",
+          "approvedAt": "2027-01-01T02:57:44.361Z"
+        },
+        "publicationStatus": "owner-approved-prototype",
+        "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool.",
+        "publishedAt": "2027-01-01T02:51:05.058Z"
+      }
     }
   ]
 }

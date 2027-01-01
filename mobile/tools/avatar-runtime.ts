@@ -1868,6 +1868,8 @@ function applyKinematicNonManualFrame(nonManual: KinematicRuntimeFrame['nonManua
     mouthOpening: THREE.MathUtils.clamp(nonManual.mouthOpening, 0, 1),
     eyeWidening: 0,
     browRaise: THREE.MathUtils.clamp(nonManual.browRaise, 0, 1),
+    eyeYaw: 0,
+    eyePitch: 0,
   });
 }
 
@@ -2205,6 +2207,10 @@ function applyCapturedRiggedFace(frame: MotionFrame) {
 
 /** Applies face controls authored in Vozual Editor after the captured facial pose. */
 function applyRiggedFacialEdit(face: RiggedFacialEdit) {
+  (['L', 'R'] as const).forEach(side => {
+    rotateRiggedBoneInWorld('DEF-eye.' + side, new THREE.Vector3(0, 1, 0), face.eyeYaw);
+    rotateRiggedBoneInWorld('DEF-eye.' + side, new THREE.Vector3(1, 0, 0), face.eyePitch);
+  });
   if (Math.abs(face.eyeWidening) > 0.0001) {
     widenRiggedEye('L', face.eyeWidening);
     widenRiggedEye('R', face.eyeWidening);

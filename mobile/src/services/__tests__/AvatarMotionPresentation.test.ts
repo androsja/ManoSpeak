@@ -406,6 +406,8 @@ describe('avatar motion presentation', () => {
       mouthOpening: 0.2,
       eyeWidening: 0.18,
       browRaise: 0.24,
+      eyeYaw: -0.3,
+      eyePitch: -0.2,
     }];
 
     expect(riggedFacialEditAtFrame([{frame: 0, browRaise: -0.8}], 0).browRaise).toBe(-0.8);
@@ -416,6 +418,8 @@ describe('avatar motion presentation', () => {
       mouthOpening: 0,
       eyeWidening: 0,
       browRaise: 0,
+      eyeYaw: 0,
+      eyePitch: 0,
     });
     expect(riggedFacialEditAtFrame(keyframes, 6)).toEqual({
       smile: 0,
@@ -423,6 +427,8 @@ describe('avatar motion presentation', () => {
       mouthOpening: 0.1,
       eyeWidening: 0.09,
       browRaise: 0.12,
+      eyeYaw: -0.15,
+      eyePitch: -0.1,
     });
     expect(riggedFacialEditAtFrame(keyframes, 8)).toEqual({
       smile: 0,
@@ -430,6 +436,8 @@ describe('avatar motion presentation', () => {
       mouthOpening: 0.2,
       eyeWidening: 0.18,
       browRaise: 0.24,
+      eyeYaw: -0.3,
+      eyePitch: -0.2,
     });
   });
 

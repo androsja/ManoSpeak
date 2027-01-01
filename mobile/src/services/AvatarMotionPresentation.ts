@@ -177,6 +177,10 @@ export type RiggedHandEditKeyframe = {
   eyeWidening?: number;
   /** Moves both inner eyebrows up or down for an authored non-manual marker. */
   browRaise?: number;
+  /** Turns both eyes in radians; negative looks toward the signer's right. */
+  eyeYaw?: number;
+  /** Tilts both eyes in radians; negative looks up, matching head pitch. */
+  eyePitch?: number;
   left?: RiggedHandEditPoseInput;
   right?: RiggedHandEditPoseInput;
 };
@@ -187,6 +191,8 @@ export type RiggedFacialEdit = {
   mouthOpening: number;
   eyeWidening: number;
   browRaise: number;
+  eyeYaw: number;
+  eyePitch: number;
 };
 
 export type RiggedHandsEditPose = {
@@ -315,6 +321,8 @@ export function normalizeRiggedHandEditKeyframes(
       mouthOpening: boundedEditValue(keyframe.mouthOpening, 0, 1),
       eyeWidening: boundedEditValue(keyframe.eyeWidening, -1, 1),
       browRaise: boundedEditValue(keyframe.browRaise, -1, 1),
+      eyeYaw: boundedEditValue(keyframe.eyeYaw, -0.6, 0.6),
+      eyePitch: boundedEditValue(keyframe.eyePitch, -0.6, 0.6),
       left: normalizedRiggedHandEditPose(keyframe.left),
       right: normalizedRiggedHandEditPose(keyframe.right),
     });
@@ -417,6 +425,8 @@ export function riggedFacialEditAtFrame(
     mouthOpening: 0,
     eyeWidening: 0,
     browRaise: 0,
+    eyeYaw: 0,
+    eyePitch: 0,
   };
   const currentFrame = Math.max(0, Number.isFinite(frame) ? frame : 0);
   for (const target of normalized) {
@@ -435,6 +445,8 @@ export function riggedFacialEditAtFrame(
         mouthOpening: previous.mouthOpening,
         eyeWidening: previous.eyeWidening,
         browRaise: previous.browRaise,
+        eyeYaw: previous.eyeYaw,
+        eyePitch: previous.eyePitch,
       };
     }
     const linear = (currentFrame - transitionStart)
@@ -446,6 +458,8 @@ export function riggedFacialEditAtFrame(
       mouthOpening: previous.mouthOpening + (target.mouthOpening - previous.mouthOpening) * smooth,
       eyeWidening: previous.eyeWidening + (target.eyeWidening - previous.eyeWidening) * smooth,
       browRaise: previous.browRaise + (target.browRaise - previous.browRaise) * smooth,
+      eyeYaw: previous.eyeYaw + (target.eyeYaw - previous.eyeYaw) * smooth,
+      eyePitch: previous.eyePitch + (target.eyePitch - previous.eyePitch) * smooth,
     };
   }
   return {
@@ -454,6 +468,8 @@ export function riggedFacialEditAtFrame(
     mouthOpening: previous.mouthOpening,
     eyeWidening: previous.eyeWidening,
     browRaise: previous.browRaise,
+    eyeYaw: previous.eyeYaw,
+    eyePitch: previous.eyePitch,
   };
 }
 
