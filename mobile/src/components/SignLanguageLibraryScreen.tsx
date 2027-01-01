@@ -269,7 +269,7 @@ function AnimatedShimmerBar({progress}: {progress: number}) {
   );
 }
 
-function ModernDownloadShowcase({
+export function ModernDownloadShowcase({
   signsProgress,
   signsDone,
   voiceProgress,
@@ -366,12 +366,15 @@ function ModernDownloadShowcase({
 
         <AnimatedShimmerBar progress={info.fraction} />
 
-        <View style={styles.stepList}>
+        {/* Progress changes many times per second here. Rows keep a stable key and
+            their own native view: remounting flattened rows crashed Android with
+            "addViewAt: failed to insert view". */}
+        <View collapsable={false} style={styles.stepList}>
           {steps.map((stepLabel, index) => {
             const done = index < info.activeStepIndex || (index === 3 && finalizing && info.percent >= 100);
             const active = index === info.activeStepIndex && !done;
             return (
-              <View key={stepLabel} style={styles.stepRow}>
+              <View collapsable={false} key={`step-${index}`} style={styles.stepRow}>
                 <View style={[
                   styles.stepBadge,
                   done && styles.stepBadgeDone,
@@ -397,12 +400,13 @@ function ModernDownloadShowcase({
         </View>
 
         {recentGlosses.length > 0 ? (
-          <View style={styles.glossTrail}>
+          <View collapsable={false} style={styles.glossTrail}>
             {recentGlosses.map((gloss, index) => {
               const isCurrent = index === recentGlosses.length - 1 && info.activeGloss === gloss;
               return (
                 <View
-                  key={gloss}
+                  collapsable={false}
+                  key={`gloss-slot-${index}`}
                   style={[styles.glossPill, isCurrent && styles.glossPillActive]}
                 >
                   <Text style={[styles.glossPillText, isCurrent && styles.glossPillTextActive]}>
