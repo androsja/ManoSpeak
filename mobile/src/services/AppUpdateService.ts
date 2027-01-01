@@ -20,6 +20,7 @@ type AppStoreLookupResponse = {
 
 export const APP_STORE_ID = '6809208001';
 export const APP_STORE_URL = `https://apps.apple.com/co/app/vozual/id${APP_STORE_ID}`;
+export const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=com.androsja.vozual';
 const APP_STORE_LOOKUP_URL = `https://itunes.apple.com/lookup?id=${APP_STORE_ID}&country=co`;
 
 export function compareAppVersions(left: string, right: string): number {
@@ -84,8 +85,13 @@ export async function checkForAppUpdate(): Promise<AppUpdateStatus> {
 export async function startAppUpdate(): Promise<boolean> {
   if (Platform.OS === 'android') {
     const updateModule = NativeModules.VozualAppUpdate as AndroidAppUpdateModule | undefined;
-    if (!updateModule) return false;
-    return updateModule.startFlexibleUpdate();
+    const started = await updateModule?.startFlexibleUpdate().catch(error => {
+      recordNonFatalError('app_update', error, {stage: 'android_start_update'});
+      return false;
+    });
+    // Play can refuse the in-app flow; the button must still lead to the update.
+    if (!started) await Linking.openURL(PLAY_STORE_URL);
+    return true;
   }
   if (Platform.OS === 'ios') {
     await Linking.openURL(APP_STORE_URL);

@@ -1,9 +1,5 @@
 import {getApp} from '@react-native-firebase/app';
-import {
-  getToken as getAppCheckToken,
-  initializeAppCheck,
-  ReactNativeFirebaseAppCheckProvider,
-} from '@react-native-firebase/app-check';
+import {getToken as getAppCheckToken} from '@react-native-firebase/app-check';
 import {
   deleteToken as deleteFcmToken,
   getMessaging,
@@ -19,6 +15,7 @@ import {
 import {getInstallations, getId} from '@react-native-firebase/installations';
 import {getFunctions, httpsCallable} from '@react-native-firebase/functions';
 import {PermissionsAndroid, Platform} from 'react-native';
+import {initializeVozualAppCheck} from './AppCheckService';
 
 export type NotificationFrequency = 'immediate' | 'daily' | 'weekly' | 'off';
 
@@ -459,22 +456,6 @@ export function createNotificationClient(dependencies: NotificationClientDepende
   });
 }
 
-let appCheckInstance: ReturnType<typeof initializeAppCheck> | undefined;
-
-export function initializeNotificationAppCheck() {
-  if (appCheckInstance) return appCheckInstance;
-  const provider = new ReactNativeFirebaseAppCheckProvider();
-  provider.configure({
-    android: {provider: __DEV__ ? 'debug' : 'playIntegrity'},
-    apple: {provider: __DEV__ ? 'debug' : 'appAttestWithDeviceCheckFallback'},
-  });
-  appCheckInstance = initializeAppCheck(getApp(), {
-    provider,
-    isTokenAutoRefreshEnabled: true,
-  });
-  return appCheckInstance;
-}
-
 function hasNewsPermission(): Promise<boolean> {
   if (Platform.OS === 'android') {
     if (Number(Platform.Version) < 33) return Promise.resolve(true);
@@ -527,7 +508,7 @@ function productionDependencies(): NotificationClientDependencies {
     },
     getInstallationId: () => getId(getInstallations()),
     ensureAppCheck: async () => {
-      await getAppCheckToken(initializeNotificationAppCheck());
+      await getAppCheckToken(initializeVozualAppCheck());
     },
     setSubscription: async request => {
       const response = await setCallable(request);

@@ -28,6 +28,12 @@ The following are **not collected off device by VOZUAL**: microphone audio, reco
 
 Google Play's definition of “collected” includes data transmitted from the device even when a service processes it transiently. Therefore the Console answers must not treat the local-first translation path as proof that all SDK behavior is offline.
 
+App Check runs at every launch, not only after notification opt-in. Google Play
+Integrity (Android) and App Attest/DeviceCheck (iOS) process app and device
+integrity signals for security and abuse prevention. Review the device
+identifier and diagnostics answers, and their security purpose, for the first
+release that contains this behavior.
+
 ## Notification-specific owner review
 
 The source implementation stores a Firebase Installation ID and FCM token on

@@ -5,6 +5,8 @@
 - Android checks Google Play's in-app update API and offers a **flexible** update.
   The person accepts the Play confirmation, keeps using VOZUAL during download,
   and chooses to install after the download completes. No update is forced.
+- If Google Play refuses or fails to start the in-app flow, the Android action
+  opens VOZUAL's Play listing instead of doing nothing.
 - iOS checks Apple's public App Store lookup result against the installed bundle
   version. When a newer public version exists, the action opens VOZUAL's App
   Store product page.

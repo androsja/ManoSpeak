@@ -40,6 +40,20 @@ describe('AppUpdateService', () => {
     expect(NativeModules.VozualAppUpdate.completeFlexibleUpdate).toHaveBeenCalledTimes(1);
   });
 
+  it.each([
+    ['refuses', () => Promise.resolve(false)],
+    ['fails to start', () => Promise.reject(new Error('play-unavailable'))],
+  ])('opens the Play listing when Play %s the in-app update', async (_case, start) => {
+    Object.defineProperty(Platform, 'OS', {value: 'android'});
+    NativeModules.VozualAppUpdate = {startFlexibleUpdate: jest.fn(start)};
+    const openUrl = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+
+    await expect(startAppUpdate()).resolves.toBe(true);
+    expect(openUrl).toHaveBeenCalledWith(
+      'https://play.google.com/store/apps/details?id=com.androsja.vozual',
+    );
+  });
+
   it('shows an iOS update only when the App Store version is newer', async () => {
     Object.defineProperty(Platform, 'OS', {value: 'ios'});
     NativeModules.VozualAppVersion = {appVersion: '3.0.0'};

@@ -45,6 +45,13 @@ notification interaction events automatically on supported platforms; account
 for the installed SDK behavior in store disclosures and do not add content or
 personal identifiers to those events.
 
+App Check starts at app launch, before the first Firebase request, using Play
+Integrity on Android and App Attest with DeviceCheck fallback on iOS. A startup
+failure is reported as a non-fatal error and does not block the app. Do not
+enforce App Check for Firestore or Authentication until the Firebase metrics
+show that nearly all traffic is verified: releases up to 3.0.6 normally send no
+token and would lose sign downloads and account access.
+
 Users can turn sign notifications off in Settings. The client calls the
 App Check-protected removal function, which deletes the server installation
 subscription, disables native FCM auto-init, attempts to delete the native

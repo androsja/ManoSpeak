@@ -85,13 +85,16 @@ describe('native speech privacy contract', () => {
     expect(listenerSource).toContain('MICROPHONE_PERMISSION_ERROR');
   });
 
-  it('ships product notifications enabled without eagerly initializing App Check', () => {
+  it('initializes App Check at startup before notification and app code runs', () => {
     const flags = mobileSource('src/config/featureFlags.ts');
     const entrypoint = mobileSource('index.js');
 
     expect(flags).toContain('NOTIFICATIONS_ENABLED = true');
     expect(entrypoint).toContain('if (NOTIFICATIONS_ENABLED)');
-    expect(entrypoint).not.toContain('initializeNotificationAppCheck');
+    const appCheckStart = entrypoint.indexOf('startAppCheck();');
+    expect(appCheckStart).toBeGreaterThan(-1);
+    expect(appCheckStart).toBeLessThan(entrypoint.indexOf('if (NOTIFICATIONS_ENABLED)'));
+    expect(appCheckStart).toBeLessThan(entrypoint.indexOf('AppRegistry.registerComponent'));
     expect(entrypoint).toContain('setBackgroundMessageHandler');
   });
 
