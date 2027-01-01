@@ -1,6 +1,6 @@
 {
-  "reviewAfter": "2026-12-31",
+  "reviewAfter": "2027-01-15",
   "allowedAdvisories": [],
   "allowedPackages": [],
-  "rationale": "Reviewed on 2026-12-17 UTC for Android 1.7.0 (24). Updated cross-spawn to 7.1.1 for GHSA-w3gc-668g-rf8f. The locked production audit reported zero high or critical findings. No advisories or packages are excepted."
+  "rationale": "Reviewed on 2027-01-01 UTC for 3.0.6 (38). Updated ws to 6.2.9/7.5.16 for GHSA-rx28-c24h-x234, GHSA-w7p6-25gg-jppr, GHSA-8862-65x6-997w and GHSA-25qv-j4h4-x525, and js-yaml 4.x to 4.3.3 for GHSA-2xrw-5p2q-h55j. The locked production audit reported zero high or critical findings. No advisories or packages are excepted."
 }
