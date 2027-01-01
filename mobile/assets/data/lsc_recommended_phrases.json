@@ -998,6 +998,16 @@
       ]
     },
     {
+      "id": "el-domingo-todos-queremos-aprender",
+      "spanish": "El domingo todos queremos aprender",
+      "glossSequence": [
+        "DOMINGO",
+        "TODOS",
+        "QUERER",
+        "APRENDER"
+      ]
+    },
+    {
       "id": "mi-mama-esta-arriba",
       "spanish": "Mi mamá está arriba",
       "glossSequence": [

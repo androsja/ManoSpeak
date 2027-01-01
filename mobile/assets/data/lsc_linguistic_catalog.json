@@ -7901,6 +7901,49 @@
       }
     },
     {
+      "id": "domingo",
+      "gloss": "DOMINGO",
+      "categories": [
+        "tiempo_lugares"
+      ],
+      "lexicalClass": "noun",
+      "spanish": {
+        "lemmas": [
+          "domingo"
+        ],
+        "synonyms": [],
+        "forms": [
+          {
+            "text": "domingo"
+          },
+          {
+            "text": "domingos"
+          }
+        ],
+        "overrideDefaults": true
+      },
+      "lsc": {
+        "verbType": "none",
+        "requiresSubjectMarker": false
+      },
+      "motion": {
+        "clip": "DOMINGO",
+        "published": true
+      },
+      "review": {
+        "status": "approved",
+        "regionalVariants": [],
+        "ownerApproval": {
+          "status": "approved",
+          "approvedBy": "project_owner",
+          "approvedAt": "2026-12-31T18:58:05.063Z"
+        },
+        "publicationStatus": "owner-approved-prototype",
+        "reviewScope": "The owner reviewed the draft in the avatar and approved the shown aliases and phrase sequences in the publication tool.",
+        "publishedAt": "2026-12-31T18:58:05.063Z"
+      }
+    },
+    {
       "id": "arriba",
       "gloss": "ARRIBA",
       "categories": [

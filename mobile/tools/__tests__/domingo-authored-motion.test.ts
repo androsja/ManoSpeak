@@ -57,20 +57,21 @@ describe('Authored DOMINGO draft (INSOR page 133 / PDF page 185)', () => {
     const barEndThumb = frames[36].bodyHands[58];
     const releaseThumb = frames[45].bodyHands[58];
 
-    // Stroke 1: vertical downward on center forehead.
+    // Stroke 1: vertical downward on center forehead (~7.2 cm, starting high on upper forehead).
     expect(topThumb[0]).toBeCloseTo(0.501, 3);
+    expect(topThumb[1]).toBeLessThanOrEqual(0.312);
     expect(bottomThumb[0]).toBeCloseTo(0.501, 3);
-    expect(bottomThumb[1] - topThumb[1]).toBeGreaterThan(0.044);
+    expect(bottomThumb[1] - topThumb[1]).toBeGreaterThan(0.07);
     expect(midVertThumb[2]).toBeLessThan(topThumb[2]);
 
     // Reposition lifts cleanly forward off the skin before drawing the crossbar.
     expect(repositionThumb[2]).toBeLessThan(bottomThumb[2] - 0.014);
 
-    // Stroke 2: horizontal crossbar across the midpoint of the vertical bar.
+    // Stroke 2: horizontal crossbar (~7.5 cm) swept from screen-right to screen-left across midpoint.
     expect(barStartThumb[1]).toBeCloseTo(barEndThumb[1], 3);
     expect(barStartThumb[1]).toBeGreaterThan(topThumb[1]);
     expect(barStartThumb[1]).toBeLessThan(bottomThumb[1]);
-    expect(barEndThumb[0] - barStartThumb[0]).toBeGreaterThan(0.045);
+    expect(barStartThumb[0] - barEndThumb[0]).toBeGreaterThan(0.072);
     expect(barMidThumb[2]).toBeLessThan(barStartThumb[2]);
 
     // Smooth forward release after completing the cross.

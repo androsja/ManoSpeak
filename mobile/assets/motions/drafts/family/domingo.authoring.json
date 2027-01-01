@@ -27,17 +27,17 @@
     "axesPdfPage": 624,
     "section": "Tabla con configuraciones manuales (Mano en A, p. LI / PDF p. 51) & Alfabeto manual — A (p. 573 / PDF p. 625)"
   },
-  "description": "The right hand holds configuration 'A' (index, middle, ring, and pinky fingers curled compactly into the palm, thumb extended upright beside the radial index edge) raised to the center of the forehead with the palm facing inward and slightly backward and the elbow out to the right side. The thumb tip draws a small cross ('+') on the center forehead: first a short vertical stroke straight down, lifting slightly forward to arc to the avatar-right end of the crossbar, then a horizontal stroke across the midpoint, before releasing cleanly forward. The left arm rests relaxed beside the hip.",
-  "authoringNotes": "LSC Interpretation Checklist (INSOR DBLSC printed p. 133 / PDF p. 185 + SignWriting 2023 p. 37 / PDF p. 51 'domingo'): (1) Entry type: single lexical noun ('Séptimo día de la semana'); example 'PASADO DOMINGO PRO1 EMPEZAR ENTRENAR'. (2) Doublets/homonyms: none noted; Spanish singular 'domingo' and plural 'domingos' are included in candidate speech aliases. (3) Motivation (racional): explicitly '(La cruz)' — iconic/conventional cross traced with the thumb on the center forehead using 'A' configuration. (4) Scope: neutral calendar weekday citation form. (5) Spatial/Verb class: none (verbType: 'none', requiresSubjectMarker: false). (6) Modifiable axes: none in neutral citation. (7) Non-manual markers: INSOR p. 133 photograph shows calm closed lips, neutral gaze, and relaxed brows appropriate for the citation form, and SignWriting p. 37 shows a neutral head without facial diacritics; animated facial controls remain at neutral baseline (smile 0, mouthPucker 0, mouthOpening 0, eyeWidening 0, browRaise 0), with optional conversational mouthing ('domingo') and natural gaze noted as contextual rather than obligatory. (8) Calibration against vozual_woman_avatar.glb forehead vertices (y=0.3293..0.3763, x=0.476..0.526, front z=-0.2216..-0.2255): thumb tip traces vertical stroke y=0.328 -> 0.376 along x=0.501 (following the INSOR downward vertical arrow), lifts forward by -0.018 along z while relocating to [0.476, 0.354, -0.2234], and crosses horizontally left-to-right on screen [0.476 -> 0.526] at y=0.354 (following the INSOR horizontal arrow), keeping >= 3.5 cm clearance from curled fingers to face mesh; pending owner visual review and Deaf-led regional review.",
+  "description": "The right hand holds configuration 'A' (index, middle, ring, and pinky fingers curled compactly into the palm, thumb extended upright beside the radial index edge) raised high to the upper center of the forehead with the palm facing inward and slightly backward and the elbow out to the right side. The thumb tip draws a medium-small cross ('+') across the center forehead: starting high on the upper forehead for a vertical stroke straight down, lifting slightly forward to arc to the screen-right (avatar-left) end of the crossbar, then sweeping horizontally from screen-right to screen-left across the midpoint, before releasing cleanly forward. The left arm rests relaxed beside the hip.",
+  "authoringNotes": "LSC Interpretation Checklist (INSOR DBLSC printed p. 133 / PDF p. 185 + SignWriting 2023 p. 37 / PDF p. 51 'domingo'): (1) Entry type: single lexical noun ('Séptimo día de la semana'); example 'PASADO DOMINGO PRO1 EMPEZAR ENTRENAR'. (2) Doublets/homonyms: none noted; Spanish singular 'domingo' and plural 'domingos' are included in candidate speech aliases. (3) Motivation (racional): explicitly '(La cruz)' — iconic/conventional cross traced with the thumb on the center forehead using 'A' configuration. (4) Scope: neutral calendar weekday citation form. (5) Spatial/Verb class: none (verbType: 'none', requiresSubjectMarker: false). (6) Modifiable axes: none in neutral citation. (7) Non-manual markers: INSOR p. 133 photograph shows calm closed lips, neutral gaze, and relaxed brows appropriate for the citation form, and SignWriting p. 37 shows a neutral head without facial diacritics; animated facial controls remain at neutral baseline (smile 0, mouthPucker 0, mouthOpening 0, eyeWidening 0, browRaise 0), with optional conversational mouthing ('domingo') and natural gaze noted as contextual rather than obligatory. (8) Owner visual review refinement (2026-12-31) calibrated against vozual_woman_avatar.glb hairline (y=0.298) and forehead surface (y=0.310..0.382, x=0.4635..0.5385, front z=-0.2155..-0.2255): cross enlarged by 50% (7.2 cm tall x 7.5 cm wide), starting higher on the upper forehead [0.501, 0.310, -0.2155] down to [0.501, 0.382, -0.2225], lifting forward (-0.018 along z) to the screen-right (avatar-left) side [0.5385, 0.344, -0.219], and sweeping horizontally from screen-right to screen-left [0.5385 -> 0.4635] at y=0.344 while keeping >= 3.0 cm clearance from curled fingers to face/hair mesh; pending owner visual review and Deaf-led regional review.",
   "fps": 30,
   "durationMs": 1500,
   "coordinateSpace": "normalized-body-x-right-y-down-z-away",
   "foreheadTarget": {
-    "center": [0.5011, 0.3542, -0.2255],
-    "verticalTop": [0.5011, 0.328, -0.2216],
-    "verticalBottom": [0.5011, 0.376, -0.2239],
-    "crossbarStart": [0.476, 0.354, -0.2234],
-    "crossbarEnd": [0.526, 0.354, -0.2234]
+    "center": [0.5011, 0.344, -0.2255],
+    "verticalTop": [0.501, 0.31, -0.2155],
+    "verticalBottom": [0.501, 0.382, -0.2225],
+    "crossbarStart": [0.5385, 0.344, -0.219],
+    "crossbarEnd": [0.4635, 0.344, -0.219]
   },
   "restPose": {
     "leftElbow": [
@@ -132,55 +132,55 @@
     {
       "ms": 0,
       "label": "ready-top-forehead",
-      "thumbTip": [0.501, 0.328, -0.2216],
+      "thumbTip": [0.501, 0.31, -0.2155],
       "arcZ": 0
     },
     {
       "ms": 133,
       "label": "hold-top-forehead",
-      "thumbTip": [0.501, 0.328, -0.2216],
+      "thumbTip": [0.501, 0.31, -0.2155],
       "arcZ": 0
     },
     {
       "ms": 467,
       "label": "vertical-bottom-forehead",
-      "thumbTip": [0.501, 0.376, -0.2239],
-      "arcZ": -0.0028
+      "thumbTip": [0.501, 0.382, -0.2225],
+      "arcZ": -0.0065
     },
     {
       "ms": 533,
       "label": "vertical-bottom-pause",
-      "thumbTip": [0.501, 0.376, -0.2239],
+      "thumbTip": [0.501, 0.382, -0.2225],
       "arcZ": 0
     },
     {
       "ms": 800,
-      "label": "reposition-crossbar-start",
-      "thumbTip": [0.476, 0.354, -0.2234],
+      "label": "reposition-crossbar-start-right",
+      "thumbTip": [0.5385, 0.344, -0.219],
       "arcZ": -0.018
     },
     {
       "ms": 867,
       "label": "crossbar-start-hold",
-      "thumbTip": [0.476, 0.354, -0.2234],
+      "thumbTip": [0.5385, 0.344, -0.219],
       "arcZ": 0
     },
     {
       "ms": 1200,
-      "label": "horizontal-crossbar-end",
-      "thumbTip": [0.526, 0.354, -0.2234],
-      "arcZ": -0.0022
+      "label": "horizontal-crossbar-end-left",
+      "thumbTip": [0.4635, 0.344, -0.219],
+      "arcZ": -0.0065
     },
     {
       "ms": 1367,
       "label": "release-forward",
-      "thumbTip": [0.524, 0.356, -0.248],
+      "thumbTip": [0.46, 0.348, -0.245],
       "arcZ": 0
     },
     {
       "ms": 1500,
       "label": "finish-hold",
-      "thumbTip": [0.524, 0.356, -0.248],
+      "thumbTip": [0.46, 0.348, -0.245],
       "arcZ": 0
     }
   ],

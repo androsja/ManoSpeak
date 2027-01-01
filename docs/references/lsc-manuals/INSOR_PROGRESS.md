@@ -10,15 +10,14 @@ python3 scripts/build-insor-dictionary-index.py
 ## Summary
 
 - **Total INSOR entries:** 1184
-- **Approved (`approved`):** 105
+- **Approved (`approved`):** 106
 - **Legacy approved (`legacy_approved`):** 17
-- **Drafts (`draft`):** 2
+- **Drafts (`draft`):** 1
 - **Pending / Blocked in catalog:** 0
 - **Not started (`not_started`):** 1060
 
 ## Currently In Progress / Pending / Blocked
 
-- **DOMINGO** — `draft` (`mobile/assets/motions/drafts/family/domingo.authoring.json`) | I. HOMBRE > Tiempo: Días de la semana | INSOR p. 133 (PDF p. 185)
 - **PAN** — `draft` (`mobile/assets/motions/drafts/food/pan.authoring.json`) | I. HOMBRE > Alimentación: Comidas, bebidas y afines | INSOR p. 70 (PDF p. 122)
 
 ## Progress by INSOR Thematic Section
@@ -35,7 +34,7 @@ python3 scripts/build-insor-dictionary-index.py
 | I. HOMBRE > Salud | 1 | 0 | 25 | 26 |
 | I. HOMBRE > Inteligencia | 5 | 0 | 16 | 21 |
 | I. HOMBRE > Espacio | 3 | 0 | 11 | 14 |
-| I. HOMBRE > Tiempo: Días de la semana | 6 | 1 | 0 | 7 |
+| I. HOMBRE > Tiempo: Días de la semana | 7 | 0 | 0 | 7 |
 | I. HOMBRE > Tiempo: Meses del año | 12 | 0 | 0 | 12 |
 | I. HOMBRE > Tiempo: Expresiones de tiempo | 9 | 0 | 25 | 34 |
 | I. HOMBRE > Cantidad: Números | 10 | 0 | 15 | 25 |
