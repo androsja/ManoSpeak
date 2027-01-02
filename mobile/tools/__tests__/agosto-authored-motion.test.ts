@@ -12,83 +12,76 @@ const bytes = fs.readFileSync(path.join(directory, 'agosto.motion.json'));
 const motion = JSON.parse(bytes.toString());
 const {buildMotion} = require('../generate-agosto-motion-draft.cjs');
 
-describe('Authored AGOSTO draft (INSOR page 137 / PDF page 189)', () => {
+describe('Authored AGOSTO draft (owner-recorded kite-flying variant)', () => {
   it('rebuilds deterministic v2 frames and leaves uncaptured face landmarks at zero', () => {
     expect(buildMotion(recipe)).toEqual(motion);
-    expect(parseJsonMotionDocument(motion).frames).toHaveLength(49);
+    expect(parseJsonMotionDocument(motion).frames).toHaveLength(56);
     expect(motion.publicationReview.status).toBe('draft');
-    expect(motion.authoring.referencePage).toBe(137);
-    expect(motion.authoring.referencePdfPage).toBe(189);
     expect(motion.frames.every((frame: MotionFrame) => frame.bodyHands.length === 75
       && frame.bodyHands.flat().every(Number.isFinite)
       && frame.face.length === 468 && frame.face.flat().every(value => value === 0))).toBe(true);
     expect(zlib.gzipSync(bytes, {level: 9}).length).toBeLessThan(30000);
   });
 
-  it('keeps a forward-facing compact A handshape through short lateral movements', () => {
+  it('flies an invisible kite overhead with a closed fist and upward gaze', () => {
     const frames = motion.frames as MotionFrame[];
-    const wristXs = frames.map(frame => frame.bodyHands[16][0]);
-    const elbowXs = frames.map(frame => frame.bodyHands[14][0]);
-    const maxX = Math.max(...wristXs);
-    const minX = Math.min(...wristXs);
-    const elbowRange = Math.max(...elbowXs) - Math.min(...elbowXs);
-    expect(maxX - minX).toBeGreaterThan(0.06);
-    expect(maxX - minX).toBeLessThan(0.07);
-    for (const [rightFrame, leftFrame] of [[12, 18], [24, 30], [36, 42]]) {
-      expect(wristXs[rightFrame] - wristXs[leftFrame]).toBeGreaterThan(0.06);
-    }
-    expect(wristXs[48]).toBeCloseTo(wristXs[0], 5);
-    expect(elbowRange).toBeCloseTo(0.01, 5);
-    expect(elbowRange).toBeLessThan((maxX - minX) * 0.2);
-    frames.forEach(frame => {
-      expect(Math.abs(frame.bodyHands[16][0] - frame.bodyHands[14][0])).toBeLessThan(0.03);
-      expect(Math.abs(frame.bodyHands[16][2] - frame.bodyHands[14][2])).toBeCloseTo(0, 5);
-    });
-    expect(wristXs[0]).toBeCloseTo(wristXs[frames.length - 1], 5);
+    const wristYs = frames.map(frame => frame.bodyHands[16][1]);
+    const elbowYs = frames.map(frame => frame.bodyHands[14][1]);
 
-    for (const frame of frames) {
+    // Starts exactly at source frame 6 (200 ms), with the hand already raised.
+    const untrimmed = buildMotion({...recipe, trimStartFrame: 0, trimEndFrame: undefined});
+    expect(recipe.trimStartFrame).toBe(6);
+    expect(recipe.trimEndFrame).toBe(61);
+    expect(frames).toEqual(untrimmed.frames.slice(6, 62));
+    expect(wristYs[0]).toBeLessThan(0.5);
+    expect(frames[0].headOrientation?.pitch).toBeLessThan(-0.15);
+    for (const frame of [0, 1, 3, 30, 52, 55]) {
+      const trimmed = riggedFacialEditAtFrame(motion.avatarProfile.rigHandKeyframes, frame);
+      const source = riggedFacialEditAtFrame(untrimmed.avatarProfile.rigHandKeyframes, frame + 6);
+      expect(trimmed.browRaise).toBeCloseTo(source.browRaise, 1);
+    }
+
+    // Ends with the hand still raised, before it lowers to rest.
+    expect(wristYs[frames.length - 1]).toBeLessThan(0.5);
+
+    // At peak positions, right elbow is lifted near shoulder height and wrist is above head level.
+    expect(elbowYs[3]).toBeLessThan(0.66);
+    expect(wristYs[3]).toBeLessThan(0.4);
+
+    // Five clear rhythmic kite-string tugs (up = smaller y, tug down = larger y).
+    const peaks = [3, 13, 23, 34, 44];
+    const tugs = [8, 18, 29, 39, 49];
+    for (let i = 0; i < peaks.length; i++) {
+      expect(wristYs[tugs[i]] - wristYs[peaks[i]]).toBeGreaterThan(0.06);
+      expect(frames[tugs[i]].bodyHands[16][2] - frames[peaks[i]].bodyHands[16][2]).toBeGreaterThan(0.05);
+    }
+
+    // Active-phase head tilts upward (negative pitch) and turns toward the raised right hand.
+    expect(frames[18].headOrientation?.pitch).toBeLessThan(-0.2);
+    expect(frames[18].headOrientation?.yaw).toBeLessThan(-0.05);
+
+    // Precision index-thumb pinch gripping the kite string, with middle/ring/pinky softly relaxed.
+    for (const frame of [frames[3], frames[8], frames[23]]) {
       const hand = frame.bodyHands;
-      const across = hand[59].map((value, axis) => value - hand[71][axis]);
-      const forward = hand[63].map((value, axis) => value - hand[54][axis]);
-      const palmNormal = [
-        across[1] * forward[2] - across[2] * forward[1],
-        across[2] * forward[0] - across[0] * forward[2],
-        across[0] * forward[1] - across[1] * forward[0],
-      ];
-      const normalLength = Math.hypot(...palmNormal);
-      expect(palmNormal[2] / normalLength).toBeLessThan(-0.98);
       const thumbTip = hand[58];
-      const indexBase = hand[59];
-      expect(thumbTip[1] - indexBase[1]).toBeGreaterThan(0);
-      expect(thumbTip[1] - indexBase[1]).toBeLessThan(0.05);
-      expect(thumbTip[0] - indexBase[0]).toBeGreaterThan(0.07);
-      expect(thumbTip[0] - indexBase[0]).toBeLessThan(0.10);
-      expect(thumbTip[2]).toBeLessThan(indexBase[2] - 0.07);
-      for (const base of [59, 63, 67, 71]) {
-        const tip = hand[base + 3];
-        const wrist = hand[54];
-        expect(Math.hypot(...tip.map((value, axis) => value - wrist[axis])))
-          .toBeLessThan(Math.hypot(...hand[base].map((value, axis) => value - wrist[axis])));
-      }
+      const indexTip = hand[62];
+      const pinchDist = Math.hypot(...thumbTip.map((v, axis) => v - indexTip[axis]));
+      expect(pinchDist).toBeLessThan(0.015);
+      // Left arm remains resting at the side.
       expect(frame.bodyHands[15][1]).toBeGreaterThan(frame.bodyHands[23][1]);
     }
 
     expect(motion.avatarProfile.activeHand).toBe('right');
     expect(motion.avatarProfile.forceTwoHands).toBe(false);
     expect(motion.avatarProfile.rigRightHandShape).toBe('captured');
-    expect(motion.avatarProfile.rigRightPalmScaleMin).toBe(1);
-    expect(motion.avatarProfile.rigRightPalmScaleMax).toBe(1);
     expect(motion.avatarProfile.rigRightForearmFollowUpperArmRoll).toBe(true);
-    expect(motion.avatarProfile.rigRightFingerStates).toBeUndefined();
-    expect(motion.avatarProfile.rigRightThumbExtension).toBeUndefined();
-    expect(riggedFacialEditAtFrame(motion.avatarProfile.rigHandKeyframes, 20)).toMatchObject({
-      mouthPucker: 0.6,
-      mouthOpening: 0.16,
-    });
-    expect(riggedFacialEditAtFrame(motion.avatarProfile.rigHandKeyframes, 48)).toMatchObject({
+    expect(riggedFacialEditAtFrame(motion.avatarProfile.rigHandKeyframes, 19)).toMatchObject({
+      browRaise: 0.2,
+      eyeWidening: 0.06,
       mouthPucker: 0,
       mouthOpening: 0,
     });
+    expect(riggedFacialEditAtFrame(motion.avatarProfile.rigHandKeyframes, 55).browRaise).toBeGreaterThan(0.1);
   });
 
   it('resolves the speech alias agosto to AGOSTO', () => {
